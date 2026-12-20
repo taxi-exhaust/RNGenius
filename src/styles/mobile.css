@@ -83,9 +83,6 @@
     display: flex;
     overflow-y: auto;
   }
-  .settings-rail .mod-panel {
-    min-height: 430px;
-  }
 }
 @media (min-height: 980px) and (min-width: 1320px) {
   :root {
@@ -190,7 +187,7 @@
     padding-top: 3px;
   }
   .model {
-    min-height: 69px;
+    min-height: 54px;
   }
   .open-btn {
     min-height: 24px;
@@ -305,7 +302,7 @@
     --icon-size: 27px !important;
   }
   .encounter {
-    grid-template-columns: 210px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
   }
   .type-header h2 {
     font-size: 12px;
@@ -713,8 +710,7 @@
     height: 13px;
     width: 13px;
   }
-  .profit,
-  .xp-stat strong {
+  .profit {
     font-size: 18px;
   }
   .control-bar h1 {
@@ -936,9 +932,6 @@
   .type-options .plain-btn {
     font-size: 11.5px;
   }
-  .run-stat .open-btn svg {
-    display: none;
-  }
 
   .market-board .panel-header .sprite {
     display: none;
@@ -1016,8 +1009,7 @@
     font-size: 11px;
     padding-inline: 3px;
   }
-  .profit,
-  .xp-stat strong {
+  .profit {
     font-size: 16px;
   }
   .notice {
@@ -1091,7 +1083,7 @@
     padding-block: 2px;
   }
   .dashboard:has(.timeline.dense) .model {
-    min-height: 64px;
+    min-height: 57px;
   }
   .dashboard:has(.timeline.dense) .body-card {
     gap: 2px;
@@ -1152,7 +1144,7 @@
     min-height: 181px;
   }
   .page-0 .dashboard:has(.timeline.dense) .model {
-    min-height: 58px;
+    min-height: 48px;
   }
   .timeline.frozen.dense .switch-point {
     padding-block: 3px;
@@ -1231,18 +1223,47 @@
 }
 
 @media (min-width: 1024px) and (max-height: 879px) {
-  .run-stat {
-    gap: 3px;
-    padding-block: 4px;
+  .run-stats {
+    padding: 4px 9px 5px;
+    gap: 2px;
+    font-size: 12.5px;
   }
-  .run-stat > span {
-    font-size: 12px;
+  .current-choice {
+    padding: 1px 0 4px;
+    gap: 7px;
   }
-  .run-stat .sprite {
-    --icon-size: 18px !important;
+  .current-choice > .sprite {
+    --icon-size: 32px !important;
+  }
+  .current-choice strong {
+    font-size: 14px;
   }
   .run-summary .open-btn {
-    min-height: 22px;
+    padding-block: 3px;
+    min-height: 30px;
+  }
+  .run-summary .profit {
+    font-size: 18px;
+  }
+  .run-summary {
+    margin-top: 1px;
+  }
+  .xp-stat strong {
+    font-size: 14px;
+  }
+  .body-cash {
+    font-size: 11.5px;
+    line-height: 14px;
+  }
+  .strategy-fields .held-picker {
+    min-height: 29px;
+  }
+  .strategy-fields .setting-hint {
+    margin-top: 2px;
+    font-size: 11.5px;
+  }
+  .strategy-scope {
+    font-size: 11.5px;
   }
   .trade-modes {
     padding-bottom: 6px;
@@ -1275,8 +1296,11 @@
     overflow-y: auto;
     scrollbar-width: thin;
   }
+  .settings-rail .strategy-panel {
+    min-height: min(260px, 55svh);
+  }
   .settings-rail .mod-panel {
-    min-height: min(320px, 38svh);
+    min-height: 170px;
   }
 }
 @media (min-width: 1024px) and (max-width: 1220px), (max-width: 380px) {
@@ -1302,15 +1326,18 @@
   .run-stats {
     padding-inline: 5px;
   }
-  .run-stat {
-    gap: 4px;
-    padding: 4px 0;
-  }
-  .run-stat > span {
+  .run-stats {
+    gap: 3px;
     font-size: 12px;
   }
-  .run-stat small {
-    font-size: 11.5px;
+  .current-choice strong {
+    font-size: 14px;
+  }
+  .type-panel + .arena {
+    grid-template-columns: minmax(0, 1fr) minmax(190px, 42%);
+  }
+  .body-cash {
+    font-size: 11px;
   }
   .control-bar:has(.preview-badge) {
     flex-wrap: wrap;
@@ -1321,8 +1348,9 @@
   }
 }
 @media (max-width: 600px) {
-  .arena {
-    grid-template-columns: minmax(0, 1fr) clamp(118px, 34%, 160px);
+  .arena,
+  .type-panel + .arena {
+    grid-template-columns: minmax(0, 1fr) clamp(123px, 37%, 190px);
   }
   .control-bar {
     grid-column: 1/-1;
@@ -1330,14 +1358,17 @@
   .run-stats {
     grid-row: 2/4;
   }
-  .run-stat > span {
-    font-size: 11.5px;
+  .run-stats {
+    gap: 4px;
   }
-  .run-stat small {
-    font-size: 11px;
+  .run-summary {
+    margin-top: 0;
   }
-  .run-stat .sprite {
-    display: none;
+  .current-choice strong {
+    font-size: 13px;
+  }
+  .body-cash {
+    line-height: 13px;
   }
   .notice {
     grid-column: 1/-1;
@@ -1379,13 +1410,11 @@
   .run-stats {
     padding-inline: 4px;
   }
-  .run-stat {
-    gap: 6px;
-  }
 }
 @media (max-width: 380px) {
-  .arena {
-    grid-template-columns: minmax(0, 1fr) 103px;
+  .arena,
+  .type-panel + .arena {
+    grid-template-columns: minmax(0, 1fr) 37%;
   }
   .mobile-settings .soft-btn {
     font-size: 12px;
@@ -1405,5 +1434,42 @@
   }
   .crystal-options {
     gap: 3px;
+  }
+}
+
+@media (max-width: 505px) {
+  .arena:not(.scene-mine),
+  .type-panel + .arena {
+    grid-template-columns: minmax(0, 1fr) clamp(130px, 45%, 190px);
+  }
+}
+@media (max-width: 1120px) and (min-width: 761px) {
+  .type-panel + .arena .control-bar h1 {
+    font-size: 32px;
+  }
+  .type-panel + .arena .control-bar h1 .sprite {
+    display: none;
+  }
+  .type-panel + .arena .notice {
+    white-space: normal;
+  }
+}
+@media (min-width: 761px) and (max-width: 1310px) {
+  .control-bar:has(.preview-badge) {
+    flex-wrap: wrap;
+  }
+}
+@media (min-width: 1024px) and (max-height: 879px) {
+  .strategy-fields {
+    gap: 5px;
+  }
+}
+@media (max-width: 380px), (min-width: 1024px) and (max-width: 1210px) {
+  .held-picker .held-icons .sprite {
+    --icon-size: 16px !important;
+  }
+  .strategy-fields .held-picker {
+    gap: 4px;
+    padding-inline: 5px;
   }
 }

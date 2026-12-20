@@ -498,8 +498,8 @@ export function Modifiers({ inline = false }: { inline?: boolean }) {
       title={
         page === 'frozen-corpses'
           ? t(
-              'Also updates the five Crystal locks in Strategy settings. Undo restores your original choices.',
-              '同时切换策略设置中的五个 Crystal 锁定开关。撤销可恢复原来的选择。',
+              'Also selects or clears all five held Crystals in Strategy settings. Undo restores your original choices.',
+              '同时勾选或清空策略设置中的五种已持有 Crystal。撤销可恢复原来的选择。',
             )
           : t(
               'Max or zero perk levels. Personal stats and costs stay as entered.',

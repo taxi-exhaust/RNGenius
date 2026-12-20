@@ -1,12 +1,14 @@
 import { createContext, useContext } from 'react'
 import type { Route } from '../domain/data'
-import type { RunConfig, Global, Settings } from '../domain/settings'
+import type { RunConfig, Settings } from '../domain/settings'
+import type { Preferences, Profile } from '../domain/profiles'
 import type { Feeds } from '../market/useMarket'
 import type { language } from './language'
 import type { DisplayResult } from './useCalculator'
 
 export type Popup =
   | 'strategy'
+  | 'strategy-help'
   | 'costs'
   | 'modifiers'
   | 'market'
@@ -22,8 +24,8 @@ export type UI = ReturnType<typeof language> &
     data: DisplayResult | undefined
     calculating: boolean
     feeds: Feeds
-    change: (s: Partial<Settings>) => void
-    global: (g: Partial<Global>) => void
+    change: (s: Partial<Profile>) => void
+    global: (g: Partial<Preferences>) => void
     navigate: (page: Route) => void
     choose: (boss: number, floor: string) => void
     show: (popup: Popup) => void

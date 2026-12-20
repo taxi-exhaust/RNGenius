@@ -1,3 +1,4 @@
+import { planEarnings } from '../domain/earnings'
 import { encounterXP } from '../domain/strategy'
 import { IconInfoCircle } from '@tabler/icons-react'
 import { useResults } from './context'
@@ -40,8 +41,14 @@ export function Guide() {
               '四种尸体共用同一个目标。每段只开启列出的类型，其他跳过。获得掉落后按新进度重新判断。',
             )}
           </p>
-          <Stat label={t('Expected cash per encounter', '每遇到一具尸体的期望净收益')}>
-            <Money n={plan.expected} signed full />
+          <Stat
+            label={
+              ui.g.objective === 'long'
+                ? t('Profit per encounter incl. XP', '每具平均收益（含 XP）')
+                : t('Net profit per encounter', '每具平均净收益')
+            }
+          >
+            <Money n={planEarnings(events, plan).total} signed full />
           </Stat>
           <Stat label={t('New XP per encounter', '每次遇到尸体的新增 XP')}>
             +{number(encounterXP(events, plan))} XP

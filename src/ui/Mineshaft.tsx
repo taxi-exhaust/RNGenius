@@ -8,14 +8,14 @@ import { number, chance } from './language'
 import { Dialog, Loading, Money, Sprite, Stat } from './components'
 
 function Sequence({ path, counts }: { path: Path; counts: number[] }) {
-  const { t, corpse, item } = useResults()
+  const { t, corpse, item, g } = useResults()
   const [results, set] = useState<boolean[]>([])
   const steps = []
   const skipped = counts.slice()
   let row = path
   while (row.step) {
     const idx = steps.length
-    const { index, id, hit, miss, chance: p, net } = row.step
+    const { index, id, hit, miss, chance: p, net, progressValue } = row.step
     skipped[index]--
     const got = !!hit && (p === 1 || !!results[idx])
     const next = got ? hit! : miss
@@ -40,8 +40,18 @@ function Sequence({ path, counts }: { path: Path; counts: number[] }) {
           ) : (
             <span>{t('Leave the meter off', '不选目标，保留 XP')}</span>
           )}
-          <Money n={net} signed />
+          <Money n={net + progressValue} signed />
         </div>
+        {g.objective === 'long' && (
+          <div className="shaft-line shaft-values">
+            <span>
+              {t('Net now', '本次净收益')} <Money n={net} signed />
+            </span>
+            <span>
+              {t('XP value change', 'XP 价值变化')} <Money n={progressValue} signed />
+            </span>
+          </div>
+        )}
         {hit && p < 1 && xp > 0 && (
           <div className="outcomes" role="group" aria-label={t('Outcome of step ', '步骤结果 ') + (idx + 1)}>
             <button type="button" aria-pressed={!got} onClick={() => choose(false)}>
@@ -143,13 +153,21 @@ export function Mineshaft() {
       ) : (
         <>
           <Stat label={t('Starting XP', '初始 XP')}>{number(plan.xp)} XP</Stat>
-          <Stat label={t('Expected net from this shaft', '当前 Mineshaft 的期望净收益')} important>
+          <Stat
+            label={t('Net coins from this shaft', '当前 Mineshaft 的净金币')}
+            important={g.objective === 'next'}
+          >
             <Money n={shaft.path.cash} full signed />
           </Stat>
           {g.objective === 'long' && (
-            <Stat label={t('Value including future XP', '计入后续经验价值')}>
-              <Money n={shaft.increment} full signed />
-            </Stat>
+            <>
+              <Stat label={t('XP value change', 'XP 价值变化')}>
+                <Money n={shaft.increment - shaft.path.cash} full signed />
+              </Stat>
+              <Stat label={t('Shaft profit including XP', '当前 Mineshaft 的收益（含 XP）')} important>
+                <Money n={shaft.increment} full signed />
+              </Stat>
+            </>
           )}
           <Stat label={t('Expected XP on exit', '离开时期望进度')}>{number(shaft.path.endXP)} XP</Stat>
           {shaft.missing.length > 0 && (
@@ -161,8 +179,8 @@ export function Mineshaft() {
           <h3>{t('Opening order', '开启顺序')}</h3>
           <p className="note">
             {t(
-              'Steps show expected profit before the roll. Toggle a hit or miss to preview the path. This does not change your saved XP.',
-              '每一步显示抽取前的期望净收益。切换命中结果可预览后续路线，不会更改已保存的 XP。',
+              'Each step shows profit before the roll. The total averages all possible outcomes. Choose Hit or Miss to preview a path without changing stored XP.',
+              '每一步显示抽取前的预计收益，总收益按所有结果的概率加权。切换命中结果可预览后续路线，不会更改已存 XP。',
             )}
           </p>
           <Sequence key={s.shaft.join('') + ':' + plan.xp} path={shaft.path} counts={shaft.counts} />

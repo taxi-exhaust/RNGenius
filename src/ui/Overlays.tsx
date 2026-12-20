@@ -4,7 +4,7 @@ import { Stat, Dialog, External, Loading } from './components'
 import { Market, ItemDetail } from './Market'
 import { Modifiers } from './Modifiers'
 import { Costs } from './Costs'
-import { StrategySettings } from './StrategySettings'
+import { StrategySettings, StrategyHelp } from './StrategySettings'
 import { number, routeNames } from './language'
 import { Guide } from './Guide'
 import { Mineshaft } from './Mineshaft'
@@ -35,8 +35,8 @@ function Method() {
         <>
           <p>
             {t(
-              'The solver compares selecting each item, saving progress and, for corpses, skipping the key cost. It works backwards through a finite number of future opportunities at current prices. Remaining XP is valued at the best net full-meter gain per XP.',
-              '计算器按当前价格，从规划期末逆向比较每个目标和保留进度。Frozen Corpses 还会比较跳过与开启。期末剩余经验按单位 XP 可获得的最高必得净价值估算。',
+              'Profit including XP is the net from this attempt plus the change in later rewards caused by earning or spending XP. Net now already includes the extra drops from your selection. The calculation considers as many attempts as you choose in Strategy settings, at today’s prices. Unspent XP is valued at the goal’s net guaranteed return per XP.',
+              '含 XP 收益等于本次净收益加上 XP 增减对后续收益的影响。本次净收益已经包含所选目标的掉落增益。计算使用当前价格和策略设置中选择的次数，期末剩余 XP 按满进度目标每 XP 的保底净收益估值。',
             )}
           </p>
           {plan && (
@@ -67,8 +67,8 @@ function Method() {
       <p>
         {page === 'frozen-corpses'
           ? t(
-              'All four types share one target. The figures under each corpse show what you would earn after key costs if you opened it. The summary on the right averages all encounters, counting each skip as zero. Choose a corpse to check its break-even key price.',
-              '四种尸体共用一个目标。角色下方显示开启后扣除钥匙费用的预计净收益。右侧按出现概率计算每遇到一具的平均值，跳过的计零。点击尸体可查看钥匙保本价。',
+              'All four types share one target. Each figure shows the profit from opening that type after key costs. In Long term it includes the effect of XP, with net coins shown underneath. The summary on the right averages all encounters, counting each skip as zero. Choose a corpse to check its break-even key price.',
+              '四种尸体共用一个目标。每具尸体下方显示扣除钥匙费用后的开启收益。长期模式下，大字计入 XP 价值变化，小字显示本次净金币。右侧按出现概率计算每遇到一具的平均值，跳过的计零。点击尸体可查看钥匙保本价。',
             )
           : page === 'catacombs'
             ? t(
@@ -102,6 +102,7 @@ function Method() {
 
 export function Overlays({ popup }: { popup: Popup }) {
   const { data, t } = useUI()
+  if (popup === 'strategy-help') return <StrategyHelp />
   if (popup === 'strategy') return <StrategySettings />
   if (popup === 'costs') return <Costs />
   if (popup === 'modifiers') return <Modifiers />

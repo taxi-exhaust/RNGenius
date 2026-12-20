@@ -1,6 +1,7 @@
 import { IconChevronRight, IconChevronDown, IconSettings } from '@tabler/icons-react'
 import { corpses, items } from '../domain/data'
 import { forgeCost } from '../domain/pools'
+import { actionEarnings, planEarnings, type Earnings as Estimate } from '../domain/earnings'
 import { encounterXP, nextXP } from '../domain/strategy'
 import { phaseText } from './Timeline'
 import { useResults } from './context'
@@ -8,6 +9,58 @@ import { Money, Stat, Dialog, Sprite } from './components'
 import { art } from './paths'
 import { FocusSelect } from './Panels'
 import { amount, chance, number } from './language'
+
+function ProfitEquation({ result }: { result: Estimate }) {
+  const { t, g } = useResults()
+  const long = g.objective === 'long'
+  const valid = Number.isFinite(result.cash)
+  const change = valid ? (long ? result.progress : result.target) : NaN
+  const projected = t('Profit incl. XP', '含 XP 收益')
+  return (
+    <>
+      <div className="earnings-equation">
+        <div>
+          <span>{long ? t('Net now', '本次净收益') : t('Base net', '基础净收益')}</span>
+          <Money n={long ? result.cash : result.base} color />
+        </div>
+        <span>{change < 0 ? '−' : '+'}</span>
+        <div>
+          <span>{long ? t('XP value change', 'XP 价值变化') : t('Target bonus', '目标增益')}</span>
+          <Money n={Math.abs(change)} />
+        </div>
+        <span>≈</span>
+        <div>
+          <span>{long ? projected : t('Net profit', '本次净收益')}</span>
+          <Money n={result.total} signed />
+        </div>
+      </div>
+      {valid && (
+        <p className="note">
+          {long ? (
+            <>
+              {result.target !== 0 && (
+                <>
+                  {t('Net now includes ', '本次净收益已包含 ')}
+                  <Money n={result.target} full signed />
+                  {t(' from the selected target. ', ' 的目标增益。')}
+                </>
+              )}
+              {t(
+                'XP value estimates how later rewards change as you gain XP or spend it on a hit.',
+                'XP 价值变化表示本次新增或消耗的 XP 预计会给后续收益带来多少变化。',
+              )}
+            </>
+          ) : (
+            t(
+              'Base net is what you would earn with no target. Only this attempt’s extra drops count toward the bonus.',
+              '基础净收益按暂不选择目标计算。目标增益只计算本次选择物品带来的额外收益。',
+            )
+          )}
+        </p>
+      )}
+    </>
+  )
+}
 
 export function EncounterBreakdown() {
   const ui = useResults()
@@ -19,6 +72,9 @@ export function EncounterBreakdown() {
   } = ui
   const total = events.reduce((n, e) => n + e.weight, 0) || 1
   const description = phaseText(plan.phase, ui)
+  const result = planEarnings(events, plan)
+  const long = ui.g.objective === 'long'
+
   return (
     <Dialog wide title={t('Frozen Corpses · Average per encounter', 'Frozen Corpses · 每具平均收益')}>
       <div className="profit-advice">
@@ -30,11 +86,29 @@ export function EncounterBreakdown() {
           )}
         </p>
       </div>
+      <ProfitEquation result={result} />
       <Stat label={t('Average new RNG Meter XP', '平均新增 RNG Meter XP')}>
         +{number(encounterXP(events, plan))} XP
       </Stat>
-      <Stat important label={t('Average net profit', '平均净收益')}>
-        <Money n={plan.expected} signed full />
+      {long && (
+        <>
+          <Stat label={t('Net coins per encounter', '每具平均净金币')}>
+            <Money n={result.cash} signed full />
+          </Stat>
+          <Stat label={t('Change in future earnings', '后续收益变化')}>
+            <Money n={result.progress} signed full />
+          </Stat>
+        </>
+      )}
+      <Stat
+        important
+        label={
+          long
+            ? t('Average profit including XP', '每具平均收益（含 XP）')
+            : t('Average net profit', '平均净收益')
+        }
+      >
+        <Money n={result.total} signed full />
       </Stat>
       {plan.phase.missing !== 0 && (
         <p className="note warning">
@@ -44,7 +118,7 @@ export function EncounterBreakdown() {
           )}
         </p>
       )}
-      {plan.expected < 0 && (
+      {long && result.cash < 0 && (
         <p className="note">
           {t(
             'The plan accepts a loss now because the extra XP can earn more on later openings. Select a type below to see how much the XP is worth.',
@@ -55,8 +129,8 @@ export function EncounterBreakdown() {
       <h3>{t('How each type contributes', '每种尸体能带来多少收益')}</h3>
       <p className="note">
         {t(
-          'Each row shows how much that type adds to your average coins and XP. More common types count more often. Select a row to see key costs and drops.',
-          '每行右侧是这种尸体的出现概率乘以开启时的净收益和新增 XP。各行相加就是上方平均值。点选一行可查看钥匙成本和掉落。',
+          'Each row multiplies the profit from opening by the chance of finding that type. Skips add zero. Select a row for key costs and drops.',
+          '每行右侧是这种尸体的出现概率乘以开启收益和新增 XP，跳过的按零计算。各行相加即上方平均值。点选可查看钥匙成本和掉落。',
         )}
       </p>
       <div className="average-list">
@@ -80,11 +154,11 @@ export function EncounterBreakdown() {
                   {corpses[i]} · {action}
                 </b>
                 <small>
-                  {chance(frequency)} × {needsPrice ? '—' : <Money n={d.open ? d.cash : 0} />}
+                  {chance(frequency)} × {needsPrice ? '—' : <Money n={d.open ? d.value : 0} />}
                 </small>
               </span>
               <span className="contribution">
-                <Money n={d.open ? d.cash * frequency : 0} signed full />
+                <Money n={d.open ? d.value * frequency : 0} signed full />
                 <small>{number(d.open ? event.xp * frequency : 0)} XP</small>
               </span>
               <IconChevronRight size={17} />
@@ -285,8 +359,7 @@ function Earnings() {
     d = data.plan.decisions[focus]
   const frozen = page === 'frozen-corpses',
     dungeon = page === 'catacombs'
-  const label = frozen ? t('Net if opened', '开启净收益') : t('Net profit', '净收益')
-  const cost = e.cost
+  const label = t('Net now', '本次净收益')
   const title = frozen
     ? t('If you open this corpse', '如果开启这具尸体')
     : page === 'slayer'
@@ -297,22 +370,7 @@ function Earnings() {
   return (
     <>
       <h3>{title}</h3>
-      <div className="earnings-equation">
-        <div>
-          <span>{dungeon ? t('Chest profit', '宝箱收益') : t('Income', '收入')}</span>
-          <Money n={d.loot} />
-        </div>
-        <span>−</span>
-        <div>
-          <span>{dungeon ? t('Other costs', '其他成本') : t('Costs', '花费')}</span>
-          <Money n={cost} />
-        </div>
-        <span>≈</span>
-        <div>
-          <span>{label}</span>
-          <Money n={d.cash} signed />
-        </div>
-      </div>
+      <ProfitEquation result={actionEarnings(d)} />
       <p className="note">
         {dungeon
           ? t(
@@ -455,8 +513,8 @@ function Progress() {
         <>
           <p className="note">
             {t(
-              'New XP brings the next guaranteed drop closer. A hit can spend stored XP. The figures below include the estimated effect on later rewards.',
-              '新增 XP 会让下次保底更早到来，命中目标则会消耗进度。下方估算的是进度变化对后续收益的影响。',
+              'The XP value below compares future rewards after this attempt with keeping your starting XP. It accounts for both hits and misses.',
+              '将本次结束后的进度与保留当前进度相比，按命中和未命中的概率折算后续收益的变化。',
             )}
           </p>
           <Stat label={t('Effect on future earnings', '对后续收益的影响')}>
@@ -620,7 +678,7 @@ function ActivityNotes() {
     const used = dt.usesParts ? t('all six robot parts', '六种 Automaton 零件') : apparatus
     return (
       <>
-        <h3>{t('How you get the Sapphire Crystal', 'Sapphire Crystal 获取方式')}</h3>
+        <h3>{t('How you get the Sapphire Crystal', 'Sapphire 水晶获取方式')}</h3>
         <p className="note">
           {t('The Sapphire Crystal cost covers ', 'Sapphire Crystal 计入 ') +
             used +

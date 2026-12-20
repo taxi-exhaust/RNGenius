@@ -224,6 +224,9 @@ export function restore<T extends object>(key: string, initial: T): T {
       )
         continue
       if (k === 'excluded' && !Number.isInteger(value)) continue
+      if (k === 'planLength' && ![8, 32, 64, 128].includes(value)) continue
+      if (k === 'reset' && ![0, 1, 2, 3].includes(value)) continue
+      if (k === 'bottleMultiplier' && value === 0) continue
       if (k === 'meterTarget' && value && !Object.hasOwn(items, value)) continue
       if (typeof value === 'string') {
         const valid = choices[String(k)] ?? (initial[k] === 'auto' ? ['auto', 'on', 'off'] : undefined)

@@ -343,7 +343,9 @@ function evaluator(events: Encounter[], v: Future) {
     const prev = v.at(x)
     let off = 0
     for (const stage of stages) {
-      stage.base = stage.cash + v.at(x + stage.e.xp) - prev
+      // Subtract the starting bank first. Adding a large continuation to
+      // cash before removing it can create a fictitious sub-cent XP gain.
+      stage.base = stage.cash + (v.at(x + stage.e.xp) - prev)
       if (stage.active && (!stage.e.canSkip || stage.base >= -EPS)) off |= stage.bit
     }
     for (const item of all) {

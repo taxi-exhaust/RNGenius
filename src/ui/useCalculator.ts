@@ -1,3 +1,4 @@
+import { strategyKey } from '../domain/profiles'
 import { useEffect, useRef, useState, useMemo } from 'react'
 import { profileKey, type RunConfig } from '../domain/settings'
 import type { Summary } from '../domain/engine'
@@ -7,7 +8,7 @@ import { pricing, type Pricing } from '../market/pricing'
 export type DisplayResult = Summary & { prices: Pricing }
 type Reply = { id: number; data: Summary }
 type State = { config: RunConfig; market: Market; data: Summary }
-const key = (c: RunConfig) => profileKey(c.page, c.boss, c.floor)
+const key = (c: RunConfig) => strategyKey(c.page, profileKey(c.page, c.boss, c.floor), c.s)
 export function useCalculator(config: RunConfig, market: Market, includeGuide: boolean, includeShaft: boolean) {
   const worker = useRef<Worker | null>(null)
   const generation = useRef(0)

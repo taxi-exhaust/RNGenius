@@ -125,7 +125,9 @@ function Meter() {
           ? t('Select now', '现在选择')
           : same && phase.kind === 'claim'
             ? t('Claim now', '现在领取')
-            : action.target
+            : !same && (phase.kind === 'target' || phase.kind === 'claim')
+              ? t('100% goal', '满进度目标')
+              : action.target
   return (
     <>
       <div className="meter-detail">

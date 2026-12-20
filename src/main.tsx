@@ -1,18 +1,19 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { routes, loot, type Route } from './domain/data'
+import { persist, profileKey, restore, type Settings } from './domain/settings'
 import {
-  defaults,
-  globalDefaults,
-  persist,
-  profileKey,
-  restore,
-  type Settings,
-  type Global,
-} from './domain/settings'
+  splitModes,
+  readPreferences,
+  readProfile,
+  saveProfile,
+  strategyKey,
+  updateProfile,
+  type Preferences,
+  type Profile,
+} from './domain/profiles'
 import { useMarket } from './market/useMarket'
 import { modifierDefaults } from './domain/boosts'
-import { validShaft } from './domain/mineshaft'
 import { language } from './ui/language'
 import { Context, type MarketScope, type Popup } from './ui/context'
 import { root, currentPage, href } from './ui/paths'
@@ -46,37 +47,18 @@ function loadLocation() {
     floor: Object.hasOwn(loot.floors, floor) ? floor : 'F7',
   }
 }
-function readSettings(page: Route, boss: number, floor: string) {
-  const init = defaults(page, boss, floor)
-  const values = restore(profileKey(page, boss, floor), init)
-  const lastTier = loot.slayers[boss].tiers.length
-  if (
-    !validShaft(values.shaft) ||
-    ![0, 1, 2, 3].includes(values.focus) ||
-    ![0, 1, 2, 3, 4, 5].includes(values.stake) ||
-    ![0, 1, 2, 3].includes(values.reset) ||
-    (page === 'slayer' && (!Number.isInteger(values.tier) || values.tier < 3 || values.tier > lastTier)) ||
-    ![8, 32, 64, 128].includes(values.planLength) ||
-    !values.bottleMultiplier ||
-    values.bossLuck > 10 ||
-    values.treasure > 3 ||
-    values.catBox > 10 ||
-    values.echo > 10 ||
-    values.echoEcho > 10
-  )
-    return init
-  return values
-}
-
 function App() {
   const [{ page, boss, floor }, setWhere] = useState(loadLocation)
   const [previewXP, preview] = useState<number>()
-  const [g, setG] = useState(() => restore('global', globalDefaults))
-  const [s, setS] = useState(() => readSettings(page, boss, floor))
+  const [{ initial, preferences }] = useState(readPreferences)
+  const [shared, setShared] = useState(preferences)
+  const [profileData, setProfile] = useState(() => readProfile(page, boss, floor, initial))
+  const { modes, settings: s } = useMemo(() => splitModes(profileData), [profileData])
+  const g = useMemo(() => ({ ...shared, ...modes }), [shared, modes])
   // Keep the personal preset accessible when the mobile sheet is closed or
   // a profile is revisited, without persisting an extra settings store.
   const [backups, setBackups] = useState<Record<string, Partial<Settings> | undefined>>({})
-  const profile = profileKey(page, boss, floor)
+  const profile = strategyKey(page, profileKey(page, boss, floor), s)
   const [popups, setPopups] = useState<Popup[]>([])
   const [jump, setJump] = useState<{ scope: MarketScope }>()
   const wide = useSyncExternalStore(onResize, () => wideScreen.matches)
@@ -101,16 +83,18 @@ function App() {
     document.title = strings.route(page) + ' · RNGenius'
   }, [page, strings, g.lang])
   useEffect(() => {
-    persist('global', g)
-  }, [g])
+    persist('strategyDefaults', initial)
+    persist('global', shared)
+  }, [shared, initial])
   useEffect(() => {
-    persist(profileKey(page, boss, floor), s)
-  }, [s, page, boss, floor])
+    saveProfile(page, boss, floor, profileData)
+  }, [profileData, page, boss, floor])
 
   function navigate(next: Route, who = boss, where = floor, push = true) {
     preview(undefined)
     if (push && page !== next) history.pushState(null, '', href(next))
-    if (profileKey(page, boss, floor) !== profileKey(next, who, where)) setS(readSettings(next, who, where))
+    if (profileKey(page, boss, floor) !== profileKey(next, who, where))
+      setProfile(readProfile(next, who, where, initial))
     setWhere({ page: next, boss: who, floor: where })
     persist('location', { boss: who, floor: where })
     setPopups([])
@@ -124,13 +108,13 @@ function App() {
     window.addEventListener('popstate', back)
     return () => window.removeEventListener('popstate', back)
   })
-  const change = (v: Partial<Settings>) => {
+  const change = (v: Partial<Profile>) => {
     if (Object.keys(v).some((k) => k !== 'focus' && k !== 'shaft')) preview(undefined)
-    setS((prev) => ({ ...prev, ...v }))
+    setProfile((prev) => updateProfile(page, boss, floor, initial, prev, v))
   }
-  const global = (v: Partial<Global>) => {
+  const global = (v: Partial<Preferences>) => {
     if (!v.lang) preview(undefined)
-    setG((prev) => ({ ...prev, ...v }))
+    setShared((prev) => ({ ...prev, ...v }))
   }
   const reset = () => change(modifierDefaults(page, boss, floor, s.tier))
   const close = () => setPopups((a) => a.slice(0, -1))

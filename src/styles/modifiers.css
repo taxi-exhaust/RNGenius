@@ -28,7 +28,21 @@
   font-weight: 650;
 }
 .strategy-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.strategy-panel .panel-header {
   flex: none;
+}
+.strategy-panel .strategy-fields {
+  min-height: 0;
+  grid-auto-rows: max-content;
+  align-content: start;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }
 .costs-btn {
   padding: 4px 8px;
@@ -37,7 +51,7 @@
 .strategy-fields {
   display: grid;
   gap: 8px;
-  padding: 12px;
+  padding: 10px 12px;
 }
 .dialog .strategy-fields {
   padding: 0;
@@ -64,7 +78,7 @@
   color: var(--accent);
 }
 .mod-panel {
-  min-height: 0;
+  min-height: 157px;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -291,11 +305,6 @@
   align-items: center;
   font-size: 13px;
 }
-.pool-title span {
-  color: var(--muted);
-  font-weight: 540;
-  font-size: 12px;
-}
 .pool-settings .type-chips {
   gap: 5px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -311,10 +320,8 @@
   display: inline-block;
   --icon-size: 20px !important;
 }
-.pool-settings .sapphire-choices .type-chip:last-child {
-  grid-column: 1/-1;
-}
 .crystal-locks {
+  scroll-margin-block: 6px;
   border-top: 1px solid var(--soft-line);
   padding-top: 7px;
   margin-top: 2px;
@@ -360,9 +367,98 @@
   border-color: var(--accent);
   color: var(--text);
 }
-.crystal-locks .lock-hint {
-  font-size: 11.5px;
-  line-height: 16px;
+.strategy-scope,
+.strategy-scope > span,
+.setting-hint,
+.held-picker,
+.held-icons,
+.held-check {
+  display: flex;
+  align-items: center;
+}
+.strategy-scope {
   color: var(--muted);
-  margin: 5px 0 0;
+  font-size: 12px;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: -1px;
+  line-height: 17px;
+}
+.strategy-scope > span {
+  min-width: 0;
+  gap: 6px;
+}
+.strategy-scope b {
+  color: var(--text);
+  font-weight: 620;
+}
+.strategy-scope .inline-link {
+  font-weight: 630;
+  flex: none;
+  color: var(--accent);
+}
+.strategy-scope svg {
+  flex: none;
+}
+.strategy-fields .setting-hint {
+  font-size: 12px;
+  line-height: 16px;
+  margin: 4px 0 0;
+  color: var(--muted);
+  gap: 5px;
+}
+.setting-hint .sprite {
+  --icon-size: 18px !important;
+}
+.strategy-fields .held-picker {
+  flex: 1;
+  background: var(--input);
+  border: 1px solid var(--line);
+  padding: 4px 8px;
+  font-weight: 620;
+  min-height: 32px;
+  gap: 6px;
+  line-height: 16px;
+}
+.held-picker:hover,
+.held-picker[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+.held-picker > svg {
+  color: var(--accent);
+  flex: none;
+}
+.held-picker[aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+}
+.held-count {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 560;
+  margin-left: auto;
+}
+.held-icons {
+  gap: 1px;
+  flex-wrap: wrap;
+}
+.held-icons .sprite {
+  --icon-size: 18px !important;
+}
+.crystal-options[hidden] {
+  display: none;
+}
+.held-check {
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.crystal-chip[aria-checked='true'] .held-check {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--input);
+}
+.held-check svg {
+  flex: none;
 }

@@ -11,6 +11,7 @@ export interface Path {
     id?: string
     chance: number
     net: number
+    progressValue: number
     hit?: Path
     miss: Path
   }
@@ -57,7 +58,11 @@ export function planMineshaft(events: Encounter[], plan: Plan, counts: number[])
         const tie = Math.abs(value - best.value) < 1e-6
         if (value > best.value + 1e-6 || (tie && cash > best.cash + 1e-6)) {
           const endXP = (1 - prob) * miss.endXP + prob * follow.endXP
-          best = { xp, value, cash, endXP, step: { index: i, id, chance: prob, net, hit, miss } }
+          // Use the same outside-shaft continuation for every step. These
+          // changes telescope to the exit XP value minus the starting value.
+          const bank = future.at(xp)
+          const progressValue = (1 - prob) * (future.at(miss.xp) - bank) + prob * (future.at(follow.xp) - bank)
+          best = { xp, value, cash, endXP, step: { index: i, id, chance: prob, net, progressValue, hit, miss } }
         }
       }
       const redeem = plan.goal && xp >= plan.goal.need && (plan.locked || plan.goal.valuePerXP > 0)

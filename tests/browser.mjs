@@ -179,6 +179,12 @@ const layout = async () => {
       '.body-card',
       '.trade-modes',
       '.run-stats',
+      '.run-stat',
+      '.current-choice',
+      '.strategy-scope',
+      '.held-picker',
+      '.sapphire-method',
+      '.run-summary .open-btn',
       '.pool-settings',
       '.earnings-equation',
       '.crystal-locks',
@@ -268,6 +274,12 @@ const layout = async () => {
         ((types && (types.right > profit.left || types.bottom > meter.top)) || profit.bottom > meter.top)
       )
         chartErrors.push('top panel placement')
+      if (
+        types &&
+        innerWidth >= 1024 &&
+        (types.width < meter.width * 0.32 || profit.width > meter.width * 0.68)
+      )
+        chartErrors.push('wide profit panel')
       if (types && innerWidth <= 760 && types.bottom > profit.top) chartErrors.push('stacked controls')
       if (!types && (Math.abs(profit.left - meter.left) > 1 || Math.abs(profit.right - meter.right) > 1))
         chartErrors.push('unused scene width')
@@ -310,6 +322,17 @@ try {
   assert.equal(await xp(), '0')
   await layout()
   const instant = await prices()
+  const lapisCash = await $('.kind-0 .body-cash .money').innerText()
+  assert.match(await $('.strategy-scope').innerText(), /Frozen Corpses/)
+  assert.match(await $('.plan-for').innerText(), /next 31/)
+  await select('Plan for', '8')
+  assert.match(await $('.plan-for').innerText(), /next 7/)
+  await button('Guide').click()
+  assert.match(await role('dialog', 'Strategy settings guide').innerText(), /8 corpses/)
+  await close()
+  await select('Plan for', '32')
+  assert.match(await $('.current-choice').innerText(), /Shattered Locket/)
+  assert.equal(await $('.summary-title').innerText(), 'Profit incl. XP')
   assert.equal(await $('.lane').count(), 4)
   assert.equal(await $('.track').count(), 4)
   assert.deepEqual(await $('.lane-name').allTextContents(), ['Lapis', 'Umber', 'Tungsten', 'Vanguard'])
@@ -321,6 +344,10 @@ try {
   assert.equal(await $('.strategy-panel .trade-side').count(), 2)
   await button('Breakdown').click()
   assert.equal(await $('.average-list button').count(), 4)
+  assert.equal(
+    await $('.earnings-equation .money').last().getAttribute('title'),
+    await $('.run-summary .money').getAttribute('title'),
+  )
   assert.equal(await $('.average-list .contribution small').count(), 4)
   assert.equal(await $('.average-list .contribution small').nth(1).innerText(), '0 XP')
   assert.match(await $('.average-list button').nth(1).innerText(), /Umber · Skip/)
@@ -328,7 +355,7 @@ try {
   await role('dialog', /Umber/).waitFor()
   assert.match(await $('.profit-advice').last().innerText(), /Skip Umber/)
   assert.match(await $('dialog').last().innerText(), /0 coins and 0 new XP/)
-  assert.equal(await $('.earnings-equation .money').count(), 3)
+  assert.equal(await $('dialog').last().locator('.earnings-equation .money').count(), 3)
   await $('.earnings-list summary').click()
   assert.match(await $('.earnings-list').innerText(), /Umber Key/)
   await close()
@@ -359,9 +386,16 @@ try {
   assert.equal(await $('.kind-2 .open-btn').innerText(), 'Open')
   assert.equal(await $('.lane-2').getAttribute('data-action'), 'open')
   assert.equal(await $('.lane-2 .short-action').innerText(), 'Open')
+  assert.equal(await $('.kind-2 .profit .positive').count(), 1)
+  assert.match(await $('.kind-2 .body-cash').innerText(), /−/)
   await $('.kind-2').click()
   assert.match(await $('.profit-advice').innerText(), /future rewards/)
   assert.equal(await $('.earnings-equation .money.negative').count(), 1)
+  assert.equal(
+    await $('.earnings-equation .money').first().getAttribute('title'),
+    await $('.kind-2 .body-cash .money').getAttribute('title'),
+  )
+  assert.equal(await $('.earnings-equation .money').last().innerText(), await $('.kind-2 .profit').innerText())
   await close()
   assert.equal(await xp(), '0')
   await button('End preview').click()
@@ -373,6 +407,9 @@ try {
   assert.equal(await $('.kind-3 .open-btn').innerText(), 'Open')
   assert.equal(await $('.progress').getAttribute('aria-valuenow'), '100')
   assert.equal(await $('.lane-3').getAttribute('data-action'), 'claim')
+  assert.match(await $('.current-choice').innerText(), /Claim from Vanguard/)
+  assert.equal(await $('.progress-stat .negative').count(), 1)
+  assert.match(await $('.bonus-stat .money').innerText(), /^\+/)
   assert.equal(await $('.lane-3 .short-action').innerText(), 'Claim')
   assert.equal(await $('.lane-0').getAttribute('data-action'), 'open')
   await button('Zoom here').click()
@@ -426,7 +463,7 @@ try {
   )
   await trade('Buy', 'Order')
   const buyOnly = await prices()
-  assert.equal(buyOnly[0], instant[0])
+  assert.equal(await $('.kind-0 .body-cash .money').innerText(), lapisCash)
   assert.notDeepEqual(buyOnly, instant)
   await trade('Sell', 'Order')
   assert.notDeepEqual(await prices(), buyOnly)
@@ -549,9 +586,11 @@ try {
   const locks = $('.strategy-panel .crystal-locks')
   assert.equal(await locks.isVisible(), true)
   assert.equal(await $('.mod-panel .crystal-locks').count(), 0)
-  await role('switch', 'Onyx Crystal', locks).click()
+  assert.equal(await $('.crystal-options').isVisible(), false)
+  await button('Crystals you hold').click()
+  await role('checkbox', 'Onyx Crystal', locks).click()
   await ready()
-  const owned = () => locks.locator('[role=switch][aria-checked=true]').count()
+  const owned = () => locks.locator('[role=checkbox][aria-checked=true]').count()
   assert.equal(await owned(), 1)
   await button('All on').click()
   await ready()
@@ -570,9 +609,21 @@ try {
   await button('Undo').click()
   await ready()
   assert.equal(await owned(), 1)
-  assert.equal(await role('switch', 'Onyx Crystal', locks).getAttribute('aria-checked'), 'true')
+  assert.equal(await $('.held-count').innerText(), '1/5')
+  assert.equal(await locks.locator('[aria-label="Onyx Crystal"]').getAttribute('aria-checked'), 'true')
   assert.equal(await role('textbox', 'Pity level').inputValue(), '1')
   await select('Optimize for', 'next')
+  assert.equal(await $('.progress-stat').count(), 0)
+  assert.equal(await $('.summary-title').innerText(), 'Net profit')
+  assert.equal(await $('.body-cash').count(), 0)
+  assert.equal(await $('.plan-for').count(), 0)
+  await button('Breakdown').click()
+  assert.match(await $('.earnings-equation').innerText(), /Target bonus/)
+  assert.equal(
+    await $('.earnings-equation .money').last().innerText(),
+    await $('.run-summary .money').innerText(),
+  )
+  await close()
   await edit('Resourceful', '7')
   assert.equal(await role('textbox', 'Resourceful').inputValue(), '5')
   await button('Costs & rules').click()
@@ -601,28 +652,48 @@ try {
   assert.equal(await xp(), '21,930')
   assert.equal(await button('Already owned').count(), 0)
   assert.equal(await $('.type-panel').count(), 0)
-  assert.equal(await button('Lowest cost').getAttribute('aria-pressed'), 'true')
+  assert.equal(await role('combobox', 'Sapphire Crystal source').inputValue(), 'cheapest')
+  assert.equal(await $('.sapphire-method option').count(), 3)
+  assert.equal(await $('.held-count').innerText(), '0/2')
   assert.equal(await $('.strategy-panel .crystal-chip').count(), 2)
   await edit('Stored XP', 0)
   await role('switch', 'High Roller').click()
   await role('switch', 'Miner’s Blessing').click()
   await ready()
-  assert.match(await $('.xp-stat').innerText(), /19 rolls/)
-  await pick('Robot parts', $('.strategy-panel'))
-  await role('switch', 'Ruby Crystal', locks).click()
+  assert.match(await $('.activity-note').innerText(), /19 rolls/)
+  await select('Sapphire Crystal source', 'apparatus')
+  assert.match(await $('.sapphire-method .setting-hint').innerText(), /Precursor Apparatus/)
+  await select('Sapphire Crystal source', 'parts')
+  assert.match(await $('.sapphire-method .setting-hint').innerText(), /Six robot parts/)
+  await button('Crystals you hold').click()
+  await role('checkbox', 'Ruby Crystal', locks).click()
+  await p.keyboard.press('Escape')
+  assert.equal(await $('.crystal-options').isVisible(), false)
   await ready()
   await button('Breakdown').click()
   assert.match(await $('dialog').innerText(), /six robot parts/i)
   await $('.earnings-list summary').click()
   assert.equal((await $('.earnings-list .inline-link').count()) >= 6, true)
   await close()
+  await trade('Sell', 'Order')
+  await select('Plan for', '8')
+  await select('Optimize for', 'next')
   await p.goBack()
   await ready()
   assert.equal(await xp(), '2,500,000')
+  assert.equal(await sideButton('Sell', 'Instant').getAttribute('aria-pressed'), 'true')
+  assert.equal(await role('combobox', 'Optimize for').inputValue(), 'long')
+  assert.equal(await role('combobox', 'Plan for').inputValue(), '32')
   await p.goForward()
   await ready()
-  assert.equal(await button('Robot parts').getAttribute('aria-pressed'), 'true')
-  assert.equal(await role('switch', 'Ruby Crystal', locks).getAttribute('aria-checked'), 'true')
+  assert.equal(await role('combobox', 'Sapphire Crystal source').inputValue(), 'parts')
+  assert.equal(await locks.locator('[aria-label="Ruby Crystal"]').getAttribute('aria-checked'), 'true')
+  assert.equal(await sideButton('Sell', 'Order').getAttribute('aria-pressed'), 'true')
+  assert.equal(await role('combobox', 'Optimize for').inputValue(), 'next')
+  await select('Optimize for', 'long')
+  assert.equal(await role('combobox', 'Plan for').inputValue(), '8')
+  await select('Plan for', '32')
+  await trade('Sell', 'Instant')
   step('Nucleus extra rolls, crystal costs and history navigation')
 
   await open('catacombs')
@@ -634,6 +705,20 @@ try {
   assert.equal(await button('M7').getAttribute('aria-pressed'), 'true')
   assert.equal(await button('F7').count(), 0)
   await pick('M3')
+  await edit('Stored XP', 1)
+  assert.match(await $('.current-choice').innerText(), /Recombobulator 3000/)
+  assert.match(await $('.target-name').innerText(), /First Master Star/)
+  assert.equal(await $('.target-note').innerText(), '100% goal')
+  assert.equal(await $('.current-choice .choice-chance').count(), 1)
+  assert.match(await $('.bonus-stat .money').innerText(), /^\+/)
+  await button('Breakdown').click()
+  assert.match(await $('.profit-advice').innerText(), /Recombobulator 3000/)
+  assert.equal(
+    await $('.earnings-equation .money').last().innerText(),
+    await $('.run-summary .money').innerText(),
+  )
+  await close()
+  await edit('Stored XP', 0)
   // At this width five M3 cards are just too wide for one row. A second
   // row must not widen the plot and force it back to a single row.
   const previousSize = p.viewportSize()
@@ -655,6 +740,11 @@ try {
   await button('All XP ranges').click()
   assert.equal(await $('.band-percent').count(), await $('.switch-point').count())
   await close()
+  await trade('Buy', 'Order')
+  await pick('M7')
+  assert.equal(await sideButton('Buy', 'Instant').getAttribute('aria-pressed'), 'true')
+  await pick('M3')
+  assert.equal(await sideButton('Buy', 'Order').getAttribute('aria-pressed'), 'true')
   await pick('M7')
   await p.setViewportSize(previousSize)
   assert.equal(await xp(), '0')
@@ -692,7 +782,17 @@ try {
   await ready()
   await edit('Magic Find', 250)
   await ready()
-  assert.match(await $('.xp-stat').innerText(), /2[59]0 Magic Find/)
+  assert.match(await $('.activity-note').innerText(), /2[59]0 Magic Find/)
+  await edit('Stored XP', 263)
+  await trade('Buy', 'Order')
+  await select('Plan for', '8')
+  await pick('Tier IV')
+  assert.equal(await xp(), '263')
+  assert.equal(await sideButton('Buy', 'Instant').getAttribute('aria-pressed'), 'true')
+  assert.equal(await role('combobox', 'Plan for').inputValue(), '32')
+  await pick('Tier III')
+  assert.equal(await role('combobox', 'Plan for').inputValue(), '8')
+  assert.equal(await sideButton('Buy', 'Order').getAttribute('aria-pressed'), 'true')
   await pick('Revenant Horror', $('.type-panel'))
   assert.equal(await xp(), '88,880')
   await lang(true)
@@ -709,6 +809,14 @@ try {
   const n = await $('.board-filter button').nth(1).innerText()
   await pick('Metaphysical', $('.type-panel'))
   await pick('1 · 150 Bits')
+  await trade('Sell', 'Order')
+  await pick('Beginner', $('.type-panel'))
+  assert.equal(await sideButton('Sell', 'Instant').getAttribute('aria-pressed'), 'true')
+  assert.equal(await button('Free run').getAttribute('aria-pressed'), 'true')
+  await pick('Metaphysical', $('.type-panel'))
+  assert.equal(await button('1 · 150 Bits').getAttribute('aria-pressed'), 'true')
+  assert.equal(await sideButton('Sell', 'Order').getAttribute('aria-pressed'), 'true')
+  await trade('Sell', 'Instant')
   await pick('Free run')
   assert.notEqual(await $('.board-filter button').nth(1).innerText(), n)
   await button('Costs & rules').click()
@@ -807,6 +915,29 @@ try {
     }
   }
   step('All five direct URLs, nine widths (320–1920 px), mobile Chinese dialogs and controls')
+  for (const [width, height] of [
+    [320, 590],
+    [1024, 684],
+  ]) {
+    await p.setViewportSize({ width, height })
+    await open('frozen-corpses')
+    if (width < 1024) await button('Strategy settings').click()
+    await button('Crystals you hold').click()
+    assert.ok(
+      await $('.crystal-options').evaluate((el) => {
+        const { top, bottom } = el.getBoundingClientRect()
+        const box = el.closest('.dialog-body, .strategy-panel .strategy-fields').getBoundingClientRect()
+        return top >= box.top && bottom <= box.bottom && bottom <= innerHeight
+      }),
+    )
+    await p.keyboard.press('Escape')
+    assert.equal(await $('.crystal-options').isVisible(), false)
+    if (width < 1024) {
+      assert.equal(await $('dialog[open]').count(), 1)
+      await close()
+    }
+  }
+  step('Held Crystal choices remain fully visible on short phone and desktop screens')
   await p.setViewportSize({ width: 1150, height: 850 })
   assert.deepEqual(stats, { bazaar: 0, auctions: 0, mayor: 0 })
   await p.evaluate(() => sessionStorage.setItem('connected', 'true'))
@@ -893,7 +1024,11 @@ try {
   })
   assert.equal(await $('.kind-3 .open-btn').innerText(), 'Open')
   step('Incomplete auction refresh rollback, scan cancellation, reload after editing prices')
-  await p.evaluate(() => localStorage.setItem('rngenius.v1.global', JSON.stringify({ mode: 'orders' })))
+  await p.evaluate(() => {
+    localStorage.removeItem('rngenius.v1.strategyDefaults')
+    localStorage.removeItem('rngenius.v1.strategy.frozen-corpses')
+    localStorage.setItem('rngenius.v1.global', JSON.stringify({ mode: 'orders' }))
+  })
   await p.reload()
   await ready()
   for (const side of ['Buy', 'Sell'])

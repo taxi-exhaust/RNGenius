@@ -1,3 +1,5 @@
+import { planEarnings } from '../domain/earnings'
+import { phaseText } from './Timeline'
 import { encounterXP } from '../domain/strategy'
 import { IconCheck, IconChevronRight, IconInfoCircle, IconMinus } from '@tabler/icons-react'
 import { bossKeys, corpses, loot, roman, stakes, items } from '../domain/data'
@@ -5,7 +7,7 @@ import { levelCost } from '../domain/independent'
 import { useUI, useResults } from './context'
 import { Sprite, Money, Numeric, Loading } from './components'
 import { art } from './paths'
-import { routeNames, number } from './language'
+import { routeNames, number, chance } from './language'
 
 function TypeOptions() {
   const { page, boss, floor, choose, s, t, bossName, stake, change } = useUI()
@@ -33,7 +35,7 @@ function TypeOptions() {
               type="button"
               className="plain-btn"
               key={tier}
-              onClick={() => change({ tier, highest: Math.max(tier, s.highest), meterTarget: '' })}
+              onClick={() => change({ tier, highest: Math.max(tier, s.highest) })}
               aria-pressed={s.tier === tier}
             >
               {'Tier ' + roman[tier]}
@@ -98,7 +100,7 @@ function TypeOptions() {
               type="button"
               key={name}
               aria-pressed={i === s.stake}
-              onClick={() => change({ stake: i, meterTarget: '' })}
+              onClick={() => change({ stake: i })}
             >
               <Sprite id="EXPERIMENTATION" size={32} />
               <span>{stake(i)}</span>
@@ -151,7 +153,7 @@ export function TypeSelection() {
 }
 
 function Corpses() {
-  const { t, corpse, corpseAction, data, show, change } = useResults()
+  const { t, corpse, corpseAction, data, show, change, g } = useResults()
   return (
     <div className="corpses">
       {corpses.map((name, i) => {
@@ -167,7 +169,14 @@ function Corpses() {
               change({ focus: i })
               show('profit')
             }}
-            title={t('Profit breakdown', '收益明细') + ' · ' + corpse(i) + ' · +' + number(e.xp) + ' XP'}
+            title={[
+              corpse(i),
+              t('Net now ', '本次净收益 ') + number(d.cash),
+              ...(g.objective === 'long'
+                ? [t('XP value change ', 'XP 价值变化 ') + number(d.progressValue)]
+                : []),
+              '+' + number(e.xp) + ' XP',
+            ].join(' · ')}
             aria-label={corpse(i) + ' · ' + advice + ' · ' + t('Profit breakdown', '收益明细')}
           >
             <span className="name-tag">{corpse(i)}</span>
@@ -181,8 +190,14 @@ function Corpses() {
               />
             </span>
             <strong className="profit">
-              <Money n={d.cash} signed />
+              <Money n={d.value} signed />
             </strong>
+            {g.objective === 'long' && (
+              <small className="body-cash">
+                {t('Now ', '本次 ')}
+                <Money n={d.cash} signed color={false} />
+              </small>
+            )}
             <span className="open-btn">
               {d.open ? <IconCheck size={16} stroke={3} /> : <IconMinus size={16} stroke={3} />}
               <span className="crisp">{advice}</span>
@@ -218,6 +233,15 @@ function Activity() {
         : page === 'slayer'
           ? bossName(boss)
           : stake(s.stake)
+  const note = event.rolls
+    ? number(event.rolls) + t(' rolls', ' 次抽取')
+    : page === 'catacombs' && top !== -1
+      ? 'Quality ' + event.details?.quality
+      : page === 'slayer'
+        ? number(event.details!.find) + ' Magic Find'
+        : page === 'experimentation'
+          ? levelCost[s.stake] + ' XP ' + t('levels', '级')
+          : ''
   return (
     <button
       className="run-image"
@@ -227,64 +251,140 @@ function Activity() {
     >
       <span className="name-tag">{center}</span>
       <img src={art(scene)} alt="" className={'feature ' + scene} />
+      {note && <span className="activity-note">{note}</span>}
+    </button>
+  )
+}
+
+function CurrentChoice() {
+  const ui = useResults()
+  const {
+    t,
+    item,
+    show,
+    data: { plan },
+  } = ui
+  const p = plan.phase
+  const selected = p.kind === 'target' || p.kind === 'claim'
+  const id = selected ? p.id : plan.goal?.id
+  const name = id ? item(id) : t('No target', '无可选目标')
+  const via = phaseText(p, ui).via
+  const label =
+    p.kind === 'missing'
+      ? t('Missing price', '需补全价格')
+      : !id
+        ? t('RNG Meter inactive', 'RNG Meter 未生效')
+        : p.kind === 'target'
+          ? t('Select now', '现在选择')
+          : p.kind === 'claim'
+            ? via
+              ? t('Claim from ', '开启 ') + via
+              : t('Claim now', '现在领取')
+            : p.kind === 'hold'
+              ? t('Wait to claim', '暂缓领取')
+              : p.kind === 'skip'
+                ? t('Skip all · Goal', '全部跳过 · 保底目标')
+                : t('No selection · Goal', '暂不选择 · 保底目标')
+  const hit =
+    selected && plan.selected && (!via || p.kind !== 'claim')
+      ? (plan.selected.approximate ? '≈ ' : '') + chance(plan.selected.chance)
+      : ''
+  const hint = hit
+    ? (via
+        ? t('Chance per encounter', '每遇一具的获得概率')
+        : t('Chance of obtaining the target', '获得目标的概率')) +
+      ' · ' +
+      hit
+    : ''
+  return (
+    <button
+      className="current-choice"
+      type="button"
+      disabled={!id}
+      title={[label, name, hint].filter(Boolean).join(' · ')}
+      onClick={() => id && show({ id })}
+    >
+      <Sprite id={id ?? 'XP_ORB'} size={64} />
+      <span>
+        <small>
+          {label}
+          {hit && <b className="choice-chance">{hit}</b>}
+        </small>
+        <strong>{name}</strong>
+      </span>
     </button>
   )
 }
 
 function RunSummary() {
-  const { data, page, t, show, s } = useResults()
+  const { data, page, t, show, g } = useResults()
+  const long = g.objective === 'long'
   const frozen = page === 'frozen-corpses'
-  const event = data.events[0]
-  const top = event.details?.top
-  const xp = frozen ? encounterXP(data.events, data.plan) : event.xp
-  const cash = frozen ? data.plan.expected : data.plan.decisions[0].cash
+  const xp = frozen ? encounterXP(data.events, data.plan) : data.events[0].xp
+  const result = planEarnings(data.events, data.plan)
   const unit = frozen
-    ? t('Net / encounter', '每遇到一具的净收益')
+    ? t('per encounter', '每遇一具')
     : page === 'slayer'
-      ? t('Net profit / boss', '每个 Boss 净收益')
+      ? t('per boss', '每个 Boss')
       : page === 'experimentation'
-        ? t('Net / experiment', '每次实验净收益')
-        : t('Net profit / run', '每次净收益')
-  const note = frozen
-    ? t('Skips count as zero', '跳过计为零')
-    : event.rolls
-      ? number(event.rolls) + t(' rolls', ' 次抽取')
-      : page === 'catacombs' && top !== -1
-        ? 'Quality ' + event.details?.quality
-        : page === 'slayer'
-          ? number(event.details!.find) + ' Magic Find'
-          : ''
+        ? t('per experiment', '每次实验')
+        : t('per run', page === 'crystal-nucleus' ? '每次循环' : '每次通关')
+  const breakdown = t('Breakdown', '收益明细')
+  const available = Number.isFinite(result.cash)
+  const cashNote = long
+    ? t(
+        'Average net coins after costs, including the target bonus.',
+        '扣除成本后的平均净金币，已包含目标增益。',
+      )
+    : t('Net coins after costs without selecting a target.', '不选择目标时扣除成本后的净金币。')
+  const xpNote = t(
+    'Estimated change in future earnings from gaining or spending RNG XP.',
+    '新增或消耗 RNG XP 对后续收益的预计影响。',
+  )
   return (
-    <div className="run-stats">
+    <div className={'run-stats' + (long ? '' : ' cash-only')}>
+      <CurrentChoice />
       <div className="run-stat xp-stat">
         <span>
-          <Sprite id="XP_ORB" size={16} />{' '}
-          {frozen ? t('RNG XP / encounter', '每遇到一具的 RNG XP') : 'RNG Meter XP'}
+          <Sprite id="XP_ORB" size={16} /> RNG XP <small>{unit}</small>
         </span>
         <strong>+{number(xp)}</strong>
-        {note && <small>{note}</small>}
-        {page === 'experimentation' && (
-          <small>
-            {levelCost[s.stake]} XP {t('levels', '级')}
-          </small>
-        )}
       </div>
-      <div className="run-stat run-summary">
-        <span>
-          <Sprite id="COINS" size={16} />
-          {unit}
-        </span>
-        <strong className="profit">
-          <Money n={cash} signed />
-        </strong>
-        <button className="open-btn" type="button" onClick={() => show(frozen ? 'encounters' : 'profit')}>
-          {t('Breakdown', '收益明细')}
+      <div className="run-stat net-stat" title={cashNote}>
+        <span>{long ? t('Net now', '本次净收益') : t('Base net', '基础净收益')}</span>
+        <Money n={long ? result.cash : result.base} signed />
+      </div>
+      <div className={'run-stat bonus-stat' + (long ? ' included' : '')}>
+        <span>{long ? t('incl. target bonus', '其中目标增益') : t('Target bonus', '目标增益')}</span>
+        <Money n={available ? result.target : NaN} signed color={!long} />
+      </div>
+      {long && (
+        <div className="run-stat progress-stat" title={xpNote}>
+          <span>{t('XP value change', 'XP 价值变化')}</span>
+          <Money n={available ? result.progress : NaN} signed />
+        </div>
+      )}
+      <div className="run-summary">
+        <button
+          className="open-btn"
+          type="button"
+          aria-label={breakdown}
+          title={breakdown + ' · ' + unit}
+          onClick={() => show(frozen ? 'encounters' : 'profit')}
+        >
+          <span className="summary-title">
+            {long ? t('Profit incl. XP', '含 XP 收益') : t('Net profit', '本次净收益')}
+          </span>
+          <strong className="profit">
+            <Money n={result.total} signed />
+          </strong>
           <IconChevronRight size={16} />
         </button>
       </div>
     </div>
   )
 }
+
 const bossLocations = ['crypts', 'burrow', 'cave', 'end', 'oubliette', 'tomb']
 export function Arena() {
   const { page, t, data, viewMarket, boss, route, show, previewXP, preview } = useUI()
