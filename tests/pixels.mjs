@@ -5,33 +5,26 @@ import assert from 'node:assert/strict'
 import sharp from 'sharp'
 import { readFile } from 'node:fs/promises'
 
-const labels = [
+const labels = ['.brand', '.target-name', '.control-bar h1', '.progress-value>.pixel', '.panel-header h2'].join(
+  ',',
+)
+const copy = [
   '.tab-label',
-  '.tab-short',
-  '.brand',
-  '.crisp',
-  '.target-name',
-  '.target-note',
-  '.name-tag',
-  '.type-panel h2',
-  '.control-bar h1',
+  '.type-chip',
   '.money',
-  '.progress-value>*',
-  '.switch-text>*',
-  '.strategy-row>span:first-child',
+  '.switch-point strong',
+  '.progress-value>span',
   '.tick-text',
   '.note',
-  '.panel-header h2',
-  '.type-chip>span:not(.sprite,.check-box)',
-  '.interval-action',
-  '.phase-label>span:last-child',
+  '.field-name',
+  '.price-cell input',
 ].join(',')
 
 export async function checkPixels(browser, root) {
-  const { hashes, cols, rows } = JSON.parse(await readFile('src/data/icons.json', 'utf8'))
+  const { hashes, cols, rows, side } = JSON.parse(await readFile('src/data/icons.json', 'utf8'))
   const atlas = await sharp('dist/art/items.webp').metadata()
-  assert.equal(atlas.width, cols * 32)
-  assert.equal(atlas.height, rows * 32)
+  assert.equal(atlas.width, cols * side)
+  assert.equal(atlas.height, rows * side)
   const modelNames = [
     'lapis',
     'umber',
@@ -47,16 +40,21 @@ export async function checkPixels(browser, root) {
     'vampire',
     'blaze',
   ]
-  const artwork = ['items', ...modelNames, ...modelNames.slice(0, 4).map((n) => n + '-64')]
+  assert.ok(side >= 64)
+  const artwork = ['items', ...modelNames, 'diamond', 'gold', 'wood', 'emerald', 'mort', 'fragment']
   for (const name of artwork) {
     assert.ok(hashes[name])
     const { data, info } = await sharp('dist/art/' + name + '.webp')
       .ensureAlpha()
       .raw()
       .toBuffer({ resolveWithObject: true })
-    if (name !== 'items') assert.equal(info.height, name.endsWith('-64') ? 64 : 80)
-    for (let i = 3; i < data.length; i += 4)
-      if (data[i] !== 0 && data[i] !== 255) assert.fail(name + ' has a partially transparent pixel')
+    if (name !== 'items') assert.equal(info.height, name === 'fragment' ? 160 : name === 'mort' ? 300 : 384)
+    // Render assets retain soft edges instead of being quantized to a bitmap.
+    if (name !== 'fragment' && name !== 'mort')
+      assert.ok(
+        data.some((v, i) => i % 4 === 3 && v > 0 && v < 255),
+        name,
+      )
   }
   let total = 0
   for (const [width, height, dpr, lang] of [
@@ -72,7 +70,7 @@ export async function checkPixels(browser, root) {
       reducedMotion: 'reduce',
     })
     try {
-      await p.route('https://**', (r) => r.abort())
+      await p.route('https://api.hypixel.net/**', (r) => r.abort())
       await p.addInitScript((lang) => {
         Object.defineProperty(navigator, 'onLine', { value: false })
         localStorage.setItem('rngenius.v1.global', JSON.stringify({ lang }))
@@ -84,33 +82,32 @@ export async function checkPixels(browser, root) {
         await document.fonts.ready
         await Promise.all([...document.images].map((img) => img.decode()))
       })
-      const errors = await p.evaluate(() => {
+      const errors = await p.evaluate((copy) => {
         const issues = []
-        for (const el of document.querySelectorAll('.corpse,.feature,.sprite,.brand img')) {
-          const { width: w, height: h } = el.getBoundingClientRect()
-          if (!w || !h) continue
-          if (getComputedStyle(el).imageRendering !== 'pixelated') issues.push('smoothing ' + el.className)
-          if (el instanceof HTMLImageElement && (h % el.naturalHeight || w % el.naturalWidth))
-            issues.push('fractional model ' + el.src)
-          if (el.classList.contains('sprite') && (w !== h || w % 16))
-            issues.push('atlas scaling ' + w + 'x' + h)
+        if (!document.fonts.check('14px Inter')) issues.push('missing Inter font')
+        for (const el of document.querySelectorAll('.corpse,.feature,.sprite,.lane-name img')) {
+          if (getComputedStyle(el).imageRendering === 'pixelated')
+            issues.push('forced pixelation ' + el.className)
+          if (el.classList.contains('sprite') && el.clientWidth !== el.clientHeight)
+            issues.push('distorted sprite ' + el.className)
         }
-        for (const el of document.querySelectorAll('body *:not(svg, path, option)')) {
-          if (el.clientHeight && el.textContent && parseFloat(getComputedStyle(el).fontSize) % 16)
-            issues.push('fractional em ' + el.className)
+        for (const el of document.querySelectorAll(copy)) {
+          if (!getComputedStyle(el).fontFamily.startsWith('Inter'))
+            issues.push('incorrect body font ' + el.className)
         }
         return issues
-      })
+      }, copy)
       assert.deepEqual(errors, [])
       await p.addStyleTag({
         content: `
         *,*::before,*::after{color:white!important;background:#000!important;text-shadow:none!important;border-color:transparent!important;box-shadow:none!important;opacity:1!important;filter:none!important}
-        img,.sprite,svg,.track input{visibility:hidden!important}
+        img,.sprite,svg,.axis-overlay input{visibility:hidden!important}
       `,
       })
       const boxes = await p.evaluate(
         (sel) =>
           [...document.querySelectorAll(sel)]
+            .filter((el) => getComputedStyle(el).fontFamily.startsWith('Grid'))
             .map((el) => {
               const { x, y, width, height } = el.getBoundingClientRect()
               return [el.textContent.slice(0, 24), x, y, width, height]
@@ -118,7 +115,7 @@ export async function checkPixels(browser, root) {
             .filter(([, x, y, w, h]) => x >= 0 && y >= 0 && w > 0 && y + h < innerHeight),
         labels,
       )
-      assert.ok(boxes.length >= 30)
+      assert.ok(boxes.length >= 3)
       const png = await p.screenshot()
       const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true })
       let white = 0
@@ -141,8 +138,8 @@ export async function checkPixels(browser, root) {
   console.log(
     '✓',
     total,
-    'visible label checks at 1× and 2×, binary alpha in',
+    'pixel heading checks at 1× and 2×, normal text, original soft edges in',
     artwork.length,
-    'foreground assets',
+    'foreground assets checked',
   )
 }

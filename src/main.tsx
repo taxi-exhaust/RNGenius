@@ -165,8 +165,10 @@ function App() {
         <main>
           <div className="calculator">
             <section className="dashboard">
-              <TypeSelection />
-              <Arena />
+              <div className="encounter">
+                <TypeSelection />
+                <Arena />
+              </div>
               <Panels />
             </section>
             <MarketBoard key={page} jump={jump} />

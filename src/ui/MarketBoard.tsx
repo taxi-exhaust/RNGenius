@@ -4,7 +4,6 @@ import {
   IconArrowUp,
   IconArrowDown,
   IconSelector,
-  IconAlertTriangle,
   IconPencil,
   IconChevronRight,
   IconInfoCircle,
@@ -14,6 +13,7 @@ import { items } from '../domain/data'
 import type { Ranked } from '../domain/strategy'
 import type { Quote } from '../market/pricing'
 import { useUI, useResults, type MarketScope } from './context'
+import { PriceCell } from './PriceCell'
 import { Money, Sprite, Loading, Select } from './components'
 import { matches, Search } from './Market'
 import { useRanking } from './Panels'
@@ -92,17 +92,6 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
       by,
       reverse: sort.by === by ? !sort.reverse : ['chance', 'value', 'buy', 'sell'].includes(by),
     })
-  const price = (q: Quote) =>
-    q.missing ? (
-      <span className="no-quote" title={t('Missing quote · edit value', '缺失报价 · 编辑估值')}>
-        <IconAlertTriangle size={15} />
-        {t('Edit', '编辑')}
-      </span>
-    ) : q.via === 'none' ? (
-      '—'
-    ) : (
-      <Money n={q.net} />
-    )
   const source = (row: Row) =>
     row.sell.via === 'npc'
       ? 'NPC'
@@ -117,7 +106,14 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
     <>
       <div className="board-caption">
         <IconInfoCircle />
-        {info}
+        <span>{info}</span>
+        <span id="price-hint">
+          <IconPencil size={14} />
+          {t(
+            'Edit prices here. Enter saves, clearing restores the quote.',
+            '可直接修改单价，回车保存，清空恢复行情。',
+          )}
+        </span>
       </div>
       <div className="mobile-sort">
         <label>
@@ -198,12 +194,8 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
                 <td className="col-value" data-label={label}>
                   {r ? <Money n={value(r)} signed /> : '—'}
                 </td>
-                <td className="col-buy" data-label={buyText}>
-                  {price(buy)}
-                </td>
-                <td className="col-sell" data-label={sellText}>
-                  {price(sell)}
-                </td>
+                <PriceCell id={id} side="buy" quote={buy} heading={buyText} />
+                <PriceCell id={id} side="sell" quote={sell} heading={sellText} />
               </tr>
             )
           })}

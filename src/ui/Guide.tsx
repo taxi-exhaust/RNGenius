@@ -3,6 +3,7 @@ import { useResults } from './context'
 import { Money, Sprite, Dialog, Loading, Stat } from './components'
 import { number } from './language'
 import { phaseText, range } from './Timeline'
+import { percentXP } from './timelineLayout'
 
 export function Guide() {
   const ui = useResults()
@@ -81,6 +82,10 @@ export function Guide() {
                 >
                   <span>
                     <b>{range(p)}</b>
+                    <span className="band-percent">
+                      {percentXP(p.from, guide.limit)}
+                      {p.to !== p.from ? ' – ' + percentXP(p.to, guide.limit) : ''}
+                    </span>
                     {active && (
                       <small>
                         {ui.previewXP !== undefined ? t('Preview', '预览') : t('Your XP', '当前进度')}

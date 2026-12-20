@@ -1,8 +1,9 @@
 import type { Route } from './data'
 import { defaults, type Settings } from './settings'
+import { frozenCrystals } from './pools'
 
-// Only recurring, bounded game bonuses are presets. Prices, personal stats,
-// requirements, lock state, consumables, eligibility and paid actions are inputs.
+// Frozen Corpses presets include owned crystals. Nucleus ownership, player
+// stats, trade settings, targets, paid actions and XP are independent inputs.
 export function bonusPreset(page: Route, boss: number, on: boolean): Partial<Settings> {
   const level = (max: number) => (on ? max : 0)
   const perk = on ? 'on' : 'off'
@@ -12,6 +13,7 @@ export function bonusPreset(page: Route, boss: number, on: boolean): Partial<Set
     case 'frozen-corpses':
       return {
         ...common,
+        locks: on ? [...frozenCrystals] : [],
         milestone: level(7),
         departed: level(100),
         resourceful: level(5),
@@ -72,7 +74,7 @@ export function previousBonuses(s: Settings, patch: Partial<Settings>) {
 export function modifierDefaults(page: Route, boss: number, floor: string, tier: number) {
   const values = defaults(page, boss, floor)
   const fields: Record<Route, (keyof Settings)[]> = {
-    'frozen-corpses': ['matchingBlock', 'customFairy', 'fairy', 'vanguardWeight', 'locks'],
+    'frozen-corpses': ['matchingBlock', 'customFairy', 'fairy', 'vanguardWeight'],
     'crystal-nucleus': [],
     catacombs: ['completed', 'classMilestone', 'witherKing', 'doubleQuality'],
     slayer: ['level', 'highest', 'magicFind', 'huntingFortune', 'bonusMobs'],

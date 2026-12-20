@@ -336,8 +336,8 @@ function Method() {
       <h3>{t('One decision at a time', '每次行动前重新判断')}</h3>
       <p>
         {t(
-          'The bar ends at the target’s required XP. Auto picks the best net full-meter return per XP, allowing temporary selections along the way. Choose a specific target to compare only that item and saving XP. Drag to preview without changing your stored XP. Each floor and Slayer boss has its own save.',
-          '进度条终点是目标的必得 XP。自动模式按满进度时每 XP 净价值选定目标，中途可临时切换。锁定目标时只比较该物品与保留 XP。拖动预览不会修改已存 XP。每个 Catacombs 楼层和 Slayer Boss 分别保存进度。',
+          'The bar ends at the target’s required XP. Auto picks the best net full-meter return per XP, allowing temporary selections along the way. Choose a specific target to compare only that item and saving XP. Choose an XP or percentage marker to preview a switch. For Frozen Corpses, all four opening tracks share one meter target. Each floor and Slayer boss has its own save.',
+          '进度条终点是目标的必得 XP。自动模式按满进度时每 XP 净价值选定目标，中途可临时切换。锁定目标时只比较该物品与保留 XP。点击 XP 和百分比标签可预览切换点。Frozen Corpses 的四条开启轨道共用同一个目标。每个 Catacombs 楼层和 Slayer Boss 分别保存进度。',
         )}
       </p>
       <p>

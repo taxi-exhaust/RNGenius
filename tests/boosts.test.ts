@@ -3,9 +3,10 @@ import assert from 'node:assert/strict'
 import { bonusPreset, previousBonuses, modifierDefaults } from '../src/domain/boosts'
 import { defaults } from '../src/domain/settings'
 import { routes, corpses, chests, stakes, loot } from '../src/domain/data'
+import { frozenCrystals } from '../src/domain/pools'
 import { language } from '../src/ui/language'
 
-test('All on and All off are scoped to recurring boosts and can be undone without losing a later XP edit', () => {
+test('All on and All off include Frozen Corpse crystals and can be undone without losing a later XP edit', () => {
   for (const page of routes) {
     const s = {
       ...defaults(page),
@@ -26,7 +27,6 @@ test('All on and All off are scoped to recurring boosts and can be undone withou
     for (const key of [
       'xp',
       'magicFind',
-      'locks',
       'extraCost',
       'juice',
       'completed',
@@ -44,7 +44,12 @@ test('All on and All off are scoped to recurring boosts and can be undone withou
       'match',
     ])
       assert.ok(!Object.hasOwn(on, key))
-    for (const v of Object.values(off)) assert.ok(v === false || v === 0 || v === 'off')
+    if (page === 'frozen-corpses') {
+      assert.deepEqual(on.locks, frozenCrystals)
+      assert.deepEqual(off.locks, [])
+    } else assert.ok(!Object.hasOwn(on, 'locks'))
+    for (const [key, v] of Object.entries(off))
+      if (key !== 'locks') assert.ok(v === false || v === 0 || v === 'off')
     assert.deepEqual({ ...boosted, ...off, xp: 888, ...previousBonuses(s, on) }, { ...s, xp: 888 })
   }
   assert.equal(bonusPreset('slayer', 4, true).questDiscount, undefined)
@@ -71,7 +76,7 @@ test('Resetting the modifiers panel preserves target, costs, rules and activity 
     const initial = defaults(page)
     const patch = modifierDefaults(page, 0, 'F7', initial.tier)
     for (const k of Object.keys(bonusPreset(page, 0, true)) as (keyof typeof initial)[])
-      assert.equal(patch[k], initial[k])
+      assert.deepEqual(patch[k], initial[k])
     for (const k of [
       'xp',
       'meterTarget',

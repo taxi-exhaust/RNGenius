@@ -3,7 +3,7 @@ import { bossKeys, corpses, loot, roman, stakes, items } from '../domain/data'
 import { levelCost } from '../domain/independent'
 import { frozenKeys, nucleusCrystals } from '../domain/pools'
 import { useUI, useResults } from './context'
-import { Sprite, Money, Numeric, Select, Loading } from './components'
+import { Sprite, Money, Numeric, Loading } from './components'
 import { art } from './paths'
 import { routeNames, number } from './language'
 
@@ -15,8 +15,8 @@ function TypeOptions() {
       <div className="type-chips" role="group" aria-label={t('Eligible corpse types', '可开启的尸体类型')}>
         {corpses.map((name, i) => {
           const bit = 1 << i,
-            included = !(s.excluded & bit)
-          const next = s.excluded ^ bit
+            included = !(s.excluded & bit),
+            next = s.excluded ^ bit
           return (
             <button
               type="button"
@@ -43,13 +43,21 @@ function TypeOptions() {
   if (page === 'slayer')
     return (
       <>
-        <Select
-          value={boss}
-          label={t('Slayer boss', 'Slayer Boss')}
-          options={bossKeys.map((_, i) => [i, bossName(i)])}
-          onChange={(b) => choose(b, floor)}
-        />
-        <div className="tier-row" role="group" aria-label={t('Boss tier', 'Boss Tier')}>
+        <div className="type-chips boss-choices" role="group" aria-label="Slayer Boss">
+          {bossKeys.map((key, i) => (
+            <button
+              type="button"
+              className="type-chip"
+              key={key}
+              aria-pressed={boss === i}
+              onClick={() => choose(i, floor)}
+            >
+              <img src={art(key)} alt="" />
+              <span>{bossName(i)}</span>
+            </button>
+          ))}
+        </div>
+        <div className="tier-row" role="group" aria-label="Boss Tier">
           {[3, 4, 5].slice(0, bossTier - 2).map((tier) => (
             <button
               type="button"
@@ -64,71 +72,113 @@ function TypeOptions() {
         </div>
       </>
     )
-  if (page === 'catacombs')
+  if (page === 'catacombs') {
+    const mode = floor[0]
     return (
       <>
-        <Select
-          value={floor}
-          label={t('Floor', '楼层')}
-          options={Object.keys(loot.floors).map((key) => [
-            key,
-            key + ' · ' + (key.startsWith('M') ? 'Master' : 'Normal'),
-          ])}
-          onChange={(v) => choose(boss, v)}
-        />
+        <div className="tier-row" role="group" aria-label={t('Dungeon mode', 'Catacombs 模式')}>
+          {(['F', 'M'] as const).map((key) => (
+            <button
+              className="plain-btn"
+              key={key}
+              type="button"
+              aria-pressed={mode === key}
+              onClick={() => choose(boss, key + floor.slice(1))}
+            >
+              <Sprite id={key === 'F' ? 'CATA' : 'WITHER'} size={32} />
+              {key === 'F' ? 'F · Normal' : 'M · Master'}
+            </button>
+          ))}
+        </div>
+        <div className="floor-row" role="group" aria-label={t('Floor', '楼层')}>
+          {Object.keys(loot.floors)
+            .filter((key) => key[0] === mode)
+            .map((key) => (
+              <button
+                className="plain-btn"
+                key={key}
+                type="button"
+                aria-pressed={floor === key}
+                onClick={() => choose(boss, key)}
+              >
+                {key}
+              </button>
+            ))}
+        </div>
         <label className="quick-field">
           <Sprite id="QUILL" size={32} />
           <span>{t('Run score', '本轮评分')}</span>
           <Numeric
-            value={s.score}
             label={t('Run score', '本轮评分')}
-            onChange={(score) => change({ score })}
+            value={s.score}
             max={320}
+            onChange={(score) => change({ score })}
           />
         </label>
       </>
     )
+  }
   if (page === 'experimentation')
     return (
       <>
-        <Select
-          value={s.stake}
-          options={stakes.map((_, i) => [i, stake(i)])}
-          label={t('Stakes', '实验档位')}
-          onChange={(stake) => change({ stake, meterTarget: '' })}
-        />
-        <div className="quick-field">
-          <Sprite id="CLOCK" size={32} />
-          <span>{t('Daily reset', '当日重置')}</span>
-          <Select
-            label={t('Daily reset', '当日重置')}
-            value={s.reset}
-            options={[
-              [0, t('Free run', '首次免费')],
-              [1, '1 · 150 Bits'],
-              [2, '2 · 300 Bits'],
-              [3, '3 · 500 Bits'],
-            ]}
-            onChange={(reset) => change({ reset })}
-          />
+        <div className="type-chips stake-choices" role="group" aria-label={t('Stakes', '实验档位')}>
+          {stakes.map((name, i) => (
+            <button
+              className="type-chip"
+              type="button"
+              key={name}
+              aria-pressed={i === s.stake}
+              onClick={() => change({ stake: i, meterTarget: '' })}
+            >
+              <Sprite id="EXPERIMENTATION" size={32} />
+              <span>{stake(i)}</span>
+            </button>
+          ))}
+        </div>
+        <div className="type-subtitle">
+          <Sprite id="CLOCK" size={16} />
+          {t('Daily reset', '当日重置')} <span>Bits</span>
+        </div>
+        <div className="tier-row reset-row" role="group" aria-label={t('Daily reset', '当日重置')}>
+          {[0, 150, 300, 500].map((bits, i) => (
+            <button
+              key={i}
+              className="plain-btn"
+              type="button"
+              aria-pressed={i === s.reset}
+              aria-label={i ? i + ' · ' + bits + ' Bits' : t('Free run', '首次免费')}
+              onClick={() => change({ reset: i })}
+            >
+              {i ? bits : t('Free', '免费')}
+            </button>
+          ))}
         </div>
       </>
     )
+  const methods = [
+    ['cheapest', 'COINS', t('Lowest cost', '最低成本')],
+    ['parts', 'CONTROL_SWITCH', t('Robot parts', 'Automaton 零件')],
+    ['apparatus', 'PRECURSOR_APPARATUS', 'Precursor Apparatus'],
+    ['free', 'SAPPHIRE', t('Already owned', '已持有')],
+  ] as const
   return (
     <>
-      <Select
-        value={s.sapphire}
-        label="Sapphire Crystal"
-        options={[
-          ['cheapest', t('Lowest cost', '最低成本')],
-          ['parts', t('Robot parts', 'Automaton 零件')],
-          ['apparatus', 'Precursor Apparatus'],
-          ['free', t('Already owned', '已持有')],
-        ]}
-        onChange={(sapphire) => change({ sapphire })}
-      />
+      <div className="type-chips sapphire-choices" role="group" aria-label="Sapphire Crystal">
+        {methods.map(([key, icon, title]) => (
+          <button
+            key={key}
+            type="button"
+            className="type-chip"
+            aria-pressed={s.sapphire === key}
+            onClick={() => change({ sapphire: key })}
+          >
+            <Sprite id={icon} size={32} />
+            <span>{title}</span>
+          </button>
+        ))}
+      </div>
+      <div className="type-subtitle">{t('Owned crystals', '已持有的 Crystal')}</div>
       <div className="tier-row owned" role="group" aria-label={t('Owned crystals', '已持有的 Crystal')}>
-        <span className="owned-label">{t('Owned', '已持有')}</span>
         {nucleusCrystals.map((id) => {
           const locked = s.locks.includes(id)
           return (
@@ -140,7 +190,7 @@ function TypeOptions() {
               title={t('Owned crystals are removed from the loot pool.', '已持有的 Crystal 会从掉落池移除。')}
               onClick={() => change({ locks: locked ? s.locks.filter((k) => k !== id) : [...s.locks, id] })}
             >
-              <Sprite id={id} size={16} />
+              <Sprite id={id} size={32} />
               {item(id).split(' ')[0]}
               <span className="check-box">{locked && <IconCheck size={14} stroke={3} />}</span>
             </button>
@@ -161,22 +211,24 @@ export function TypeSelection() {
   }[page]
   return (
     <section className="type-panel frame panel" aria-label={t('Type selection', '类型选择')}>
-      <h2>
-        <Sprite id={icon} size={32} />
-        {label}
-      </h2>
+      <header className="type-header">
+        <h2>
+          <Sprite id={icon} size={32} />
+          {label}
+        </h2>
+        <div className="mobile-settings">
+          <button type="button" className="soft-btn open-strategy" onClick={() => show('strategy')}>
+            <Sprite id="COMPASS" size={16} />
+            {t('Strategy settings', '策略设置')}
+          </button>
+          <button type="button" className="soft-btn open-mods" onClick={() => show('modifiers')}>
+            <Sprite id="STAR" size={16} />
+            {t('Modifiers', '加成设置')}
+          </button>
+        </div>
+      </header>
       <div className="type-options">
         <TypeOptions />
-      </div>
-      <div className="mobile-settings">
-        <button type="button" className="soft-btn open-strategy" onClick={() => show('strategy')}>
-          <Sprite id="COMPASS" size={16} />
-          {t('Strategy settings', '策略设置')}
-        </button>
-        <button type="button" className="soft-btn open-mods" onClick={() => show('modifiers')}>
-          <Sprite id="STAR" size={16} />
-          {t('Modifiers', '加成设置')}
-        </button>
       </div>
     </section>
   )
@@ -218,15 +270,14 @@ function Corpses() {
             <span className="name-tag">{corpse(i)}</span>
             <span className="model">
               <img
-                className="corpse standard"
+                className="corpse"
                 src={art(name.toLowerCase())}
                 alt=""
                 draggable="false"
                 fetchPriority="high"
               />
-              <img className="corpse compact" src={art(name.toLowerCase() + '-64')} alt="" draggable="false" />
             </span>
-            <strong className="profit pixel">{d ? <Money n={d.cash} signed /> : '…'}</strong>
+            <strong className="profit">{d ? <Money n={d.cash} signed /> : '…'}</strong>
             <span className="open-btn">
               {d?.open ? <IconCheck size={16} stroke={3} /> : <IconMinus size={16} stroke={3} />}
               <span className="crisp">{advice}</span>
@@ -244,16 +295,14 @@ function Activity() {
   const top = event.details?.top
   const scene =
     page === 'catacombs'
-      ? top === 5
-        ? 'bedrock'
-        : top === 4
-          ? 'obsidian'
-          : ''
+      ? top === -1
+        ? 'mort'
+        : event.name.toLowerCase()
       : page === 'slayer'
         ? bossKeys[boss]
         : page === 'experimentation'
           ? 'table'
-          : ''
+          : 'fragment'
   const center =
     page === 'crystal-nucleus'
       ? 'Nucleus Bundle'
@@ -282,7 +331,7 @@ function Activity() {
     <div className="activity">
       <div className="run-stat xp-stat">
         <span>{t('Meter XP', 'RNG Meter XP')}</span>
-        <strong className="pixel">+{number(event.xp)}</strong>
+        <strong>+{number(event.xp)}</strong>
         <span>{note}</span>
         {page === 'experimentation' && (
           <span>
@@ -297,19 +346,11 @@ function Activity() {
         aria-label={t('View loot details', '查看掉落详情')}
       >
         <span className="name-tag">{center}</span>
-        {scene ? (
-          <img src={art(scene)} alt="" className={'feature ' + scene} />
-        ) : (
-          <Sprite
-            id={page === 'crystal-nucleus' ? 'CRYSTAL' : top === -1 ? 'CATA' : event.name.toUpperCase()}
-            size={128}
-            className="feature-icon"
-          />
-        )}
+        <img src={art(scene)} alt="" className={'feature ' + scene} />
       </button>
       <div className="run-stat run-summary">
         <span>{unit}</span>
-        <strong className="profit pixel">
+        <strong className="profit">
           <Money n={cash} signed />
         </strong>
         <button className="open-btn" type="button" onClick={() => show('profit')}>

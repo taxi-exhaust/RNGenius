@@ -122,6 +122,12 @@ await context.addInitScript((seed) => {
 const $ = (s) => p.locator(s)
 const role = (type, name, scope = p) => scope.getByRole(type, { name, exact: typeof name === 'string' })
 const button = (name) => role('button', name)
+const pick = async (name, scope = p) => {
+  const option = role('button', name, scope)
+  await option.click()
+  await ready()
+  assert.equal(await option.getAttribute('aria-pressed'), 'true')
+}
 const select = async (name, value) => {
   await role('combobox', name).selectOption(String(value))
   await ready()
@@ -202,7 +208,54 @@ const layout = async () => {
     const meter = document.querySelector('#meter').getBoundingClientRect()
     const rail = document.querySelector('.settings-rail')?.getBoundingClientRect()
     const board = document.querySelector('#market').getBoundingClientRect()
+    const chartErrors = []
+    const slider = document.querySelector('.axis-overlay input')
+    if (slider) {
+      const axis = slider.getBoundingClientRect()
+      const marks = [...document.querySelectorAll('.switch-point')]
+      const from = Number(slider.min),
+        to = Number(slider.max)
+      for (const mark of marks) {
+        const x = Number(mark.dataset.start)
+        const point = document.querySelector('.leaders g[data-start="' + x + '"] circle')
+        const r = point.getBoundingClientRect()
+        if (Math.abs(r.width - r.height) > 0.1) chartErrors.push('stretched dot ' + x)
+        const actual = (r.left + r.right) / 2
+        const y = (r.top + r.bottom) / 2
+        if (Math.abs(actual - (axis.left + (axis.width * (x - from)) / (to - from))) > 1.5)
+          chartErrors.push('bad pointer x ' + x)
+        if (Math.min(Math.abs(y - axis.top), Math.abs(y - axis.bottom)) > 1.5)
+          chartErrors.push('bad pointer y ' + x + ':' + [axis.top, axis.bottom, y].join(','))
+        const b = mark.getBoundingClientRect()
+        for (const other of marks) {
+          if (mark === other) continue
+          const c = other.getBoundingClientRect()
+          if (
+            Math.min(b.right, c.right) > Math.max(b.left, c.left) + 1 &&
+            Math.min(b.bottom, c.bottom) > Math.max(b.top, c.top) + 1
+          )
+            chartErrors.push('overlap ' + x)
+        }
+      }
+      for (const label of document.querySelectorAll('.phase-label')) {
+        const bounds = label.getBoundingClientRect()
+        for (const cursor of document.querySelectorAll('.you,.pointer')) {
+          const c = cursor.getBoundingClientRect()
+          if (c.right > bounds.left && c.left < bounds.right)
+            chartErrors.push('covered action ' + label.innerText)
+        }
+      }
+      const types = document.querySelector('.type-panel').getBoundingClientRect()
+      const profit = document.querySelector('.arena').getBoundingClientRect()
+      if (
+        innerWidth >= 1024 &&
+        (types.right > profit.left || types.bottom > meter.top || profit.bottom > meter.top)
+      )
+        chartErrors.push('top panel placement')
+      if (innerWidth <= 760 && types.bottom > profit.top) chartErrors.push('stacked controls')
+    }
     return [
+      ...chartErrors,
       tabs.length === 5 && range('width') <= 1 && range('height') <= 1 ? '' : 'unequal tabs',
       !!rail === innerWidth >= 1024 ? '' : 'rail breakpoint',
       rail && rail.left < meter.right ? 'rail overlaps meter' : '',
@@ -226,15 +279,23 @@ try {
   assert.equal(await xp(), '0')
   await layout()
   const instant = await prices()
-  assert.equal(await $('.lane').count(), 1)
-  assert.equal(await $('.track input').count(), 1)
-  assert.equal(await $('.track input').getAttribute('max'), '2500000')
+  assert.equal(await $('.lane').count(), 4)
+  assert.equal(await $('.track').count(), 4)
+  assert.deepEqual(await $('.lane-name').allTextContents(), ['Lapis', 'Umber', 'Tungsten', 'Vanguard'])
+  assert.deepEqual(await $('.switch-position b').allTextContents(), ['0%', '99.17%', '99.98%', '100%'])
+  assert.equal(await $('.type-panel select').count(), 0)
+  assert.equal(await $('.lane-0').getAttribute('data-action'), 'open')
+  assert.equal(await $('.lane-3').getAttribute('data-action'), 'skip')
+  assert.equal(await $('.axis-overlay input').count(), 1)
+  assert.equal(await $('.axis-overlay input').getAttribute('max'), '2500000')
   assert.match(await $('.switch-point').last().innerText(), /Vanguard/)
   await button('Next interval').click()
   await ready()
   assert.match(await $('.readout').innerText(), /Preview/)
   assert.match(await $('.interval-action').innerText(), /Tungsten/)
   assert.equal(await $('.kind-2 .open-btn').innerText(), 'Open')
+  assert.equal(await $('.lane-2').getAttribute('data-action'), 'open')
+  assert.equal(await $('.lane-2 .short-action').innerText(), 'Open')
   assert.equal(await xp(), '0')
   await button('End preview').click()
   const meter = role('slider', 'Preview XP')
@@ -244,9 +305,13 @@ try {
   assert.match(await $('.interval-action').innerText(), /Shattered Locket/)
   assert.equal(await $('.kind-3 .open-btn').innerText(), 'Open')
   assert.equal(await $('.progress').getAttribute('aria-valuenow'), '100')
+  assert.equal(await $('.lane-3').getAttribute('data-action'), 'claim')
+  assert.equal(await $('.lane-3 .short-action').innerText(), 'Claim')
+  assert.equal(await $('.lane-0').getAttribute('data-action'), 'open')
   await button('Zoom here').click()
   assert.ok(Number(await meter.getAttribute('min')) > 0)
   await layout()
+  assert.equal(await $('.switch-point').first().getAttribute('data-start'), await meter.getAttribute('min'))
   await meter.press('Escape')
   await ready()
   assert.equal(await meter.getAttribute('min'), '0')
@@ -263,7 +328,13 @@ try {
   await ready()
   assert.equal(await xp(), '0')
   assert.notEqual(await $('.progress').getAttribute('aria-valuenow'), '0')
+  assert.equal(await $('.lane .phase-label').count(), 4)
+  await layout()
   await button('End preview').click()
+  await edit('Stored XP', 1250000)
+  await layout()
+  assert.equal(await $('.lane .phase-label').count(), 4)
+  await edit('Stored XP', 0)
   await select('Meter target', 'REFINED_UMBER')
   assert.equal(await meter.getAttribute('max'), '60000')
   await edit('Stored XP', 60001)
@@ -283,7 +354,9 @@ try {
   await button('Include Vanguard').click()
   await ready()
   assert.equal(await meter.getAttribute('max'), '2500000')
-  step('One joint strategy, fixed 100% endpoint, persistent XP, preview, manual targets and excluded types')
+  step(
+    'Four opening lanes with one joint target, fixed 100% endpoint, persistent XP, preview, manual targets and excluded types',
+  )
   await trade('Buy', 'Order')
   const buyOnly = await prices()
   assert.equal(buyOnly[0], instant[0])
@@ -331,7 +404,7 @@ try {
   await ready()
   await $('.kind-0').click()
   await role('dialog', /Lapis/).waitFor()
-  await select('Corpse type', 3)
+  await pick('Vanguard', $('dialog .focus-options'))
   await close()
   await button(/Plan a mineshaft/).click()
   await $('.shaft-step').first().waitFor()
@@ -360,6 +433,32 @@ try {
   assert.equal(await $('thead .col-buy').getAttribute('aria-sort'), 'descending')
   await search('shattered')
   assert.equal(await $('.offer').count(), 1)
+  const buyCell = role('textbox', 'Shattered Locket · Buy')
+  const sellCell = role('textbox', 'Shattered Locket · Net sell')
+  const buyFeed = await buyCell.inputValue(),
+    sellFeed = await sellCell.inputValue()
+  await edit('Shattered Locket · Buy', '12.5M')
+  assert.equal(await buyCell.inputValue(), '12.5M')
+  assert.equal(await sellCell.inputValue(), sellFeed)
+  await sellCell.fill('0')
+  await sellCell.press('Tab')
+  await ready()
+  assert.equal(await $('dialog').count(), 0)
+  assert.equal(await sellCell.inputValue(), '0')
+  assert.equal(await $('.price-cell.custom').count(), 2)
+  await buyCell.fill('-4')
+  await buyCell.press('Enter')
+  assert.equal(await buyCell.getAttribute('aria-invalid'), 'true')
+  await buyCell.press('Escape')
+  assert.equal(await buyCell.inputValue(), '12.5M')
+  await edit('Shattered Locket · Buy', '')
+  assert.equal(await buyCell.inputValue(), buyFeed)
+  assert.equal(await sellCell.inputValue(), '0')
+  await button('Restore price · Shattered Locket · Net sell').click()
+  await ready()
+  assert.equal(await sellCell.inputValue(), sellFeed)
+  assert.equal(await $('.price-cell.custom').count(), 0)
+  step('Inline buy and net sell edits, shorthand, zero, Tab, Enter, Escape, clear and independent reset')
   await rowButton('Shattered Locket').click()
   const detail = role('dialog', 'Shattered Locket')
   await role('switch', 'Override Required XP', detail).click()
@@ -380,17 +479,30 @@ try {
   assert.equal(await role('combobox', 'Meter target').inputValue(), '')
   await button('Back to top').click()
   await role('region', 'Modifiers').waitFor()
+  const locks = $('.group').filter({ hasText: 'Crystal locking' })
+  assert.equal(await locks.evaluate((el) => el.open), true)
+  await role('switch', 'Onyx Crystal', locks).click()
+  await ready()
+  const owned = () => locks.locator('[role=switch][aria-checked=true]').count()
+  assert.equal(await owned(), 1)
   await button('All on').click()
+  await ready()
+  assert.equal(await owned(), 5)
+  assert.equal(await button('All on').getAttribute('aria-pressed'), 'true')
   await ready()
   assert.equal(await role('textbox', 'Pity level').inputValue(), '10')
   assert.equal(await role('textbox', 'Resourceful').inputValue(), '5')
   assert.equal(await xp(), '2,500,000')
   await button('All off').click()
   await ready()
+  assert.equal(await owned(), 0)
+  assert.equal(await button('All off').getAttribute('aria-pressed'), 'true')
   assert.equal(await role('textbox', 'Pity level').inputValue(), '0')
   assert.equal(await role('textbox', 'Resourceful').inputValue(), '0')
   await button('Undo').click()
   await ready()
+  assert.equal(await owned(), 1)
+  assert.equal(await role('switch', 'Onyx Crystal', locks).getAttribute('aria-checked'), 'true')
   assert.equal(await role('textbox', 'Pity level').inputValue(), '1')
   await select('Optimize for', 'next')
   await edit('Resourceful', '7')
@@ -420,18 +532,47 @@ try {
   await role('switch', 'Miner’s Blessing').click()
   await ready()
   assert.match(await $('.xp-stat').innerText(), /19 rolls/)
-  await select('Sapphire Crystal', 'free')
+  await pick('Already owned', $('.type-panel'))
   await p.goBack()
   await ready()
   assert.equal(await xp(), '2,500,000')
   await p.goForward()
   await ready()
-  assert.equal(await role('combobox', 'Sapphire Crystal').inputValue(), 'free')
+  assert.equal(await button('Already owned').getAttribute('aria-pressed'), 'true')
   step('Nucleus extra rolls, crystal costs and history navigation')
 
   await open('catacombs')
   await edit('Stored XP', 10000)
-  await select('Floor', 'M7')
+  assert.equal(await $('.floor-row button').count(), 7)
+  assert.equal(await button('F7').getAttribute('aria-pressed'), 'true')
+  await pick('M · Master')
+  assert.equal(await $('.floor-row button').count(), 7)
+  assert.equal(await button('M7').getAttribute('aria-pressed'), 'true')
+  assert.equal(await button('F7').count(), 0)
+  await pick('M3')
+  // At this width five M3 cards are just too wide for one row. A second
+  // row must not widen the plot and force it back to a single row.
+  const previousSize = p.viewportSize()
+  await p.setViewportSize({ width: 1440, height: 940 })
+  const stable = await p.evaluate(async () => {
+    await document.fonts.ready
+    const sizes = new Set()
+    for (let i = 0; i < 12; i++) {
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+      const box = document.querySelector('.floor-row').getBoundingClientRect()
+      if (i >= 4) sizes.add([box.y, box.height, document.querySelector('.plot').clientWidth].join('/'))
+    }
+    return [...sizes]
+  })
+  assert.equal(stable.length, 1, 'M3 changed size while idle: ' + stable.join(', '))
+  await layout()
+  assert.ok((await $('.switch-point').count()) >= 5)
+  assert.equal(await $('.switch-point').count(), await $('.leaders path').count())
+  await button('All XP ranges').click()
+  assert.equal(await $('.band-percent').count(), await $('.switch-point').count())
+  await close()
+  await pick('M7')
+  await p.setViewportSize(previousSize)
   assert.equal(await xp(), '0')
   await edit('Stored XP', 15000)
   await edit('Run score', 250)
@@ -446,14 +587,14 @@ try {
   await button('Breakdown').click()
   assert.match(await $('dialog').innerText(), /Bedrock Chest/)
   await close()
-  await select('Floor', 'F7')
+  await pick('F · Normal')
   assert.equal(await xp(), '10,000')
   step('Independent floor XP, invalid rank, M7 rerolls, second chest and detailed costs')
   await open('slayer')
   assert.equal(await $('.switch-point').count(), 3)
-  await $('.track input').click()
+  await $('.axis-overlay input').click()
   await button('Zoom here').click()
-  assert.ok(Number(await $('.track input').getAttribute('min')) > 0)
+  assert.ok(Number(await $('.axis-overlay input').getAttribute('min')) > 0)
   await button('Full range').click()
   await button('End preview').click()
   await $('.switch-point').nth(1).click()
@@ -461,14 +602,14 @@ try {
   assert.equal(await xp(), '0')
   await button('End preview').click()
   await edit('Stored XP', '88,880')
-  await select('Slayer boss', 3)
+  await pick('Voidgloom Seraph', $('.type-panel'))
   assert.equal(await xp(), '0')
   await button('Tier III').click()
   await ready()
   await edit('Magic Find', 250)
   await ready()
   assert.match(await $('.xp-stat').innerText(), /2[59]0 Magic Find/)
-  await select('Slayer boss', 0)
+  await pick('Revenant Horror', $('.type-panel'))
   assert.equal(await xp(), '88,880')
   await lang(true)
   await p.reload()
@@ -480,9 +621,11 @@ try {
   await lang(false)
   step('Tier, Magic Find, independent boss progress and language preference')
   await open('experimentation')
-  await select('Stakes', 0)
+  await pick('Beginner', $('.type-panel'))
   const n = await $('.board-filter button').nth(1).innerText()
-  await select('Stakes', 5)
+  await pick('Metaphysical', $('.type-panel'))
+  await pick('1 · 150 Bits')
+  await pick('Free run')
   assert.notEqual(await $('.board-filter button').nth(1).innerText(), n)
   await button('Costs & rules').click()
   await $('dialog summary').filter({ hasText: 'Reward rates & feathers' }).click()
@@ -498,11 +641,40 @@ try {
       width: size,
       height: size < 540 ? 760 : size === 1366 ? 768 : size === 1920 ? 1080 : 900,
     })
+    console.log('Checking ' + size + ' CSS pixels')
     for (const slug of ['frozen-corpses', 'crystal-nucleus', 'catacombs', 'slayer', 'experimentation']) {
       await open(slug)
+      assert.equal(await $('.type-panel select').count(), 0)
+      assert.equal(await $('.lane').count(), slug === 'frozen-corpses' ? 4 : 1)
+      assert.equal(await $('.switch-position b').count(), await $('.switch-point').count())
+      assert.equal(await $('.leaders path').count(), await $('.switch-point').count())
+      assert.ok(
+        await p.evaluate(
+          () =>
+            document.querySelector('.timeline').getBoundingClientRect().bottom <=
+            document.querySelector('.meter-detail').getBoundingClientRect().top + 1,
+        ),
+      )
+      const mode = await p.evaluate(
+        () => getComputedStyle(document.querySelector('.progress>div')).backgroundColor,
+      )
+      if (slug === 'catacombs') assert.equal(mode, 'rgb(255, 211, 95)')
+      if (slug === 'experimentation') assert.equal(mode, 'rgb(193, 154, 255)')
       assert.equal(await $('.tab[aria-current=page]').getAttribute('href'), prefix + slug + '/')
       await layout()
       if (size <= 390) {
+        if (size === 390 && slug === 'frozen-corpses') {
+          await search('SKELETON_KEY')
+          await edit('Skeleton Key · Buy', '12.3k')
+          assert.equal(await role('textbox', 'Skeleton Key · Buy').inputValue(), '12.3k')
+          await p.reload()
+          await ready()
+          await search('SKELETON_KEY')
+          assert.equal(await role('textbox', 'Skeleton Key · Buy').inputValue(), '12.3k')
+          await button('Restore price · Skeleton Key · Buy').click()
+          await ready()
+          await search('')
+        }
         await select('Sort by', 'buy')
         assert.equal(await $('thead .col-buy').getAttribute('aria-sort'), 'descending')
         await button('Descending').click()
@@ -569,7 +741,7 @@ try {
   await ready()
   await close()
   await search('shattered')
-  assert.match(await $('.offer .col-buy').innerText(), /600M/)
+  assert.match(await $('.offer .col-buy input').inputValue(), /600M/)
   await button('Prices & fees').click()
   omitKey = true
   await button('Refresh Bazaar').click()
@@ -582,10 +754,8 @@ try {
   await p.waitForFunction(() => document.activeElement?.id === 'market')
   assert.equal(await button('Missing prices').getAttribute('aria-pressed'), 'true')
   await search('SKELETON_KEY')
-  await rowButton('Skeleton Key').click()
-  await role('switch', 'Override Buy cost').click()
-  await edit('Buy cost', 100)
-  await close()
+  await edit('Skeleton Key · Buy', 100)
+  assert.equal(await $('dialog').count(), 0)
   assert.equal(await $('.kind-3 .open-btn').innerText(), 'Open')
   step('Live-format Bazaar, BIN and election mocks, missing supply, manual repair and sale fees')
   failAuction = true
@@ -595,7 +765,7 @@ try {
   await close()
   await button('All items').click()
   await search('shattered')
-  assert.match(await $('.offer .col-buy').innerText(), /600M/)
+  assert.match(await $('.offer .col-buy input').inputValue(), /600M/)
   await button('Prices & fees').click()
   failAuction = false
   let release

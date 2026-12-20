@@ -1,16 +1,11 @@
-/* Each Latin face has a 16-dot em. Keep all glyphs at 1×, 2× or 3×.
-   The Han subset is cut from Unifont's 16×16 bitmap grid. */
+/* Keep the 16-dot display face for headings. Controls, prices and
+   explanatory copy use regular sans-serif text with tabular figures. */
 @font-face {
-  font-family: Operator;
-  font-weight: 400;
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 100 900;
   font-display: swap;
-  src: url('../fonts/pixel-operator.woff2') format('woff2');
-}
-@font-face {
-  font-family: Operator;
-  font-weight: 700;
-  font-display: swap;
-  src: url('../fonts/pixel-operator-bold.woff2') format('woff2');
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
 }
 @font-face {
   font-family: Grid;
@@ -25,25 +20,20 @@
   src: url('../fonts/han.woff2') format('woff2');
 }
 :root {
-  font:
-    16px/1.25 Operator,
-    Han,
-    monospace;
+  --body: Inter, system-ui, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --pixel: Grid, Han, var(--body);
+  font: 14px/1.45 var(--body);
   color-scheme: dark;
-  font-synthesis: none;
-  font-kerning: none;
-  font-variant-ligatures: none;
-  text-rendering: geometricPrecision;
-  -webkit-font-smoothing: none;
-  --pixel: Grid, Han, Operator, monospace;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
   --pad: clamp(16px, 1.56vw, 40px);
-  --gap: clamp(12px, 1.55svh, 22px);
+  --gap: clamp(12px, 1.5svh, 22px);
   --bar-height: 60px;
   --tab-height: 56px;
   --header: calc(var(--bar-height) + var(--tab-height) + 2 * var(--gap));
   --pinned: var(--header);
   --stage: calc(100svh - var(--header) - var(--gap));
-  --rail: clamp(340px, 26vw, 480px);
+  --rail: clamp(332px, 26vw, 480px);
   --text: #f2f7ff;
   --muted: #adc0d6;
   --gold: #ffd364;
@@ -72,8 +62,8 @@
 }
 .page-2,
 .theme-2 {
-  --accent: #c19aff;
-  --hue: #9358e3;
+  --accent: #ffd35f;
+  --hue: #e89524;
 }
 .page-3,
 .theme-3 {
@@ -82,8 +72,8 @@
 }
 .page-4,
 .theme-4 {
-  --accent: #ffd35f;
-  --hue: #e89524;
+  --accent: #c19aff;
+  --hue: #9358e3;
 }
 .app,
 .tab {
@@ -110,7 +100,7 @@ p {
 }
 body {
   min-width: 300px;
-  font-size: 16px;
+  font-size: inherit;
 }
 body:has(dialog[open]) {
   overflow: hidden;
@@ -157,7 +147,7 @@ h3 {
 h2,
 h3,
 small {
-  font-size: 16px;
+  font-size: inherit;
 }
 button:not(:disabled):active,
 a:active {
@@ -175,7 +165,6 @@ img {
   display: block;
   max-width: 100%;
   user-select: none;
-  image-rendering: pixelated;
 }
 svg {
   display: block;
@@ -241,7 +230,6 @@ option {
   flex: none;
   vertical-align: middle;
   background-repeat: no-repeat;
-  image-rendering: pixelated;
   filter: drop-shadow(0 2px 0 #02040b77);
 }
 .skip-link {
@@ -259,6 +247,9 @@ option {
 .pixel,
 .brand {
   font-family: var(--pixel);
+  font-synthesis: none;
+  font-kerning: none;
+  -webkit-font-smoothing: none;
   font-weight: 400;
   font-size: 32px;
   line-height: 32px;
@@ -388,7 +379,7 @@ main {
   min-height: 50px;
 }
 .panel-header h2:not(.pixel) {
-  font-size: 16px;
+  font-size: inherit;
 }
 .soft-btn,
 .plain-btn {
@@ -579,7 +570,8 @@ main {
   --fill: #171f2e;
   --shine: #ffffff0b;
   color: #e0e9fa;
-  text-shadow: 0 2px #060a14;
+  font-size: 15px;
+  text-shadow: 0 1px #060a14;
 }
 .tab[aria-current='page'] {
   --edge: var(--accent);
@@ -633,7 +625,7 @@ main {
   background: #120d06de;
 }
 .site-footer {
-  font-size: 16px;
+  font-size: 13px;
   gap: 12px;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -655,43 +647,28 @@ main {
     scroll-behavior: auto !important;
   }
 }
-/*
- * A centered grid cell can start half a CSS pixel from a device pixel.
- * Paint the text on its own pixel-aligned surface. Keep enough clip margin
- * for the stepped shadows and outlines, including the Han descenders.
- */
-.crisp,
-.tab-label,
-.tab-short,
-.money,
-.name-tag,
-.target-name,
-.target-note,
-.progress-value > *,
-.xp-stat > *,
-.run-summary > span,
-.switch-text > *,
-.field-name,
-.note,
-.group summary > span:not(.sprite),
-.type-chip > span:not(.sprite, .check-box),
-.readout > *,
-.strategy-row > span:first-child,
-.phase-label > span:last-child,
-.item-label > span:not(.sprite),
-.dialog-content h2,
-.type-panel h2,
-.control-bar h1,
-.panel-header h2,
+
+.pixel,
 .brand,
-.ticker,
-.short-status,
-.tick-text,
-.owned-label {
+.dialog-content h2,
+.settings-rail .panel-header h2 {
   contain: paint;
   overflow-clip-margin: 8px;
 }
 .money,
 .crisp {
   display: inline-block;
+}
+.note,
+.board-caption {
+  font-size: 13px;
+}
+small {
+  font-size: 12px;
+}
+.tab .sprite {
+  --icon-size: 30px !important;
+}
+.panel-header .sprite {
+  --icon-size: 26px !important;
 }

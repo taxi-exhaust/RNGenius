@@ -61,7 +61,7 @@
   font-size: 32px;
   font-family: var(--pixel);
   line-height: 1.12;
-  font-weight: 700;
+  font-weight: 400;
   color: var(--text);
   overflow-wrap: anywhere;
 }
@@ -557,4 +557,38 @@
   color: var(--gold);
   background: var(--selected);
   border-color: var(--gold);
+}
+.focus-bar {
+  flex-wrap: wrap;
+}
+.focus-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  flex: 1 0 78%;
+}
+.focus-options button {
+  font-size: 13px;
+  padding: 5px 6px;
+}
+.focus-options img {
+  height: 25px;
+  width: 21px;
+  object-fit: contain;
+}
+@media (max-width: 620px) {
+  .focus-options button {
+    flex-direction: column;
+    gap: 3px;
+    padding: 5px 2px;
+    font-size: 12px;
+  }
+  .focus-options {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 370px) {
+  .focus-options button {
+    font-size: 10px;
+  }
 }

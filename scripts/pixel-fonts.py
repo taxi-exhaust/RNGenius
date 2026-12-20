@@ -1,7 +1,7 @@
 """Rebuild checked-in display and Han subsets. Requires fonttools[woff].
 
 Run after npm ci. Unifont 16.0.04 is fetched once into .cache/fonts.
-Pixel Operator (CC0) is shipped unmodified. See public/licenses/.
+These faces are used for headings and prominent values. See public/licenses/.
 """
 from pathlib import Path
 import subprocess

@@ -520,15 +520,26 @@ export function Modifiers({ inline = false }: { inline?: boolean }) {
     change(patch)
   }
   const active = (patch: Partial<Settings>) =>
-    Object.entries(patch).every(([key, v]) => s[key as keyof Settings] === v)
+    Object.entries(patch).every(([key, v]) => {
+      if (key === 'locks' && patch.locks)
+        return s.locks.length === patch.locks.length && patch.locks.every((id) => s.locks.includes(id))
+      return s[key as keyof Settings] === v
+    })
   const title = t('Modifiers', '加成设置')
   const shortcuts = (
     <div
       className="presets"
-      title={t(
-        'Max or zero perk levels. Personal stats and costs stay as entered.',
-        '加成等级设为最高或归零，个人属性与成本输入保持不变。',
-      )}
+      title={
+        page === 'frozen-corpses'
+          ? t(
+              'Includes all five owned Crystal switches. Undo restores your previous selection.',
+              '同时切换五种已持有的 Crystal。撤销可恢复原来的选择。',
+            )
+          : t(
+              'Max or zero perk levels. Personal stats and costs stay as entered.',
+              '加成等级设为最高或归零，个人属性与成本输入保持不变。',
+            )
+      }
     >
       <div role="group" aria-label={t('Bonus presets', '加成预设')}>
         <button type="button" aria-pressed={active(on)} onClick={() => apply(on)}>

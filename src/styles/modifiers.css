@@ -19,11 +19,13 @@
 }
 .settings-rail .panel-header h2 {
   font: 16px/18px var(--pixel);
+  font-synthesis: none;
   letter-spacing: 1px;
 }
 .settings-rail .panel-header h2:lang(zh-CN) {
-  font-family: Operator, Han, monospace;
-  font-weight: 700;
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 650;
 }
 .strategy-panel {
   flex: none;
@@ -53,7 +55,7 @@
 }
 .strategy-row .select {
   flex: 1;
-  font-weight: 700;
+  font-weight: 650;
 }
 .strategy-row select {
   height: 32px;
@@ -92,7 +94,7 @@
   box-shadow:
     inset 0 2px #ffffff0f,
     inset 0 -2px #0002;
-  font-weight: 700;
+  font-weight: 650;
 }
 .presets button svg {
   width: 16px;
@@ -125,7 +127,7 @@
   padding: 10px 0;
 }
 .mod-panel .field-name {
-  font-weight: 700;
+  font-weight: 650;
   line-height: 18px;
 }
 .mod-panel .field .note {
@@ -159,7 +161,7 @@
 }
 .mod-panel .group summary {
   padding: 5px 12px;
-  font-weight: 700;
+  font-weight: 650;
   min-height: 42px;
   display: flex;
   align-items: center;
@@ -201,7 +203,7 @@
 }
 .field .stepper input {
   padding: 5px 3px;
-  font-weight: 700;
+  font-weight: 650;
   text-align: center;
   width: 100%;
   border: 0;
@@ -217,4 +219,14 @@
 .dialog-content > footer > .link-row:only-child {
   margin: 0;
   padding: 0;
+}
+
+.mod-panel .group summary .sprite {
+  --icon-size: 25px !important;
+}
+.mod-panel .field .note {
+  font-size: 12.5px;
+}
+.mod-panel .field .field-name {
+  overflow-wrap: anywhere;
 }

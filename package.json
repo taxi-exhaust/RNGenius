@@ -14,10 +14,12 @@
     "snapshot": "tsx scripts/snapshot.ts",
     "verify": "npm test && npm run build",
     "test:ui": "node tests/browser.mjs",
+    "check:corpses": "tsx scripts/check-corpses.ts",
     "check:guide": "tsx scripts/check-guide.ts",
     "check:chests": "tsx scripts/check-chests.ts"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
     "@tabler/icons-react": "^3.60.0",
     "fflate": "^0.8.4",
     "react": "^19.3.1",

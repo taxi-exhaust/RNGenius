@@ -2,9 +2,11 @@ import { IconPencil, IconInfoCircle, IconListDetails, IconLoader2 } from '@table
 import { corpses } from '../domain/data'
 import { clamp, type Ranked } from '../domain/strategy'
 import { useUI, useResults } from './context'
-import { Sprite, Numeric, Select, Loading } from './components'
+import { Sprite, Numeric, Loading } from './components'
 import { number } from './language'
+import { art } from './paths'
 import { Timeline, phaseText } from './Timeline'
+import { percentXP } from './timelineLayout'
 
 function InputBar() {
   const { s, t, change } = useUI()
@@ -23,13 +25,20 @@ function InputBar() {
 export function FocusSelect() {
   const { page, corpse, focus, t, change } = useUI()
   return page === 'frozen-corpses' ? (
-    <Select
-      className="context-select"
-      value={focus}
-      label={t('Corpse type', '尸体类型')}
-      options={corpses.map((_, i) => [i, corpse(i)])}
-      onChange={(focus) => change({ focus })}
-    />
+    <div role="group" aria-label={t('Corpse type', '尸体类型')} className="focus-options">
+      {corpses.map((name, i) => (
+        <button
+          type="button"
+          className="plain-btn"
+          aria-pressed={i === focus}
+          onClick={() => change({ focus: i })}
+          key={name}
+        >
+          <img alt="" src={art(name.toLowerCase())} />
+          {corpse(i)}
+        </button>
+      ))}
+    </div>
   ) : null
 }
 
@@ -100,8 +109,8 @@ function Meter() {
   const x = previewXP ?? s.xp + data.bonusXP
   const current = Math.min(x, target.need)
   const progress = clamp(current / target.need)
-  const shown = progress >= 1 ? 100 : Math.min(99.9, Math.round(progress * 1000) / 10)
-  const percent = number(shown, 1) + '%'
+  const percent = percentXP(current, target.need, 1)
+  const shown = Number(percent.slice(0, -1))
   const meterText = number(current) + ' / ' + number(target.need) + ' XP'
   const name = item(target.id)
   const phase = plan.phase
@@ -119,6 +128,7 @@ function Meter() {
             : action.target
   return (
     <>
+      {guide && <Timeline guide={guide} key={[page, target.id, guide.limit, s.xp].join('/')} />}
       <div className="meter-detail">
         <button
           type="button"
@@ -157,7 +167,6 @@ function Meter() {
           )}
         </div>
       </div>
-      {guide && <Timeline guide={guide} key={[page, target.id, guide.limit, s.xp].join('/')} />}
     </>
   )
 }

@@ -4,18 +4,20 @@ A bilingual [Hypixel SkyBlock RNG Meter](https://hypixelskyblock.minecraft.wiki/
 
 [Open RNGenius](https://taxi-exhaust.github.io/RNGenius/) · [Calculation notes](#model) · [Data and sources](#references) · [Development](#development) · [Design QA](design-qa.md)
 
-![Frozen Corpses with one shared XP strategy and separate controls for strategy and modifiers](docs/qa/desktop.webp)
+![Frozen Corpses with four aligned opening tracks, a shared XP target, type controls on the left and modifiers on the right](docs/qa/desktop.webp)
 
 ## How to use it
 
-1. Choose an activity. The top section controls the encounter type. For example, choose a Catacombs floor and pre-Paul score, a Slayer boss and tier, or the Frozen Corpse types you are willing to open. Game names stay in English in both languages.
+1. Choose an activity. The left column lists the available types, with estimated earnings on the right. For Catacombs, choose **F · Normal** or **M · Master**, then a floor and a pre-Paul score. For Slayer, choose a boss and tier. Each boss and floor remembers its own XP. Game names stay in English in both languages.
 2. Set **Buy** and **Sell** independently to **Instant** or **Order**. You can buy keys through a Bazaar order and sell loot instantly. The site updates prices once on entry. Use **Refresh** to request new prices.
 3. In **Strategy settings**, use **Auto** for the highest estimated net guarantee value per XP or pick a **Meter target**. **Costs & rules** contains keys, paid rerolls, consumables, top-ups and extra income. Adjust personal stats and perks in **Modifiers**. On narrow screens the two buttons above the encounter open these panels.
-4. Read **RNG Meter** from 0% to the target’s own 100% threshold. For example, Shattered Locket ends at 2,500,000 XP even though Frostbitten Dye requires 5,000,000. The chart works with no XP input. Any excess XP stays in the calculation. **Save XP** means leave the meter unselected for this roll.
-5. Drag the white preview marker, use the arrows or select a switching point. The scene and ranking update for that XP, while the gold marker stays at your saved position. Press **Esc** on the slider or choose **End preview** to return. **Zoom here** expands a small interval. **All ranges** lists every detected switch, including the final claim.
-6. Click an estimate for the profit breakdown. Scroll to [**Target ranking & market**](docs/qa/market.webp), or click the top price timestamp. Sort by item, requirement, chance, gain or price. Click a row to pin a target, adjust its XP requirement or override a quote. **Prices & fees** shows each feed’s timestamp and the selling rules.
+4. Read **RNG Meter** from 0% to the selected target’s 100% threshold. For example, Shattered Locket ends at 2,500,000 XP even though Frostbitten Dye requires 5,000,000. The chart works with no XP input. Each card shows the action, XP and percentage at the start of an interval. Follow its line to the exact position on the chart. The target and progress bar sit below the timeline. **Save XP** means leave the meter unselected for this roll.
+5. Drag the preview marker, use the arrows or select a card. The earnings and ranking update for that XP, while the gold marker stays at your saved position. Press **Esc** on the slider or choose **End preview** to return. **Zoom here** expands a small interval. **All ranges** lists each detected interval with its XP and percentage limits.
+6. Click an estimate for the profit breakdown. Scroll to [**Target ranking & market**](docs/qa/market.webp), or click the top price timestamp. Sort by item, requirement, chance, gain or price. Click an item to pin a target or change the XP requirement. **Prices & fees** shows each feed’s timestamp and the selling rules.
 
-**All on** and **All off** set recurring bonuses to maximum or zero. They preserve player stats, XP, prices, target and paid actions. **Undo** restores your previous bonus mix during the current visit. **Reset** restores the modifier defaults for this profile.
+**Edit prices in the table.** Enter a final unit cost in **Buy** or the proceeds after fees in **Net sell**. Type a number or use K, M, B and T suffixes, such as 12.5M. Press Enter or Tab, or leave the field to apply. Esc cancels an edit. Zero is a valid price. Clear the field or click its reset arrow to restore that side’s automatic quote. Overrides follow the item across activities and trade modes.
+
+**All on** and **All off** set recurring bonuses to maximum or zero. On Frozen Corpses they also toggle all five switches in **Crystal locking**. A checked Crystal is already held and leaves the drop pool. Crystal Nucleus has separate ownership settings. Player stats, XP, prices, target and paid actions stay as entered. **Undo** restores your previous bonus mix during the current visit. **Reset** restores the modifier defaults for this profile.
 
 **Long term** compares expected profit over 32 opportunities by default and assigns a value to remaining XP. **Next action** maximizes expected cash from the current attempt.
 
@@ -27,7 +29,7 @@ A bilingual [Hypixel SkyBlock RNG Meter](https://hypixelskyblock.minecraft.wiki/
 | [Slayer](https://taxi-exhaust.github.io/RNGenius/slayer/)                   | All six bosses, tier III to each maximum    | Unlock level, highest tier cleared, Magic Find, Hunting Fortune, quest discounts, Aatrox, miniboss tokens, Bits and Motes                                      |
 | [Experiments](https://taxi-exhaust.github.io/RNGenius/experimentation/)     | All six Superpairs stakes, 58 meter targets | Wisdom, skill XP, Guardian rarity and level, Enderman VIII, match rate, XP bottles, daily resets, Bits and Ananke Feathers                                     |
 
-**Frozen Corpses share one XP bank and one target.** Each interval lists all types worth opening. Leave other bodies alone. The target can only drop from eligible types. For example, at 100% on Shattered Locket, Lapis can still earn coins and XP, while Vanguard provides the claim. If no eligible key pays for itself at a pinned threshold, the display marks the meter ready and recommends skipping the claim. Enter a personal sale value for untradeable rewards you want to collect.
+**Frozen Corpses share one XP bank and one target.** The four tracks show when to open Lapis, Umber, Tungsten and Vanguard along that same XP axis. Cards above or below the tracks mark every detected decision change. On very short intervals the current action appears beside the cursor. Claim the target from an eligible type. At 100% on Shattered Locket, Lapis can still earn coins and XP, while Vanguard provides the claim. If no eligible key pays for itself at a pinned threshold, the display marks the meter ready and recommends skipping the claim. Enter a personal sale value for untradeable rewards you want to collect.
 
 If you know which bodies are present, choose **Plan a mineshaft** and enter the bodies still available. The planner tries every order and target for up to four bodies or a single Vanguard. It can stop early. Use **Hit** and **Miss** on a step to preview later decisions. The preview leaves stored XP untouched. The four numbers in the main scene show net cash _if opened_. Long-term recommendations also account for retained XP, so an opening with negative immediate profit can be worthwhile.
 
@@ -117,12 +119,13 @@ npm run preview
 
 ```sh
 npm run check:guide
+npm run check:corpses
 npm run check:chests
 npx playwright install chromium
 npm run test:ui
 ```
 
-The browser suite serves the build at `/RNGenius/` and uses controlled API fixtures. It checks the five deep links, both languages, nine viewport widths, the four trading combinations, interactive range previews, bonus presets, ranking, manual prices, missing costs, auction refresh failures and mineshaft planning. It also checks for background refreshes, samples label edges at 1× and 2× device scale, and verifies sprite transparency. `check:guide` compares the displayed bands with independently probed full rankings across 46 configurations. It uses the same model and snapshot, so this check establishes internal agreement. Actual in-game outcomes remain probabilistic.
+The browser suite serves the build at `/RNGenius/` and uses controlled API fixtures. It checks the five deep links, both languages, nine viewport widths, all four trading combinations, timeline marker positions, zoom, bonus presets, editable prices, missing costs, auction refresh failures and mineshaft planning. It checks that a visit triggers no background refreshes, samples display fonts at 1× and 2× and verifies the body font and artwork. `check:guide` compares the displayed intervals with full rankings across 46 configurations. Both calculations use the same model and snapshot, so this check establishes internal agreement. `check:corpses` separately tries all 16 opening subsets for each permitted target at sampled XP values and every displayed boundary. Actual in-game outcomes remain probabilistic.
 
 To refresh data, run these maintenance commands from the repository root with Python 3.10+, lxml and curl. They are separate from everyday builds. Source pages are cached in `.cache/`. Move the relevant cached files aside before re-importing changed pages.
 
@@ -134,21 +137,21 @@ npm run snapshot
 npm run verify
 ```
 
-The checked-in font files need no build-time download. After editing Chinese labels, run `python3 scripts/pixel-fonts.py` with FontTools and Brotli (`python3 -m pip install 'fonttools[woff]'`) to update the Han subset. Check the rendered UI at 100% browser zoom. Non-integral display scaling can resample pixel artwork.
+The fonts ship with the static site. After editing Chinese labels, run `python3 scripts/pixel-fonts.py` with FontTools and Brotli (`python3 -m pip install 'fonttools[woff]'`) to update the Han subset. Check the display headings at 100% browser zoom. Fractional scaling can resample pixel fonts. The game images use normal browser scaling.
 
 Check item IDs, English names, Wiki aliases and icon mappings when items change. Review the diff before publishing. The importer validates table counts and pool weights. `check:chests` compares both reference quality columns for every chest. The release check covered 2,828 rows across 152 columns. Published residual Undead Essence quantities disagree with the remaining quality budget in 48 rows by up to 0.817 essence. The code conserves the published total quality and records those differences separately. All other differences were below 0.0004 percentage points.
 
 ## 中文使用说明
 
 - 默认英文，右上角 **EN → 简体中文** 切换界面。玩法、物品、Boss、技能等专有名词保留英文，方便在游戏中查找。无需登录、玩家 UUID 或 API 密钥。设置和估价保存在本机浏览器。
-- 顶部选择玩法和类型，右侧的**策略设置**可选择目标和规划长度。打开**成本与规则**设置钥匙、重抽、消耗品和额外收入。**加成设置**管理个人属性与技能。窄屏通过对应按钮打开这两组设置。
+- 宽屏顶部左侧竖排显示类型，右侧查看预计净收益。Catacombs 先选 **F · Normal** 或 **M · Master**，再选楼层。最右侧的**策略设置**可选择目标和规划长度。打开**成本与规则**设置钥匙、重抽、消耗品和额外收入。**加成设置**管理个人属性与技能。窄屏通过对应按钮打开这两组设置。
 - **RNG Meter** 从 0% 画到当前目标的 100%。自动模式按每 XP 的保底净价值选择目标，途中可临时切换。锁定后只比较所选物品与保留 XP。满进度时优先领取目标，超过门槛的 XP 会保留。
-- 拖动色带或点左右箭头，查看每段的目标、保留 XP 或领取建议。白线是预览，金线标出当前进度。用**局部放大**查看密集区间，点**全部区间**查看切换清单。**已存 XP** 可选，预览不会覆盖它。每个 Catacombs 楼层和 Slayer Boss 分别保存进度。
+- 每个策略切换点都标有 XP 与百分比，沿连线可以找到对应位置。点策略卡、拖动进度线或按左右箭头预览，金线标出已存 XP，白线标出预览位置。用**局部放大**查看密集区间，点**全部区间**查看切换清单。**已存 XP** 可选，预览不会覆盖它。每个 Catacombs 楼层和 Slayer Boss 分别保存进度。
 - **买入**与**卖出**分别选择**即时**或**挂单**，可自由组合。Bazaar 即时交易按对手方价格和订单深度估算。挂单买入按最高买单、挂单卖出按最低卖单估算，成交时间和数量有不确定性。Auction House 按最低 BIN 买入，即时卖出默认在最低 BIN 上折让 3%，可自行调整。
-- 宽屏右侧直接显示**加成设置**，窄屏点击同名按钮打开。**全部开启**或**全部关闭**会批量调整当前玩法的常规加成，保留玩家属性、已存 XP、付费选项及自定义估价。点**撤销**可以恢复本次批量操作前的配置。
-- 向下滚动或点击顶部行情状态，查看**目标排行与市场行情**。同一行展示概率、所需 XP、策略增益、买入价和卖出实收。点击物品可改价、改门槛，部分玩法还可修改概率。**行情与税费**提供数据时间和手续费选项。
+- **全部开启**或**全部关闭**会批量调整当前玩法的常规加成，保留玩家属性、已存 XP、付费选项及自定义估价。在 Frozen Corpses 中也会同时勾选或清空五种已持有的 Crystal，勾选后对应物品会从掉落池移除。Crystal Nucleus 单独保存。点**撤销**可恢复批量操作前的配置。
+- 向下滚动或点击顶部行情状态，查看**目标排行与市场行情**。直接在**买入价**或**卖出实收**单元格输入最终单价，支持 12.5M 等写法。回车、Tab 或移开焦点即可生效，Esc 取消。填 0 表示零价，清空或点恢复按钮可单独恢复这一侧的自动报价。自定义卖出实收不会重复扣税。点击物品可改门槛，部分玩法还可修改概率。
 - **长期收益**默认考虑 32 次机会，以当前行情估算剩余 XP 的价值。**本次收益**只看本次期望净收益。0 XP 时所有目标的即时加成为零，排行按保底时每千 XP 额外收益排序。
-- **Frozen Corpses** 共用一个目标和一条进度。每个区间同时比较四种尸体的 16 种开启组合。只开列出的类型，其余跳过。满进度后需在能掉落目标的类型上领取。当前估值不足以覆盖钥匙成本时会提示暂缓领取。可以为不可交易物品设置个人估值。
+- **Frozen Corpses** 分四条色带展示 Lapis、Umber、Tungsten、Vanguard 的开启建议，共用一个物品目标和同一份 XP。每段同时比较四种尸体的 16 种开启组合。极短区间的当前动作会标在进度线旁。满进度后需在能掉落目标的类型上领取。当前估值不足以覆盖钥匙成本时会提示暂缓领取。可以为不可交易物品设置个人估值。
 - 四个数字分别是开启后的预计净收益。长期建议另计保留 XP 的价值。点击对应角色查看收支与钥匙保本价。选择 **Mineshaft 开启规划**，填入剩余数量，比较先开哪具、选哪个目标、何时停手。还能分别预览命中和未命中后的分支。
 - 进入网站时读取一次 Bazaar、Auction House 和 Election，之后仅手动刷新。切换玩法、恢复联网或切回浏览器标签页都不会触发请求。Auction House 需要扫描全部分页，可关闭**包含 Auction House**来节省流量。若刷新失败则沿用完整缓存或内置快照。没有买家的物品按可用的 NPC 价、个人估值或零价计入，必要成本缺价时会提示补全。
 - **模型边界**包括部分未公开的 Superpairs 概率、Vanguard 掉落 Dead Man’s Chestplate 的权重、Catacombs 重抽条件，以及规划期末 XP 的估值。近似概率带有 ≈ 标记。极短的切换区间可能被采样遗漏，接近边界时以实际进度计算为准。默认先结算掉落再加入当次 XP。实际利润还会受成交、耗时和个人操作影响。
@@ -157,4 +160,4 @@ Check item IDs, English names, Wiki aliases and icon mappings when items change.
 
 Source code is licensed under [AGPL-3.0](LICENSE). The [asset manifest](public/art/sources.txt) links the individual Wiki file histories, credits and applicable license terms. Wiki contributions are CC BY-NC-SA 3.0 unless separately noted. Game assets remain the property of their respective owners. The [die logo](public/art/die.svg) uses a 32 × 32 SVG grid. [CSS](src/styles/base.css) draws the stepped borders. All backgrounds, models and item icons come from the game images listed in the manifest.
 
-The UI uses [Pixel Operator](public/licenses/pixel-operator.txt) by Jayvee Enaguas (CC0), a renamed and grid-aligned derivative of [Jersey 10](public/licenses/jersey-10.txt) and a renamed Chinese subset of [GNU Unifont 16.0.04](public/licenses/unifont.txt) under the SIL Open Font License. [Third-party code notices](public/licenses/vendor.txt) cover React, Tabler Icons and fflate.
+Body text uses [Inter](public/licenses/inter.txt) and system fonts for Chinese. Headings and prominent values use a renamed and grid-aligned derivative of [Jersey 10](public/licenses/jersey-10.txt) and a renamed Chinese subset of [GNU Unifont 16.0.04](public/licenses/unifont.txt). These fonts use the SIL Open Font License. [Third-party code notices](public/licenses/vendor.txt) cover React, Tabler Icons and fflate.

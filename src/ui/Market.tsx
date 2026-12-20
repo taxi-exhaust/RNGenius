@@ -4,6 +4,7 @@ import { items, wiki, loot } from '../domain/data'
 import { rateKey, type PriceOverride } from '../domain/settings'
 import { type Feed } from '../market/useMarket'
 import { type Quote } from '../market/pricing'
+import { withPrice } from '../market/overrides'
 import { useResults, useUI } from './context'
 import { number, chance } from './language'
 import { Field, Toggle, Sprite, Numeric, Dialog, Money, Stat, External } from './components'
@@ -297,10 +298,7 @@ export function ItemDetail({ id }: { id: string }) {
     sell = data.prices.quote(id)
   const saved = g.overrides[id]
   function price(side: keyof PriceOverride, v?: number) {
-    const next = { ...saved }
-    if (v === undefined) delete next[side]
-    else next[side] = v
-    global({ overrides: replace(g.overrides, id, Object.keys(next).length ? next : undefined) })
+    global({ overrides: withPrice(g.overrides, id, side, v) })
   }
   const base =
     page === 'slayer' ? loot.slayers[boss].tiers[s.tier - 1].loot.find((d) => d[0] === id)?.[2] : undefined

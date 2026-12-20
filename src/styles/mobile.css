@@ -66,902 +66,6 @@
     gap: 0.47em;
   }
 }
-@media (min-height: 980px) and (min-width: 1320px) {
-  :root {
-    --bar-height: 68px;
-    --tab-height: 64px;
-  }
-  .brand,
-  .control-bar h1 {
-    font-size: 48px;
-    line-height: 48px;
-  }
-  .type-panel {
-    min-height: 72px;
-  }
-  .type-chip .sprite {
-    --icon-size: 32px !important;
-  }
-  .type-chip {
-    min-height: 46px;
-    gap: 10px;
-  }
-  .arena {
-    padding: 12px 18px;
-  }
-  .corpse + .profit,
-  .body-card .profit,
-  .run-stat .pixel {
-    font-size: 48px;
-    line-height: 48px;
-  }
-  .body-card {
-    gap: 8px;
-  }
-  .meter-panel {
-    --inset: 24px;
-  }
-  .panel-header {
-    min-height: 60px;
-  }
-  .meter-detail {
-    padding-block: 16px;
-  }
-  .track {
-    height: 42px;
-  }
-  .timeline {
-    gap: 12px;
-    padding-bottom: 20px;
-  }
-  .switch-point {
-    padding: 12px 16px;
-  }
-  .switch-detail {
-    display: block;
-  }
-  .switch-text {
-    gap: 4px;
-  }
-  .progress-value .pixel {
-    font-size: 48px;
-    line-height: 46px;
-  }
-  .settings-rail .panel-header {
-    padding: 10px 14px;
-  }
-  .strategy-fields {
-    padding: 14px 18px;
-    gap: 10px;
-  }
-  .strategy-row select {
-    height: 38px;
-  }
-  .mod-panel .field {
-    padding-block: 14px;
-  }
-}
-@media (max-height: 820px) and (min-width: 1024px) {
-  :root {
-    --bar-height: 50px;
-    --tab-height: 48px;
-    --gap: 10px;
-  }
-  .type-panel {
-    min-height: 52px;
-    padding-block: 6px;
-  }
-  .type-chip {
-    min-height: 34px;
-  }
-  .meter-detail {
-    padding-block: 8px;
-  }
-  .target-image .sprite {
-    --icon-size: 32px !important;
-  }
-  .panel-header {
-    min-height: 44px;
-    padding-block: 5px;
-  }
-  .arena {
-    min-height: 260px;
-    padding-block: 6px 8px;
-  }
-  .control-bar {
-    min-height: 32px;
-  }
-  .body-card {
-    gap: 2px;
-  }
-  .timeline {
-    padding-bottom: 8px;
-    gap: 6px;
-  }
-  .track {
-    height: 30px;
-  }
-  .switch-point {
-    padding: 6px 10px;
-  }
-  .settings-rail .panel-header {
-    min-height: 42px;
-    padding-block: 4px;
-  }
-  .strategy-fields {
-    padding: 9px 12px;
-    gap: 6px;
-  }
-}
-@media (max-width: 1200px) {
-  :root {
-    --pad: 12px;
-    --gap: 10px;
-    --rail: 320px;
-  }
-  .toolbar-btn {
-    padding-inline: 10px;
-  }
-  .trade-modes {
-    gap: 16px;
-  }
-  .trade-side {
-    gap: 6px;
-  }
-  .segments button {
-    min-width: 64px;
-    padding-inline: 8px;
-  }
-  .type-panel {
-    gap: 10px;
-    padding-inline: 12px;
-  }
-  .type-chips {
-    gap: 5px;
-  }
-  .type-chip {
-    padding-inline: 4px;
-    gap: 4px;
-  }
-  .type-options {
-    gap: 10px;
-  }
-  .type-panel h2 {
-    gap: 5px;
-  }
-  .type-panel h2 > .sprite {
-    --icon-size: 16px !important;
-  }
-  .settings-rail h2,
-  .settings-rail .panel-header h2 {
-    letter-spacing: 0;
-  }
-  .settings-rail .panel-header {
-    gap: 5px;
-    padding-inline: 8px;
-  }
-  .settings-rail .panel-header h2 {
-    gap: 5px;
-  }
-  .costs-btn {
-    padding-inline: 6px;
-  }
-  .meter-panel {
-    --inset: 14px;
-  }
-  .meter-detail {
-    gap: 12px;
-  }
-  .target-image .sprite {
-    --icon-size: 32px !important;
-  }
-  .goal {
-    gap: 8px;
-  }
-  .switch-point {
-    gap: 7px;
-    padding: 7px;
-  }
-  .timeline-actions button span {
-    display: none;
-  }
-  .progress-summary {
-    flex-basis: 40%;
-  }
-  .market-board {
-    --board-pad: 10px;
-  }
-}
-@media (min-width: 1024px) and (max-height: 820px) {
-  .arena {
-    min-height: 278px;
-  }
-  .meter-panel .panel-header {
-    min-height: 40px;
-    padding-block: 4px;
-  }
-  .meter-detail {
-    padding-block: 6px;
-  }
-  .body-card {
-    padding: 1px 0;
-  }
-  .body-card .name-tag {
-    padding-block: 0;
-  }
-  .control-bar h1 {
-    line-height: 30px;
-  }
-}
-@media (min-width: 1024px) and (min-height: 821px) and (max-height: 890px) {
-  :root {
-    --bar-height: 54px;
-    --tab-height: 50px;
-    --gap: 12px;
-  }
-  .arena {
-    padding-block: 8px;
-  }
-  .body-card {
-    padding-block: 0;
-  }
-  .meter-detail {
-    padding-block: 8px;
-  }
-  .target-image .sprite {
-    --icon-size: 32px !important;
-  }
-  .panel-header {
-    min-height: 44px;
-    padding-block: 5px;
-  }
-  .type-panel {
-    min-height: 56px;
-    padding-block: 8px;
-  }
-}
-@media (max-width: 1023px) {
-  :root {
-    --pad: 12px;
-    --gap: 10px;
-    --bar-height: 52px;
-    --tab-height: 52px;
-  }
-  main {
-    grid-template-columns: 100%;
-  }
-  .tab {
-    gap: 6px;
-  }
-  .toolbar {
-    padding-inline: var(--pad);
-    gap: 10px;
-  }
-  .toolbar-btn {
-    padding-inline: 8px;
-    gap: 4px;
-  }
-  .toolbar-btn.refresh span,
-  .market-link > .ticker,
-  .market-link > span:not(.short-status) {
-    display: none;
-  }
-  .toolbar-btn.refresh {
-    padding-inline: 12px;
-  }
-  .short-status {
-    display: inline;
-  }
-  .segments button {
-    min-width: 60px;
-    padding-inline: 6px;
-  }
-  .trade-modes,
-  .trade-side {
-    gap: 6px;
-  }
-  .trade-side > span svg {
-    display: none;
-  }
-  .type-panel {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 10px;
-    padding-block: 10px;
-  }
-  .type-panel h2 > .sprite {
-    --icon-size: 32px !important;
-  }
-  .type-options {
-    grid-column: 1/-1;
-    grid-row: 2;
-    justify-content: space-between;
-  }
-  .type-options > .select {
-    max-width: none;
-  }
-  .mobile-settings {
-    display: flex;
-  }
-  .mobile-settings .soft-btn {
-    min-height: 34px;
-  }
-  .arena {
-    min-height: 320px;
-  }
-  .body-card {
-    padding-block: 0;
-    gap: 2px;
-  }
-  .meter-detail {
-    padding-block: 10px;
-  }
-  .site-footer {
-    padding: 18px 14px;
-  }
-}
-@media (max-width: 900px) {
-  .tabs {
-    gap: 6px;
-  }
-  .tab {
-    white-space: normal;
-    line-height: 16px;
-    gap: 5px;
-    padding-inline: 6px;
-  }
-  .site-footer {
-    justify-content: center;
-    text-align: center;
-  }
-}
-@media (max-width: 760px) {
-  :root {
-    --bar-height: 90px;
-    --tab-height: 68px;
-    --pad: 8px;
-    --gap: 8px;
-    --pinned: 0px;
-  }
-  .site-header {
-    position: relative;
-  }
-  .toolbar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: 42px 40px;
-    gap: 0 6px;
-    padding: 2px var(--pad) 6px;
-  }
-  .trade-modes {
-    grid-column: 1/-1;
-    grid-row: 2;
-    gap: 18px;
-    justify-content: center;
-  }
-  .trade-side {
-    flex: 1;
-    max-width: 268px;
-    justify-content: center;
-  }
-  .segments {
-    flex: 1;
-    padding: 3px;
-  }
-  .segments button {
-    flex: 1;
-    min-width: 0;
-  }
-  .trade-side > span svg {
-    display: block;
-  }
-  .tab {
-    flex-direction: column;
-    justify-content: center;
-    line-height: 15px;
-    gap: 3px;
-    white-space: normal;
-  }
-  .tab .sprite {
-    --icon-size: 32px !important;
-  }
-  .tabs {
-    gap: 5px;
-  }
-  .type-options {
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .type-panel {
-    padding-inline: 12px;
-    gap: 6px;
-  }
-  .type-chip .sprite {
-    display: none;
-  }
-  .type-panel h2 > .sprite {
-    --icon-size: 16px !important;
-  }
-  .type-chips {
-    gap: 6px;
-  }
-  .type-panel .plain-btn {
-    padding-inline: 7px;
-    gap: 4px;
-  }
-  .tier-row {
-    gap: 6px;
-  }
-  .arena {
-    padding: 8px;
-    min-height: 288px;
-  }
-  .control-bar {
-    min-height: 34px;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .control-bar h1 {
-    gap: 6px;
-  }
-  .preview-badge {
-    order: 3;
-    max-width: 100%;
-    margin: auto;
-  }
-  .body-card .name-tag {
-    padding-inline: 8px;
-  }
-  .open-btn {
-    padding-inline: 8px;
-    min-width: 86px;
-  }
-  .activity {
-    grid-template-columns: 1fr 1.08fr 1fr;
-  }
-  .run-stat {
-    padding: 14px 8px;
-    min-width: 96%;
-    gap: 8px;
-  }
-  .run-image {
-    min-height: 162px;
-  }
-  .meter-panel {
-    --inset: 12px;
-  }
-  .meter-panel .panel-header {
-    padding: 5px 10px;
-    gap: 8px;
-  }
-  .xp-input {
-    width: 128px;
-  }
-  .meter-detail {
-    gap: 12px;
-  }
-  .progress-summary {
-    min-width: 196px;
-    flex: 0 0 42%;
-  }
-  .target-name {
-    font-size: 16px;
-    line-height: 20px;
-  }
-  .target-note {
-    font-weight: 400;
-  }
-  .goal {
-    gap: 6px;
-  }
-  .timeline {
-    gap: 6px;
-  }
-  .readout {
-    display: grid;
-  }
-  .timeline-tools {
-    gap: 8px;
-  }
-  .switches {
-    gap: 6px;
-  }
-  .switch-point {
-    padding: 8px 8px 8px 10px;
-    align-items: flex-start;
-  }
-  .switch-point .sprite {
-    --icon-size: 16px !important;
-  }
-  .phase-tip {
-    max-width: min(100%, 264px);
-  }
-  .market-board .panel-header h2 {
-    font-size: 16px;
-    line-height: 20px;
-  }
-}
-@media (max-width: 600px) {
-  .tab {
-    padding: 4px 2px;
-  }
-  .type-panel {
-    padding: 10px;
-  }
-  .type-panel h2 {
-    text-transform: none;
-  }
-  .mobile-settings {
-    gap: 5px;
-  }
-  .mobile-settings .soft-btn {
-    padding-inline: 7px;
-  }
-  .quick-field > .sprite {
-    display: none;
-  }
-  .tier-row button,
-  .type-options select {
-    padding-inline-start: 6px;
-  }
-  .type-options select {
-    padding-right: 21px;
-  }
-  .type-options .select > svg {
-    right: 5px;
-  }
-  .quick-field {
-    gap: 5px;
-  }
-  .quick-field input {
-    width: 50px;
-  }
-  .type-options {
-    gap: 6px;
-  }
-  .type-chip {
-    min-height: 36px;
-  }
-  .arena {
-    min-height: 242px;
-  }
-  .control-bar h1,
-  .meter-panel .panel-header h2 {
-    font-size: 16px;
-    line-height: 20px;
-  }
-  .control-bar h1 .sprite,
-  .meter-panel h2 .sprite {
-    --icon-size: 16px !important;
-  }
-  .plan-shaft {
-    padding-inline: 8px;
-  }
-  .plan-shaft span:not(.shaft-short) {
-    display: none;
-  }
-  .plan-shaft .shaft-short {
-    display: inline;
-  }
-  .body-card {
-    gap: 5px;
-    padding-top: 6px;
-  }
-  .body-card .profit,
-  .run-stat .pixel {
-    font-size: 16px;
-    line-height: 20px;
-  }
-  .open-btn {
-    gap: 3px;
-    min-width: 68px;
-    min-height: 30px;
-    padding: 4px 6px;
-  }
-  .body-card .name-tag {
-    padding: 1px 5px;
-  }
-  .run-image .name-tag {
-    padding: 3px 4px;
-    line-height: 16px;
-  }
-  .run-image .feature-icon {
-    --icon-size: 96px !important;
-  }
-  .run-stat {
-    padding: 10px 6px;
-  }
-  .run-stat .open-btn {
-    min-width: 0;
-  }
-  .activity {
-    font-size: 16px;
-    line-height: 18px;
-  }
-  .input-bar {
-    gap: 6px;
-  }
-  .xp-input,
-  .xp-input.many-digits {
-    width: 112px;
-    padding-inline: 6px;
-  }
-  .meter-panel .panel-header {
-    gap: 6px;
-    padding-inline: 7px;
-  }
-  .all-ranges span,
-  .xp-input svg {
-    display: none;
-  }
-  .meter-detail {
-    display: grid;
-    grid-template-columns: 100%;
-    gap: 8px;
-    padding-block: 10px;
-  }
-  .goal {
-    max-width: 100%;
-  }
-  .target-info {
-    gap: 0;
-  }
-  .target-name {
-    overflow-wrap: anywhere;
-  }
-  .progress-summary {
-    gap: 4px;
-  }
-  .progress-value {
-    align-items: center;
-  }
-  .progress-value .pixel {
-    line-height: 26px;
-  }
-  .progress {
-    height: 6px;
-  }
-  .timeline {
-    gap: 8px;
-  }
-  .track {
-    height: 36px;
-  }
-  .timeline-tools {
-    position: relative;
-    gap: 6px;
-  }
-  .phase-nav {
-    gap: 3px;
-  }
-  .timeline-actions {
-    gap: 3px;
-  }
-  .phase-nav button,
-  .timeline-actions button {
-    width: 29px;
-    height: 34px;
-  }
-  .switches {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-  .switch-point {
-    align-items: center;
-    min-height: 40px;
-    width: 100%;
-    gap: 6px;
-  }
-  .switch-text {
-    flex: 1;
-    display: grid;
-    grid-template-columns: minmax(84px, 36%) minmax(0, 1fr);
-    align-items: center;
-    gap: 6px;
-  }
-  .switch-text em {
-    display: none;
-  }
-  .switch-text strong {
-    overflow-wrap: anywhere;
-  }
-  .ticks.zoomed {
-    grid-template-columns: 1fr 1fr 1fr;
-  }
-  .ticks.zoomed span:nth-child(2),
-  .ticks.zoomed span:nth-child(4) {
-    display: none;
-  }
-  .readout {
-    line-height: 18px;
-  }
-}
-@media (max-width: 500px) {
-  .tabs {
-    gap: 4px;
-  }
-  .tab {
-    gap: 4px;
-    line-height: 15px;
-  }
-  .brand {
-    gap: 4px;
-  }
-  .trade-side > span svg,
-  .type-panel h2 > .sprite,
-  .mobile-settings .soft-btn > .sprite {
-    display: none;
-  }
-  .trade-modes {
-    gap: 7px;
-  }
-  .trade-side {
-    gap: 4px;
-  }
-  .segments button {
-    padding-inline: 3px;
-  }
-  .type-chip {
-    padding-inline: 3px;
-    gap: 3px;
-  }
-  .type-chip .check-box {
-    width: 12px;
-    height: 12px;
-  }
-  .type-chip .check-box svg {
-    width: 12px;
-    height: 12px;
-  }
-  .type-chips {
-    gap: 4px;
-  }
-  .type-panel h2 {
-    line-height: 16px;
-  }
-  .arena {
-    min-height: 240px;
-    padding-inline: 5px;
-  }
-  .control-bar {
-    padding-inline: 6px;
-  }
-  .run-stat .open-btn svg {
-    display: none;
-  }
-  .type-options .tier-row .sprite {
-    display: none;
-  }
-  .quick-field:has(select) > span:not(.select) {
-    display: none;
-  }
-  .market-link svg {
-    display: none;
-  }
-  .market-link .short-status {
-    color: var(--mint);
-  }
-  .tab-label {
-    display: none;
-  }
-  .tab-short {
-    display: block;
-  }
-  .type-panel .plain-btn {
-    padding: 6px;
-    min-width: 46px;
-  }
-  .type-panel .tier-row {
-    gap: 4px;
-  }
-  .offer .col-item .item-label small {
-    display: none;
-  }
-  .market-end {
-    padding-inline: 8px;
-  }
-  .site-footer > div {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 14px;
-  }
-}
-@media (max-width: 380px) {
-  .brand {
-    font-size: 16px;
-    line-height: 18px;
-    text-shadow: 0 2px #9d5014;
-  }
-  .language-menu .toolbar-btn {
-    gap: 3px;
-  }
-  .toolbar-btn.refresh {
-    padding-inline: 8px;
-  }
-  .segments button {
-    padding-inline: 2px;
-  }
-  .trade-modes {
-    gap: 4px;
-  }
-  .mobile-settings .soft-btn {
-    padding-inline: 6px;
-  }
-  .type-chip {
-    flex-direction: column;
-    gap: 4px;
-    padding-block: 4px;
-  }
-  .type-options {
-    flex-wrap: wrap;
-  }
-  .type-panel {
-    grid-template-columns: 1fr;
-    padding: 8px;
-  }
-  .type-panel h2 {
-    justify-content: center;
-  }
-  .mobile-settings .soft-btn {
-    flex: 1;
-  }
-  .type-options > .select {
-    min-width: 130px;
-  }
-  .type-options > .tier-row {
-    flex: 1;
-  }
-  .tier-row .plain-btn {
-    flex: 1;
-  }
-  .plan-shaft {
-    padding-inline: 4px;
-  }
-  .body-card .name-tag {
-    padding: 1px;
-  }
-  .market-board .panel-header h2 {
-    font-size: 16px;
-  }
-  .meter-panel .panel-header {
-    display: grid;
-    grid-template-columns: 1fr auto;
-  }
-  .meter-panel .panel-header .spin {
-    display: none;
-  }
-  .input-bar {
-    grid-row: 2;
-    grid-column: 1/-1;
-    width: 100%;
-  }
-  .xp-input,
-  .xp-input.many-digits {
-    flex: 1;
-  }
-  .run-stat {
-    padding: 10px 2px;
-  }
-  .run-stat .open-btn {
-    padding: 4px;
-  }
-  .run-image .feature-icon {
-    --icon-size: 64px !important;
-  }
-  .offers tbody tr.ranked {
-    grid-template-columns: 1.35fr 1fr 1fr;
-  }
-}
-@media (max-width: 500px) {
-  .type-options:has(.owned) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .owned-label {
-    white-space: nowrap;
-  }
-}
 @media (min-width: 1024px) and (max-height: 650px) {
   :root {
     --pinned: 0px;
@@ -983,8 +87,1239 @@
     min-height: 430px;
   }
 }
-@media (max-width: 380px) {
-  .type-options:has(.owned) {
+@media (min-height: 980px) and (min-width: 1320px) {
+  :root {
+    --bar-height: 68px;
+    --tab-height: 64px;
+  }
+  .brand {
+    font-size: 48px;
+    line-height: 48px;
+  }
+  .encounter {
+    min-height: clamp(282px, 29svh, 400px);
+  }
+  .type-chip,
+  .type-options .plain-btn {
+    font-size: 14px;
+  }
+  .timeline {
+    --inset: 23px;
+  }
+  .switch-point {
+    padding: 12px;
+  }
+  .switch-text strong {
+    font-size: 14px;
+  }
+  .switch-position {
+    font-size: 13px;
+  }
+  .switch-position b {
+    font-size: 16px;
+  }
+  .lane-name {
+    font-size: 14px;
+  }
+  .lane-name img {
+    width: 28px;
+    height: 32px;
+  }
+  .frozen .phase-label {
+    font-size: 13px;
+  }
+  .meter-detail {
+    padding: 17px 23px;
+  }
+  .target-image .sprite {
+    --icon-size: 60px !important;
+  }
+  .timeline-tools {
+    min-height: 42px;
+  }
+  .progress-value .pixel {
+    font-size: 48px;
+    line-height: 46px;
+  }
+  .progress {
+    height: 14px;
+  }
+  .mod-panel .field {
+    padding-block: 12px;
+  }
+}
+@media (min-width: 1201px) {
+  .timeline.single:not(:has(.below)) .switch-point {
+    padding-block: 13px;
+    gap: 7px;
+  }
+  .timeline.single:not(:has(.below)) .switch-text strong {
+    font-size: 14px;
+  }
+  .timeline.single:not(:has(.below)) .switch-text .sprite {
+    --icon-size: 30px !important;
+  }
+  .timeline.single:not(:has(.below)) .leaders {
+    height: 32px;
+  }
+  .timeline.single:not(:has(.below)) .switch-position b {
+    font-size: 17px;
+  }
+}
+@media (min-width: 1024px) and (max-height: 879px) {
+  :root {
+    --bar-height: 52px;
+    --tab-height: 48px;
+    --gap: 10px;
+  }
+  .encounter {
+    min-height: clamp(195px, 26.5svh, 235px);
+  }
+  .arena {
+    padding: 5px 8px 7px;
+  }
+  .control-bar {
+    min-height: 31px;
+  }
+  .name-tag {
+    padding-block: 0;
+    font-size: 12px;
+  }
+  .body-card {
+    gap: 3px;
+    padding-top: 3px;
+  }
+  .model {
+    min-height: 69px;
+  }
+  .open-btn {
+    min-height: 24px;
+    font-size: 12px;
+    padding: 2px 9px;
+  }
+  .type-header {
+    min-height: 35px;
+    padding: 5px 9px;
+  }
+  .type-options {
+    padding: 6px 8px 8px;
+    gap: 5px;
+  }
+  .type-chip {
+    min-height: 29px;
+    padding-block: 2px;
+  }
+  .type-chips {
+    gap: 4px;
+  }
+  .meter-panel {
+    --inset: 13px;
+  }
+  .meter-panel .panel-header,
+  .settings-rail .panel-header {
+    min-height: 42px;
+    padding-block: 4px;
+  }
+  .switch-point {
+    padding-block: 5px;
+    gap: 2px;
+  }
+  .switch-text .sprite {
+    --icon-size: 21px !important;
+  }
+  .frozen .track,
+  .lane-name img {
+    min-height: 24px;
+    height: 24px;
+  }
+  .frozen .lane {
+    min-height: 24px;
+  }
+  .frozen .track {
+    height: auto;
+  }
+  .timeline {
+    gap: 5px;
+    padding-block: 12px 7px;
+  }
+  .timeline-tools {
+    min-height: 30px;
+  }
+  .ticks {
+    margin-top: 5px;
+    font-size: 11px;
+  }
+  .meter-detail {
+    padding-block: 8px;
+    min-height: 66px;
+  }
+  .target-image .sprite {
+    --icon-size: 40px !important;
+  }
+  .strategy-fields {
+    padding: 9px;
+  }
+  .presets {
+    padding-block: 8px;
+  }
+  .single:has(.below) .track {
+    min-height: 38px;
+  }
+  .single:has(.below) .leaders {
+    height: 16px;
+  }
+}
+@media (max-width: 1200px) {
+  :root {
+    --pad: 14px;
+    --rail: 316px;
+    --gap: 10px;
+  }
+  .toolbar-btn {
+    padding-inline: 10px;
+  }
+  .trade-modes {
+    gap: 16px;
+  }
+  .trade-side {
+    gap: 6px;
+  }
+  .segments button {
+    min-width: 60px;
+    padding: 4px 8px;
+  }
+  .settings-rail .panel-header h2 {
+    gap: 5px;
+    letter-spacing: 0;
+  }
+  .settings-rail .panel-header {
+    padding-inline: 7px;
+    gap: 6px;
+  }
+  .settings-rail .panel-header .sprite {
+    --icon-size: 22px !important;
+  }
+  .costs-btn {
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+  .strategy-row {
+    font-size: 13px;
+  }
+  .tab {
+    font-size: 14px;
+    gap: 8px;
+  }
+  .tab .sprite {
+    --icon-size: 27px !important;
+  }
+  .encounter {
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+  .type-header h2 {
+    font-size: 12px;
+  }
+  .type-options {
+    padding-inline: 7px;
+  }
+  .type-chip {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+  .tier-row .plain-btn {
+    font-size: 12px;
+  }
+  .arena {
+    padding-inline: 6px;
+  }
+  .control-bar {
+    gap: 5px;
+  }
+  .control-bar h1 {
+    gap: 5px;
+  }
+  .control-bar h1 .sprite {
+    --icon-size: 21px !important;
+  }
+  .plan-shaft {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .plan-shaft span:not(.shaft-short) {
+    display: none;
+  }
+  .plan-shaft .shaft-short {
+    display: block;
+  }
+  .preview-badge {
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+  .control-bar:has(.preview-badge) {
+    flex-wrap: wrap;
+  }
+  .run-stat {
+    padding: 12px 7px;
+    min-width: 94%;
+    gap: 8px;
+  }
+  .run-stat > span {
+    font-size: 12px;
+  }
+  .name-tag {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  .meter-panel {
+    --inset: 13px;
+  }
+  .all-ranges {
+    font-size: 12px;
+  }
+  .meter-detail {
+    gap: 12px;
+  }
+  .target-image .sprite {
+    --icon-size: 42px !important;
+  }
+  .goal {
+    gap: 8px;
+  }
+  .target-name.long-name {
+    font: 650 16px/1.26 var(--body);
+  }
+  .progress-summary {
+    width: 43%;
+  }
+  .progress-value {
+    font-size: 12px;
+  }
+  .market-board {
+    --board-pad: 12px;
+  }
+  .timeline-actions button span {
+    display: none;
+  }
+  .costs-btn .sprite {
+    display: none;
+  }
+  .offer .item-label {
+    gap: 4px;
+  }
+}
+@media (max-width: 1023px) {
+  :root {
+    --pad: 12px;
+    --bar-height: 54px;
+    --tab-height: 54px;
+  }
+  main {
     grid-template-columns: 100%;
+  }
+  .toolbar {
+    gap: 7px;
+    font-size: 13px;
+  }
+  .toolbar-btn {
+    padding: 5px 8px;
+    gap: 4px;
+  }
+  .market-link > span:not(.short-status),
+  .toolbar-btn.refresh span {
+    display: none;
+  }
+  .short-status {
+    display: block;
+    color: var(--mint);
+  }
+  .segments button {
+    min-width: 54px;
+    padding-inline: 6px;
+  }
+  .trade-side > span svg {
+    display: none;
+  }
+  .site-footer {
+    font-size: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .type-header {
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 7px 8px;
+  }
+  .mobile-settings {
+    display: flex;
+    gap: 5px;
+  }
+  .mobile-settings .soft-btn {
+    flex: 1;
+    min-height: 32px;
+    font-size: 12px;
+    padding: 4px 6px;
+    gap: 3px;
+  }
+  .mobile-settings .soft-btn .sprite {
+    display: none;
+  }
+  .type-header .mobile-settings {
+    width: 100%;
+  }
+  .tabs {
+    gap: 6px;
+  }
+  .tab {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .tab .sprite {
+    --icon-size: 24px !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 880px) {
+  .toolbar {
+    font-size: 12px;
+  }
+  .segments button {
+    min-width: 47px;
+  }
+  .trade-modes {
+    gap: 8px;
+  }
+  .site-header .tab {
+    white-space: normal;
+    line-height: 16px;
+    padding: 4px 8px;
+  }
+  .toolbar-btn {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --pad: 10px;
+    --bar-height: 86px;
+    --tab-height: 62px;
+    --pinned: 0px;
+  }
+  .site-header {
+    position: relative;
+  }
+  .toolbar {
+    flex-wrap: wrap;
+    padding: 6px var(--pad) 8px;
+    gap: 4px 0;
+  }
+  .trade-modes {
+    order: 3;
+    justify-content: space-between;
+    width: 100%;
+    gap: 16px;
+  }
+  .trade-side {
+    flex: 1;
+  }
+  .segments {
+    flex: 1;
+  }
+  .segments button {
+    min-width: 0;
+    flex: 1;
+    padding: 2px 6px;
+  }
+  .tabs {
+    gap: 5px;
+  }
+  .tab {
+    flex-direction: column;
+    gap: 3px;
+    white-space: normal;
+    line-height: 15px;
+    font-size: 12px;
+  }
+  .tab .sprite {
+    --icon-size: 27px !important;
+  }
+  .encounter {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .type-header {
+    min-height: 40px;
+    padding-block: 5px;
+  }
+  .type-header .mobile-settings {
+    width: auto;
+  }
+  .mobile-settings .soft-btn {
+    white-space: nowrap;
+    flex: none;
+    padding-inline: 9px;
+  }
+  .mobile-settings .soft-btn .sprite {
+    display: inline-block;
+  }
+  .type-options {
+    padding: 8px;
+    gap: 7px;
+  }
+  .type-chips {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .type-chip {
+    min-height: 35px;
+    justify-content: center;
+    padding: 5px;
+    gap: 5px;
+  }
+  .type-chip .check-box {
+    margin-left: 2px;
+  }
+  .type-chip .sprite {
+    --icon-size: 18px !important;
+    width: 18px;
+    height: 18px;
+  }
+  .boss-choices,
+  .stake-choices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .boss-choices .type-chip,
+  .stake-choices .type-chip {
+    min-height: 36px;
+    padding: 5px;
+  }
+  .type-options .plain-btn {
+    min-height: 34px;
+  }
+  .sapphire-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .type-options:has(.floor-row) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .floor-row {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .floor-row .plain-btn:nth-child(7) {
+    grid-column: auto;
+  }
+  .quick-field {
+    font-size: 12px;
+    gap: 6px;
+    margin: 0;
+  }
+  .quick-field input {
+    width: 60px;
+    padding: 4px 3px;
+  }
+  .quick-field .sprite {
+    display: none;
+  }
+  .owned .check-box {
+    margin-left: 2px;
+  }
+  .arena {
+    min-height: 220px;
+  }
+  .activity {
+    min-height: 135px;
+  }
+  .body-card {
+    gap: 4px;
+  }
+  .control-bar {
+    min-height: 32px;
+    padding-inline: 4px;
+  }
+  .open-btn {
+    min-width: 80px;
+    padding-inline: 6px;
+  }
+  .meter-panel .panel-header {
+    gap: 8px;
+    padding: 6px 9px;
+    min-height: 44px;
+  }
+  .input-bar {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .xp-input {
+    width: 120px;
+    padding: 5px;
+  }
+  .xp-input.many-digits {
+    width: 140px;
+  }
+  .timeline {
+    --inset: 10px;
+    gap: 6px;
+  }
+  .meter-detail {
+    padding: 10px 12px;
+  }
+  .progress-value {
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  .timeline-tools {
+    gap: 7px;
+  }
+  .readout {
+    font-size: 12px;
+    gap: 2px 8px;
+  }
+  .readout > span {
+    font-size: 11px;
+  }
+  .board-caption span:first-of-type {
+    flex: 1 0 80%;
+  }
+  .board-caption svg {
+    flex: none;
+  }
+  .site-footer > div {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+}
+@media (max-width: 600px) {
+  :root {
+    --pad: 8px;
+    --gap: 8px;
+  }
+  .type-options {
+    gap: 6px;
+  }
+  .tab-label {
+    display: none;
+  }
+  .tab-short {
+    display: block;
+  }
+  .tab {
+    font-size: 11.5px;
+  }
+  .mobile-settings .soft-btn .sprite,
+  .type-header h2 .sprite {
+    display: none;
+  }
+  .type-header {
+    padding: 5px 7px;
+    gap: 4px;
+  }
+  .mobile-settings .soft-btn {
+    padding-inline: 6px;
+    font-size: 11.5px;
+  }
+  .type-chip {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .page-0 .type-chip .sprite {
+    display: none;
+  }
+  .page-0 .type-chip {
+    justify-content: space-between;
+    padding-inline: 6px;
+  }
+  .type-chip .check-box {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    margin: 0;
+  }
+  .type-chip .check-box svg {
+    width: 12px;
+    height: 12px;
+  }
+  .boss-choices {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stake-choices .type-chip {
+    gap: 3px;
+    font-size: 11.5px;
+  }
+  .stake-choices .type-chip .sprite {
+    display: none;
+  }
+  .activity {
+    gap: 3px;
+    grid-template-columns: 1fr 1fr 1fr;
+    min-height: 142px;
+  }
+  .run-stat {
+    gap: 8px;
+    padding: 10px 4px;
+    line-height: 1.26;
+  }
+  .run-stat > span {
+    font-size: 11px;
+  }
+  .feature {
+    max-height: 110px;
+  }
+  .name-tag {
+    font-size: 11px;
+    line-height: 16px;
+    padding: 2px 5px;
+  }
+  .body-card {
+    padding: 3px 1px 0;
+  }
+  .open-btn {
+    font-size: 11.5px;
+    gap: 3px;
+    min-height: 24px;
+    padding: 2px 5px;
+    min-width: 66px;
+  }
+  .open-btn svg {
+    height: 13px;
+    width: 13px;
+  }
+  .profit,
+  .xp-stat strong {
+    font-size: 18px;
+  }
+  .control-bar h1 {
+    font-size: 32px;
+    line-height: 32px;
+  }
+  .control-bar h1 .sprite {
+    --icon-size: 19px !important;
+  }
+  .preview-badge {
+    order: 3;
+    margin: 1px auto;
+    max-width: 100%;
+  }
+  .control-bar:has(.preview-badge) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .control-bar:has(.preview-badge) .preview-badge {
+    grid-column: 1/-1;
+  }
+  .arena {
+    min-height: 202px;
+    padding: 6px;
+  }
+  .plan-shaft {
+    font-size: 11.5px;
+    gap: 4px;
+  }
+  .meter-panel {
+    --inset: 10px;
+  }
+  .meter-panel h2.pixel {
+    font-size: 32px;
+    gap: 6px;
+    line-height: 32px;
+  }
+  .meter-panel h2 .sprite {
+    --icon-size: 20px !important;
+  }
+  .all-ranges {
+    padding: 5px;
+    min-width: 32px;
+  }
+  .all-ranges span,
+  .xp-input svg,
+  .meter-panel .spin {
+    display: none;
+  }
+  .xp-input {
+    width: 92px;
+    padding-inline: 5px;
+  }
+  .xp-input.many-digits {
+    width: 116px;
+  }
+  .meter-panel .panel-header {
+    padding: 5px 7px;
+    gap: 6px;
+  }
+  .meter-detail {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .target-name {
+    font-size: 32px;
+  }
+  .target-image .sprite {
+    --icon-size: 39px !important;
+  }
+  .target-note {
+    font-size: 12px;
+  }
+  .progress-summary {
+    width: 100%;
+    gap: 5px;
+  }
+  .progress-value {
+    font-size: 13px;
+  }
+  .progress-value .pixel {
+    line-height: 24px;
+  }
+  .progress {
+    height: 10px;
+  }
+  .phase-nav,
+  .timeline-actions {
+    gap: 3px;
+  }
+  .phase-nav button,
+  .timeline-actions button {
+    min-width: 28px;
+    min-height: 32px;
+  }
+  .timeline-tools {
+    gap: 5px;
+  }
+  .timeline-actions button {
+    width: 28px;
+  }
+  .ticks {
+    font-size: 11px;
+  }
+  .ticks.zoomed span:nth-child(even) {
+    visibility: hidden;
+  }
+  .single .track {
+    min-height: 40px;
+  }
+  .phase-label {
+    font-size: 11.5px;
+    gap: 4px;
+    line-height: 1.15;
+    padding-inline: 3px;
+  }
+  .phase-label .sprite {
+    --icon-size: 20px !important;
+  }
+  .lane-name {
+    font-size: 11.5px;
+    gap: 3px;
+  }
+  .lane-name img {
+    width: 18px;
+    height: 22px;
+  }
+  .switch-point.narrow {
+    padding: 6px 7px;
+  }
+  .switch-point.narrow .switch-position {
+    font-size: 10.5px;
+    line-height: 1.35;
+  }
+  .switch-point.narrow .switch-text strong {
+    font-size: 11.5px;
+  }
+  .leaders {
+    height: 18px;
+  }
+  .market-board .panel-header h2.pixel {
+    font: 700 15px/1.26 var(--body);
+    text-transform: none;
+    text-shadow: none;
+    -webkit-font-smoothing: antialiased;
+  }
+  .market-board .panel-header {
+    padding: 7px 8px;
+  }
+  .market-board .board-actions {
+    font-size: 12px;
+  }
+  .site-footer {
+    font-size: 12px;
+    text-align: center;
+    padding: 17px 10px 22px;
+  }
+  .site-footer > div {
+    gap: 6px 12px;
+  }
+  .input-bar {
+    font-size: 11px;
+  }
+  .market-link .short-status {
+    font-size: 12px;
+  }
+}
+@media (max-width: 480px) {
+  .toolbar {
+    font-size: 12px;
+  }
+  .tabs {
+    gap: 4px;
+  }
+  .tab {
+    font-size: 11px;
+  }
+  .brand {
+    gap: 4px;
+  }
+  .trade-side {
+    gap: 4px;
+  }
+  .trade-modes {
+    gap: 8px;
+  }
+  .segments button {
+    padding-inline: 3px;
+  }
+  .toolbar-btn {
+    padding-inline: 6px;
+  }
+  .market-link svg {
+    display: none;
+  }
+  .page-0 .type-chip {
+    padding-inline: 4px;
+    font-size: 11px;
+    gap: 2px;
+  }
+  .type-chips {
+    gap: 4px;
+  }
+  .type-options {
+    padding: 6px;
+  }
+  .type-header h2 {
+    letter-spacing: 0;
+    font-size: 11.5px;
+  }
+  .type-options .boss-choices .type-chip {
+    justify-content: flex-start;
+    font-size: 11px;
+    gap: 4px;
+  }
+  .type-options .boss-choices .type-chip img {
+    height: 17px;
+    width: 17px;
+  }
+  .quick-field {
+    gap: 4px;
+  }
+  .quick-field input {
+    width: 44px;
+  }
+  .type-options .tier-row .sprite {
+    --icon-size: 16px !important;
+    width: 16px;
+    height: 16px;
+  }
+  .quick-field,
+  .type-options .plain-btn {
+    font-size: 11.5px;
+  }
+  .run-stat .open-btn svg {
+    display: none;
+  }
+
+  .market-board .panel-header .sprite {
+    display: none;
+  }
+  .market-board .board-actions .soft-btn {
+    padding: 4px 6px;
+  }
+  .switch-point.narrow {
+    padding: 6px 5px;
+  }
+  .market-board {
+    --board-pad: 10px;
+  }
+}
+@media (max-width: 380px) {
+  .brand {
+    font-size: 32px;
+    gap: 4px;
+  }
+  .brand img {
+    width: 25px;
+    height: 25px;
+  }
+  .toolbar {
+    font-size: 11px;
+  }
+  .trade-modes {
+    gap: 4px;
+  }
+  .language-menu .toolbar-btn {
+    gap: 3px;
+  }
+  .toolbar-btn {
+    padding-inline: 4px;
+  }
+  .tab {
+    font-size: 10px;
+  }
+  .mobile-settings {
+    gap: 4px;
+  }
+  .type-header h2 {
+    font-size: 11px;
+  }
+  .mobile-settings .soft-btn {
+    padding: 3px 5px;
+    font-size: 11px;
+  }
+  .type-header {
+    padding-inline: 5px;
+  }
+  .page-0 .type-chips {
+    grid-template-columns: 1fr 1fr;
+  }
+  .page-0 .type-chip {
+    font-size: 12px;
+    justify-content: center;
+    gap: 6px;
+  }
+  .page-0 .type-chip .sprite {
+    display: inline-block;
+  }
+  .stake-choices .type-chip {
+    font-size: 11px;
+    padding-inline: 2px;
+  }
+  .type-options .tier-row .sprite {
+    display: none;
+  }
+  .control-bar h1.pixel {
+    font: 720 16px/1.25 var(--body);
+    -webkit-font-smoothing: antialiased;
+  }
+  .control-bar h1 .sprite {
+    display: none;
+  }
+  .body-card .name-tag {
+    font-size: 10.5px;
+    padding-inline: 4px;
+  }
+  .name-tag {
+    padding-inline: 3px;
+  }
+  .open-btn {
+    min-width: 58px;
+    font-size: 11px;
+    padding-inline: 3px;
+  }
+  .profit,
+  .xp-stat strong {
+    font-size: 16px;
+  }
+  .notice {
+    font-size: 11px;
+  }
+  .meter-panel h2 .sprite {
+    display: none;
+  }
+  .meter-panel h2.pixel {
+    font: 750 15px/1.3 var(--body);
+    -webkit-font-smoothing: antialiased;
+    text-shadow: none;
+  }
+  .meter-panel .panel-header {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-inline: 5px;
+  }
+  .xp-input {
+    width: 80px;
+  }
+  .input-bar {
+    gap: 4px;
+  }
+  .meter-panel .panel-header .input-bar:has(.many-digits) {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .all-ranges {
+    margin-left: auto;
+  }
+  .lane-name img {
+    display: none;
+  }
+  .lane-name {
+    font-size: 11px;
+  }
+  .readout {
+    font-size: 11px;
+  }
+  .readout > span {
+    font-size: 10.5px;
+  }
+
+  .market-board .board-actions .soft-btn {
+    font-size: 11px;
+  }
+  .dialog-content > header h2 {
+    font: 700 18px/1.22 var(--body);
+  }
+}
+/* Give busy charts the space otherwise used as padding in the scene. */
+@media (min-width: 1024px) {
+  .dashboard:has(.timeline .below) .encounter {
+    min-height: clamp(197px, 23svh, 300px);
+  }
+  .dashboard:has(.timeline .below) .type-header {
+    min-height: 36px;
+    padding: 5px 9px;
+  }
+  .dashboard:has(.timeline .below) .type-options {
+    padding: 7px;
+    gap: 4px;
+  }
+  .dashboard:has(.timeline .below) .type-chips {
+    gap: 3px;
+  }
+  .dashboard:has(.timeline .below) .type-chip {
+    min-height: 26px;
+    padding-block: 2px;
+  }
+  .dashboard:has(.timeline .below) .model {
+    min-height: 64px;
+  }
+  .dashboard:has(.timeline .below) .body-card {
+    gap: 2px;
+  }
+  /* The measured plot width determines the number of rows. Keep horizontal
+     padding constant when the second row appears so breakpoints stay stable. */
+  .timeline:has(.below) {
+    padding-block: 10px 6px;
+    gap: 5px;
+  }
+  .timeline:has(.below) .switch-point {
+    padding-block: 5px;
+    gap: 2px;
+  }
+  .timeline:has(.below) .switch-text .sprite {
+    --icon-size: 20px !important;
+  }
+  .timeline:has(.below) .track,
+  .timeline:has(.below) .lane-name img {
+    min-height: 24px;
+  }
+  .timeline:has(.below) .lane-name img {
+    height: 24px;
+  }
+  .timeline:has(.below) .track-field {
+    gap: 5px;
+  }
+  .timeline.single:has(.below) .phase-label .sprite {
+    --icon-size: 20px !important;
+  }
+  .timeline:has(.below) + .meter-detail {
+    padding-block: 8px;
+    min-height: 68px;
+  }
+  .timeline:has(.below) + .meter-detail .target-image .sprite {
+    --icon-size: 44px !important;
+  }
+  .timeline:has(.below) + .meter-detail .progress-summary {
+    gap: 4px;
+  }
+  .timeline:has(.below) + .meter-detail .progress-value .pixel {
+    line-height: 24px;
+  }
+  .timeline:has(.below) .leaders {
+    height: 21px;
+  }
+  .timeline:has(.below) .below .leaders {
+    height: 38px;
+  }
+  .page-4 .dashboard .type-options,
+  .page-3 .dashboard .type-options {
+    gap: 5px;
+  }
+  .page-4 .dashboard .type-chips,
+  .page-3 .dashboard .type-chips {
+    gap: 3px;
+  }
+}
+@media (min-width: 1024px) and (max-height: 850px) {
+  .page-0 .dashboard:has(.below) .encounter {
+    min-height: 181px;
+  }
+  .page-0 .dashboard:has(.below) .model {
+    min-height: 58px;
+  }
+  .timeline.frozen:has(.below) .switch-point {
+    padding-block: 3px;
+  }
+  .timeline.frozen:has(.below) + .meter-detail {
+    padding-block: 4px;
+    min-height: 60px;
+  }
+  .timeline.frozen:has(.below) + .meter-detail .target-image .sprite {
+    --icon-size: 38px !important;
+  }
+  .type-options .stake-choices .type-chip,
+  .type-options .boss-choices .type-chip {
+    min-height: 24px;
+    padding-block: 1px;
+  }
+  .type-options .stake-choices .type-chip .sprite,
+  .type-options .boss-choices .type-chip img {
+    height: 18px;
+    width: 18px;
+    --icon-size: 18px !important;
+  }
+  .page-4 .timeline.single:not(:has(.below)) .switch-point {
+    padding-block: 7px;
+  }
+  .page-4 .timeline.single:not(:has(.below)) .leaders {
+    height: 20px;
+  }
+  .page-4 .timeline.single .track {
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 425px) {
+  .meter-panel h2 .sprite {
+    display: none;
+  }
+  .meter-panel .panel-header {
+    flex-wrap: wrap;
+  }
+  .meter-panel .panel-header .input-bar:has(.many-digits) {
+    order: 3;
+    max-width: 100%;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .meter-panel .panel-header:has(.many-digits) .all-ranges {
+    margin-left: auto;
+  }
+}
+@media (min-width: 381px) and (max-width: 400px) {
+  .xp-input {
+    width: 85px;
+  }
+  .meter-panel .panel-header {
+    gap: 5px;
+  }
+  .input-bar {
+    gap: 4px;
+  }
+}
+@media (max-width: 355px) {
+  .market-link svg {
+    display: block;
+    color: var(--mint);
+  }
+  .market-link .short-status {
+    display: none;
   }
 }
