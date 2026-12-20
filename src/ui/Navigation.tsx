@@ -9,12 +9,15 @@ import {
   IconBook,
   IconInfoCircle,
   IconCloudOff,
+  IconArrowDownLeft,
+  IconArrowUpRight,
 } from '@tabler/icons-react'
 import { routes, github, wiki } from '../domain/data'
 import { useUI } from './context'
-import { art, href, root } from './paths'
+import { href, root } from './paths'
 import { routeNames } from './language'
-import { Sprite } from './components'
+import { type Mode } from '../domain/settings'
+import { Sprite, Segments } from './components'
 
 function LanguageMenu() {
   const { g, t, global } = useUI()
@@ -75,7 +78,7 @@ function MarketStatus() {
   const {
     feeds: { status, market, progress, refreshAll },
     t,
-    show,
+    viewMarket,
   } = useUI()
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
@@ -107,8 +110,9 @@ function MarketStatus() {
         className="toolbar-btn market-link"
         type="button"
         aria-label={t('Market prices', '市场行情') + ' · ' + label}
-        onClick={() => show('market')}
-        title={t('Prices, fees and data sources', '查看价格、税费与数据来源')}
+        onClick={() => viewMarket()}
+        aria-controls="market"
+        title={t('Jump to target ranking and prices', '跳转到目标排行与市场行情')}
       >
         {live || syncing ? <IconChartBarPopular stroke={2.5} /> : <IconCloudOff />}
         <span>{label}</span>
@@ -137,6 +141,41 @@ function MarketStatus() {
     </>
   )
 }
+function TradeModes() {
+  const { t, g, global } = useUI()
+  const options: [Mode, string][] = [
+    ['instant', t('Instant', '即时')],
+    ['orders', t('Order', '挂单')],
+  ]
+  return (
+    <div className="trade-modes">
+      <div className="trade-side">
+        <span>
+          <IconArrowDownLeft />
+          {t('Buy', '买入')}
+        </span>
+        <Segments
+          label={t('Buy mode', '买入模式')}
+          value={g.buyMode}
+          options={options}
+          onChange={(buyMode) => global({ buyMode })}
+        />
+      </div>
+      <div className="trade-side">
+        <span>
+          <IconArrowUpRight />
+          {t('Sell', '卖出')}
+        </span>
+        <Segments
+          label={t('Sell mode', '卖出模式')}
+          value={g.sellMode}
+          options={options}
+          onChange={(sellMode) => global({ sellMode })}
+        />
+      </div>
+    </div>
+  )
+}
 export function Header() {
   const { route, t, page, navigate } = useUI()
   return (
@@ -149,12 +188,14 @@ export function Header() {
             if (!e.metaKey && !e.ctrlKey && !e.shiftKey) {
               e.preventDefault()
               navigate(routes[0])
+              window.scrollTo(0, 0)
             }
           }}
         >
-          <img src={art('die')} alt="" width="44" height="44" />
+          <img src={root + 'art/die.svg'} alt="" width="44" height="44" />
           RNGenius
         </a>
+        <TradeModes />
         <div className="toolbar-group">
           <MarketStatus />
           <LanguageMenu />
@@ -165,17 +206,21 @@ export function Header() {
           <a
             href={href(r)}
             key={r}
+            aria-label={route(r)}
+            title={route(r)}
             className="tab frame"
             aria-current={page === r ? 'page' : undefined}
             onClick={(e) => {
               if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
                 e.preventDefault()
-                navigate(r)
+                if (r === page) window.scrollTo(0, 0)
+                else navigate(r)
               }
             }}
           >
-            <Sprite id={routeNames[r][2]} size="2.16em" />
-            <span>{route(r)}</span>
+            <Sprite id={routeNames[r].icon} size="2.03em" />
+            <span className="tab-label">{route(r)}</span>
+            <span className="tab-short">{routeNames[r].short}</span>
           </a>
         ))}
       </nav>

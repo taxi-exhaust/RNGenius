@@ -1,0 +1,67 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { bonusPreset, previousBonuses } from '../src/domain/boosts'
+import { defaults } from '../src/domain/settings'
+import { routes, corpses, chests, stakes, loot } from '../src/domain/data'
+import { language } from '../src/ui/language'
+
+test('All on and All off are scoped to recurring boosts and can be undone without losing a later XP edit', () => {
+  for (const page of routes) {
+    const s = {
+      ...defaults(page),
+      xp: 12345,
+      magicFind: 207,
+      departed: 29,
+      extraCost: 4000,
+      rollKismet: true,
+      juice: 2,
+      locks: ['RUBY_CRYSTAL'],
+      pity: 4,
+    }
+    const on = bonusPreset(page, 0, true),
+      off = bonusPreset(page, 0, false)
+    const boosted = { ...s, ...on }
+    assert.deepEqual(Object.keys(on), Object.keys(off))
+    assert.equal(boosted.pity, 10)
+    for (const key of [
+      'xp',
+      'magicFind',
+      'locks',
+      'extraCost',
+      'juice',
+      'completed',
+      'rollKismet',
+      'claimOnly',
+      'classMilestone',
+      'rates',
+      'requirements',
+      'level',
+      'score',
+      'keySource',
+      'autoDye',
+      'fee',
+      'bonusGuarantee',
+      'match',
+    ])
+      assert.ok(!Object.hasOwn(on, key))
+    for (const v of Object.values(off)) assert.ok(v === false || v === 0 || v === 'off')
+    assert.deepEqual({ ...boosted, ...off, xp: 888, ...previousBonuses(s, on) }, { ...s, xp: 888 })
+  }
+  assert.equal(bonusPreset('slayer', 4, true).questDiscount, undefined)
+  assert.equal(bonusPreset('slayer', 0, true).questDiscount, 5)
+  assert.equal(bonusPreset('experimentation', 0, true).guardian, 100)
+  assert.equal(bonusPreset('crystal-nucleus', 0, true).biggerBox, 10)
+  assert.equal(bonusPreset('catacombs', 0, true).bossLuck, 10)
+  assert.equal(bonusPreset('frozen-corpses', 0, true).resourceful, 5)
+})
+test('Game names match in English and Chinese while interface copy still changes', () => {
+  const en = language('en'),
+    zh = language('zh')
+  assert.notEqual(en.t('Price', '价格'), zh.t('Price', '价格'))
+  for (const r of routes) assert.equal(zh.route(r), en.route(r))
+  corpses.forEach((value, i) => assert.equal(zh.corpse(i), value))
+  stakes.forEach((value, i) => assert.equal(zh.stake(i), value))
+  chests.forEach((value, i) => assert.equal(zh.chest(i), value + ' Chest'))
+  loot.slayers.forEach((boss, i) => assert.equal(zh.bossName(i), boss.name))
+  for (const key of ['bits', 'powder', 'mithril', 'gemstone', 'motes']) assert.equal(zh.item(key), en.item(key))
+})

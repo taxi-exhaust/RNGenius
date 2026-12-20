@@ -60,7 +60,7 @@ test('Bazaar sorts asks up and bids down and rejects invalid responses', () => {
 })
 test('Instant trades walk market depth, posted orders use the opposite side', () => {
   const instant = pricing(market, { ...base, npc: false })
-  const posted = pricing(market, { ...base, npc: false, mode: 'orders' })
+  const posted = pricing(market, { ...base, npc: false, buyMode: 'orders', sellMode: 'orders' })
   assert.equal(instant.buy('UMBER_KEY', 3), 375)
   approx(instant.sell('UMBER_KEY', 3), 299 * 0.9875)
   assert.equal(posted.buy('UMBER_KEY', 3), 300)
@@ -69,6 +69,18 @@ test('Instant trades walk market depth, posted orders use the opposite side', ()
   assert.equal(instant.quote('UMBER_KEY', 'buy', 18).partial, true)
   assert.equal(instant.sell('SKELETON_KEY'), 0)
   assert.equal(instant.buy('SKELETON_KEY'), Infinity)
+})
+test('Four combinations price the two sides independently, including depth and BIN resale', () => {
+  for (const buyMode of ['instant', 'orders'] as const) {
+    for (const sellMode of ['instant', 'orders'] as const) {
+      const p = pricing(market, { ...base, npc: false, taxes: false, buyMode, sellMode })
+      assert.equal(p.buy('UMBER_KEY', 3), buyMode === 'instant' ? 375 : 300)
+      assert.equal(p.sell('UMBER_KEY', 3), sellMode === 'instant' ? 299 : 360)
+      assert.equal(p.buy('UMBER_KEY', 18), buyMode === 'instant' ? Infinity : 1800)
+      assert.equal(p.buy('SHATTERED_PENDANT'), 1e8)
+      assert.equal(p.sell('SHATTERED_PENDANT'), sellMode === 'instant' ? 97e6 : 1e8)
+    }
+  }
 })
 test('Best NPC value, personal net values and an explicit zero behave differently', () => {
   assert.equal(pricing(market, base).sell('FROZEN_SCUTE'), items.FROZEN_SCUTE.npc)
@@ -102,7 +114,7 @@ test('BIN collection cannot reduce proceeds below 1m before listing fees', () =>
   const instant = pricing(market, base)
   assert.equal(instant.quote('SHATTERED_PENDANT', 'sell').gross, 97e6)
   assert.equal(instant.buy('SHATTERED_PENDANT'), 1e8)
-  const posted = pricing(market, { ...base, mode: 'orders', taxes: false })
+  const posted = pricing(market, { ...base, buyMode: 'orders', sellMode: 'orders', taxes: false })
   assert.equal(posted.sell('SHATTERED_PENDANT'), 1e8)
 })
 test('Flipper and Derpy adjust sales, never the purchase price', () => {

@@ -13,7 +13,7 @@ function Bands({ phases, frozen }: { phases: Phase[]; frozen: boolean }) {
   const labels = {
     missing: t('Set key price', '请设置钥匙价格'),
     skip: t('Skip', '跳过'),
-    save: frozen ? t('Open · save XP', '开启 · 保底留空') : t('Leave meter off', '保底留空'),
+    save: frozen ? t('Open · save XP', '开启 · 不选目标，保留 XP') : t('Leave meter off', '不选目标，保留 XP'),
     target: frozen ? t('Open · select', '开启 · 选择') : t('Select', '选择'),
     claim: frozen ? t('Open · claim', '开启 · 兑现') : t('Claim', '兑现'),
   }
@@ -79,21 +79,21 @@ export function Guide() {
       </p>
       {plan.goal && plan.goal.valuePerXP > 0 && (
         <>
-          <Stat label={t('Highest full-meter value per XP', '保底单位经验价值最高')}>
+          <Stat label={t('Highest full-meter value per XP', '满进度时每 XP 价值最高')}>
             <span className="item-label">
               <Sprite id={plan.goal.id} size="1.75em" />
               {item(plan.goal.id)}
             </span>
           </Stat>
-          <Stat label={t('XP still required', '距离该保底还需')}>{number(plan.goal.remaining)} XP</Stat>
+          <Stat label={t('XP still required', '距离必得还需')}>{number(plan.goal.remaining)} XP</Stat>
         </>
       )}
       {frozen && (
         <>
-          <Stat label={t('Expected cash per mineshaft', '每座矿井预计净收益')}>
+          <Stat label={t('Expected cash per mineshaft', '每座 Mineshaft 预计净收益')}>
             <Money n={gain} signed full />
           </Stat>
-          <Stat label={t('New XP per mineshaft', '每座矿井新增经验')}>+{number(xp)} XP</Stat>
+          <Stat label={t('New XP per mineshaft', '每座 Mineshaft 新增经验')}>+{number(xp)} XP</Stat>
           <p className="note">
             {t(
               'Assumes each corpse starts at your current progress and you follow Open or Skip. XP shown is before spending.',
@@ -110,7 +110,7 @@ export function Guide() {
           <p className="note">
             {t(
               'At 0 XP the target has no immediate boost. The table favors the best potential payout.',
-              '在 0 XP 时目标没有即时加成，此时按保底潜在价值排序。',
+              '在 0 XP 时目标没有即时加成，此时按满进度的潜在价值排序。',
             )}
           </p>
           {guide.phases.map((rows, i) => (

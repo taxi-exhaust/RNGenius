@@ -1,50 +1,18 @@
-import { useState } from 'react'
-import { IconChevronRight, IconChevronDown, IconInfoCircle, IconSettings } from '@tabler/icons-react'
+import { IconChevronRight, IconChevronDown, IconSettings } from '@tabler/icons-react'
 import { items, wiki, github } from '../domain/data'
 import { forgeCost } from '../domain/pools'
 import { nextXP } from '../domain/strategy'
 import { type Popup, useUI, useResults } from './context'
 import { Money, Stat, Dialog, External, Sprite, Loading } from './components'
-import { Market, ItemDetail, Search, matches } from './Market'
+import { Market, ItemDetail } from './Market'
 import { Modifiers } from './Modifiers'
-import { FocusSelect, Ranking, useRanking } from './Panels'
+import { FocusSelect } from './Panels'
 import { chance, number, routeNames } from './language'
 import { Guide } from './Guide'
 import { Mineshaft } from './Mineshaft'
 
-function Targets() {
-  const { t, item, focus, page, show } = useResults()
-  const { d, info } = useRanking()
-  const [term, set] = useState('')
-  const list = d.ranking.filter((r) => matches(term, r.id, item(r.id)))
-  return (
-    <Dialog wide title={t('Target ranking', '目标排行')}>
-      {page === 'frozen-corpses' && (
-        <div className="focus-bar">
-          {t('If opening', '若开启尸体')}
-          <FocusSelect />
-        </div>
-      )}
-      <p className="intro">{info}</p>
-      <p className="note">
-        {t(
-          'Chance is the probability of at least one hit per action with that target selected. ≈ marks estimated rates.',
-          '概率为选中对应目标后，单次行动至少命中一次的概率。≈ 表示采用估计概率。',
-        )}
-      </p>
-      <Search label={t('Find a target', '搜索保底目标')} term={term} set={set} />
-      <div key={focus}>
-        <Ranking rows={list} />
-      </div>
-      <button className="link-row" type="button" onClick={() => show('method')}>
-        <IconInfoCircle />
-        {t('How targets are ranked', '排行如何计算')}
-      </button>
-    </Dialog>
-  )
-}
 function ActivityNotes() {
-  const { page, focus, data, t, item, s, show, chest } = useResults()
+  const { page, focus, data, t, item, s, viewMarket, chest } = useResults()
   const e = data.events[focus],
     dt = e.details!,
     d = data.plan.decisions[focus]
@@ -67,11 +35,13 @@ function ActivityNotes() {
         <Stat label={t('Top chest base price', '最高级宝箱底价')}>
           <Money n={dt.fee} full />
         </Stat>
-        <Stat label={t('Kismet reroll rate before meter', '保底加成前的羽毛重抽率')}>{chance(dt.retry)}</Stat>
+        <Stat label={t('Kismet reroll rate before meter', '未选目标时的 Kismet Feather 重抽率')}>
+          {chance(dt.retry)}
+        </Stat>
         <p className="note">
           {t(
             'The top eligible chest uses the meter. Individual loot entries below exclude the chest base fee and the choice to decline it.',
-            '保底用于可获得的最高级宝箱。下方各项掉落未扣宝箱底价，也未考虑放弃开箱的选择。',
+            'RNG Meter 用于可获得的最高级宝箱。下方各项掉落未扣宝箱底价，也未考虑放弃开箱的选择。',
           )}
         </p>
       </>
@@ -85,24 +55,24 @@ function ActivityNotes() {
             <Stat label={t('Market price', '市场直购价')}>
               <Money n={key.market} full />
             </Stat>
-            <Stat label={t('Forge cost', '锻造成本')}>
+            <Stat label={t('Forge cost', 'Forge 成本')}>
               <Money n={key.forge} full />
             </Stat>
             <p className="note">
-              {(key.cheapHandle ? t('3 Glacite Jewels', '3 颗冰川珠宝') : item('BEJEWELED_HANDLE')) +
+              {(key.cheapHandle ? t('3 Glacite Jewels', '3 × Glacite Jewel') : item('BEJEWELED_HANDLE')) +
                 ' + ' +
                 (focus === 3
                   ? key.cheapPlate
-                    ? t('Umber, Tungsten & Mithril Plates', '棕土板、钨板和秘银板')
+                    ? t('Umber, Tungsten & Mithril Plates', 'Umber Plate、Tungsten Plate 和 Mithril Plate')
                     : item('PERFECT_PLATE')
                   : '192 × ' + item(focus === 1 ? 'ENCHANTED_UMBER' : 'ENCHANTED_TUNGSTEN'))}
-              {focus === 3 && !s.hotm10 && t(' · HotM 10 required', ' · 需要山脉之心 10 级')}
+              {focus === 3 && !s.hotm10 && t(' · HotM 10 required', ' · 需要 HotM 10')}
             </p>
             <Stat
               label={
-                t('Key before savings', '节约加成前钥匙成本') +
+                t('Key before savings', '未计 Resourceful 的钥匙成本') +
                 ' · ' +
-                (key.forging ? t('Forge', '锻造') : t('Market', '市场'))
+                (key.forging ? 'Forge' : t('Market', '市场'))
               }
             >
               <Money n={key.price} full />
@@ -121,14 +91,14 @@ function ActivityNotes() {
             </p>
           </>
         )}
-        <Stat label={t('Fairy Mineshaft chance', '仙女矿井概率')}>{chance(dt.fairy)}</Stat>
+        <Stat label={t('Fairy Mineshaft chance', 'Fairy Mineshaft 概率')}>{chance(dt.fairy)}</Stat>
         <Stat label={t('Extra loot roll', '额外一次抽取概率')}>{chance(dt.bonus)}</Stat>
         <Stat label={t('Extra corpse roll', '额外尸体概率')}>{chance(dt.extra)}</Stat>
         {focus === 3 && !s.vanguardWeight && (
           <p className="note warning">
             {t(
               'Vanguard’s Dead Man’s Chestplate weight is unknown. Adjust its assumed weight in Modifiers.',
-              '先锋尸体掉落亡者胸甲的权重未知。可在加成设置中调整假设值。',
+              'Vanguard 掉落 Dead Man’s Chestplate 的权重未知。可在加成设置中调整假设值。',
             )}
           </p>
         )}
@@ -137,7 +107,7 @@ function ActivityNotes() {
   if (page === 'crystal-nucleus')
     return (
       <>
-        <h3>{t('Sapphire alternatives', '蓝宝石水晶成本对比')}</h3>
+        <h3>{t('Sapphire alternatives', 'Sapphire Crystal 成本对比')}</h3>
         <Stat label={t('Six robot parts', '六种机器人零件')}>
           <Money n={dt.partsTotal} full />
         </Stat>
@@ -146,7 +116,7 @@ function ActivityNotes() {
         </Stat>
         {s.jungleKey && (
           <>
-            <h3>{t('Amethyst alternatives', '紫水晶成本对比')}</h3>
+            <h3>{t('Amethyst alternatives', 'Amethyst Crystal 成本对比')}</h3>
             <Stat label={item('JUNGLE_KEY')}>
               <Money n={dt.jungle} full />
             </Stat>
@@ -158,7 +128,7 @@ function ActivityNotes() {
         <p className="note">
           {t(
             'Includes one of each of the seven guaranteed Fine Gemstones plus the variable bundle.',
-            '收益含七种固定的优质宝石各一颗，以及随机奖励包。',
+            '收益含七种固定的 Fine Gemstone 各一颗，以及随机奖励包。',
           )}
         </p>
       </>
@@ -166,10 +136,10 @@ function ActivityNotes() {
   if (page === 'slayer')
     return (
       <>
-        <Stat label={t('Effective Magic Find', '实际幸运值')}>{number(dt.find)}</Stat>
+        <Stat label={t('Effective Magic Find', '实际 Magic Find')}>{number(dt.find)}</Stat>
         <Stat label={t('Drops locked by level', '等级未解锁的掉落')}>{dt.levelLocked}</Stat>
         {dt.netMotes !== 0 && (
-          <Stat label={t('Mote balance before meter', '保底加成前净微粒')}>{number(dt.netMotes)}</Stat>
+          <Stat label={t('Mote balance before meter', '未选目标时的净 Motes')}>{number(dt.netMotes)}</Stat>
         )}
       </>
     )
@@ -181,10 +151,10 @@ function ActivityNotes() {
       <p className="note warning">
         {t(
           'Superpairs rates marked ≈ are estimates. Check or override them before relying on the absolute profit.',
-          '超级配对中标有 ≈ 的概率为估计值。请在据此判断总利润之前核对或修正。',
+          'Superpairs 中标有 ≈ 的概率为估计值。请在据此判断总利润之前核对或修正。',
         )}
       </p>
-      <button type="button" className="link-row" onClick={() => show('odds')}>
+      <button type="button" className="link-row" onClick={() => viewMarket('targets')}>
         {t('Edit reward probabilities', '修改奖励概率')}
         <IconChevronRight />
       </button>
@@ -212,7 +182,9 @@ function Profit() {
   const goTo = (id: string) => {
     if (items[id]) show({ id })
   }
-  const ifOpen = d.selected ? t('Select ', '选择') + item(d.selected.id) : t('Leave the meter off', '保底留空')
+  const ifOpen = d.selected
+    ? t('Select ', '选择') + item(d.selected.id)
+    : t('Leave the meter off', '不选目标，保留 XP')
   return (
     <Dialog wide title={title + ' · ' + t('Breakdown', '收益明细')}>
       {frozen && (
@@ -246,7 +218,7 @@ function Profit() {
           <Money n={s.extraLoot} signed full />
         </Stat>
       )}
-      <Stat label={t('Meter benefit', '保底带来的额外收益')}>
+      <Stat label={t('Meter benefit', 'RNG Meter 带来的额外收益')}>
         <Money n={d.selected?.gain ?? 0} signed full />
       </Stat>
       {e.expenses.map(({ id, amount, quantity }, i) => (
@@ -279,7 +251,7 @@ function Profit() {
         <p className="note">
           {t(
             '¹ Before expected feather spend. A change in reroll cost from targeting is included in the meter benefit.',
-            '¹ 未扣预期羽毛消耗。选择目标带来的重抽成本变化计入保底增益。',
+            '¹ 未扣预期 Kismet Feather 消耗。选择目标带来的重抽成本变化计入 RNG Meter 增益。',
           )}
         </p>
       )}
@@ -298,7 +270,7 @@ function Profit() {
           </Stat>
         </>
       )}
-      <h3>{t('Meter progress', '保底进度')}</h3>
+      <h3>{t('Meter progress', 'RNG Meter 进度')}</h3>
       <Stat label={t('XP earned', '本次获得经验')}>+{number(e.xp)} XP</Stat>
       {data.bonusXP > 0 && <Stat label={t('Direct top-up', '直接增加进度')}>+{number(data.bonusXP)} XP</Stat>}
       {e.rolls && <Stat label={t('Average random rolls', '平均随机抽取次数')}>{number(e.rolls, 4)}</Stat>}
@@ -320,7 +292,7 @@ function Profit() {
           <p className="note">
             {t(
               'Expected quantities and coin contributions without a selected target.',
-              '未选择保底目标时，各物品的期望数量和金币贡献。',
+              '未选择目标时，各物品的期望数量和金币贡献。',
             )}
           </p>
           {[...e.parts]
@@ -353,8 +325,8 @@ function Method() {
       <h3>{t('One decision at a time', '每次行动前重新判断')}</h3>
       <p>
         {t(
-          'Enter the stored XP shown in your meter. Each recommendation is for the next eligible action. Update the number after a drop or a run. Every floor and Slayer boss has its own saved progress.',
-          '填写游戏中显示的已存 XP。建议针对下一次符合条件的行动。完成后请更新进度，地下城各楼层及各讨伐首领的进度独立保存。',
+          'Read the colored bands from left to right, or drag to preview any XP without changing your save. All ranges lists the switching points. Enter Stored XP to mark your current progress in gold. Each floor and Slayer boss has its own save.',
+          '从左到右查看色带，拖动可预览任意 XP，不会修改存档。「全部区间」列出各切换点。也可在「已存 XP」输入当前进度，金线会标出你的位置。每个 Catacombs 楼层和 Slayer Boss 分别保存进度。',
         )}
       </p>
       <p>
@@ -371,20 +343,20 @@ function Method() {
           <p>
             {t(
               'The solver compares selecting each item, saving progress and, for corpses, skipping the key cost. It works backwards through a finite number of future opportunities at current prices. Remaining XP is valued at the best net full-meter gain per XP.',
-              '计算器按当前价格，从规划期末逆向比较每个目标和保留进度。冰冻尸体还会比较跳过开箱。期末剩余经验按单位 XP 可获得的最高保底净价值估算。',
+              '计算器按当前价格，从规划期末逆向比较每个目标和保留进度。Frozen Corpses 还会比较跳过与开启。期末剩余经验按单位 XP 可获得的最高必得净价值估算。',
             )}
           </p>
           {plan && (
             <>
               <Stat label={t('Opportunities incl. this one', '规划次数，含本次')}>{plan.horizon}</Stat>
               <Stat label={t('Terminal value per XP', '期末单位 XP 价值')}>{number(plan.xpValue, 4)}</Stat>
-              <Stat label={t('Future XP grid spacing', '未来 XP 计算步长')}>{number(plan.grid, 4)} XP</Stat>
+              <Stat label={t('Largest XP grid step', '未来 XP 最大网格步长')}>{number(plan.grid, 4)} XP</Stat>
             </>
           )}
           <p>
             {t(
               'Your starting XP is evaluated directly. Later values use interpolation. A recommendation can change near a threshold or after market movement. Coin totals are estimates, not guaranteed sales.',
-              '输入进度直接计算，未来进度采用网格插值。接近保底线或价格变化时，建议可能改变。金币数是估计值，实际成交存在不确定性。',
+              '输入进度直接计算，未来进度采用网格插值。接近必得门槛或价格变化时，建议可能改变。金币数是估计值，实际成交存在不确定性。',
             )}
           </p>
         </>
@@ -401,7 +373,7 @@ function Method() {
         {page === 'frozen-corpses'
           ? t(
               'The four numbers show profit if opened, after the key cost. Open or Skip includes the value of XP in long-term mode. Pick a corpse to see its break-even key price or select a type in RNG Meter to compare its eligible drops.',
-              '四个数字表示扣除钥匙费用后的开启期望净利润。长期模式下，开启或跳过的建议还包括经验价值。点击尸体查看钥匙保本价，或在保底面板切换类型，对比可选物品。',
+              '四个数字表示扣除钥匙费用后的开启期望净利润。长期模式下，开启或跳过的建议还包括经验价值。点击尸体查看钥匙保本价，或在 RNG Meter 面板切换类型，对比可选物品。',
             )
           : page === 'catacombs'
             ? t(
@@ -411,21 +383,21 @@ function Method() {
             : page === 'slayer'
               ? t(
                   'Eligible independent drops use your tier, unlock level and Magic Find. Enter a Mote value to include Rift costs. Use the highest defeated tier to set the XP thresholds.',
-                  '各掉落独立判定，计入阶级、解锁等级和幸运值。可填写微粒估值计入裂隙成本。所需 XP 取决于已击败的最高阶级。',
+                  '各掉落独立判定，计入阶级、解锁等级和 Magic Find。可填写 Motes 估值计入 Rift 成本。所需 XP 取决于已击败的最高阶级。',
                 )
               : page === 'experimentation'
                 ? t(
                     'Some Superpairs appearance rates are unknown. Estimates are marked ≈ and editable in the ranking. The XP cost uses average bottle consumption. A matching failure can prevent collection.',
-                    '超级配对的部分出现概率没有公开。估计项以 ≈ 标记，可在排行中修改。经验成本采用平均用瓶量，配对失败可能导致无法领取。',
+                    'Superpairs 的部分出现概率没有公开。估计项以 ≈ 标记，可在排行中修改。经验成本采用平均用瓶量，配对失败可能导致无法领取。',
                   )
                 : t(
                     'The target weight applies to all random rolls. The calculation includes seven guaranteed Fine Gemstones and the selected Crystal acquisition costs.',
-                    '所有随机抽取都应用所选目标的权重加成。收益包含固定的七种优质宝石，并扣除已启用的水晶获取成本。',
+                    '所有随机抽取都应用所选目标的权重加成。收益包含固定的七种 Fine Gemstone，并扣除已启用的 Crystal 获取成本。',
                   )}
       </p>
       <div className="sources">
         <External url={wiki + 'RNG_Meters'}>RNG Meters</External>
-        <External url={wiki + routeNames[page][3]}>{route(page)} Wiki</External>
+        <External url={wiki + routeNames[page].wiki}>{route(page)} Wiki</External>
         <External url="https://api.hypixel.net/">Hypixel API</External>
         <External url={github + '#model'}>{t('Model notes', '模型说明')}</External>
       </div>
@@ -447,6 +419,5 @@ export function Overlays({ popup }: { popup: Popup }) {
   if (popup === 'profit') return <Profit />
   if (popup === 'guide') return <Guide />
   if (popup === 'shaft') return <Mineshaft />
-  if (popup === 'odds') return <Targets />
   return <ItemDetail id={popup.id} />
 }

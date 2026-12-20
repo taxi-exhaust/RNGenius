@@ -1,15 +1,14 @@
-import { IconAdjustmentsHorizontal, IconChevronRight, IconInfoCircle } from '@tabler/icons-react'
+import { IconAdjustmentsHorizontal, IconChevronRight, IconInfoCircle, IconRoute } from '@tabler/icons-react'
 import { bossKeys, corpses, loot, roman, stakes, items } from '../domain/data'
 import { levelCost } from '../domain/independent'
-import { type Mode } from '../domain/settings'
 import { useUI, useResults } from './context'
-import { Sprite, Coin, Money, Numeric, Segments, Select, Loading } from './components'
+import { Sprite, Coin, Money, Numeric, Select, Loading } from './components'
 import { art } from './paths'
 import { routeNames, number } from './language'
 
 function ControlBar() {
-  const { page, route, t, g, global, show } = useUI()
-  const id = page === 'frozen-corpses' ? 'LANTERN' : routeNames[page][2]
+  const { page, route, t, show } = useUI()
+  const id = page === 'frozen-corpses' ? 'LANTERN' : routeNames[page].icon
   return (
     <div className="control-bar">
       <h1 className="pixel">
@@ -17,19 +16,26 @@ function ControlBar() {
         {route(page)}
       </h1>
       <div className="controls">
-        <Segments<Mode>
-          label={t('Trading mode', '交易模式')}
-          value={g.mode}
-          onChange={(mode) => global({ mode })}
-          options={[
-            ['instant', t('Instant', '即时买卖')],
-            ['orders', t('Orders', '挂单')],
-          ]}
-        />
-        <div className="divider" />
-        <button className="frame control-button" type="button" onClick={() => show('modifiers')}>
+        {page === 'frozen-corpses' && (
+          <button
+            className="frame control-button plan-shaft"
+            type="button"
+            onClick={() => show('shaft')}
+            aria-label={t('Plan a mineshaft', 'Mineshaft 开启规划')}
+          >
+            <IconRoute />
+            <span>{t('Plan a mineshaft', 'Mineshaft 开启规划')}</span>
+            <span className="shaft-short">Mineshaft</span>
+          </button>
+        )}
+        <button
+          className="frame control-button open-mods"
+          type="button"
+          aria-label={t('Modifiers', '加成设置')}
+          onClick={() => show('modifiers')}
+        >
           <IconAdjustmentsHorizontal stroke={2} />
-          {t('Modifiers', '加成设置')}
+          <span>{t('Modifiers', '加成设置')}</span>
         </button>
       </div>
     </div>
@@ -49,7 +55,7 @@ function Corpses() {
             : action.open
               ? t('Open', '开启')
               : t('Skip', '跳过')
-        const why = t('See profit and meter strategy for ', '查看开启建议和保底策略 · ') + corpse(i)
+        const why = t('See profit and meter strategy for ', '查看开启建议和 RNG Meter 策略 · ') + corpse(i)
         return (
           <button
             type="button"
@@ -90,14 +96,14 @@ function Selection() {
   if (page === 'slayer')
     return (
       <>
-        <span className="eyebrow">{t('Slayer boss', '讨伐首领')}</span>
+        <span className="eyebrow">{t('Slayer boss', 'Slayer Boss')}</span>
         <Select
           value={boss}
-          label={t('Slayer boss', '讨伐首领')}
+          label={t('Slayer boss', 'Slayer Boss')}
           options={bossKeys.map((_, i) => [i, bossName(i)])}
           onChange={(b) => choose(b, floor)}
         />
-        <div className="tier-row" role="group" aria-label={t('Boss tier', '首领阶级')}>
+        <div className="tier-row" role="group" aria-label={t('Boss tier', 'Boss Tier')}>
           {[3, 4, 5].slice(0, bossTier - 2).map((tier) => (
             <button
               type="button"
@@ -106,7 +112,7 @@ function Selection() {
               onClick={() => change({ tier, highest: Math.max(tier, s.highest) })}
               aria-pressed={s.tier === tier}
             >
-              {t('Tier ', '阶级 ') + roman[tier]}
+              {'Tier ' + roman[tier]}
             </button>
           ))}
         </div>
@@ -115,13 +121,13 @@ function Selection() {
   if (page === 'catacombs')
     return (
       <>
-        <span className="eyebrow">{t('Dungeon floor', '地下城楼层')}</span>
+        <span className="eyebrow">{t('Dungeon floor', 'Catacombs 楼层')}</span>
         <Select
           value={floor}
           label={t('Floor', '楼层')}
           options={Object.keys(loot.floors).map((key) => [
             key,
-            key + ' · ' + (key.startsWith('M') ? t('Master', '大师') : t('Normal', '普通')),
+            key + ' · ' + (key.startsWith('M') ? 'Master' : 'Normal'),
           ])}
           onChange={(v) => choose(boss, v)}
         />
@@ -139,7 +145,7 @@ function Selection() {
   if (page === 'experimentation')
     return (
       <>
-        <span className="eyebrow">{t('Superpairs', '超级配对')}</span>
+        <span className="eyebrow">{'Superpairs'}</span>
         <Select
           value={s.stake}
           options={stakes.map((_, i) => [i, stake(i)])}
@@ -154,20 +160,20 @@ function Selection() {
     )
   return (
     <>
-      <span className="eyebrow">{t('Sapphire Crystal', '蓝宝石水晶')}</span>
+      <span className="eyebrow">{'Sapphire Crystal'}</span>
       <Select
         value={s.sapphire}
-        label={t('Sapphire Crystal', '蓝宝石水晶')}
+        label={'Sapphire Crystal'}
         options={[
           ['cheapest', t('Lowest cost', '最低成本')],
-          ['parts', t('Robot parts', '机器人零件')],
-          ['apparatus', t('Precursor Apparatus', '先驱装置')],
+          ['parts', t('Robot parts', 'Automaton 零件')],
+          ['apparatus', 'Precursor Apparatus'],
           ['free', t('Already owned', '已持有')],
         ]}
         onChange={(sapphire) => change({ sapphire })}
       />
       <div className="quick-field">
-        <span>{t('Crystals locked', '已锁定水晶')}</span>
+        <span>{t('Crystals locked', '已锁定 Crystal')}</span>
         <strong>{s.locks.length} / 2</strong>
       </div>
     </>
@@ -179,7 +185,7 @@ function RunSummary() {
   const { cash } = data.plan.decisions[0]
   const unit =
     page === 'slayer'
-      ? t('Net profit / boss', '每次讨伐净收益')
+      ? t('Net profit / boss', '每个 Boss 的净收益')
       : page === 'experimentation'
         ? t('Net profit / experiment', '每次实验净收益')
         : t('Net profit / run', '每次完成净收益')
@@ -214,7 +220,7 @@ function Activity() {
           : ''
   const center =
     page === 'crystal-nucleus'
-      ? t('Nucleus bundle', '核心奖励包')
+      ? t('Nucleus bundle', 'Nucleus Bundle')
       : page === 'catacombs' && top !== undefined
         ? top < 0
           ? t('No chest', '无宝箱')
@@ -225,7 +231,7 @@ function Activity() {
     : page === 'catacombs' && event && top !== -1
       ? t('Quality ', '品质 ') + event.details?.quality
       : page === 'slayer' && event
-        ? number(event.details!.find) + t(' Magic Find', ' 幸运值')
+        ? number(event.details!.find) + t(' Magic Find', ' Magic Find')
         : ''
   return (
     <div className="activity">
@@ -273,7 +279,7 @@ function Activity() {
 }
 const bossLocations = ['crypts', 'burrow', 'cave', 'end', 'oubliette', 'tomb']
 export function Arena() {
-  const { page, t, data, show, boss } = useUI()
+  const { page, t, data, viewMarket, boss } = useUI()
   const frozen = page === 'frozen-corpses'
   const scene = frozen
     ? 'mine'
@@ -295,7 +301,7 @@ export function Arena() {
         {frozen ? <Corpses /> : <Activity />}
       </section>
       {(unavailable || missing.length > 0) && (
-        <button type="button" className="notice" onClick={() => show('market')}>
+        <button type="button" className="notice" onClick={() => viewMarket('unpriced')}>
           <IconInfoCircle />
           {unavailable
             ? t(

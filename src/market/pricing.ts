@@ -42,6 +42,7 @@ export function pricing(market: Market, g: Global, pricePerMote = 0) {
     if (!meta) throw Error('Missing item ' + id)
     const manual = g.overrides[id]?.[side]
     const buy = side === 'buy'
+    const instant = (buy ? g.buyMode : g.sellMode) === 'instant'
     let via: Quote['via'] = 'none'
     let gross = 0,
       net = 0,
@@ -53,15 +54,14 @@ export function pricing(market: Market, g: Global, pricePerMote = 0) {
     } else if (meta.source === 'bazaar') {
       const book = market.bazaar.books[id]
       if (book) {
-        const levels = buy === (g.mode === 'instant') ? book.asks : book.bids
+        const levels = buy === instant ? book.asks : book.bids
         // Sell only into bids beating the guaranteed NPC payout after tax.
         // Remaining units can go to the NPC, even when the book has deep low bids.
         const usable =
           !buy && g.npc && npcPrice > 0 ? levels.filter(([v]) => v * (1 - salesTax) > npcPrice) : levels
-        const matched =
-          g.mode === 'instant'
-            ? fill(usable, qty)
-            : { total: (usable[0]?.[0] ?? 0) * qty, left: usable.length ? 0 : qty }
+        const matched = instant
+          ? fill(usable, qty)
+          : { total: (usable[0]?.[0] ?? 0) * qty, left: usable.length ? 0 : qty }
         partial = matched.left > 0 && matched.left < qty
         if (matched.total > 0) {
           via = 'bazaar'
@@ -74,7 +74,7 @@ export function pricing(market: Market, g: Global, pricePerMote = 0) {
       const bin = market.auctions.bins[id]?.price
       if (bin) {
         via = 'auction'
-        const unit = bin * (buy || g.mode === 'orders' ? 1 : 1 - g.binDiscount / 100)
+        const unit = bin * (buy || !instant ? 1 : 1 - g.binDiscount / 100)
         gross = unit * qty
         net = buy || !g.taxes ? gross : qty * (unit - binFees(unit, taxFactor, g.binDurationFee))
       }

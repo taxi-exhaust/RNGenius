@@ -1,12 +1,11 @@
 import { items, chests, corpses, loot, stakes, type Route } from '../domain/data'
-import labels from '../data/zh.json'
 import type { Language } from '../domain/settings'
-export const routeNames: Record<Route, [string, string, string, string]> = {
-  'frozen-corpses': ['Frozen Corpses', '冰冻尸体', 'ICE', 'Frozen_Corpse'],
-  'crystal-nucleus': ['Crystal Nucleus', '水晶核心', 'CRYSTAL', 'Crystal_Nucleus'],
-  catacombs: ['Catacombs', '地下城', 'CATA', 'Dungeon_Reward_Chest'],
-  slayer: ['Slayer', '讨伐', 'SLAYER', 'Slayer_Boss'],
-  experimentation: ['Experiments', '附魔实验', 'EXPERIMENTATION', 'Experiments'],
+export const routeNames: Record<Route, { name: string; icon: string; wiki: string; short: string }> = {
+  'frozen-corpses': { name: 'Frozen Corpses', icon: 'ICE', wiki: 'Frozen_Corpse', short: 'Frozen' },
+  'crystal-nucleus': { name: 'Crystal Nucleus', icon: 'CRYSTAL', wiki: 'Crystal_Nucleus', short: 'Nucleus' },
+  catacombs: { name: 'Catacombs', icon: 'CATA', wiki: 'Dungeon_Reward_Chest', short: 'Cata' },
+  slayer: { name: 'Slayer', icon: 'SLAYER', wiki: 'Slayer_Boss', short: 'Slayer' },
+  experimentation: { name: 'Experiments', icon: 'EXPERIMENTATION', wiki: 'Experiments', short: 'Exper.' },
 }
 export const number = (n: number, decimals = 2) =>
   Number.isFinite(n) ? n.toLocaleString('en-US', { maximumFractionDigits: decimals }) : '—'
@@ -42,27 +41,28 @@ export function chance(p: number, detailed = false) {
   if (p < 0.00000001) return '<0.000001%'
   return number(100 * p, detailed ? 7 : p < 0.0001 ? 6 : p < 0.001 ? 4 : p < 0.01 ? 3 : 2) + '%'
 }
-const special: Record<string, [string, string]> = {
-  bits: ['Bits', 'Bits 点数'],
-  powder: ['Glacite Powder', '冰川粉末'],
-  quest: ['Quest fee', '任务费用'],
-  motes: ['Motes', '微粒'],
-  pass: ['Crystal Hollows pass', '水晶洞穴通行费'],
-  mithril: ['Mithril Powder', '秘银粉末'],
-  gemstone: ['Gemstone Powder', '宝石粉末'],
+// The in-game spellings double as Bazaar and Auction House search terms.
+const special: Record<string, string> = {
+  bits: 'Bits',
+  powder: 'Glacite Powder',
+  motes: 'Motes',
+  mithril: 'Mithril Powder',
+  gemstone: 'Gemstone Powder',
 }
 export function language(lang: Language) {
   const zh = lang === 'zh'
   const t = (en: string, cn: string) => (zh ? cn : en)
   const item = (id: string) =>
-    special[id]?.[+zh] ?? (zh ? (labels as Record<string, string>)[id] : undefined) ?? items[id]?.name ?? id
-  const bossName = (i: number) =>
-    t(loot.slayers[i].name, ['亡魂恐魔', '狼蛛育母', '斯文狼王', '虚空魔神', '裂隙吸血鬼', '炼狱魔王'][i])
-  const corpse = (i: number) => t(corpses[i], ['青金石', '棕土', '钨', '先锋'][i])
-  const chest = (i: number) =>
-    t(chests[i] + ' Chest', ['木', '黄金', '钻石', '绿宝石', '黑曜石', '基岩'][i] + '宝箱')
-  const stake = (i: number) => t(stakes[i], ['初级', '高级', '宏大', '至尊', '超凡', '形而上'][i])
-  const route = (r: Route) => routeNames[r][+zh]
+    id === 'quest'
+      ? t('Quest fee', '任务费用')
+      : id === 'pass'
+        ? t('Crystal Hollows pass', 'Crystal Hollows 通行费')
+        : (special[id] ?? items[id]?.name ?? id)
+  const bossName = (i: number) => loot.slayers[i].name
+  const corpse = (i: number) => corpses[i]
+  const chest = (i: number) => chests[i] + ' Chest'
+  const stake = (i: number) => stakes[i]
+  const route = (r: Route) => routeNames[r].name
   const time = (ts: number) =>
     new Date(ts).toLocaleString(zh ? 'zh-CN' : 'en-GB', {
       month: 'short',

@@ -1,6 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { boost, earn, independent, nextXP, optimize, forecast, type Encounter } from '../src/domain/strategy'
+import {
+  boost,
+  earn,
+  independent,
+  nextXP,
+  optimize,
+  forecast,
+  policy,
+  planningRange,
+  type Encounter,
+} from '../src/domain/strategy'
 import { globalDefaults as base, defaults } from '../src/domain/settings'
 import { rollModel } from '../src/domain/pools'
 import { planMineshaft, validShaft } from '../src/domain/mineshaft'
@@ -124,6 +134,51 @@ test('Forecast covers the range without gaps, preserving exact guarantee boundar
   rows.slice(1).forEach((row, i) => assert.equal(row.from, rows[i].to + 1))
 })
 
+test('The guide extends beyond the best per-XP target and includes one-point full claims', () => {
+  const best = independent('best', 100, 0.02, 1000)
+  const dye = independent('dye', 25_000_000, 1e-8, 4000)
+  const events = [encounter({ goals: [best, dye] })]
+  const g = { ...base, objective: 'next' as const }
+  const plan = optimize(events, 0, g)
+  const guide = forecast(events, plan)
+  assert.equal(plan.goal?.id, 'best')
+  assert.equal(guide.limit, dye.need)
+  const bands = guide.phases[0]
+  assert.deepEqual(bands.at(-1), { from: dye.need, to: dye.need, kind: 'claim', id: 'dye' })
+  assert.equal(bands.find((p) => p.from === 100)?.id, 'best')
+  assert.equal(planningRange(events, dye.need + 15.2), dye.need + 16)
+})
+test('Earned XP between guarantees does not cause artificial claim and wait cycles', () => {
+  const e = encounter({
+    xp: 300,
+    goals: [independent('best', 6525, 0.036, 4e6), independent('other', 26100, 0.02, 1000)],
+  })
+  const events = [e]
+  const c = policy(events, 26100, base)
+  const guide = forecast(events, optimize(events, 0, base, 32, c), c.v)
+  const claims = guide.phases[0].filter((p) => p.kind === 'claim')
+  assert.deepEqual(claims, [{ from: 6525, to: 26100, kind: 'claim', id: 'best' }])
+  for (const xp of [6525, 10799, 10800, 10801, 11099, 11100, 11101, 25999, 26100]) {
+    const choice = optimize(events, xp, base, 32, c).decisions[0]
+    assert.equal(choice.selected?.id, 'best')
+    assert.ok(choice.selected!.advantage >= -1e-5)
+  }
+})
+test('Four lanes preserve missing prices and one common XP axis', () => {
+  const events = [
+    encounter({ canSkip: true }),
+    encounter({ canSkip: true, cost: Infinity }),
+    encounter({ canSkip: true, cost: 2e5 }),
+    encounter({ goals: [independent('last', 247, 0.01, 1000)] }),
+  ]
+  const guide = forecast(events, optimize(events, 0, base))
+  assert.equal(guide.limit, 247)
+  assert.equal(guide.phases.length, 4)
+  assert.deepEqual(guide.phases[1], [{ from: 0, to: 247, kind: 'missing' }])
+  assert.equal(guide.phases[2].length, 1)
+  assert.equal(guide.phases[2][0].kind, 'skip')
+  for (const rows of guide.phases) assert.equal(rows.at(-1)?.to, 247)
+})
 test('Known mineshaft: a free opener can unlock a profitable key use in the same visit', () => {
   const free = encounter({ xp: 1, canSkip: true, goals: [] })
   const key = encounter({ canSkip: true, cost: 30, loot: 10 })

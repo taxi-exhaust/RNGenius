@@ -38,7 +38,7 @@ function Sequence({ path, counts }: { path: Path; counts: number[] }) {
               {item(id)} · {chance(p)}
             </span>
           ) : (
-            <span>{t('Leave the meter off', '保底留空')}</span>
+            <span>{t('Leave the meter off', '不选目标，保留 XP')}</span>
           )}
           <Money n={net} signed />
         </div>
@@ -95,11 +95,11 @@ export function Mineshaft() {
     change({ shaft: counts })
   }
   return (
-    <Dialog wide title={t('Plan a mineshaft', '矿井开启规划')}>
+    <Dialog wide title={t('Plan a mineshaft', 'Mineshaft 开启规划')}>
       <p className="intro">
         {t(
           'Enter the corpses still available. A normal mineshaft holds up to four. A Fairy mineshaft has just one Vanguard.',
-          '输入尚未开启的尸体数量。普通矿井最多有四具，仙女矿井只有一具先锋。',
+          '输入尚未开启的尸体数量。普通 Mineshaft 最多四具，Fairy Mineshaft 只有一具 Vanguard。',
         )}
       </p>
       <div className="shaft-inputs">
@@ -136,7 +136,7 @@ export function Mineshaft() {
       ) : (
         <>
           <Stat label={t('Starting XP', '初始 XP')}>{number(plan.xp)} XP</Stat>
-          <Stat label={t('Expected net from this shaft', '本矿井期望净收益')} important>
+          <Stat label={t('Expected net from this shaft', '当前 Mineshaft 的期望净收益')} important>
             <Money n={shaft.path.cash} full signed />
           </Stat>
           {g.objective === 'long' && (
@@ -163,11 +163,11 @@ export function Mineshaft() {
             {g.objective === 'long'
               ? t(
                   'Compares all available opening orders, targets and stopping points, then values the remaining XP for later mineshafts.',
-                  '对比所有可行的开启顺序、目标和停止时机，再估算剩余 XP 在后续矿井的价值。',
+                  '对比所有可行的开启顺序、目标和停止时机，再估算剩余 XP 在后续 Mineshaft 的价值。',
                 )
               : t(
                   'Maximizes cash for this entire shaft. XP left at the exit is valued at zero.',
-                  '优化整座矿井的净利润，离开后留存的 XP 价值按零计。',
+                  '优化整座 Mineshaft 的净利润，离开后留存的 XP 价值按零计。',
                 )}
           </p>
         </>

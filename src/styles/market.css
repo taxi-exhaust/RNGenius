@@ -1,0 +1,391 @@
+.market-board {
+  margin-top: var(--gap);
+  font-size: clamp(14px, 1vw, 18px);
+  --board-pad: 1.15rem;
+  filter: none;
+}
+.market-board .panel-header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.board-actions {
+  gap: 0.65em;
+}
+.board-tools,
+.board-filter,
+.board-caption,
+.market-end,
+.offers thead button,
+.no-quote {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+.board-tools {
+  padding: 0.86em var(--board-pad) 0.34em;
+  justify-content: space-between;
+}
+.board-filter {
+  gap: 0.22em;
+  flex-wrap: wrap;
+}
+.board-filter button {
+  color: var(--muted);
+  padding: 0.5em 0.76em;
+  font-size: 0.94em;
+  font-weight: 790;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  line-height: 1.28;
+  white-space: nowrap;
+}
+.board-filter button[aria-pressed='true'] {
+  color: #ffe197;
+  border-color: #946a48;
+  background: #583843;
+}
+.board-filter button:hover {
+  background: #573164;
+}
+.board-tools .search {
+  width: 30%;
+  font-size: 0.93em;
+  margin: 0;
+  padding: 0.6em 0.7em;
+}
+.board-tools .search svg {
+  height: 1.24em;
+  width: 1.24em;
+}
+.board-caption {
+  padding: 0.38em var(--board-pad) 0.91em;
+  line-height: 1.4;
+  color: #c5b2cc;
+  font-weight: 620;
+  font-size: 0.91em;
+}
+.board-caption svg {
+  height: 1.25em;
+  width: 1.25em;
+}
+.mobile-prices {
+  display: none;
+}
+.offers {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  table-layout: fixed;
+}
+.offers th,
+.offers td {
+  text-align: right;
+}
+.offers .col-item {
+  text-align: left;
+}
+.offers .col-rank {
+  width: 5.7%;
+  text-align: center;
+  color: #c2a8ce;
+}
+.offers .col-item {
+  width: 29%;
+}
+.offers .col-need {
+  width: 15%;
+}
+.offers .col-chance {
+  width: 12.4%;
+}
+.offers .col-value {
+  width: 13.9%;
+}
+.offers .col-buy {
+  width: 11.2%;
+}
+.offers .col-sell {
+  padding-right: var(--board-pad);
+}
+.offers thead {
+  position: sticky;
+  top: var(--pinned);
+  z-index: 2;
+}
+.offers thead th {
+  padding: 0 0.4em 0 0;
+  background: #3b214a;
+  border-block: 1px solid #694077;
+  color: #debee9;
+}
+.offers thead button {
+  justify-content: flex-end;
+  gap: 0.22em;
+  width: 100%;
+  min-height: 3em;
+  font-size: 0.9em;
+  font-weight: 780;
+  line-height: 1.1;
+}
+.offers thead .col-rank button {
+  justify-content: center;
+}
+.offers thead .col-item button {
+  justify-content: flex-start;
+}
+.offers thead button svg {
+  width: 1em;
+  height: 1em;
+  opacity: 0.76;
+}
+.offers thead button:hover,
+.offers th:is([aria-sort='ascending'], [aria-sort='descending']) {
+  color: var(--gold);
+}
+.offers tbody td,
+.offers tbody th {
+  border-bottom: 1px solid #55366388;
+  font-weight: 755;
+  padding: 0.49em 0.4em 0.49em 0;
+  overflow-wrap: anywhere;
+}
+.offers tbody .col-need,
+.offers tbody .col-chance {
+  color: #e8cdee;
+}
+.offers .col-sell {
+  padding-inline-end: var(--board-pad);
+}
+.offer {
+  cursor: pointer;
+  background: #281634;
+}
+.offer:nth-child(even) {
+  background: #21122e;
+}
+.offer.best {
+  background: #4b304554;
+}
+.offer.best .col-item,
+.offer.best .col-rank {
+  color: #ffda8b;
+  font-weight: 880;
+}
+.offer:hover,
+.offer:focus-within {
+  background: #4a2a57;
+}
+.offers .item-label {
+  width: 100%;
+  font-weight: 820;
+}
+.offers .item-label small {
+  display: block;
+  color: #c3a9d2;
+  font-size: 0.8em;
+  margin-top: 0.14em;
+  font-weight: 710;
+}
+.item-label svg {
+  color: #ffd47e;
+}
+.offers .item-label .inspect {
+  display: none;
+}
+.no-quote {
+  justify-content: flex-end;
+  gap: 0.25em;
+  color: #ffcd94;
+  font-size: 0.9em;
+}
+.market-end {
+  justify-content: space-between;
+  padding: 0.94em var(--board-pad);
+  font-size: 0.93em;
+  color: var(--muted);
+}
+/* Compact cards retain both prices next to each target on narrow screens. */
+@media (max-width: 750px) {
+  .market-board {
+    --board-pad: 0.9rem;
+  }
+  .board-tools {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .board-filter {
+    justify-content: space-between;
+    margin: 0 -0.2em;
+  }
+  .board-filter button {
+    padding: 0.55em 0.38em;
+    font-size: 0.9em;
+  }
+  .board-tools .search {
+    width: 100%;
+    font-size: 1em;
+  }
+  .mobile-prices {
+    display: block;
+    padding: 0.45em var(--board-pad) 0;
+    color: #e5cceb;
+    font-size: 0.91em;
+  }
+  .offers,
+  .offers tbody {
+    display: block;
+  }
+  .offers thead {
+    display: table;
+    width: 100%;
+    background: #3b214a;
+    top: var(--pinned);
+  }
+  .offers thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+  }
+  .offers thead th {
+    padding: 0 0.1em;
+    border: none;
+  }
+  .offers thead .col-rank {
+    width: auto;
+  }
+  .offers thead tr th[class] {
+    width: auto;
+    padding: 0 0.1em;
+  }
+  .offers thead button {
+    font-size: 0.83em;
+    gap: 0.12em;
+    min-height: 3.2em;
+  }
+  .offers thead button svg {
+    display: none;
+  }
+  .offers thead [aria-sort='ascending'] svg,
+  .offers thead [aria-sort='descending'] svg {
+    display: block;
+  }
+  .offers tbody tr {
+    display: grid;
+    grid-template-columns: 1.25fr 1.14fr 1fr 1fr 1fr;
+    align-items: center;
+    gap: 0.65em 0.25em;
+    padding: 0.78em var(--board-pad);
+    border-bottom: 1px solid #55366388;
+  }
+  .offers tbody tr.unranked {
+    grid-template-columns: minmax(0, 1fr) 5.3em 5.3em;
+  }
+  .offers tbody tr.unranked td:is(.col-chance, .col-need, .col-value, .col-rank) {
+    display: none;
+  }
+  .offers tbody .unranked .col-item {
+    grid-column: 1;
+  }
+  .offers tbody tr :is(td, th)[class] {
+    width: auto;
+    padding: 0;
+    border: none;
+    text-align: left;
+  }
+  .offers tbody .col-item {
+    grid-column: 1/-1;
+  }
+  .offers tbody tr .col-rank {
+    grid-column: 1;
+    grid-row: 1;
+    place-self: center start;
+  }
+  .offers tbody .ranked .col-item {
+    grid-row: 1;
+    padding-left: 1.95em;
+  }
+  .offer .col-item .item-label small {
+    display: inline;
+    margin-left: 0.72em;
+  }
+  .offer .col-item .item-label .inspect {
+    display: block;
+    margin-left: auto;
+    width: 1.17em;
+    height: 1.17em;
+  }
+  .offer .item-label {
+    line-height: 1.32;
+  }
+  .offer td[data-label] {
+    font-size: 0.94em;
+  }
+  .offer td[data-label]::before {
+    display: block;
+    content: attr(data-label);
+    font-size: 0.86em;
+    color: var(--muted);
+    font-weight: 690;
+    margin-bottom: 0.13em;
+  }
+  .no-quote {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 550px) {
+  .market-board .panel-header {
+    gap: 0.58em;
+    padding: 0.7em var(--board-pad);
+  }
+  .market-board .panel-header h2 {
+    width: 100%;
+  }
+  .board-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .offers tbody tr.ranked {
+    grid-template-columns: 1.15fr 1fr 1fr;
+  }
+  .offers tbody tr.unranked {
+    grid-template-columns: 1.15fr 1fr 1fr;
+  }
+  .offers tbody tr .col-item {
+    grid-column: 1/-1;
+  }
+  .offers tbody tr.ranked .col-item {
+    padding-inline-start: 1.9em;
+  }
+  .offers tbody tr.unranked .col-item {
+    grid-column: 1/-1;
+  }
+  .offers tbody tr td[data-label] {
+    font-size: 0.99em;
+  }
+  .offers td.col-sell {
+    grid-column: 2/4;
+  }
+  .offer .item-label {
+    gap: 0.4em;
+  }
+  .board-filter {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .board-filter button {
+    text-align: center;
+  }
+  .offers thead tr th.col-item {
+    display: none;
+  }
+  .offers thead button {
+    font-size: 0.78em;
+  }
+  .market-end {
+    font-size: 0.84em;
+  }
+  .market-end > span {
+    max-width: 60%;
+  }
+}

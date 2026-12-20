@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import '@fontsource/jersey-10/latin-400.css'
 import '@fontsource-variable/nunito-sans/wght.css'
 import { routes, loot, type Route } from './domain/data'
@@ -15,18 +15,28 @@ import {
 import { useMarket } from './market/useMarket'
 import { validShaft } from './domain/mineshaft'
 import { language } from './ui/language'
-import { Context, type Popup } from './ui/context'
-import { art, currentPage, href } from './ui/paths'
+import { Context, type MarketScope, type Popup } from './ui/context'
+import { root, currentPage, href } from './ui/paths'
 import { useCalculator } from './ui/useCalculator'
 import { Header, Footer } from './ui/Navigation'
 import { Arena } from './ui/Arena'
 import { Panels } from './ui/Panels'
+import { MarketBoard } from './ui/MarketBoard'
+import { Modifiers } from './ui/Modifiers'
 import { Overlays } from './ui/Overlays'
 import './styles/base.css'
 import './styles/arena.css'
 import './styles/panels.css'
 import './styles/dialogs.css'
+import './styles/modifiers.css'
+import './styles/market.css'
 import './styles/mobile.css'
+
+const wideScreen = matchMedia('(min-width: 1024px)')
+function onResize(notify: () => void) {
+  wideScreen.addEventListener('change', notify)
+  return () => wideScreen.removeEventListener('change', notify)
+}
 
 function loadLocation() {
   const { boss, floor } = restore('location', { boss: 0, floor: 'F7' })
@@ -62,11 +72,24 @@ function App() {
   const [{ page, boss, floor }, setWhere] = useState(loadLocation)
   const [g, setG] = useState(() => restore('global', globalDefaults))
   const [s, setS] = useState(() => readSettings(page, boss, floor))
+  // Keep the personal preset accessible when the mobile sheet is closed or
+  // a profile is revisited, without persisting an extra settings store.
+  const [backups, setBackups] = useState<Record<string, Partial<Settings> | undefined>>({})
+  const profile = profileKey(page, boss, floor)
   const [popups, setPopups] = useState<Popup[]>([])
+  const [jump, setJump] = useState<{ scope: MarketScope }>()
+  const wide = useSyncExternalStore(onResize, () => wideScreen.matches)
+  function viewMarket(scope: MarketScope = 'all') {
+    setPopups([])
+    setJump({ scope })
+  }
+  useEffect(() => {
+    if (wide) setPopups((list) => list.filter((p) => p !== 'modifiers'))
+  }, [wide])
   const strings = useMemo(() => language(g.lang), [g.lang])
   const feeds = useMarket(g.autoAuction)
   const config = useMemo(() => ({ page, boss, floor, g, s }), [page, boss, floor, g, s])
-  const result = useCalculator(config, feeds.market, popups.includes('guide'), popups.includes('shaft'))
+  const result = useCalculator(config, feeds.market, true, popups.includes('shaft'))
   const focus = page === 'frozen-corpses' ? s.focus : 0
   useEffect(() => {
     document.documentElement.lang = g.lang === 'zh' ? 'zh-CN' : 'en'
@@ -85,7 +108,10 @@ function App() {
     setWhere({ page: next, boss: who, floor: where })
     persist('location', { boss: who, floor: where })
     setPopups([])
-    if (next !== page) window.scrollTo(0, 0)
+    if (next !== page) {
+      setJump(undefined)
+      window.scrollTo(0, 0)
+    }
   }
   useEffect(() => {
     const back = () => navigate(currentPage(), boss, floor, false)
@@ -107,22 +133,31 @@ function App() {
         change,
         global,
         reset,
+        presetBackup: backups[profile],
+        rememberPreset: (value) => setBackups((before) => ({ ...before, [profile]: value })),
         feeds,
         focus,
         show,
+        viewMarket,
         close,
         navigate,
         choose: (who, where) => navigate(page, who, where),
       }}
     >
       <a className="skip-link" href="#meter">
-        {strings.t('Skip to RNG Meter', '跳至保底进度')}
+        {strings.t('Skip to RNG Meter', '跳到 RNG Meter')}
       </a>
       <div className={'app page-' + routes.indexOf(page)}>
         <Header />
         <main>
-          <Arena />
-          <Panels />
+          <div className="calculator">
+            <section className="dashboard">
+              <Arena />
+              <Panels />
+            </section>
+            <MarketBoard key={page} jump={jump} />
+          </div>
+          {wide && <Modifiers inline key={profile} />}
         </main>
         <Footer />
       </div>
@@ -134,5 +169,5 @@ function App() {
 }
 // A relative favicon would be resolved again after history.pushState on a subpage.
 const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
-if (icon) icon.href = art('die')
+if (icon) icon.href = root + 'art/die.svg'
 createRoot(document.getElementById('root')!).render(<App />)

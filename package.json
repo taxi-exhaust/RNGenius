@@ -14,6 +14,7 @@
     "snapshot": "tsx scripts/snapshot.ts",
     "verify": "npm test && npm run build",
     "test:ui": "node tests/browser.mjs",
+    "check:guide": "tsx scripts/check-guide.ts",
     "check:chests": "tsx scripts/check-chests.ts"
   },
   "dependencies": {

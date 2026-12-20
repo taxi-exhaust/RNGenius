@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import zh from '../src/data/zh.json'
+import { language } from '../src/ui/language'
 import icons from '../src/data/icons.json'
 import seed from '../src/data/snapshot.json'
 import { items, loot, type Route } from '../src/domain/data'
@@ -26,7 +26,7 @@ const run = (page: Route, patch: Partial<Settings> = {}, boss = 0, floor = 'F7')
   calculate({ page, boss, floor, g: base, s: { ...defaults(page, boss, floor), ...patch } }, market)
 const prices = pricing(market, base)
 
-test('Imported pools, target counts, English labels, Chinese labels and atlas agree', () => {
+test('Imported pools, target counts, shared game names and atlas agree', () => {
   assert.equal(loot.slayers.length, 6)
   assert.equal(Object.keys(loot.experiments).length, 58)
   assert.equal(Object.keys(loot.corpses.targets).length, 26)
@@ -41,7 +41,8 @@ test('Imported pools, target counts, English labels, Chinese labels and atlas ag
   )
   for (const [id, m] of Object.entries(items)) {
     assert.ok(m.name, id)
-    assert.ok(Object.hasOwn(zh, id), id)
+    assert.equal(language('en').item(id), m.name)
+    assert.equal(language('zh').item(id), m.name)
     assert.ok(Object.hasOwn(icons.index, id), id)
   }
 })

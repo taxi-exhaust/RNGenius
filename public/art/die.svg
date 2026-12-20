@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <title>RNGenius</title>
+  <!-- Isometric gold die, drawn on a 32 by 32 grid. -->
+  <path fill="#4a2118" d="M14 0h4l13 7v17l-13 8h-4L1 24V7z"/>
+  <path fill="#ffdb61" d="M16 1 30 8 16 16 2 8z"/>
+  <path fill="#ffae25" d="M2 8 16 15v16L2 23z"/>
+  <path fill="#d66c11" d="m16 15 14-7v15l-14 8z"/>
+  <path fill="#fff49c" d="M2 8 16 1l14 7-14-5L5 8l11 6 14-6-14 8z"/>
+  <path fill="#ffce47" d="M2 8h2v14l11 7v1L2 23zm13 7h2v15h-2z"/>
+  <path fill="#a14a10" d="m17 29 11-7V10l2-2v15l-13 7z"/>
+  <g fill="#59291d">
+    <path d="M14 7h4v3h-4z"/>
+    <path d="m5 13 3 1v3l-3-1zm5 8 3 1v3l-3-1z"/>
+    <path d="m19 16 3-2v3l-3 2zm6-3 3-2v3l-3 2zm-6 10 3-2v3l-3 2zm6-3 3-2v3l-3 2z"/>
+  </g>
+  <path fill="#fff" d="M5 4h2v5H5zM3 6h6v1H3z"/>
+</svg>

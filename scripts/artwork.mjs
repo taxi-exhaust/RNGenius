@@ -133,7 +133,7 @@ await writeFile(
     're-encoded as WebP or packed together in the item atlas. These remain separate from the AGPL code.',
     'https://creativecommons.org/licenses/by-nc-sa/3.0/',
     'https://hypixelskyblock.minecraft.wiki/w/Hypixel_SkyBlock_Wiki:Copyrights',
-    'The die logo and panel frame were generated for RNGenius.',
+    'The die and panel edges are hand-coded SVG shapes. Interface icons are from Tabler Icons.',
     '',
     ...links,
   ].join('\n') + '\n',

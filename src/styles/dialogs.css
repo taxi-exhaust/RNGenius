@@ -360,8 +360,7 @@
   font-size: 1.26em;
   color: var(--gold);
 }
-.loot-list button,
-.price-row {
+.loot-list button {
   width: 100%;
   display: grid;
   grid-template-columns: 1.7fr 0.8fr 0.87fr;
@@ -373,12 +372,10 @@
   font-size: 0.94em;
   font-variant-numeric: tabular-nums;
 }
-.loot-list button + button,
-.price-row + .price-row {
+.loot-list button + button {
   border-top: 1px solid #ffffff15;
 }
-.loot-list button:not(:disabled):hover,
-.price-list button:hover {
+.loot-list button:not(:disabled):hover {
   background: #482554;
 }
 .item-label {
@@ -386,25 +383,6 @@
   overflow-wrap: anywhere;
   line-height: 1.2;
   gap: 0.5em;
-}
-.price-row {
-  grid-template-columns: 1.5fr 0.62fr 0.72fr 1em;
-  text-align: right;
-  font-size: 0.98em;
-}
-.price-row span > svg {
-  display: inline-block;
-}
-.price-row > svg {
-  justify-self: end;
-  color: var(--muted);
-}
-.price-row.column-head {
-  font-size: 0.9em;
-  color: var(--muted);
-}
-.price-row.column-head > span:first-child {
-  text-align: left;
 }
 .search {
   width: 100%;
@@ -442,20 +420,6 @@
 }
 .quote-status button:disabled {
   opacity: 0.64;
-}
-.dialog .rank-row {
-  font-size: 1em;
-  padding: 0.44em 0.85em;
-  grid-template-columns: 1.7fr 0.66fr 0.8fr;
-}
-.dialog .rank-label {
-  font-size: 0.91em;
-}
-.dialog .rank-entry {
-  min-height: 3.32em;
-}
-.dialog .ranking {
-  margin: 0;
 }
 .sources {
   gap: 0.72em;

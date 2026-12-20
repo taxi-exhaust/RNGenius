@@ -1,19 +1,12 @@
-import { useState, type ReactNode } from 'react'
-import {
-  IconSearch,
-  IconRefresh,
-  IconChevronRight,
-  IconChevronDown,
-  IconPencil,
-  IconAlertTriangle,
-} from '@tabler/icons-react'
+import { type ReactNode } from 'react'
+import { IconSearch, IconRefresh, IconChevronRight, IconChevronDown } from '@tabler/icons-react'
 import { items, wiki, loot } from '../domain/data'
 import { rateKey, type PriceOverride } from '../domain/settings'
 import { type Feed } from '../market/useMarket'
 import { type Quote } from '../market/pricing'
 import { useResults, useUI } from './context'
 import { number, chance } from './language'
-import { Field, Toggle, Sprite, Numeric, Dialog, Money, Stat, External, Loading } from './components'
+import { Field, Toggle, Sprite, Numeric, Dialog, Money, Stat, External } from './components'
 import { PerkSelect } from './Modifiers'
 
 export function Search({ term, set, label }: { term: string; set: (v: string) => void; label: string }) {
@@ -32,7 +25,7 @@ export function Search({ term, set, label }: { term: string; set: (v: string) =>
   )
 }
 export const matches = (q: string, id: string, name: string) =>
-  (name + ' ' + items[id].name + ' ' + id).toLowerCase().includes(q.trim().toLowerCase())
+  (name + ' ' + id).toLowerCase().includes(q.trim().toLowerCase())
 
 function QuoteStatus({ feed }: { feed: Feed }) {
   const {
@@ -41,9 +34,9 @@ function QuoteStatus({ feed }: { feed: Feed }) {
     feeds: { status, market, progress, refresh },
   } = useUI()
   const labels = {
-    bazaar: t('Bazaar', '集市'),
-    auctions: t('Auction House', '拍卖行'),
-    mayor: t('Election', '选举'),
+    bazaar: 'Bazaar',
+    auctions: 'Auction House',
+    mayor: 'Election',
   }
   const statuses = {
     snapshot: t('Snapshot', '内置快照'),
@@ -88,14 +81,14 @@ function FeeSettings() {
       <div>
         <Field
           label={t('Sell to NPC if better', '优先选择更高的 NPC 收购价')}
-          note={t('Includes personal Mote values.', '包括自定义的裂隙微粒估值。')}
+          note={t('Includes personal Mote values.', '包括自定义的 Mote 估值。')}
         >
           <Toggle label={t('NPC offers', 'NPC 收购')} checked={g.npc} onChange={(npc) => global({ npc })} />
         </Field>
         <Field
           label={t('Charge taxes & fees', '计入税费')}
           note={
-            t('Effective Bazaar sales tax', '集市实际销售税率') +
+            t('Effective Bazaar sales tax', 'Bazaar 实际销售税率') +
             ' · ' +
             chance(data?.prices.salesTax ?? 0, true)
           }
@@ -103,24 +96,24 @@ function FeeSettings() {
           <Toggle label={t('Taxes', '税费')} checked={g.taxes} onChange={(taxes) => global({ taxes })} />
         </Field>
         <Field
-          label={t('Bazaar Flipper level', '集市交易员等级')}
+          label={t('Bazaar Flipper level', 'Bazaar Flipper 等级')}
           note={t(
             'Reduces the 1.25% sales tax by 0.125 points per level.',
             '初始销售税 1.25%，每级降低 0.125 个百分点。',
           )}
         >
           <Numeric
-            label={t('Bazaar Flipper level', '集市交易员等级')}
+            label={t('Bazaar Flipper level', 'Bazaar Flipper 等级')}
             value={g.flipper}
             max={2}
             onChange={(flipper) => global({ flipper })}
           />
         </Field>
         <Field
-          label={t('Fast BIN sale discount', '一口价快速出售折让')}
+          label={t('Fast BIN sale discount', 'BIN 快速出售折让')}
           note={t(
             'Instant mode estimates a faster sale below the lowest BIN.',
-            '即时模式假设低于最低一口价出售，无法保证成交。',
+            '即时模式假设低于最低 BIN 出售，无法保证成交。',
           )}
         >
           <span className="numbox">
@@ -136,7 +129,7 @@ function FeeSettings() {
         </Field>
         <Field
           label={t('Listing duration fee', '拍卖时长费用')}
-          note={t('Coins per BIN listing', '每次一口价上架的额外费用')}
+          note={t('Coins per BIN listing', '每次 BIN 上架的额外费用')}
         >
           <Numeric
             label={t('Listing duration fee', '拍卖时长费用')}
@@ -145,10 +138,10 @@ function FeeSettings() {
           />
         </Field>
         <Field
-          label={t('Derpy', 'Derpy 市长')}
+          label={t('Derpy', 'Derpy')}
           note={t(
             'Quadruple applicable sales taxes and +50% skill XP.',
-            '适用的销售税乘 4，技能经验增加 50%。',
+            '适用的销售税乘 4，Skill XP 增加 50%。',
           )}
         >
           <PerkSelect label="Derpy" perk="QUAD TAX" value={g.derpy} onChange={(derpy) => global({ derpy })} />
@@ -161,98 +154,65 @@ export function Market() {
   const {
     feeds: { market },
     t,
-    item,
-    show,
+    viewMarket,
     g,
     global,
-    data,
   } = useUI()
-  const [term, set] = useState('')
-  const ids = data?.ids
-    .filter((id) => matches(term, id, item(id)))
-    .sort(
-      (a, b) =>
-        Number(data.prices.quote(b).missing) - Number(data.prices.quote(a).missing) ||
-        Number(!!g.overrides[b]) - Number(!!g.overrides[a]) ||
-        item(a).localeCompare(item(b)),
-    )
   return (
-    <Dialog wide title={t('Market prices', '市场行情')}>
+    <Dialog
+      wide
+      title={t('Market settings', '行情设置')}
+      footer={
+        <button className="link-row" type="button" onClick={() => viewMarket()}>
+          {t('Target ranking & market prices', '目标排行与市场行情')} <IconChevronRight />
+        </button>
+      }
+    >
       <div className="feed-list">
         <QuoteStatus feed="bazaar" />
         <QuoteStatus feed="auctions" />
         <QuoteStatus feed="mayor" />
       </div>
       <p className="note">
-        {t('Local time', '本地时间')} · {t('Mayor', '市长')} {market.mayor.name}
-        {market.mayor.minister && ' · ' + t('Minister', '部长') + ' ' + market.mayor.minister}
+        {t('Local time', '本地时间')} · Mayor {market.mayor.name}
+        {market.mayor.minister && ' · Minister ' + market.mayor.minister}
       </p>
       <Field
-        label={t('Automatic BIN scans', '自动扫描拍卖行')}
+        label={t('Automatic BIN scans', '自动扫描 Auction House')}
         note={t(
           'Scans every 10 min. Downloads all auction pages and may use significant data. Bazaar refreshes every minute.',
-          '每 10 分钟扫描全部拍卖页，可能消耗较多流量。集市每分钟刷新。',
+          '每 10 分钟扫描全部拍卖页，可能消耗较多流量。Bazaar 每分钟刷新。',
         )}
       >
         <Toggle
-          label={t('Automatic BIN scans', '自动扫描拍卖行')}
+          label={t('Automatic BIN scans', '自动扫描 Auction House')}
           checked={g.autoAuction}
           onChange={(autoAuction) => global({ autoAuction })}
         />
       </Field>
       <FeeSettings />
-      <h3>{g.mode === 'instant' ? t('Instant trades', '即时买卖') : t('Buy and sell orders', '挂单交易')}</h3>
+      <h3>{t('How trades are priced', '交易估价方式')}</h3>
+      <Stat label={t('Bazaar purchases', 'Bazaar 买入')}>
+        {g.buyMode === 'instant'
+          ? t('Instant · lowest asks', '即时 · 按最低卖单买入')
+          : t('Order · highest bid', '挂单 · 按最高买单出价')}
+      </Stat>
+      <Stat label={t('Bazaar sales', 'Bazaar 卖出')}>
+        {g.sellMode === 'instant'
+          ? t('Instant · highest bids', '即时 · 向最高买单出售')
+          : t('Order · lowest ask', '挂单 · 按最低卖单报价')}
+      </Stat>
+      <Stat label="Auction House">
+        {g.sellMode === 'instant'
+          ? t('Lowest BIN less ', '最低 BIN 减 ') + number(g.binDiscount) + '%'
+          : t('Lowest BIN', '最低 BIN')}
+      </Stat>
       <p className="note">
-        {g.mode === 'instant'
-          ? t(
-              'Buy at the lowest asks and sell to the highest bids. BIN sales use a configurable discount.',
-              '按最低卖价买入，按最高买价卖出。拍卖行按可调折让估算快速出售。',
-            )
-          : t(
-              'Post at the best buy and sell offers. BIN uses the lowest current listing. Fills and sale times are uncertain.',
-              '按当前最高买单、最低卖单挂单。一口价使用当前最低在售价。成交量和时间不保证。',
-            )}
+        {t(
+          'Orders may not fill. Auction House purchases use the lowest BIN. Instant resale is an estimate, since there is no guaranteed buyer.',
+          '挂单不一定成交。Auction House 按最低 BIN 买入，即时转售没有确定买家，使用估算价格。',
+        )}
       </p>
-      {data && data.ids.some((id) => data.prices.quote(id).missing) && (
-        <p className="note warning">
-          {t(
-            'Missing sale quotes appear first. Items with no buyer or eligible listing count as zero. Select one to enter a value.',
-            '缺失卖价的物品置顶。没有买单或合适在售记录时，售出价值按零计。点击物品可填写估值。',
-          )}
-        </p>
-      )}
-      <Search label={t('Search items or IDs', '搜索物品或 ID')} term={term} set={set} />
-      <div className="price-list">
-        <div className="price-row column-head">
-          <span>{t('Item', '物品')}</span>
-          <span>{t('Buy', '买入价')}</span>
-          <span>{t('Net sell', '卖出实收')}</span>
-          <span />
-        </div>
-        {ids?.map((id) => {
-          const buy = data!.prices.quote(id, 'buy'),
-            sell = data!.prices.quote(id)
-          return (
-            <button type="button" className="price-row" key={id} onClick={() => show({ id })}>
-              <span className="item-label">
-                <Sprite id={id} size="1.75em" />
-                <span>{item(id)}</span>
-                {g.overrides[id] && <IconPencil size={14} />}
-              </span>
-              <span>{buy.via === 'none' ? '—' : <Money n={buy.net} />}</span>
-              <span>
-                {sell.missing ? <IconAlertTriangle className="warn" size={18} /> : <Money n={sell.net} />}
-              </span>
-              <IconChevronRight size={16} />
-            </button>
-          )
-        })}
-      </div>
-      {!data ? (
-        <Loading />
-      ) : !ids?.length ? (
-        <div className="empty">{t('No matching items', '找不到匹配物品')}</div>
-      ) : null}
     </Dialog>
   )
 }
@@ -303,8 +263,8 @@ function useSource() {
     ({
       manual: t('Custom', '自定义'),
       npc: t('NPC sale', 'NPC 收购'),
-      bazaar: t('Bazaar', '集市'),
-      auction: t('Lowest BIN', '最低一口价'),
+      bazaar: 'Bazaar',
+      auction: t('Lowest BIN', '最低 BIN'),
       none: q.missing ? t('No quote', '无报价') : t('Untradeable', '无法交易'),
     })[q.via]
 }
@@ -324,7 +284,6 @@ export function ItemDetail({ id }: { id: string }) {
     change,
     global,
     item,
-    zh,
     data,
     feeds: { market },
     boss,
@@ -353,7 +312,6 @@ export function ItemDetail({ id }: { id: string }) {
       <div className="detail-heading">
         <Sprite id={id} size="4em" />
         <div>
-          {zh && <strong>{info.name}</strong>}
           <div className="note code">{id}</div>
           {info.wiki && <External url={wiki + info.wiki}>{t('View on Wiki', '查看 Wiki')}</External>}
         </div>
@@ -361,7 +319,7 @@ export function ItemDetail({ id }: { id: string }) {
       {r && (
         <>
           <h3>{t('If selected', '选中该物品时')}</h3>
-          <Stat label={t('Stored / required XP', '已存 / 所需经验')}>
+          <Stat label={t('Stored / required XP', '已存 / 所需 XP')}>
             {number(data.plan.xp)} / {number(r.need)}
           </Stat>
           <Stat label={t('Base → selected chance', '基础概率 → 选中后概率')}>
@@ -370,7 +328,7 @@ export function ItemDetail({ id }: { id: string }) {
           <Stat label={t('Net gain this action', '本次额外收益')}>
             <Money n={r.gain} signed full />
           </Stat>
-          <Stat label={t('Gain at full meter', '保底满时的额外收益')}>
+          <Stat label={t('Gain at full meter', 'RNG Meter 满时的额外收益')}>
             <Money n={r.guaranteed} signed full />
           </Stat>
           <Stat label={t('Value per 1,000 XP', '每千 XP 价值')}>
@@ -405,7 +363,7 @@ export function ItemDetail({ id }: { id: string }) {
                 page === 'slayer'
                   ? t(
                       'Current tier before Magic Find and dye rotation.',
-                      '当前阶级的概率，未计幸运值和染料轮换。',
+                      '当前阶级的概率，未计 Magic Find 和 Dye 轮换。',
                     )
                   : t(
                       'Current stakes after bonuses, before matching.',
@@ -431,12 +389,12 @@ export function ItemDetail({ id }: { id: string }) {
         <p className="note warning">
           {t(
             'No current Bazaar bids. Instant sales have no value here unless an NPC or personal value applies.',
-            '当前集市没有买单。没有 NPC 收购价或自定义价格时，即时出售按零计。',
+            '当前 Bazaar 没有买单。没有 NPC 收购价或自定义价格时，即时出售按零计。',
           )}
         </p>
       )}
       {bin && (
-        <Stat label={t('Lowest BIN', '最低一口价') + ' · ' + bin.listings + t(' listings', ' 个在售')}>
+        <Stat label={t('Lowest BIN', '最低 BIN') + ' · ' + bin.listings + t(' listings', ' 个在售')}>
           {number(bin.price)}
         </Stat>
       )}
@@ -447,8 +405,8 @@ export function ItemDetail({ id }: { id: string }) {
       <Stat label={t('Net sale', '出售实收') + ' · ' + source(sell)}>{number(sell.net)}</Stat>
       <p className="note">
         {t(
-          'Personal values are final coins per item. They replace live quotes, NPC alternatives and fees in both modes. Turn off to restore automatic prices.',
-          '填入每个物品的最终净价，将覆盖两种模式下的行情、NPC 收购和费用。关闭开关即可恢复自动报价。',
+          'Personal values are final coins per item. They replace quotes and fees on the corresponding side in any mode. Turn off to restore automatic prices.',
+          '自定义的单位净价会替代相应一侧的行情、NPC 收购和费用。关闭开关即可恢复自动报价。',
         )}
       </p>
       <Editor

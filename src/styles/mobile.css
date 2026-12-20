@@ -1,848 +1,931 @@
-@media (min-width: 1710px) {
-  .app {
-    max-width: 1710px;
+@media (max-height: 700px) {
+  :root {
+    --pinned: 0px;
+  }
+  .site-header {
+    position: relative;
+  }
+  .mod-panel {
+    height: calc(100dvh - var(--gap));
+    min-height: min(350px, 95dvh);
   }
 }
-@media (max-width: 1180px) {
-  .tab {
-    font-size: 1.41rem;
-    gap: 0.45em;
-  }
-  .arena {
-    min-height: 0;
-  }
-  .control-bar h1 {
-    font-size: 3.34rem;
-  }
-  .controls {
-    gap: 1.42rem;
-  }
-  .activity {
-    gap: 2.55rem;
-  }
-  .run-image {
-    width: 21rem;
-  }
-  .run-summary .profit {
-    font-size: 3.14rem;
-  }
-  .panel-header {
-    padding-inline: 0.92rem;
-  }
-  .panel-header h2 {
-    font-size: 2.26rem;
-  }
-  .meter-detail {
-    --item-size: 8.2rem;
-    padding-left: 0.98rem;
-    gap: 1.25rem;
-  }
-  .target-name {
-    font-size: 2.9rem;
-  }
-  .target-note {
-    font-size: 1.36rem;
-  }
-  .input-bar {
-    font-size: 1.32rem;
-    gap: 0.94rem;
-    padding-inline: 1.32rem;
-  }
-  .stepper button,
-  .xp-input svg {
-    width: 2.92rem;
-  }
-  .stepper input {
-    width: 3.06rem;
-  }
-  .stepper input,
-  .xp-input input {
-    font-size: 1.63rem;
-  }
-  .pity,
-  .stored {
-    gap: 0.7rem;
-  }
-  .ranking {
-    margin-inline: 0.82rem;
-  }
-  .rank-entry {
-    font-size: 1.36rem;
-  }
-  .rank-row {
-    padding-inline: 0.9rem;
-    gap: 0.26em;
-  }
-  .rank-label {
-    font-size: 1.15rem;
-  }
-}
-@media (max-width: 980px) {
-  .toolbar {
-    padding-inline: 1.35rem;
-  }
-  .toolbar-group {
-    font-size: 1.28rem;
+@media (min-width: 1024px) and (max-width: 1250px) {
+  :root {
+    --rail: clamp(306px, 28.5vw, 328px);
   }
   .toolbar-btn {
-    padding-inline: 1.16rem;
-  }
-  .tabs {
-    gap: 0.36rem;
-    margin-inline: 0.75rem;
-  }
-  .tab {
-    font-size: 1.26rem;
-    --rim: 0.76rem;
-    height: 4.15rem;
-  }
-  .control-bar h1 {
-    font-size: 2.85rem;
-  }
-  :lang(zh) .control-bar h1 {
-    font-size: 2.18rem;
-  }
-  .controls {
-    gap: 0.92rem;
-    font-size: 1.25rem;
-  }
-  .control-button {
-    min-width: 11.2rem;
-    padding-inline: 1.4rem;
-  }
-  .segments button {
-    min-width: 6.25rem;
-  }
-  .corpses {
-    margin: 1.6rem auto 0;
-  }
-  .model {
-    height: 13rem;
-  }
-  .body-card .profit {
-    font-size: 2.45rem;
-  }
-  .open-btn {
-    font-size: 1.34rem;
-    min-width: 10.45rem;
-  }
-  .activity {
-    gap: 1.72rem;
-  }
-  .run-image {
-    width: 19rem;
-  }
-  .run-options .select {
-    font-size: 1.25rem;
-  }
-  .quick-field,
-  .eyebrow {
-    font-size: 1.24rem;
-  }
-  .panels {
-    margin: 0 0.72rem;
-    gap: 0.7rem;
-  }
-  .panel {
-    min-height: 18.9rem;
-  }
-  .panel-header h2 {
-    font-size: 2rem;
-  }
-  .panel-header {
-    padding-inline: 0.75rem;
-  }
-  .context-select,
-  .all-link {
-    font-size: 1.04rem;
-  }
-  .meter-detail {
-    --item-size: 6.6rem;
-    gap: 0.7rem;
-    padding-left: 0.58rem;
-    min-height: 9.6rem;
-  }
-  .target-name {
-    font-size: 2.48rem;
-  }
-  .target-name.smaller {
-    font-size: 2rem;
-  }
-  :lang(zh) .target-name {
-    font-size: 1.87rem;
-  }
-  .target-note {
-    font-size: 1.18rem;
-  }
-  .progress {
-    height: 2.35rem;
-    padding: 0.39rem 0.54rem;
-  }
-  .bar-line {
-    gap: 0.56rem;
-  }
-  .bar-line strong {
-    font-size: 1.62rem;
-  }
-  .input-bar {
-    padding-inline: 0.89rem;
-    gap: 0.55rem;
-    font-size: 1.16rem;
-  }
-  .stored,
-  .pity {
-    gap: 0.54rem;
-  }
-  .stepper,
-  .xp-input {
-    height: 3.06rem;
-  }
-  .xp-input input {
-    padding-left: 0.55rem;
-    font-size: 1.27rem;
-  }
-  .xp-input svg {
-    width: 2.21rem;
-    padding: 0.41rem;
-  }
-  .stepper input,
-  .stepper button {
-    width: 2.49rem;
-    font-size: 1.44rem;
-  }
-  .stepper svg {
-    width: 1.2rem;
-  }
-  .input-bar .divider {
-    display: none;
-  }
-  .rank-label {
-    font-size: 1.06rem;
-  }
-  .rank-entry {
-    font-size: 1.17rem;
-    min-height: 3.5rem;
-  }
-  .rank-row {
-    padding-inline: 0.64rem;
-    grid-template-columns: 1.7fr 0.75fr 0.86fr;
-  }
-  .rank-name {
-    gap: 0.38em;
-  }
-  .outlook {
-    padding-inline: 0;
-    margin-inline: 1.4rem;
-  }
-  .outlook button {
-    flex-wrap: wrap;
-    gap: 0.38em;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .outlook button:last-child {
-    align-items: flex-end;
-  }
-  .site-footer {
-    padding-inline: 1.4rem;
-  }
-}
-@media (max-width: 800px) {
-  .tabs {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-  .tab {
-    flex-direction: column;
-    font-size: 1.08rem;
-    white-space: normal;
-    height: 5.72rem;
-    gap: 0.34rem;
-    text-align: center;
-    line-height: 1.03;
-  }
-  .tab .sprite {
-    font-size: 1.2em;
-  }
-  .brand {
-    font-size: 2.8rem;
-    gap: 0.51rem;
-  }
-  .brand img {
-    width: 2.46rem;
-    height: 2.46rem;
-  }
-  .toolbar-group {
-    font-size: 1.16rem;
-  }
-  .toolbar-btn {
-    gap: 0.42em;
-  }
-  .refresh span {
-    display: none;
-  }
-  .panels {
-    grid-template-columns: minmax(0, 1fr);
-    margin: 0 auto;
-    width: calc(100% - 1.65rem);
-    max-width: 49rem;
-    gap: 1.15rem;
-  }
-  .panel-header {
-    min-height: 3.86rem;
-    padding-inline: 1.1rem;
-  }
-  .panel-header h2 {
-    font-size: 2.5rem;
-  }
-  .context-select,
-  .all-link {
-    font-size: 1.22rem;
-  }
-  .meter-detail {
-    --item-size: 9.1rem;
-    gap: 1.55rem;
-    padding: 1rem 1.56rem;
-  }
-  .target-name {
-    font-size: 3rem;
-  }
-  .target-name.smaller {
-    font-size: 2.38rem;
-  }
-  .target-note {
-    font-size: 1.47rem;
-  }
-  .progress {
-    height: 2.66rem;
-  }
-  .bar-line {
-    gap: 1.01rem;
-  }
-  .bar-line strong {
-    font-size: 1.86rem;
-  }
-  .input-bar {
-    padding: 0.51rem 1.55rem 1.32rem;
-    font-size: 1.4rem;
-    gap: 1rem;
-  }
-  .input-bar .divider {
-    display: block;
-  }
-  .stored,
-  .pity {
-    gap: 0.96rem;
-  }
-  .stepper,
-  .xp-input {
-    height: 3.3rem;
-  }
-  .stepper input,
-  .stepper button,
-  .xp-input svg {
-    width: 3.25rem;
-  }
-  .stepper input,
-  .xp-input input {
-    font-size: 1.58rem;
-  }
-  .ranking {
-    padding-bottom: 0.55rem;
-    margin-inline: 1rem;
-  }
-  .rank-row {
-    grid-template-columns: minmax(0, 1.8fr) minmax(0, 0.66fr) minmax(0, 0.78fr);
-    gap: 0.5em;
-    padding-inline: 1rem;
-  }
-  .rank-entry {
-    font-size: 1.45rem;
-    min-height: 3.8rem;
-  }
-  .rank-label {
-    font-size: 1.23rem;
-    height: 2.66rem;
-  }
-  .control-bar {
-    padding-inline: 0.1rem;
-  }
-  .control-bar h1 {
-    font-size: 2.52rem;
-    gap: 0.22em;
-  }
-  .controls {
-    font-size: 1.18rem;
-    gap: 0.58rem;
-  }
-  .controls .divider {
-    display: none;
-  }
-  .segments button {
-    min-width: 5.5rem;
-    padding: 0 0.88rem;
-  }
-  .control-button {
-    min-width: 0;
-    padding: 0 1.17rem;
-    gap: 0.45rem;
-  }
-  .corpses {
-    gap: 0.35rem;
-  }
-  .model {
-    height: 11.65rem;
-  }
-  .body-card .profit {
-    font-size: 2.12rem;
-  }
-  .name-tag,
-  .open-btn {
-    min-width: 8.4rem;
-    gap: 0.7em;
-    font-size: 1.23rem;
-    padding-inline: 0.96rem;
-  }
-  .activity {
-    gap: 1rem;
-    min-height: 20.8rem;
-  }
-  .run-image {
-    width: 14rem;
-    --feature: 10rem;
-  }
-  .run-image .feature,
-  .scene-end .feature:not(.table) {
-    height: 13.6rem;
-  }
-  .run-options .select,
-  .quick-field,
-  .eyebrow {
-    font-size: 1.14rem;
-  }
-  .tier-row .plain-btn {
-    font-size: 1rem;
-  }
-  .run-summary .profit {
-    font-size: 2.78rem;
-  }
-  .xp-line {
-    font-size: 1.08rem;
-    line-height: 1.2;
-  }
-  .outlook,
-  .site-footer {
-    max-width: 49rem;
-    width: calc(100% - 2.4rem);
-    margin-inline: auto;
-  }
-  .site-footer {
-    justify-content: center;
-    text-align: center;
-    padding: 1.4rem 0;
-  }
-}
-@media (max-width: 675px) {
-  .toolbar {
-    height: 4rem;
-    padding-inline: 0.81rem;
-  }
-  .toolbar-btn {
-    padding-inline: 0.8rem;
-  }
-  .ticker {
-    display: none;
-  }
-  .tabs {
-    margin-top: 0.62rem;
-    gap: 0.31rem;
-    margin-inline: 0.65rem;
-  }
-  .tab {
-    font-size: clamp(11px, 2.4vw, 14px);
-    padding: 0.35rem 0.2rem;
-    --rim: 0.65rem;
-    height: 5.9rem;
-  }
-  .tab .sprite {
-    font-size: 1.12rem;
-  }
-  .control-bar {
-    flex-direction: column;
-    gap: 0.38rem;
-  }
-  .control-bar h1 {
-    font-size: 2.85rem;
-    line-height: 1;
-    min-height: 3.3rem;
-    gap: 0.32em;
-    justify-content: center;
-  }
-  :lang(zh) .control-bar h1 {
-    font-size: 2rem;
-  }
-  .controls {
-    width: 100%;
-    justify-content: center;
-    gap: 1.04rem;
-    font-size: 1.23rem;
-  }
-  .segments button {
-    min-width: 7rem;
-  }
-  .control-button {
-    min-width: 11.7rem;
-  }
-  .arena {
-    padding: 0.85rem 0.65rem 1.14rem;
-  }
-  .activity {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    padding-inline: 0.65rem;
-    gap: 0.45rem 1rem;
-    margin-top: 0.7rem;
-  }
-  .run-options {
-    grid-column: 1/-1;
-    flex-direction: row;
-    gap: 0.6rem;
-    max-width: 100%;
-  }
-  .run-options .eyebrow {
-    display: none;
-  }
-  .quick-field,
-  .tier-row {
-    flex: 1;
-  }
-  .run-options .select {
-    width: 49%;
-    font-size: 1.13rem;
-  }
-  .quick-field {
-    padding: 0.44em 0.55em;
-    font-size: 1.03rem;
-  }
-  .run-image {
-    width: 100%;
-    padding-block: 0.8rem;
-    min-height: 18rem;
-    gap: 0.65rem;
-  }
-  .run-summary {
-    gap: 0.62rem;
-    text-align: center;
-  }
-  .run-summary .open-btn {
-    min-width: 0;
-    font-size: 1.17rem;
-  }
-  .run-summary .profit {
-    font-size: 2.65rem;
-  }
-  .xp-line {
-    flex-wrap: wrap;
-    gap: 0.25rem;
-  }
-  .model {
-    height: 10.35rem;
-  }
-  .body-card .profit {
-    font-size: 1.95rem;
-  }
-  .body-card .open-btn,
-  .body-card .name-tag {
-    min-width: 7.3rem;
-    font-size: 1.1rem;
-    gap: 0.48em;
-    padding-inline: 0.82rem;
-  }
-  .rank-row {
-    font-size: 1.23rem;
-  }
-  .rank-label {
-    font-size: 1.06rem;
-  }
-}
-
-@media (max-width: 520px) {
-  .brand {
-    font-size: clamp(25px, 7vw, 34px);
-    gap: 0.32rem;
-  }
-  .brand img {
-    width: 2.13rem;
-    height: 2.13rem;
-  }
-  .toolbar {
-    padding-inline: 0.72rem;
-  }
-  .toolbar-group {
-    font-size: 1.04rem;
-  }
-  .toolbar-btn {
-    padding-inline: 0.7rem;
-    min-height: 3rem;
-  }
-  .toolbar-btn svg {
-    width: 1.62em;
-    height: 1.62em;
-  }
-  .market-link {
-    width: auto;
-    gap: 0.22rem;
-  }
-  .market-link > span {
-    display: none;
-  }
-  .market-link .short-status {
-    display: inline;
-    min-width: 0;
-    font-size: 0.92em;
-  }
-  .refresh {
-    border-width: 1px;
-    min-width: 3.3rem;
-  }
-  .language-menu .toolbar-btn {
-    gap: 0.23rem;
-  }
-  .language-menu .chev {
-    display: none;
-  }
-  .tabs {
-    gap: 0.16rem;
-    margin-inline: 0.46rem;
-  }
-  .tab {
-    height: 5.72rem;
-    font-size: clamp(9.8px, 2.77vw, 13px);
-    padding: 0.6rem 0.07rem 0.34rem;
-    gap: 0.18rem;
-  }
-  .tab .sprite {
-    font-size: 1.08rem;
-  }
-  .tab span:last-child {
-    min-height: 2.12em;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    max-width: 85%;
-  }
-  :lang(zh) .tab {
-    font-size: clamp(11px, 3vw, 14px);
-  }
-  .arena {
-    padding: 0.68rem 0.65rem 1.31rem;
+    padding-inline: 0.84em;
   }
   .control-bar h1 {
     font-size: 2.55rem;
   }
-  .controls {
-    gap: 0.61rem;
-    font-size: 1.1rem;
-    max-width: 33rem;
+  .market-board {
+    font-size: 13px;
+    --board-pad: 0.91rem;
   }
-  .control-button {
-    min-width: 0;
-    padding: 0 1.06rem;
-    gap: 0.33rem;
-    flex: 1;
+  .board-filter {
+    gap: 0.15em;
   }
-  .control-button svg {
-    width: 1.38em;
+  .board-filter button {
+    padding-inline: 0.45em;
   }
-  .segments {
-    flex: 1.47;
-    min-width: 0;
+  .market-board .panel-header {
+    gap: 0.5em;
   }
-  .segments button {
-    min-width: 0;
-    flex: 1;
-    padding-inline: 0.15rem;
-  }
-  .corpses {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.32rem 0.46rem;
-    margin: 0.92rem auto 0;
-  }
-  .landscape {
-    mask-image: linear-gradient(to bottom, transparent 1%, black 46%, #000a 75%, transparent 99%);
-  }
-  .scene-mine .landscape {
-    object-position: center center;
-  }
-  .model {
-    height: clamp(8.15rem, 25.8vw, 10rem);
-    padding: 0.29rem 0 0.11rem;
-  }
-  .body-card .name-tag,
-  .body-card .open-btn {
-    font-size: 1.11rem;
-    padding: 0.29em 0.92em;
-    --rim: 0.62rem;
-    min-height: 2.08rem;
-    min-width: 6.8rem;
-  }
-  .body-card .open-btn {
-    min-width: 8.38rem;
-    gap: 0.93em;
-    min-height: 2.54rem;
-    margin-top: 0.18rem;
-  }
-  .body-card .profit {
-    font-size: 1.88rem;
-    line-height: 1.14;
-  }
-  .panels {
-    width: calc(100% - 1.17rem);
-    gap: 0.86rem;
-  }
-  .panel {
-    min-height: 0;
-    --rim: 0.85rem;
+  .meter-panel {
+    --inner: 1rem;
   }
   .panel-header {
-    min-height: 3.36rem;
-    padding: 0 0.62rem;
+    padding-inline: 1rem;
   }
-  .panel-header h2 {
-    font-size: 2.02rem;
-    gap: 0.3em;
+  .activity {
+    grid-template-columns: 1.27fr 1fr 1.04fr;
+    gap: 12px;
+    padding-inline: 0.15rem;
   }
-  :lang(zh) .panel-header h2 {
-    font-size: 1.5rem;
+  .run-summary .profit {
+    font-size: 2.23rem;
   }
-  .panel-header h2 svg {
-    width: 1.64rem;
-    height: 1.64rem;
-  }
-  .panel-header > .spin {
-    display: none;
-  }
-  .context-select,
-  .all-link {
-    font-size: 1.04rem;
-  }
-  .context-select select {
-    padding-block: 0.47em;
-  }
-  .all-link {
-    min-height: 3rem;
-  }
-  .meter-detail {
-    --item-size: 6.36rem;
-    padding: 0.6rem 0.9rem 0.62rem 0.37rem;
-    gap: 0.52rem;
-    min-height: 8.3rem;
-  }
-  .target-name {
-    font-size: 2.19rem;
-    line-height: 0.98;
-  }
-  .target-name.smaller {
-    font-size: 1.89rem;
+  .run-image .xp-line {
+    flex-wrap: wrap;
   }
   .target-note {
-    font-size: 1.13rem;
-    line-height: 1.15;
-    margin: 0.19rem 0 0.43rem;
-  }
-  .bar-line {
-    gap: 0.5rem;
-  }
-  .bar-line strong {
-    font-size: 1.53rem;
-  }
-  .progress {
-    height: 2.08rem;
-    padding: 0.36rem 0.51rem;
-    --rim: 0.53rem;
-  }
-  .progress > span {
-    border-width: 1px;
-  }
-  .stored,
-  .pity {
-    gap: 0.41rem;
-  }
-  .input-bar {
-    font-size: 1.04rem;
-    gap: 0.56rem;
-    padding: 0.34rem 0.72rem 0.95rem;
-  }
-  .input-bar .divider {
-    display: none;
-  }
-  .stepper,
-  .xp-input {
-    height: 3.07rem;
-    border-radius: 0.41rem;
-  }
-  .stepper button,
-  .stepper input {
-    width: 2.6rem;
-    font-size: 1.32rem;
-  }
-  .xp-input input {
-    font-size: 1.25rem;
-    padding: 0 0.35rem;
-    text-align: center;
-  }
-  .xp-input svg {
-    width: 2rem;
-    padding: 0.39rem;
-  }
-  :lang(zh) .input-bar {
-    font-size: 1rem;
-  }
-  .ranking {
-    margin-inline: 0.46rem;
-  }
-  .rank-row {
-    padding-inline: 0.52rem;
-    gap: 0.2em;
-    grid-template-columns: 1.54fr 0.72fr 0.68fr;
-  }
-  .rank-label {
-    font-size: 1rem;
-    height: 2.35rem;
-  }
-  .rank-entry {
-    font-size: 1.1rem;
-    min-height: 3.69rem;
-    margin-bottom: 0.3rem;
-  }
-  .rank-chance {
-    font-size: 0.92em;
-  }
-  .rank-name {
     gap: 0.4em;
   }
-  .rank-name .sprite {
-    font-size: 0.94em;
+  .meter-detail {
+    gap: 0.75rem;
   }
-  .outlook {
+  .target-image {
+    width: 3.4rem;
+  }
+  .goal {
+    gap: 0.7rem;
+  }
+}
+@media (min-width: 1024px) and (min-aspect-ratio: 5/3) {
+  .name-tag,
+  .open-btn {
+    font-size: clamp(15px, 2svh, 23px);
+  }
+  .control-bar h1 {
+    font-size: clamp(2.4rem, 5svh, 3.5rem);
+  }
+  .profit {
+    font-size: clamp(1.94rem, 3.91svh, 2.65rem);
+  }
+  .meter-panel .meter-detail {
+    padding-block: 0.63rem 0.48rem;
+  }
+  .meter-panel .target-image {
+    width: clamp(46px, 5.94svh, 80px);
+  }
+  .timeline {
+    --timeline-fs: clamp(12.5px, 1.51svh, 18px);
+    --lane-gap: clamp(4px, 0.49svh, 9px);
+  }
+  .timeline .timeline-tools {
+    padding-block: 0.5em 0;
+  }
+}
+@media (min-width: 1024px) and (max-height: 820px),
+  (min-width: 1024px) and (min-aspect-ratio: 2/1) and (max-height: 970px) {
+  :root {
+    --gap: 10px;
+    --bar-height: 52px;
+    --tab-height: 49px;
+    --pad: 15px;
+  }
+  .brand {
+    font-size: 2.62rem;
+  }
+  .arena {
+    padding: 0.18rem 0.6rem 0.26rem;
+    min-height: 0;
+    --art-height: clamp(126px, calc(var(--stage) - 460px), 200px);
+  }
+  .control-bar h1 {
+    font-size: 2.48rem;
+  }
+  .control-button {
+    font-size: 0.92em;
+  }
+  .corpses {
+    margin: 0.44rem 0 0;
+  }
+  .name-tag,
+  .open-btn {
+    font-size: clamp(14px, 1.14vw, 17px);
+  }
+  .profit {
+    font-size: clamp(25px, 2.1vw, 33px);
+  }
+  .panel-header {
+    min-height: 45px;
+    padding-block: 0.3rem;
+  }
+  .meter-detail {
+    padding-block: 0.54rem 0.41rem;
+  }
+  .meter-panel .target-image {
+    width: 3.2rem;
+  }
+  .target-name {
+    font-size: 1.98rem;
+  }
+  .timeline {
+    --row-size: clamp(22px, 3.2svh, 26px);
+    --lane-gap: 4px;
+    padding-bottom: 0.23rem;
+  }
+  .timeline .timeline-tools {
+    margin-top: 0.5em;
+    padding-top: 0.45em;
+  }
+  .run-image {
+    gap: 0.32rem;
+  }
+  .progress {
+    height: 14px;
+  }
+  .phase-nav button {
+    width: 1.94em;
+    height: 1.94em;
+  }
+}
+@media (max-width: 1120px) {
+  .refresh > span {
+    display: none;
+  }
+  .toolbar-btn {
+    padding-inline: 0.83em;
+  }
+  .trade-modes {
+    gap: 0.88rem;
+  }
+  .trade-side {
+    gap: 0.49rem;
+  }
+  .tab {
+    font-size: 14.5px;
+  }
+  .trade-side > span svg {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  main {
     display: block;
-    margin-top: 0.31rem;
-    padding: 0;
   }
-  .outlook button,
-  .outlook button:last-child {
-    width: 100%;
-    flex-direction: row;
+  .open-mods {
+    display: flex;
+  }
+  .arena {
+    --art-height: clamp(122px, min(18vw, 22svh), 205px);
+    min-height: 310px;
+    padding-inline: 0.56rem;
+  }
+  .dashboard {
+    min-height: min(var(--stage), 820px);
+  }
+  .landscape {
+    width: calc(100% + var(--pad) * 2);
+    mask-image: linear-gradient(to bottom, transparent 1%, #000b 25%, black 52%, #000d 66%, transparent);
+  }
+  .control-bar h1 {
+    font-size: clamp(33px, 4.2vw, 43px);
+  }
+  .control-button {
+    font-size: 1rem;
+  }
+  .corpses {
+    margin-top: 0.91rem;
+  }
+  .activity {
+    padding-inline: 0.25rem;
+    grid-template-columns: 1.14fr 1fr 1fr;
+  }
+  .run-image {
+    --feature: 17vw;
+  }
+  .run-options .select {
+    font-size: 15px;
+  }
+  .market-board {
+    font-size: 14px;
+  }
+  .board-filter button {
+    padding-inline: 0.58em;
+  }
+  .tab {
+    white-space: normal;
+    gap: 0.45em;
+    padding-inline: 0.68rem;
+  }
+  .brand {
+    font-size: 2.52rem;
+  }
+  .toolbar {
+    padding-inline: var(--pad);
+  }
+  .toolbar-btn {
+    padding-inline: 0.68em;
+  }
+  .segments button {
+    min-width: 4.48em;
+    padding-inline: 0.57em;
+  }
+  .market-link .ticker {
+    display: none;
+  }
+  .toolbar-group {
+    font-size: 13px;
+  }
+  .market-link {
+    padding-left: 0;
+  }
+  .trade-modes {
+    font-size: 14px;
+  }
+}
+@media (max-width: 880px) {
+  :root {
+    --pad: 10px;
+    --gap: 10px;
+  }
+  .tabs {
+    gap: 6px;
+  }
+  .tab {
+    font-size: 14px;
+  }
+  .trade-side {
+    gap: 0.4rem;
+  }
+  .market-link span:not(.short-status) {
+    display: none;
+  }
+  .short-status {
+    display: inline;
+  }
+  .lang-options {
+    top: calc(100% + 10px);
+  }
+  .control-button {
+    padding-inline: 0.95em;
+  }
+  .timeline.multi {
+    --label-size: 6.4em;
+  }
+  .panel-header {
+    gap: 0.67rem;
+  }
+  .meter-detail {
+    gap: 1rem;
+  }
+  .meter-panel {
+    --inner: 1rem;
+  }
+  .goal {
+    gap: 0.7rem;
+  }
+  .target-image {
+    width: 45px;
+  }
+  .activity {
+    grid-template-columns: 1.23fr 1fr 1fr;
+    gap: 12px;
+  }
+  .run-image .xp-line {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --pinned: 0px;
+    --tab-height: 73px;
+    --bar-height: 49px;
+  }
+  .site-header {
+    position: relative;
+  }
+  .toolbar {
+    height: auto;
+    min-height: var(--bar-height);
+    flex-wrap: wrap;
+    gap: 0;
+    padding: 0 var(--pad) 0.59rem;
+  }
+  .brand {
+    min-height: var(--bar-height);
+    font-size: 2.52rem;
+    gap: 0.54rem;
+  }
+  .trade-modes {
+    order: 3;
+    justify-content: center;
+    flex: 0 0 100%;
+    gap: 1.62rem;
+  }
+  .trade-side > span svg {
+    display: block;
+  }
+  .trade-side {
+    gap: 0.62rem;
+  }
+  .market-link span:not(.short-status) {
+    display: inline;
+  }
+  .market-link span.short-status {
+    display: none;
+  }
+  .toolbar-group {
+    font-size: 14px;
+  }
+  .tab {
+    flex-direction: column;
+    justify-content: center;
+    font-size: 13.6px;
+    gap: 0.25rem;
+    line-height: 1.12;
+    padding-inline: 0.24rem;
+    --rim: 8px;
+  }
+  .tab .sprite {
+    font-size: 0.91em;
+  }
+  .tab-label {
+    max-width: 100%;
+    display: flex;
     align-items: center;
-    gap: 0.3em 0.88em;
-    padding: 0.81rem 0;
-    text-align: left;
+    min-height: 2.15em;
+  }
+  .arena {
+    padding: 0.1rem 0 0.45rem;
+    min-height: 274px;
+  }
+  .dashboard {
+    min-height: 0;
+  }
+  .corpses {
+    gap: 0.24rem;
+  }
+  .control-bar h1 {
+    font-size: clamp(28px, 4.85vw, 38px);
+  }
+  .controls {
+    gap: 0.35rem;
+  }
+  .controls .control-button {
+    font-size: 13px;
+    --rim: 8px;
+  }
+  .controls .open-mods > span {
+    display: none;
+  }
+  .control-button.open-mods {
+    padding-inline: 0.76em;
+  }
+  .control-button.open-mods svg {
+    width: 1.45em;
+    height: 1.45em;
+  }
+  .body-card .open-btn {
+    min-width: 6.4em;
+  }
+  .profit {
+    font-size: clamp(20px, 3.87vw, 28px);
+  }
+  .activity {
+    min-height: 228px;
+    gap: 0.56rem;
+    margin-top: 0.4rem;
+  }
+  .run-options .select,
+  .tier-row .plain-btn,
+  .quick-field {
+    font-size: 13px;
+  }
+  .tier-row {
+    gap: 0.25rem;
+  }
+  .run-summary .open-btn {
+    min-width: 0;
+    font-size: 14px;
+  }
+  .run-summary .profit {
+    font-size: clamp(22px, 4.06vw, 29px);
+  }
+  .eyebrow {
+    font-size: 14px;
+    text-align: center;
+  }
+  .panel-header {
+    flex-wrap: wrap;
+    gap: 0.54rem;
+    padding-inline: 0.8rem;
+  }
+  .panel-header h2 {
+    font-size: 1.83rem;
+  }
+  .soft-btn,
+  .context-select {
+    font-size: 13px;
+  }
+  .all-ranges span {
+    display: none;
+  }
+  .target-note {
+    flex-wrap: wrap;
+    gap: 0.3em;
+  }
+  .target-note .note-xp {
+    border: none;
+    padding: 0;
+    flex-basis: 100%;
+  }
+  .target-note > svg {
+    display: none;
+  }
+  .input-bar {
+    font-size: 13px;
+  }
+  .timeline-tools {
+    font-size: 12px;
+  }
+  .switch-point {
+    padding: 0.45em 0.55em;
+  }
+  .switch-point > .sprite,
+  .switch-point > svg {
+    display: none;
+  }
+  .timeline.multi {
+    --label-size: 6.15em;
+  }
+  .timeline-actions button {
+    font-size: 0.95em;
+  }
+  .target-name {
+    font-size: 1.84rem;
+  }
+  .progress-summary > div:first-child {
+    flex-wrap: wrap;
+    gap: 0.26em;
+  }
+  .meter-panel {
+    --inner: 0.83rem;
+  }
+  .mod-panel {
+    display: none;
   }
   .site-footer {
     font-size: 12px;
+    justify-content: center;
+    text-align: center;
+    padding: 1.4rem 1rem;
+  }
+}
+@media (max-width: 565px) {
+  :root {
+    --gap: 8px;
+    --pad: 8px;
+    --bar-height: 47px;
+    --tab-height: 72px;
+  }
+  .toolbar {
+    padding-bottom: 0.48rem;
+  }
+  .trade-modes {
+    gap: 0.56rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    font-size: 13.3px;
+  }
+  .trade-side {
+    gap: 0.34rem;
+  }
+  .trade-side > span svg {
+    display: none;
+  }
+  .trade-side .segments {
+    flex: 1;
+  }
+  .trade-side .segments button {
+    font-size: 1em;
+    padding: 0.43em 0.12em;
+    min-width: 0;
+    flex: 1;
+  }
+  .tab {
+    font-size: clamp(11px, 2.65vw, 13.4px);
+  }
+  .tabs {
+    gap: 4px;
+  }
+  .tab .sprite {
+    font-size: 1.16em;
+  }
+  .brand {
+    font-size: 2.27rem;
+    gap: 0.35rem;
+  }
+  .toolbar-group {
+    font-size: 13px;
+  }
+  .toolbar-btn {
+    padding-inline: 0.59em;
+    gap: 0.29em;
+  }
+  .market-link {
+    padding-left: 0;
+  }
+  .market-link span.ticker {
+    display: none;
+  }
+  .control-bar h1 {
+    font-size: clamp(25px, 6.6vw, 32px);
+  }
+  .control-bar {
+    gap: 0.12em;
+  }
+  .controls .control-button {
+    font-size: 12.4px;
+    gap: 0.4em;
+    padding-inline: 0.75em;
+  }
+  .controls .plan-shaft svg {
+    display: none;
+  }
+  .controls .open-mods {
+    padding-inline: 0.65em;
+  }
+  .arena {
+    --art-height: clamp(89px, 23vw, 124px);
+    min-height: 0;
+    padding-bottom: 0.28rem;
+  }
+  .corpses {
+    gap: 3px;
+    margin-top: 0.64rem;
+  }
+  .body-card .name-tag,
+  .body-card .open-btn {
+    font-size: clamp(11.5px, 3.02vw, 15px);
+    padding: 0.43em 0.37em;
+    --rim: 0.56em;
+    min-width: min(95%, 6.23em);
+    min-height: 2.16em;
+  }
+  .body-card .open-btn {
+    min-height: 2.3em;
+    gap: 0.5em;
+    margin-top: 0.38rem;
+  }
+  .profit {
+    font-size: clamp(15px, 4.28vw, 23px);
+  }
+  .activity {
+    grid-template-columns: 1.06fr 1fr;
+    grid-template-rows: 1fr auto;
+    gap: 0.35rem 0.7rem;
+    min-height: 0;
+    padding-inline: 0.38rem;
+  }
+  .run-options,
+  .run-summary {
+    gap: 0.48rem;
+  }
+  .run-options .select,
+  .quick-field {
+    font-size: clamp(12.5px, 3.38vw, 16px);
+  }
+  .quick-field {
+    padding: 0.38em 0.55em;
+  }
+  .run-options select {
+    padding-inline-start: 0.5em;
+  }
+  .tier-row .plain-btn {
+    font-size: 12px;
+  }
+  .run-image {
+    grid-row: 1/3;
+    grid-column: 2;
+    --feature: 31vw;
+    gap: 0.34rem;
+  }
+  .feature {
+    height: 34vw;
+  }
+  .feature.table,
+  .scene-end .feature {
+    height: 37vw;
+  }
+  .run-summary {
+    margin-top: 0.3rem;
+    gap: 0.3rem;
+  }
+  .run-summary .eyebrow {
+    font-size: 12px;
+  }
+  .run-summary .profit {
+    font-size: 25px;
+  }
+  .xp-line {
+    font-size: 12px;
+    justify-content: center;
+  }
+  .run-image .name-tag {
+    font-size: 13px;
+  }
+  .panel-header {
+    gap: 0.56rem;
+    padding: 0.57rem 0.72rem;
+  }
+  .panel-header h2 {
+    font-size: 1.78rem;
+  }
+  .meter-panel .context-select {
+    margin-inline-start: auto;
+  }
+  .meter-panel .input-bar {
+    flex: 1 0 65%;
+    margin: 0;
+    gap: 0.56em;
+  }
+  .meter-panel .xp-input {
+    flex: 1;
+    max-width: 15rem;
+    width: auto;
+    min-width: 0;
+    padding: 0.4em 0.5em;
+  }
+  .meter-panel .xp-input input {
+    font-size: 16px;
+  }
+  .meter-panel .all-ranges {
+    margin-left: auto;
+  }
+  .meter-panel .panel-header:not(:has(.context-select)) .all-ranges {
+    order: 1;
+  }
+  .meter-panel .panel-header:not(:has(.context-select)) .input-bar {
+    order: 2;
+    flex-basis: 100%;
+  }
+  .meter-panel .panel-header:not(:has(.context-select)) .xp-input {
+    max-width: none;
+  }
+  .all-ranges span {
+    display: inline;
+  }
+  .meter-panel .spin {
+    display: none;
+  }
+  .meter-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6em;
+    padding: 0.68em var(--inner) 0.49em;
+  }
+  .target-note {
+    font-size: 12px;
+    column-gap: 0.6em;
+  }
+  .target-note .note-xp {
+    flex-basis: auto;
+    padding-inline-start: 0.5em;
+    border-left: 1px solid #694376;
+  }
+  .goal {
+    gap: 0.8em;
+  }
+  .progress-summary {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+  }
+  .progress-summary > div:first-child {
+    font-size: 12px;
+    gap: 0.46em;
+    flex-shrink: 0;
+    max-width: 70%;
+  }
+  .progress-summary strong {
+    font-size: 1em;
+    color: var(--gold);
+  }
+  .progress {
+    margin: 0;
+    flex: 1;
+    height: 12px;
+  }
+  .switches {
+    grid-auto-flow: row;
+    gap: 0.4em;
+  }
+  .switch-point {
+    min-height: 2.74em;
+  }
+  .switch-point > span:not(.sprite) {
+    display: grid;
+    grid-template-columns: minmax(7.5em, 0.5fr) 1fr;
+    column-gap: 0.5em;
+    align-items: center;
+    font-size: 1em;
+    flex: 1;
+  }
+  .timeline {
+    --timeline-fs: 12.2px;
+    --row-size: 29px;
+    --lane-gap: 5px;
+  }
+  .timeline.multi {
+    --label-size: 5.7em;
+  }
+  .axis .ticks {
+    font-size: 11px;
+  }
+  .ticks:has(span:nth-child(3):last-child) > span:nth-child(2) {
+    visibility: hidden;
+  }
+  .lane-label {
+    font-size: 0.96em;
+    gap: 0.28em;
+  }
+  .lane-label::before {
+    width: 0.32em;
+    height: 0.32em;
+  }
+  .timeline-tools {
+    flex-wrap: wrap;
+    gap: 0.47em 0.7em;
+    min-height: 43px;
+  }
+  .phase-nav button {
+    width: 2.5em;
+    height: 2.67em;
+  }
+  .readout {
+    flex: 1 1 13em;
+    gap: 0.15em 0.55em;
+  }
+  .timeline-actions {
+    gap: 0.36em;
+  }
+  .timeline-actions:has(.preview-end) > button {
+    min-width: 2.67em;
+    min-height: 2.67em;
+    border-radius: 4px;
+    background: #41234f;
+    border: 1px solid #6c427b;
+  }
+  .timeline-actions:has(.preview-end) > button > span {
+    display: none;
+  }
+  .timeline-actions > button {
+    flex-direction: column;
+    gap: 0.16em;
+    font-size: 11px;
+    max-width: 6em;
+    text-align: center;
+  }
+  .meter-panel {
+    --inner: 0.72rem;
+  }
+  .timeline-tools .inline-link {
+    font-size: 11.5px;
   }
   .site-footer > div {
-    gap: 0.91rem;
+    gap: 0.91em;
   }
+}
+@media (max-width: 465px) {
+  .toolbar-group {
+    font-size: 12.6px;
+  }
+  .market-link span:not(.short-status) {
+    display: none;
+  }
+  .market-link span.short-status {
+    display: inline;
+  }
+  .trade-side .segments {
+    --rim: 7px;
+  }
+  .tab {
+    height: 66px;
+    font-size: clamp(10.3px, 2.63vw, 12px);
+    padding-inline: 1px;
+    letter-spacing: -0.02em;
+  }
+  .tab .sprite {
+    font-size: 1em;
+  }
+  .controls .plan-shaft span {
+    display: none;
+  }
+  .controls .plan-shaft .shaft-short {
+    display: inline;
+  }
+}
+@media (max-width: 355px) {
+  .controls .plan-shaft .shaft-short {
+    display: none;
+  }
+  .controls .plan-shaft svg {
+    display: block;
+    width: 1.5em;
+    height: 1.5em;
+  }
+}
+@media (max-width: 380px) {
+  :root {
+    --pad: 5px;
+    --gap: 6px;
+  }
+  .toolbar-btn {
+    padding-inline: 0.46em;
+  }
+  .brand {
+    font-size: 1.96rem;
+    gap: 0.29rem;
+  }
+  .trade-modes {
+    font-size: 12px;
+    gap: 0.35rem;
+  }
+  .trade-side {
+    gap: 0.19rem;
+  }
+  .tabs {
+    gap: 2px;
+  }
+  .tab-label {
+    display: none;
+  }
+  .tab .tab-short {
+    display: inline;
+  }
+  .tab {
+    font-size: 10.7px;
+    letter-spacing: -0.02em;
+    --rim: 6px;
+    height: 53px;
+    padding: 0;
+  }
+  .control-bar h1 {
+    font-size: 24px;
+  }
+  .control-button {
+    min-height: 33px;
+  }
+  .body-card .name-tag,
+  .body-card .open-btn {
+    font-size: 10.9px;
+    padding-inline: 0.3em;
+  }
+  .body-card .profit {
+    font-size: 14.6px;
+  }
+  .tier-row .plain-btn {
+    font-size: 11px;
+  }
+  .all-ranges span {
+    display: none;
+  }
+  .target-note .note-xp {
+    flex-basis: 100%;
+    border: none;
+    padding: 0;
+  }
+  .target-image {
+    width: 39px;
+  }
+  .timeline {
+    --timeline-fs: 11.8px;
+  }
+  .timeline-tools {
+    column-gap: 0.4em;
+  }
+  .timeline-actions > button {
+    font-size: 10px;
+    max-width: 4.1em;
+  }
+  .readout {
+    flex: 1 0 50%;
+    font-size: 11.4px;
+  }
+  .axis .ticks {
+    font-size: 10px;
+  }
+  .site-footer > div {
+    gap: 0.63em;
+  }
+}
+@media (max-width: 520px) {
   .dialog {
     width: 97vw;
     font-size: 14px;
@@ -860,17 +943,6 @@
   }
   .dialog-body {
     padding: 0.83em 0.88em;
-  }
-  .dialog .rank-row {
-    padding-inline: 0.45em;
-    grid-template-columns: 1.4fr 0.75fr 0.69fr;
-    gap: 0.27em;
-  }
-  .dialog .rank-entry {
-    font-size: 1em;
-  }
-  .dialog .rank-label {
-    font-size: 0.88em;
   }
   .field {
     gap: 0.54em;
@@ -895,110 +967,8 @@
   .stat > span {
     overflow-wrap: anywhere;
   }
-  .loot-list button,
-  .price-row {
-    gap: 0.35em;
-  }
   .override {
     gap: 0.46em;
-  }
-  .quick-field {
-    gap: 0.3rem;
-  }
-}
-@media (max-width: 380px) {
-  .toolbar-btn {
-    padding-inline: 0.48rem;
-  }
-  .market-link svg,
-  .xp-input svg {
-    display: none;
-  }
-  .tabs {
-    margin-inline: 0.3rem;
-  }
-  .tab {
-    font-size: clamp(8.8px, 2.76vw, 10.5px);
-    height: 5.28rem;
-  }
-  .tab span:last-child {
-    max-width: 96%;
-  }
-  .tab .sprite {
-    font-size: 0.96rem;
-  }
-  .control-button {
-    padding-inline: 0.55rem;
-    gap: 0.21rem;
-  }
-  .controls {
-    font-size: 1.02rem;
-    gap: 0.38rem;
-  }
-  .panel-header h2 {
-    font-size: 1.77rem;
-  }
-  .meter-detail {
-    --item-size: 5.1rem;
-    min-height: 8rem;
-  }
-  .target-name {
-    font-size: 1.97rem;
-  }
-  .target-note {
-    font-size: 1rem;
-  }
-  .stepper button,
-  .stepper input {
-    width: 2.22rem;
-  }
-  .stored,
-  .pity {
-    gap: 0.32rem;
-  }
-  .input-bar {
-    font-size: 0.96rem;
-    padding-inline: 0.45rem;
-  }
-  :lang(zh) .input-bar {
-    font-size: 0.89rem;
-  }
-  .rank-entry {
-    font-size: 1rem;
-  }
-  .rank-label {
-    font-size: 0.91rem;
-  }
-  .rank-name .sprite {
-    font-size: 0.83em;
-  }
-  .run-summary .profit {
-    font-size: 2.23rem;
-  }
-  .run-options .select,
-  .tier-row .plain-btn {
-    font-size: 0.97rem;
-  }
-  .quick-field {
-    font-size: 0.92rem;
-  }
-  .dialog .rank-entry,
-  .price-row {
-    font-size: 0.88em;
-  }
-  .dialog .rank-label {
-    font-size: 0.81em;
-  }
-}
-
-@media (min-width: 521px) and (max-width: 1280px) {
-  .outlook:has(> button:nth-child(3)) button {
-    gap: 0.42em;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .outlook:has(> button:nth-child(3)) button:last-child {
-    align-items: flex-end;
   }
 }
 @media (max-width: 600px) {
@@ -1032,36 +1002,5 @@
     font-size: 0.94em;
     flex-wrap: wrap;
     gap: 0.47em;
-  }
-}
-
-.input-bar.many-digits {
-  flex-wrap: wrap;
-  row-gap: 0.53rem;
-}
-.many-digits .stored {
-  flex: 1 0 min(100%, 21rem);
-  max-width: none;
-  justify-content: space-between;
-}
-.many-digits .xp-input {
-  max-width: none;
-}
-.many-digits .xp-input svg,
-.many-digits .divider {
-  display: none;
-}
-.many-digits .xp-input input {
-  padding: 0 0.4rem;
-  font-size: 1.28rem;
-  text-align: center;
-}
-.many-digits .pity {
-  justify-content: space-between;
-  flex: auto;
-}
-@media (max-width: 380px) {
-  .many-digits .xp-input input {
-    font-size: 1.1rem;
   }
 }

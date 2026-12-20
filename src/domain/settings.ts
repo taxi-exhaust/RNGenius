@@ -6,7 +6,8 @@ export type PriceOverride = { buy?: number; sell?: number }
 export type Perk = 'auto' | 'on' | 'off'
 export const globalDefaults = {
   lang: 'en' as Language,
-  mode: 'instant' as Mode,
+  buyMode: 'instant' as Mode,
+  sellMode: 'instant' as Mode,
   objective: 'long' as 'next' | 'long',
   npc: true,
   taxes: true,
@@ -162,7 +163,8 @@ export const rateKey = (id: string, difficulty: number) => id + '@' + difficulty
 
 const choices: Record<string, string[]> = {
   lang: ['en', 'zh'],
-  mode: ['instant', 'orders'],
+  buyMode: ['instant', 'orders'],
+  sellMode: ['instant', 'orders'],
   objective: ['long', 'next'],
   keySource: ['market', 'cheapest', 'forge'],
   xpBottle: ['auto', 'normal', 'grand', 'titanic', 'colossal'],
@@ -203,6 +205,11 @@ export function restore<T extends object>(key: string, initial: T): T {
   try {
     const data = JSON.parse(localStorage.getItem('rngenius.v1.' + key) ?? 'null')
     if (!data || typeof data !== 'object') return initial
+    // Migrate old profiles once. A side that has already been edited always wins.
+    if (key === 'global' && (data.mode === 'orders' || data.mode === 'instant')) {
+      data.buyMode ??= data.mode
+      data.sellMode ??= data.mode
+    }
     const base = { ...initial }
     for (const k of Object.keys(initial) as (keyof T)[]) {
       const value = data[k]

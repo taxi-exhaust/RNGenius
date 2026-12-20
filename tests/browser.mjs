@@ -15,6 +15,7 @@ const mime = {
   '.js': 'application/javascript',
   '.webp': 'image/webp',
   '.png': 'image/png',
+  '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
 }
 const server = createServer(async (req, res) => {
@@ -138,6 +139,14 @@ const close = async () => {
   await p.keyboard.press('Escape')
   await p.waitForFunction((count) => document.querySelectorAll('dialog[open]').length === count - 1, count)
 }
+const sideButton = (side, mode) => role('button', mode, role('group', side + ' mode'))
+const trade = async (side, mode) => {
+  await sideButton(side, mode).click()
+  await ready()
+  assert.equal(await sideButton(side, mode).getAttribute('aria-pressed'), 'true')
+}
+const search = (term) => role('searchbox', 'Search items or IDs').fill(term)
+const rowButton = (name) => role('button', name, $('.market-board'))
 const prices = () => $('.body-card .profit').allTextContents()
 const step = (s) => console.log('✓', s)
 const lang = async (chinese) => {
@@ -158,17 +167,35 @@ const layout = async () => {
       '.toolbar',
       '.tabs',
       '.tab',
-      '.arena',
+      '.body-card',
+      '.trade-modes',
+      '.control-bar',
+      '.switches',
+      '.timeline',
+      '.meter-detail',
+      '.phase-tip',
+      '.mod-panel',
+      '.board-tools',
+      '.market-board',
+      '.offers',
+      '.offer',
       '.panels',
-      '.rank-entry',
       '.input-bar',
-      '.outlook',
       '.site-footer',
       'dialog[open]',
       '.dialog-body',
       '.band',
     ]
+    const tabs = Array.from(document.querySelectorAll('.tab'), (el) => el.getBoundingClientRect())
+    const range = (key) => Math.max(...tabs.map((r) => r[key])) - Math.min(...tabs.map((r) => r[key]))
+    const meter = document.querySelector('#meter').getBoundingClientRect()
+    const rail = document.querySelector('.mod-panel')?.getBoundingClientRect()
+    const board = document.querySelector('#market').getBoundingClientRect()
     return [
+      tabs.length === 5 && range('width') <= 1 && range('height') <= 1 ? '' : 'unequal tabs',
+      !!rail === innerWidth >= 1024 ? '' : 'rail breakpoint',
+      rail && rail.left < meter.right ? 'rail overlaps meter' : '',
+      board.top >= meter.bottom && Math.abs(board.width - meter.width) < 1 ? '' : 'market placement',
       document.documentElement.scrollWidth > innerWidth ? 'page' : '',
       ...Array.from(document.querySelectorAll(elements.join(',')))
         .filter((el) => {
@@ -188,12 +215,52 @@ try {
   assert.equal(await xp(), '0')
   await layout()
   const instant = await prices()
-  await button('Orders').click()
+  assert.equal(await $('.lane').count(), 4)
+  assert.equal(await $('.track input').first().getAttribute('max'), '5000000')
+  await button('Next interval').click()
+  assert.match(await $('.readout').innerText(), /2,500,000 XP/)
+  assert.match(await $('.interval-action').innerText(), /Shattered Locket/)
+  assert.equal(await xp(), '0')
+  await button('End preview').click()
+  const vanguard = role('slider', 'Vanguard · Preview XP')
+  await vanguard.press('End')
+  assert.match(await $('.readout').innerText(), /5,000,000 XP/)
+  await button('Zoom here').click()
+  assert.ok(Number(await vanguard.getAttribute('min')) > 0)
+  await layout()
+  await vanguard.press('Escape')
+  assert.equal(await vanguard.getAttribute('min'), '0')
+  assert.equal(await xp(), '0')
+  await button('Zoom to goal').click()
+  assert.equal(await vanguard.getAttribute('max'), '2500000')
+  await button('Full range').click()
+  await vanguard.hover({ position: { x: 1, y: 5 } })
+  await $('.phase-tip').waitFor()
+  await layout()
+  await role('slider', 'Lapis · Preview XP').click()
+  assert.equal(await role('combobox', 'Corpse type').inputValue(), '0')
+  assert.equal(await xp(), '0')
+  await button('End preview').click()
+  await select('Corpse type', 3)
+  await trade('Buy', 'Order')
+  const buyOnly = await prices()
+  assert.equal(buyOnly[0], instant[0])
+  assert.notDeepEqual(buyOnly, instant)
+  await trade('Sell', 'Order')
+  assert.notDeepEqual(await prices(), buyOnly)
+  await trade('Buy', 'Instant')
+  const sellOnly = await prices()
+  assert.notDeepEqual(sellOnly, instant)
+  await p.reload()
   await ready()
-  assert.notDeepEqual(await prices(), instant)
-  await button('Instant').click()
-  await ready()
+  assert.equal(await sideButton('Buy', 'Instant').getAttribute('aria-pressed'), 'true')
+  assert.equal(await sideButton('Sell', 'Order').getAttribute('aria-pressed'), 'true')
+  assert.deepEqual(await prices(), sellOnly)
+  await trade('Sell', 'Instant')
   assert.deepEqual(await prices(), instant)
+  step(
+    'Four independent buy/sell combinations, persistence and no-input XP chart with keyboard, zoom and pointer preview',
+  )
   await edit('Stored XP', '625,000')
   await button('Increase Pity').click()
   await ready()
@@ -206,7 +273,7 @@ try {
   await role('dialog', /Vanguard/).waitFor()
   assert.match(await $('dialog').innerText(), /Key price ceiling/)
   await close()
-  await $('.outlook button').last().click()
+  await button('All XP ranges').click()
   await $('.band.active.claim').waitFor({ timeout: 20000 })
   assert.ok((await $('.band.skip').count()) > 0)
   assert.equal(
@@ -234,11 +301,22 @@ try {
   assert.match(await $('.path').innerText(), /Open Vanguard/)
   await close()
   assert.equal(await xp(), '2,500,000')
-  step('English first visit, both order sides, guarantees, key thresholds, XP policy and nested dialogs')
-  await $('.all-link').click()
-  await role('searchbox', 'Find a target').fill('shattered')
-  assert.equal(await $('dialog .rank-entry').count(), 1)
-  await $('dialog .rank-entry').click()
+  step('English first visit, guarantees, key thresholds, mineshaft planning, all XP ranges and nested dialogs')
+  await $('.market-link').click()
+  await p.waitForFunction(() => document.activeElement?.id === 'market')
+  assert.equal(await $('dialog').count(), 0)
+  assert.equal(await $('.ranked').count(), 26)
+  assert.equal(await $('.offers tbody tr').first().locator('.col-need').innerText(), '2,500,000')
+  await button('Other items').click()
+  assert.equal(await $('.ranked').count(), 0)
+  assert.ok(await $('.unranked').count())
+  await button('Targets 26').click()
+  assert.equal(await $('.unranked').count(), 0)
+  await button('Sort by Buy').click()
+  assert.equal(await $('thead .col-buy').getAttribute('aria-sort'), 'descending')
+  await search('shattered')
+  assert.equal(await $('.offer').count(), 1)
+  await rowButton('Shattered Locket').click()
   const detail = role('dialog', 'Shattered Locket')
   await role('switch', 'Override Required XP', detail).click()
   await edit('Required XP', 3000000, detail)
@@ -250,15 +328,26 @@ try {
   assert.match(await detail.innerText(), /Net sale · Custom/)
   await role('switch', 'Override Sell value', detail).click()
   await close()
-  await close()
-  await button('Modifiers').click()
+  await button('Back to top').click()
+  await role('complementary', 'Modifiers').waitFor()
+  await button('All on').click()
+  await ready()
+  assert.equal(await role('textbox', 'Pity level').inputValue(), '10')
+  assert.equal(await role('textbox', 'Resourceful').inputValue(), '5')
+  assert.equal(await xp(), '2,500,000')
+  await button('All off').click()
+  await ready()
+  assert.equal(await role('textbox', 'Pity level').inputValue(), '0')
+  assert.equal(await role('textbox', 'Resourceful').inputValue(), '0')
+  await button('Undo').click()
+  await ready()
+  assert.equal(await role('textbox', 'Pity level').inputValue(), '1')
   await select('Optimize for', 'next')
   await edit('Resourceful', '7')
   assert.equal(await role('textbox', 'Resourceful').inputValue(), '5')
   await button('Reset modifiers').click()
   assert.equal(await role('textbox', 'Resourceful').inputValue(), '0')
   await select('Optimize for', 'long')
-  await button('Done').click()
   await ready()
   assert.equal(await xp(), '2,500,000')
   await p.reload()
@@ -269,10 +358,8 @@ try {
   await role('link', 'Crystal Nucleus').click()
   await ready()
   assert.equal(await xp(), '0')
-  await button('Modifiers').click()
   await role('switch', 'High Roller').click()
   await role('switch', 'Miner’s Blessing').click()
-  await button('Done').click()
   await ready()
   assert.match(await $('.xp-line').innerText(), /19 rolls/)
   await select('Sapphire Crystal', 'free')
@@ -292,12 +379,9 @@ try {
   await edit('Run score', 250)
   assert.match(await $('#meter').innerText(), /rank S/)
   await edit('Run score', 300)
-  await button('Modifiers').click()
   await select('Boss Luck', '10')
-  await p.getByText('Chests & rerolls', { exact: true }).click()
   await role('switch', 'Dungeon Chest Key').click()
   await role('switch', 'Kismet Feather').click()
-  await button('Done').click()
   await ready()
   await button('Breakdown').click()
   assert.match(await $('dialog').innerText(), /Bedrock Chest/)
@@ -306,14 +390,22 @@ try {
   assert.equal(await xp(), '10,000')
   step('Independent floor XP, invalid rank, M7 rerolls, second chest and detailed costs')
   await open('slayer')
+  assert.equal(await $('.switch-point').count(), 3)
+  await $('.track input').click()
+  await button('Zoom here').click()
+  assert.ok(Number(await $('.track input').getAttribute('min')) > 0)
+  await button('Full range').click()
+  await button('End preview').click()
+  await $('.switch-point').nth(1).click()
+  assert.match(await $('.readout').innerText(), /Preview/)
+  assert.equal(await xp(), '0')
+  await button('End preview').click()
   await edit('Stored XP', '88,880')
   await select('Slayer boss', 3)
   assert.equal(await xp(), '0')
   await button('Tier III').click()
   await ready()
-  await button('Modifiers').click()
   await edit('Magic Find', 250)
-  await button('Done').click()
   await ready()
   assert.match(await $('.xp-line').innerText(), /2[59]0 Magic Find/)
   await select('Slayer boss', 0)
@@ -321,25 +413,28 @@ try {
   await lang(true)
   await p.reload()
   await ready()
-  assert.equal(await $('h1').innerText(), '讨伐')
+  assert.equal(await $('h1').textContent(), 'Slayer')
+  assert.equal(await $('h2').first().textContent(), 'RNG Meter')
+  assert.match(await $('.mod-panel').innerText(), /Magic Find/)
+  assert.match(await $('.offer').first().innerText(), /[a-zA-Z]{3,}/)
   await lang(false)
   step('Tier, Magic Find, independent boss progress and language preference')
   await open('experimentation')
   await select('Stakes', 0)
-  const n = await $('.all-link').innerText()
+  const n = await $('.board-filter button').nth(1).innerText()
   await select('Stakes', 5)
-  assert.notEqual(await $('.all-link').innerText(), n)
-  await button('Modifiers').click()
-  await p.getByText('Reward rates & feathers', { exact: true }).click()
+  assert.notEqual(await $('.board-filter button').nth(1).innerText(), n)
   await edit('Ananke Feathers', 1)
-  await button('Done').click()
   await ready()
   await button('View loot details').click()
   assert.match(await $('dialog').innerText(), /150,000 XP/)
   await close()
   step('Superpairs availability by stake, top-ups and one-off charges')
-  for (const size of [320, 390, 540, 768, 820, 1024, 1366]) {
-    await p.setViewportSize({ width: size, height: size < 540 ? 760 : 900 })
+  for (const size of [320, 390, 540, 768, 820, 1024, 1366, 1536, 1920]) {
+    await p.setViewportSize({
+      width: size,
+      height: size < 540 ? 760 : size === 1366 ? 768 : size === 1920 ? 1080 : 900,
+    })
     for (const slug of ['frozen-corpses', 'crystal-nucleus', 'catacombs', 'slayer', 'experimentation']) {
       await open(slug)
       assert.equal(await $('.tab[aria-current=page]').getAttribute('href'), prefix + slug + '/')
@@ -349,15 +444,23 @@ try {
         await layout()
         await button('加成设置').click()
         await layout()
+        await button('全部开启').click()
+        await ready()
+        await button('全部关闭').click()
+        await ready()
         await close()
-        await $('.all-link').click()
+        await button('加成设置').click()
+        await button('撤销').click()
+        await ready()
+        await close()
+        await button('全部 XP 区间').click()
         await layout()
         await close()
         await lang(false)
       }
     }
   }
-  step('All five direct URLs, seven widths (320–1366 px), mobile Chinese dialogs and controls')
+  step('All five direct URLs, nine widths (320–1920 px), mobile Chinese dialogs and controls')
   await p.setViewportSize({ width: 1150, height: 850 })
   await open('frozen-corpses')
   await $('.refresh:not(:disabled)').waitFor()
@@ -367,12 +470,15 @@ try {
   await ready()
   assert.deepEqual(stats, { bazaar: before.bazaar + 1, auctions: before.auctions + 2, mayor: before.mayor + 1 })
   await $('.market-link').click()
+  await button('Prices & fees').click()
   assert.equal(await $('.state.current').count(), 3)
   await $('summary').filter({ hasText: 'Fees & selling rules' }).click()
   await role('switch', 'Taxes').click()
   await ready()
-  await role('searchbox', 'Search items or IDs').fill('shattered')
-  assert.match(await $('dialog .price-row').last().innerText(), /600M/)
+  await close()
+  await search('shattered')
+  assert.match(await $('.offer .col-buy').innerText(), /600M/)
+  await button('Prices & fees').click()
   omitKey = true
   await button('Refresh Bazaar').click()
   await $('.refresh:not(:disabled)').waitFor()
@@ -381,20 +487,24 @@ try {
   assert.match(await $('.notice').innerText(), /cost is unavailable/)
   assert.match(await $('.kind-3').innerText(), /Set price/)
   await $('.notice').click()
-  await role('searchbox', 'Search items or IDs').fill('SKELETON_KEY')
-  await $('button.price-row').click()
+  await p.waitForFunction(() => document.activeElement?.id === 'market')
+  assert.equal(await button('Missing prices').getAttribute('aria-pressed'), 'true')
+  await search('SKELETON_KEY')
+  await rowButton('Skeleton Key').click()
   await role('switch', 'Override Buy cost').click()
   await edit('Buy cost', 100)
-  await close()
   await close()
   assert.equal(await $('.kind-3 .open-btn').innerText(), 'Open')
   step('Live-format Bazaar, BIN and election mocks, missing supply, manual repair and sale fees')
   failAuction = true
-  await $('.market-link').click()
+  await button('Prices & fees').click()
   await button('Refresh Auction House').click()
   await $('.state.failed').waitFor()
-  await role('searchbox', 'Search items or IDs').fill('shattered')
-  assert.match(await $('dialog .price-row').last().innerText(), /600M/)
+  await close()
+  await button('All items').click()
+  await search('shattered')
+  assert.match(await $('.offer .col-buy').innerText(), /600M/)
+  await button('Prices & fees').click()
   failAuction = false
   let release
   pauseScan = new Promise((r) => (release = r))
@@ -411,6 +521,12 @@ try {
   await ready()
   assert.equal(await $('.kind-3 .open-btn').innerText(), 'Open')
   step('Incomplete auction refresh rollback, scan cancellation, reload after editing prices')
+  await p.evaluate(() => localStorage.setItem('rngenius.v1.global', JSON.stringify({ mode: 'orders' })))
+  await p.reload()
+  await ready()
+  for (const side of ['Buy', 'Sell'])
+    assert.equal(await sideButton(side, 'Order').getAttribute('aria-pressed'), 'true')
+  step('Legacy trade setting migrates to both sides')
   assert.deepEqual(issues, [])
   step('No unexpected HTTP, console or page errors')
 } finally {

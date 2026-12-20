@@ -1,0 +1,68 @@
+import type { Route } from './data'
+import type { Settings } from './settings'
+
+// Only recurring, bounded game bonuses are presets. Prices, personal stats,
+// requirements, lock state, consumables, eligibility and paid actions are inputs.
+export function bonusPreset(page: Route, boss: number, on: boolean): Partial<Settings> {
+  const level = (max: number) => (on ? max : 0)
+  const perk = on ? 'on' : 'off'
+  const common: Partial<Settings> = { pity: level(10) }
+  const echoes = { echo: level(10), echoEcho: level(10) }
+  switch (page) {
+    case 'frozen-corpses':
+      return {
+        ...common,
+        milestone: level(7),
+        departed: level(100),
+        resourceful: level(5),
+        blueCheese: on,
+        hotm10: on,
+        deadChest: level(50),
+        seeker: level(50),
+        forgeReduction: level(30),
+        moltenForge: perk,
+      }
+    case 'crystal-nucleus':
+      return {
+        ...common,
+        ...echoes,
+        minersBlessing: on,
+        highRoller: on,
+        mole: level(100),
+        biggerBox: level(10),
+        hotm10: on,
+      }
+    case 'catacombs':
+      return {
+        ...common,
+        ...echoes,
+        treasure: level(3),
+        catBox: level(10),
+        bossLuck: level(10),
+        ezpz: perk,
+        marauder: perk,
+      }
+    case 'slayer':
+      return {
+        ...common,
+        bitsEligible: on,
+        pathfinder: perk,
+        halfFee: perk,
+        slayerXP: perk,
+        ...(boss === 4 ? {} : { questDiscount: level(5) }),
+      }
+    case 'experimentation':
+      return {
+        ...common,
+        guardian: level(100),
+        guardianMythic: on,
+        endermanVIII: on,
+      }
+  }
+}
+
+export function previousBonuses(s: Settings, patch: Partial<Settings>) {
+  return Object.fromEntries(
+    (Object.keys(patch) as (keyof Settings)[]).map((key) => [key, s[key]]),
+  ) as Partial<Settings>
+}

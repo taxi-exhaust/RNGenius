@@ -5,7 +5,7 @@ import { catacombs } from './dungeons'
 import { experiment, slayer } from './independent'
 import { frozen, nucleus } from './pools'
 import { enabled, type RunConfig } from './settings'
-import { forecast, optimize } from './strategy'
+import { forecast, optimize, planningRange, policy, type Guide } from './strategy'
 import { planMineshaft } from './mineshaft'
 // Chest distributions are expensive and independent of the stored progress.
 // The worker keeps just one floor in memory while the user changes XP or Pity.
@@ -22,6 +22,10 @@ function dungeon(config: RunConfig, prices: Pricing, market: Market) {
   return lastFloor.events.map((e) => ({ ...e, xp: e.xp * (1 + s.pity / 100) }))
 }
 
+// The same activity, prices and modifiers produce a single policy for the
+// whole XP range. Moving the cursor, editing XP or switching a corpse must not
+// incur another full policy build. Keep only the most recent policy per worker.
+let lastPolicy: { key: string; limit: number; compiled: ReturnType<typeof policy>; guide: Guide } | undefined
 export function calculate(
   { page, boss, floor, g, s }: RunConfig,
   market: Market,
@@ -42,8 +46,26 @@ export function calculate(
             : frozen(s, prices)
   const bonusXP = (page === 'experimentation' ? s.feathers * 150000 : 0) + s.juice * s.juiceXP
   const charge = page === 'experimentation' && s.feathers ? prices.buy('ANANKE_FEATHER', s.feathers) : 0
-  const plan = optimize(events, s.xp + bonusXP, g, s.planLength)
-  const guide = includeGuide ? forecast(events, plan) : undefined
+  const xp = s.xp + bonusXP
+  const key = includeGuide
+    ? JSON.stringify([
+        page,
+        boss,
+        floor,
+        { ...s, xp: 0, focus: 0, shaft: null, juice: 0, juiceXP: 0, feathers: 0 },
+        { ...g, lang: null, autoAuction: null },
+        market,
+      ])
+    : ''
+  const limit = planningRange(events, xp)
+  let cached = includeGuide && lastPolicy?.key === key && lastPolicy.limit === limit ? lastPolicy : undefined
+  const compiled = cached?.compiled ?? policy(events, includeGuide ? limit : xp, g, s.planLength)
+  const plan = optimize(events, xp, g, s.planLength, compiled)
+  if (includeGuide && !cached) {
+    cached = { key, limit, compiled, guide: forecast(events, plan, compiled.v) }
+    lastPolicy = cached
+  }
+  const guide = cached?.guide
   const shaft = page === 'frozen-corpses' && includeShaft ? planMineshaft(events, plan, s.shaft) : undefined
   if (charge > 0) {
     // Feathers are a one-off top-up, never charged to a future repeat experiment.

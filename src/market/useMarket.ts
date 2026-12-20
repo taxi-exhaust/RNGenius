@@ -103,7 +103,8 @@ export function useMarket(autoAuction: boolean) {
         ? fetchBazaar(get)
         : feed === 'auctions'
           ? fetchAuctions(get, (n, total) => {
-              if (!controller.signal.aborted) setProgress([n, total])
+              // Avoid repainting the full item table for every downloaded page.
+              if (!controller.signal.aborted && (n <= 1 || n === total || n % 5 === 0)) setProgress([n, total])
             })
           : fetchMayor(get))
       if (controller.signal.aborted) return
