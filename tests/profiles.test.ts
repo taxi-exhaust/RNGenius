@@ -26,6 +26,19 @@ function storage(t: TestContext) {
   })
 }
 
+test('The slider and stored XP can reach a custom meter limit without losing progress on reload', (t) => {
+  storage(t)
+  const { initial } = readPreferences()
+  const read = () => readProfile('catacombs', 0, 'M4', initial)
+  const xp = 1e12
+  saveProfile('catacombs', 0, 'M4', { ...read(), xp, requirements: { SPIRIT_MASK: xp } })
+  const saved = read()
+  assert.equal(saved.xp, xp)
+  assert.equal(saved.requirements.SPIRIT_MASK, xp)
+  persist('M4', { xp: xp + 1 })
+  assert.equal(read().xp, 0)
+})
+
 test('Legacy trade sides and objective seed every profile once, leaving language, fees and manual quotes shared', (t) => {
   storage(t)
   persist('global', {

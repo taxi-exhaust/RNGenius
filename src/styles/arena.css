@@ -58,15 +58,9 @@
 .type-chip {
   padding: 3px 9px;
   gap: 8px;
-  min-width: 0;
-  min-height: 32px;
   font-size: 13px;
   line-height: 1.24;
-  color: var(--muted);
-  font-weight: 570;
-  border: 1px solid var(--line);
-  background: var(--input);
-  box-shadow: inset 0 2px #ffffff06;
+  font-weight: 620;
 }
 .type-chip .sprite,
 .type-chip img,
@@ -76,22 +70,6 @@
   height: 22px;
   flex: none;
   object-fit: contain;
-}
-.type-chip[aria-pressed='true'] {
-  color: var(--accent);
-  background: var(--selected);
-  border-color: var(--highlight);
-  font-weight: 670;
-}
-.type-chip:hover:not(:disabled),
-.type-options .plain-btn:hover {
-  border-color: var(--accent);
-  color: #fff;
-}
-.page-0 .type-chip[aria-pressed='true'] {
-  background: var(--head);
-  border-color: var(--line);
-  color: var(--text);
 }
 .type-chip:not([aria-pressed='true']) .sprite {
   opacity: 0.82;
@@ -123,20 +101,6 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
 }
-.type-options .plain-btn {
-  min-height: 32px;
-  padding: 4px;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 620;
-  gap: 4px;
-  background: var(--input);
-}
-.type-options .plain-btn[aria-pressed='true'] {
-  color: var(--accent);
-  background: var(--selected);
-  border-color: var(--highlight);
-}
 .floor-row {
   grid-template-columns: repeat(4, 1fr);
   flex: 1;
@@ -152,7 +116,8 @@
 .quick-field input {
   width: 68px;
   margin-left: auto;
-  padding: 6px 5px;
+  padding: 5px;
+  min-height: var(--control-height);
   text-align: center;
   color: var(--accent);
   background: var(--input);
@@ -578,6 +543,17 @@
   line-height: 1.15;
 }
 @container (max-width: 230px) {
+  .xp-stat > span:first-child {
+    display: block;
+  }
+  .xp-stat small {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .xp-stat .sprite {
+    display: none;
+  }
   .current-choice {
     gap: 6px;
   }
@@ -603,17 +579,6 @@
   }
 }
 @container (max-width: 193px) {
-  .xp-stat .sprite {
-    display: none;
-  }
-  .xp-stat > span:first-child {
-    display: block;
-  }
-  .xp-stat small {
-    display: block;
-    color: var(--muted);
-    font-size: 11px;
-  }
   .summary-title {
     max-width: 6em;
   }

@@ -207,23 +207,24 @@
   stroke-width: 1;
 }
 .track-field {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(5px, 0.8svh, 12px);
+  --band: clamp(23px, 3.3svh, 43px);
+  --caption: 28px;
   position: relative;
-  flex: 1 0 auto;
+  display: grid;
+  gap: clamp(5px, 0.8svh, 12px);
 }
 .frozen .track-field {
-  max-height: clamp(146px, 22svh, 292px);
-}
-.single .track-field {
-  flex: 0 0 auto;
+  --band: clamp(16px, 2.45svh, 32px);
+  --caption: 20px;
 }
 .lane {
-  flex: 1 0 auto;
-  position: relative;
   display: flex;
   align-items: stretch;
+  min-width: 0;
+}
+.lane-body {
+  flex: 1;
+  min-width: 0;
 }
 .lane-name {
   flex: 0 0 var(--gutter);
@@ -261,16 +262,11 @@
   opacity: 0.72;
 }
 .track {
-  flex: 1;
   position: relative;
+  height: var(--band);
   background: var(--input);
-  min-width: 0;
-  min-height: 28px;
   outline: 1px solid #060a10;
-  overflow: hidden;
-}
-.single .track {
-  min-height: clamp(46px, 6.6svh, 86px);
+  overflow: clip;
 }
 .phase {
   display: grid;
@@ -331,78 +327,55 @@
 .phase.endpoint.missing {
   background: var(--gold);
 }
+.lane-labels {
+  min-height: var(--caption);
+  display: grid;
+  grid-template-columns: 100%;
+}
 .phase-label {
-  gap: 6px;
-  width: max-content;
+  grid-area: 1 / 1;
+  justify-self: start;
   min-width: 0;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(clamp(var(--label-left), -50%, calc(var(--label-right) - 100%)), -50%);
-  padding: 1px 5px;
+  gap: 5px;
+  padding: 3px 4px 0;
   justify-content: center;
-  color: #f8fbff;
-  font-weight: 650;
-  text-shadow: 0 1px 1px #0f172caf;
+  font-size: 13px;
+  line-height: 1.15;
+  font-weight: 630;
   white-space: nowrap;
 }
 .phase-label svg {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   stroke-width: 2.6;
 }
 .phase-label > span:last-child {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.single .phase-label .sprite {
+  --icon-size: 22px !important;
+}
+.single .phase-label > span:last-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.12;
+}
 .frozen .phase-label {
   font-size: 12px;
 }
-.phase.skip .phase-label,
-.phase.excluded .phase-label,
-.phase.absent .phase-label {
-  color: #b4c3d6;
+.phase-label:is(.skip, .absent, .excluded, .save) {
+  color: var(--muted);
 }
-.phase.open .phase-label {
-  color: #d7ffec;
-}
-.short-action {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  background: #101b2c;
-  border: 1px solid currentColor;
-  color: #cfdbef;
-  padding: 1px 6px;
-  line-height: 16px;
-  font-size: 12px;
-  font-weight: 720;
-  pointer-events: none;
-  z-index: 1;
-}
-.lane:is([data-action='open'], [data-action='claim']) .short-action {
+.phase-label:is(.open, .claim) {
   color: var(--mint);
-  background: #07332d;
 }
-.short-action.before {
-  right: calc(100% - var(--marker) + 8px);
+.phase-label:is(.hold, .missing) {
+  color: var(--gold);
 }
-.short-action.after {
-  left: calc(var(--marker) + 8px);
-}
-.short-action::after {
-  content: '';
-  position: absolute;
-  top: calc(50% - 4px);
-  border: 4px solid transparent;
-}
-.short-action.before::after {
-  left: 100%;
-  border-left-color: currentColor;
-}
-.short-action.after::after {
-  right: 100%;
-  border-right-color: currentColor;
+.phase-label.short-action {
+  background: var(--selected);
+  font-weight: 730;
 }
 .axis-overlay,
 .track-grid,
@@ -452,8 +425,8 @@
 .you,
 .pointer {
   position: absolute;
-  top: -3px;
-  bottom: -3px;
+  top: 0;
+  bottom: 0;
   width: 3px;
   transform: translateX(-1px);
   background: var(--cursor);
@@ -469,7 +442,7 @@
   content: '';
   position: absolute;
   left: 50%;
-  top: -4px;
+  top: 0;
   transform: translateX(-50%);
   width: 12px;
   height: 9px;
@@ -509,12 +482,126 @@
 .phase-tip b {
   color: var(--accent);
 }
+/* The gold control edits saved XP. The bands above it remain a non-saving
+   preview surface. Extend the native thumb area by half the grip at both
+   ends so its centre travels exactly as far as the strategy markers. */
+.xp-control {
+  margin-top: clamp(10px, 1.8svh, 24px);
+}
+.xp-caption,
+.xp-caption label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.xp-caption {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 18px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.xp-caption label {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 620;
+}
+.xp-caption b {
+  color: var(--gold);
+  font-size: 14px;
+}
+.xp-caption svg {
+  color: var(--gold);
+}
+.xp-rail {
+  position: relative;
+  height: 34px;
+  margin-left: var(--gutter);
+}
+.xp-rail::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 4px) 0;
+  background: linear-gradient(
+    to right,
+    #967034 var(--minimum),
+    var(--gold) var(--minimum) var(--progress),
+    var(--line) var(--progress)
+  );
+  box-shadow:
+    inset 0 2px #ffffff1f,
+    inset 0 -2px #02051233;
+  outline: 1px solid var(--input);
+}
+.xp-slider {
+  --grip:
+    linear-gradient(
+        to right,
+        transparent calc(50% - 3px),
+        #64420f calc(50% - 3px) calc(50% - 1px),
+        transparent calc(50% - 1px) calc(50% + 1px),
+        #64420f calc(50% + 1px) calc(50% + 3px),
+        transparent calc(50% + 3px)
+      )
+      center / 100% 10px no-repeat,
+    var(--gold);
+  --grip-shadow: 0 0 0 2px #161322, inset 0 2px #fff3ad, inset 0 -3px #d48721;
+  position: absolute;
+  inset: 0 -10px 0 calc(var(--minimum) - 10px);
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+  width: calc(100% - var(--minimum) + 20px);
+  height: 100%;
+  touch-action: pan-y;
+}
+.xp-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 24px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--grip);
+  box-shadow: var(--grip-shadow);
+  cursor: grab;
+}
+.xp-slider::-moz-range-thumb {
+  width: 20px;
+  height: 24px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--grip);
+  box-shadow: var(--grip-shadow);
+  cursor: grab;
+}
+.xp-slider::-moz-range-track {
+  background: none;
+}
+.xp-slider:hover:enabled,
+.xp-slider:focus-visible {
+  --grip-shadow: 0 0 0 2px #fff4bc, 0 0 12px #ffd36464, inset 0 -3px #d48721;
+}
+.xp-slider:active:enabled {
+  cursor: grabbing;
+}
+.xp-slider:active:enabled::-webkit-slider-thumb {
+  cursor: grabbing;
+}
+.xp-slider:active:enabled::-moz-range-thumb {
+  cursor: grabbing;
+}
+.xp-slider:disabled {
+  filter: grayscale(1);
+  cursor: default;
+  pointer-events: none;
+}
 .ticks {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, 1fr) 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) 0;
   margin-left: var(--gutter);
-  margin-top: 8px;
   color: var(--muted);
   font-size: 12px;
   font-weight: 550;
@@ -550,20 +637,12 @@
   min-height: 32px;
   min-width: 32px;
 }
-.phase-nav button {
-  background: var(--head);
-  border: 1px solid var(--line);
-}
-.phase-nav button:disabled {
-  opacity: 0.42;
-}
 .phase-nav svg,
 .timeline-actions svg {
   height: 17px;
   width: 17px;
 }
-.timeline-actions .preview-end,
-.phase-nav button:hover:enabled {
+.timeline-actions .preview-end {
   color: var(--gold);
 }
 .timeline-actions .inline-link {

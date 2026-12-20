@@ -25,24 +25,13 @@
   justify-content: space-between;
 }
 .board-filter {
-  gap: 0.22em;
+  gap: 5px;
   flex-wrap: wrap;
 }
 .board-filter button {
-  color: var(--muted);
-  padding: 0.5em 0.76em;
-  font-weight: 700;
-  border: 1px solid transparent;
-  line-height: 1.28;
+  padding: 5px 10px;
+  font-size: inherit;
   white-space: nowrap;
-}
-.board-filter button[aria-pressed='true'] {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: var(--selected);
-}
-.board-filter button:hover {
-  background: var(--selected);
 }
 .board-tools .search {
   width: 30%;
@@ -111,12 +100,6 @@
 .offers .col-value {
   width: 12%;
 }
-.offers .col-buy {
-  width: 15%;
-}
-.offers .col-sell {
-  padding-right: var(--board-pad);
-}
 .offers thead {
   position: sticky;
   top: var(--pinned);
@@ -169,8 +152,8 @@
 .offers tbody .col-chance {
   font-variant-numeric: tabular-nums;
 }
-.offers .col-sell {
-  padding-inline-end: var(--board-pad);
+.offers :is(.col-buy, .col-sell) {
+  padding-inline-end: 8px;
 }
 .offer {
   cursor: pointer;
@@ -237,7 +220,7 @@
   cursor: text;
 }
 .price-cell input {
-  background: color-mix(in srgb, var(--input) 76%, var(--head));
+  background: var(--input);
   border: 1px solid var(--line);
   color: inherit;
   text-align: right;
@@ -497,8 +480,5 @@
   .offers .col-chance,
   .offers .col-hit {
     width: 11%;
-  }
-  .offers .col-buy {
-    width: 16%;
   }
 }

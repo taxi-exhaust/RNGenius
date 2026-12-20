@@ -158,9 +158,15 @@ export function Segments<T extends string>({
   onChange: (v: T) => void
 }) {
   return (
-    <div className="segments frame" role="group" aria-label={label}>
+    <div className="segments" role="group" aria-label={label}>
       {options.map(([v, name]) => (
-        <button key={v} type="button" aria-pressed={v === value} onClick={() => onChange(v)}>
+        <button
+          key={v}
+          className="plain-btn"
+          type="button"
+          aria-pressed={v === value}
+          onClick={() => onChange(v)}
+        >
           <span className="crisp">{name}</span>
         </button>
       ))}

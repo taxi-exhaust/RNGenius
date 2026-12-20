@@ -241,8 +241,8 @@
 .field > input:focus,
 .numbox:focus-within,
 .search:focus-within {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 1px var(--gold);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 .switch {
   width: 52px;
@@ -553,8 +553,7 @@
   align-items: center;
   justify-content: center;
 }
-.counter,
-.outcomes button {
+.counter {
   border: 1px solid var(--line);
   background: var(--input);
   overflow: hidden;
@@ -570,8 +569,7 @@
   background: var(--head);
   color: var(--text);
 }
-.counter button:not(:disabled):hover,
-.outcomes button:hover {
+.counter button:not(:disabled):hover {
   background: var(--selected);
 }
 .counter svg {
@@ -609,11 +607,6 @@
   font-weight: 700;
   min-width: 5.5em;
   padding: 0.57em 0.8em;
-}
-.outcomes button[aria-pressed='true'] {
-  color: var(--gold);
-  background: var(--selected);
-  border-color: var(--gold);
 }
 .focus-bar {
   flex-wrap: wrap;

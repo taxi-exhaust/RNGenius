@@ -110,3 +110,21 @@ export function openingAt(
   if (!(p.open & bit)) return 'skip'
   return p.kind === 'claim' && p.eligible & bit ? 'claim' : 'open'
 }
+
+// Keep captions below their own bands. A switch may cover just one XP, so
+// reserve a readable caption for the active band even at the 100% endpoint.
+// Only captions borrow space. The actual intervals and their anchors stay exact.
+export function packCaptions(starts: number[], active: number, width: number, minimum: number) {
+  const space = Math.min(minimum, width)
+  const end = (i: number) => starts[i + 1] ?? width
+  const center = (starts[active] + end(active)) / 2
+  const short = end(active) - starts[active] < space
+  const left = short ? clamp(center - space / 2, 0, width - space) : starts[active]
+  const right = short ? left + space : end(active)
+  return starts.map((start, i) => {
+    if (i === active) return { left, width: right - left, short }
+    const x = i > active ? Math.max(start, right) : start
+    const size = (i < active ? Math.min(end(i), left) : end(i)) - x
+    return size >= space ? { left: x, width: size, short: false } : undefined
+  })
+}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import {
   IconChartBarPopular,
   IconChevronDown,
@@ -8,6 +8,7 @@ import {
   IconBrandGithub,
   IconBook,
   IconInfoCircle,
+  IconHelpCircle,
   IconCloudOff,
 } from '@tabler/icons-react'
 import { routes, github, wiki } from '../domain/data'
@@ -15,6 +16,65 @@ import { useUI } from './context'
 import { href, root } from './paths'
 import { routeNames } from './language'
 import { Sprite } from './components'
+
+function About() {
+  const { t } = useUI()
+  const description = useId()
+  const root = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    const hide = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', hide)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('pointerdown', hide)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [open])
+  return (
+    <div
+      className="about"
+      ref={root}
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse') setOpen(true)
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'mouse') setOpen(false)
+      }}
+      onBlur={() => setOpen(false)}
+    >
+      <button
+        type="button"
+        aria-label={t('About RNGenius', '关于 RNGenius')}
+        aria-describedby={description}
+        aria-expanded={open}
+        onFocus={(e) => {
+          if (e.currentTarget.matches(':focus-visible')) setOpen(true)
+        }}
+        onClick={(e) => {
+          if (e.currentTarget.matches(':hover') && matchMedia('(hover: hover)').matches) setOpen(true)
+          else setOpen((v) => !v)
+        }}
+      >
+        <IconHelpCircle size={21} aria-hidden="true" />
+      </button>
+      <div role="tooltip" id={description} className="about-tip" hidden={!open}>
+        <span>
+          {t(
+            'Compare RNG Meter targets in Hypixel SkyBlock. See when to switch for the highest expected profit at current prices and bonuses.',
+            '根据 Hypixel SkyBlock 行情和你的加成，计算各阶段预期收益最高的 RNG Meter 目标和切换时机。',
+          )}
+        </span>
+      </div>
+    </div>
+  )
+}
 
 function LanguageMenu() {
   const { g, t, global } = useUI()
@@ -129,20 +189,46 @@ export function Header() {
   return (
     <header className="site-header">
       <div className="toolbar">
-        <a
-          className="brand"
-          href={root}
-          onClick={(e) => {
-            if (!e.metaKey && !e.ctrlKey && !e.shiftKey) {
-              e.preventDefault()
-              navigate(routes[0])
-              window.scrollTo(0, 0)
-            }
-          }}
-        >
-          <img src={root + 'art/die.svg'} alt="" width="32" height="32" />
-          RNGenius
-        </a>
+        <div className="identity">
+          <a
+            className="brand"
+            href={root}
+            onClick={(e) => {
+              if (!e.metaKey && !e.ctrlKey && !e.shiftKey) {
+                e.preventDefault()
+                navigate(routes[0])
+                window.scrollTo(0, 0)
+              }
+            }}
+          >
+            <img src={root + 'art/die.svg'} alt="" width="32" height="32" />
+            RNGenius
+          </a>
+          <About />
+        </div>
+        <nav className="tabs" aria-label={t('Activities', '玩法')}>
+          {routes.map((r, i) => (
+            <a
+              href={href(r)}
+              key={r}
+              aria-label={route(r)}
+              title={route(r)}
+              className={'tab frame theme-' + i}
+              aria-current={page === r ? 'page' : undefined}
+              onClick={(e) => {
+                if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
+                  e.preventDefault()
+                  if (r === page) window.scrollTo(0, 0)
+                  else navigate(r)
+                }
+              }}
+            >
+              <Sprite id={routeNames[r].icon} size={32} />
+              <span className="tab-label">{route(r)}</span>
+              <span className="tab-short">{routeNames[r].short}</span>
+            </a>
+          ))}
+        </nav>
         <div className="mobile-settings">
           <button type="button" className="soft-btn open-strategy" onClick={() => show('strategy')}>
             <Sprite id="COMPASS" size={16} />
@@ -158,29 +244,6 @@ export function Header() {
           <LanguageMenu />
         </div>
       </div>
-      <nav className="tabs" aria-label={t('Activities', '玩法')}>
-        {routes.map((r) => (
-          <a
-            href={href(r)}
-            key={r}
-            aria-label={route(r)}
-            title={route(r)}
-            className={'tab frame theme-' + routes.indexOf(r)}
-            aria-current={page === r ? 'page' : undefined}
-            onClick={(e) => {
-              if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
-                e.preventDefault()
-                if (r === page) window.scrollTo(0, 0)
-                else navigate(r)
-              }
-            }}
-          >
-            <Sprite id={routeNames[r].icon} size={32} />
-            <span className="tab-label">{route(r)}</span>
-            <span className="tab-short">{routeNames[r].short}</span>
-          </a>
-        ))}
-      </nav>
     </header>
   )
 }

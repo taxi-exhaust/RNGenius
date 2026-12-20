@@ -220,10 +220,25 @@ const layout = async () => {
     ]
     const tabs = Array.from(document.querySelectorAll('.tab'), (el) => el.getBoundingClientRect())
     const range = (key) => Math.max(...tabs.map((r) => r[key])) - Math.min(...tabs.map((r) => r[key]))
+    const toolbar = document.querySelector('.toolbar').getBoundingClientRect()
+    const brand = document.querySelector('.brand').getBoundingClientRect()
     const meter = document.querySelector('#meter').getBoundingClientRect()
     const rail = document.querySelector('.settings-rail')?.getBoundingClientRect()
     const board = document.querySelector('#market').getBoundingClientRect()
     const chartErrors = []
+    if (tabs.some((r) => r.top < toolbar.top || r.bottom > toolbar.bottom))
+      chartErrors.push('tabs outside toolbar')
+    if (innerWidth >= 1024 && tabs.some((r) => r.top > brand.bottom || r.bottom < brand.top))
+      chartErrors.push('extra row for desktop activities')
+    const trade = [...document.querySelectorAll('.trade-side')]
+    if (trade.length === 2) {
+      const style = (row) =>
+        [...row.querySelectorAll('.segments button')].map((btn) => {
+          const css = getComputedStyle(btn)
+          return [btn.offsetWidth, btn.offsetHeight, css.borderRadius, css.fontSize, css.fontWeight]
+        })
+      if (JSON.stringify(style(trade[0])) !== JSON.stringify(style(trade[1]))) chartErrors.push('trade styles')
+    }
     const slider = document.querySelector('.axis-overlay input')
     if (slider) {
       const axis = slider.getBoundingClientRect()
@@ -262,12 +277,37 @@ const layout = async () => {
             chartErrors.push('overlap ' + x)
         }
       }
-      for (const label of document.querySelectorAll('.phase-label')) {
-        const bounds = label.getBoundingClientRect()
-        for (const cursor of document.querySelectorAll('.you,.pointer')) {
-          const c = cursor.getBoundingClientRect()
-          if (c.right > bounds.left && c.left < bounds.right)
-            chartErrors.push('covered action ' + label.innerText)
+      const current = document.querySelector('.xp-slider')
+      const xpRail = document.querySelector('.xp-rail').getBoundingClientRect()
+      if (
+        xpRail.top < axis.bottom ||
+        Math.abs(xpRail.x - axis.x) > 1 ||
+        Math.abs(xpRail.width - axis.width) > 1
+      )
+        chartErrors.push('misaligned XP control')
+      if (current.max !== slider.max || getComputedStyle(current).opacity === '0' || current.clientHeight < 28)
+        chartErrors.push('inaccessible current XP control')
+      for (const lane of document.querySelectorAll('.lane')) {
+        const track = lane.querySelector('.track')
+        const bounds = track.getBoundingClientRect()
+        if (bounds.height > (lane.closest('.frozen') ? 32 : 43) || track.textContent.trim())
+          chartErrors.push('overly thick or labelled track')
+        let edge = bounds.left
+        const captions = lane.querySelectorAll('.phase-label')
+        if (!captions.length) chartErrors.push('missing caption')
+        for (const label of captions) {
+          const box = label.getBoundingClientRect()
+          const text = label.lastElementChild
+          if (text.scrollHeight > label.clientHeight + 1 || text.scrollWidth > text.clientWidth + 1)
+            chartErrors.push('truncated action ' + label.innerText)
+          if (
+            box.top < bounds.bottom - 0.1 ||
+            box.bottom > xpRail.top ||
+            box.left < edge - 1 ||
+            box.right > bounds.right + 1
+          )
+            chartErrors.push('misplaced action ' + label.innerText)
+          edge = box.right
         }
       }
       const types = document.querySelector('.type-panel')?.getBoundingClientRect()
@@ -324,6 +364,44 @@ try {
   assert.equal(await $('.body-card').count(), 4)
   assert.equal(await xp(), '0')
   await layout()
+  const about = button('About RNGenius')
+  const purpose = role('tooltip', /Hypixel SkyBlock/)
+  await about.hover()
+  await purpose.waitFor()
+  assert.match(await purpose.innerText(), /RNG Meter/)
+  await p.keyboard.press('Escape')
+  await purpose.waitFor({ state: 'hidden' })
+  await p.mouse.move(0, 0)
+  await $('.brand').focus()
+  await p.keyboard.press('Tab')
+  await purpose.waitFor()
+  await p.keyboard.press('Tab')
+  await purpose.waitFor({ state: 'hidden' })
+  step('The title help opens on hover and keyboard focus and closes with Escape or blur')
+  const phone = await b.newPage({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
+  await phone.addInitScript(() => {
+    Object.defineProperty(navigator, 'onLine', { value: false })
+    localStorage.setItem('rngenius.v1.global', JSON.stringify({ lang: 'zh' }))
+  })
+  await phone.goto(root)
+  await phone.locator('#meter[aria-busy=false]').waitFor()
+  await phone.getByRole('button', { name: '关于 RNGenius' }).tap()
+  const tip = phone.getByRole('tooltip')
+  await tip.waitFor({ timeout: 3000 })
+  assert.match(await tip.innerText(), /切换时机/)
+  const bounds = await tip.boundingBox()
+  assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 390)
+  await phone.locator('.meter-panel h2').tap()
+  await tip.waitFor({ state: 'hidden', timeout: 3000 })
+  const touch = phone.getByRole('slider', { name: '当前 XP' })
+  await touch.tap()
+  await phone.locator('#meter[aria-busy=false]').waitFor()
+  const touchMax = Number(await touch.getAttribute('max'))
+  const touchValue = Number(await touch.inputValue())
+  assert.ok(Math.abs(touchValue / touchMax - 0.5) <= 0.01)
+  assert.equal(await phone.locator('.xp-input input').inputValue(), touchValue.toLocaleString('en-US'))
+  await phone.close()
+  step('Chinese touch help opens and dismisses, and a tap on the visible slider sets stored XP')
   const instant = await prices()
   const lapisCash = await $('.kind-0 .body-cash .money').innerText()
   assert.match(await $('.strategy-scope').innerText(), /Frozen Corpses/)
@@ -737,7 +815,62 @@ try {
   await ready()
   assert.equal(await role('combobox', 'Meter target').inputValue(), 'SPIRIT_MASK')
   assert.equal(await role('slider', 'Preview XP').getAttribute('max'), '87900')
-  await edit('Stored XP', 87900)
+  const storedSlider = role('slider', 'Current XP')
+  assert.equal(await storedSlider.getAttribute('max'), '87900')
+  await storedSlider.press('Home')
+  await ready()
+  await storedSlider.scrollIntoViewIfNeeded()
+  const rail = await $('.xp-rail').boundingBox()
+  const y = rail.y + rail.height / 2
+  await p.mouse.move(rail.x, y)
+  await p.mouse.down()
+  await p.mouse.move(rail.x + rail.width / 2, y, { steps: 10 })
+  await p.mouse.up()
+  await ready()
+  const dragged = Number(await storedSlider.inputValue())
+  assert.ok(Math.abs(dragged - 43950) <= (2 * 87900) / rail.width)
+  assert.equal(await xp(), dragged.toLocaleString('en-US'))
+  assert.equal(await $('.preview-badge').count(), 0)
+  assert.match(await mask.locator('.col-hit').innerText(), /1.05%/)
+  await storedSlider.press('ArrowRight')
+  await ready()
+  assert.equal(await xp(), (dragged + 1).toLocaleString('en-US'))
+  await $('.switch-point').last().click()
+  await ready()
+  assert.equal(await xp(), (dragged + 1).toLocaleString('en-US'))
+  assert.equal(await $('.progress').getAttribute('aria-valuenow'), '100')
+  await storedSlider.press('End')
+  await ready()
+  assert.equal(await $('.preview-badge').count(), 0)
+  assert.equal(await xp(), '87,900')
+  await p.reload()
+  await ready()
+  assert.equal(await xp(), '87,900')
+  await button('Zoom here').click()
+  const start = Number(await storedSlider.getAttribute('min'))
+  assert.ok(start > 0)
+  await storedSlider.press('Home')
+  await ready()
+  assert.equal(Number(await storedSlider.inputValue()), start)
+  assert.equal(await storedSlider.getAttribute('min'), String(start))
+  await button('Full range').click()
+  await button('Costs & rules').click()
+  await edit('RNG Juice to use', 1)
+  await close()
+  await storedSlider.press('Home')
+  await ready()
+  assert.equal(await xp(), '0')
+  assert.equal(await storedSlider.inputValue(), '1200')
+  await storedSlider.press('End')
+  await ready()
+  assert.equal(await xp(), '86,700')
+  assert.equal(await $('.progress').getAttribute('aria-valuenow'), '100')
+  await button('Costs & rules').click()
+  await edit('RNG Juice to use', 0)
+  await close()
+  await storedSlider.press('End')
+  await ready()
+  step('Gold XP slider saves drags and keyboard changes, respects zoom, and counts item XP once')
   assert.equal(await mask.locator('.col-chance').innerText(), firstRate)
   assert.equal(await mask.locator('.col-hit').innerText(), '100%')
   await button('Breakdown').click()

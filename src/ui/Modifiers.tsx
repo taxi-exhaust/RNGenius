@@ -508,13 +508,14 @@ export function Modifiers({ inline = false }: { inline?: boolean }) {
       }
     >
       <div role="group" aria-label={t('Bonus presets', '加成预设')}>
-        <button type="button" aria-pressed={active(on)} onClick={() => apply(on)}>
+        <button className="plain-btn" type="button" aria-pressed={active(on)} onClick={() => apply(on)}>
           <span className="crisp">{t('All on', '全部开启')}</span>
         </button>
-        <button type="button" aria-pressed={active(off)} onClick={() => apply(off)}>
+        <button className="plain-btn" type="button" aria-pressed={active(off)} onClick={() => apply(off)}>
           <span className="crisp">{t('All off', '全部关闭')}</span>
         </button>
         <button
+          className="plain-btn"
           type="button"
           disabled={!backup}
           onClick={() => {

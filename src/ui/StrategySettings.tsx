@@ -22,30 +22,24 @@ function TradeModes() {
   ]
   return (
     <div className="trade-modes">
-      <div className="trade-side">
-        <span>
-          <IconArrowDownLeft />
-          {t('Buy', '买入')}
-        </span>
-        <Segments
-          label={t('Buy mode', '买入模式')}
-          value={g.buyMode}
-          options={options}
-          onChange={(buyMode) => change({ buyMode })}
-        />
-      </div>
-      <div className="trade-side">
-        <span>
-          <IconArrowUpRight />
-          {t('Sell', '卖出')}
-        </span>
-        <Segments
-          label={t('Sell mode', '卖出模式')}
-          value={g.sellMode}
-          options={options}
-          onChange={(sellMode) => change({ sellMode })}
-        />
-      </div>
+      {(['buyMode', 'sellMode'] as const).map((key) => {
+        const buy = key === 'buyMode'
+        const Arrow = buy ? IconArrowDownLeft : IconArrowUpRight
+        return (
+          <div className="strategy-row trade-side" key={key}>
+            <span>
+              <Arrow aria-hidden="true" size={16} stroke={2.5} />
+              {buy ? t('Buy', '买入') : t('Sell', '卖出')}
+            </span>
+            <Segments
+              label={buy ? t('Buy mode', '买入模式') : t('Sell mode', '卖出模式')}
+              value={g[key]}
+              options={options}
+              onChange={(mode) => change({ [key]: mode })}
+            />
+          </div>
+        )
+      })}
     </div>
   )
 }

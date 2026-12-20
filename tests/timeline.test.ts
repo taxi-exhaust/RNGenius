@@ -1,6 +1,35 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { packMarkers, openingAt, percentXP, switchPercent } from '../src/ui/timelineLayout'
+import { packCaptions, packMarkers, openingAt, percentXP, switchPercent } from '../src/ui/timelineLayout'
+
+test('Band captions keep their own space, including one-XP actions and a guarantee at the edge', () => {
+  for (const width of [74, 212, 348, 534, 843, 1742]) {
+    for (const min of [86, 124, 168]) {
+      for (const points of [[0], [0, 0.0001, 0.23, 0.57, 1], [0, 0.9917, 0.9998, 1]]) {
+        const starts = points.map((p) => p * width)
+        const copy = [...starts]
+        for (const active of points.keys()) {
+          const captions = packCaptions(starts, active, width, min)
+          assert.ok(captions[active])
+          let edge = 0
+          for (const [i, caption] of captions.entries()) {
+            if (!caption) continue
+            assert.ok(caption.left >= edge - 1e-8)
+            assert.ok(caption.width >= Math.min(width, min) - 1e-8)
+            edge = caption.left + caption.width
+            assert.ok(edge <= width + 1e-8)
+            if (caption.short) assert.equal(i, active)
+            else {
+              assert.ok(caption.left >= starts[i])
+              assert.ok(edge <= (starts[i + 1] ?? width) + 1e-8)
+            }
+          }
+          assert.deepEqual(starts, copy)
+        }
+      }
+    }
+  }
+})
 
 test('Switch captions preserve every phase, including densely clustered starts and endpoints', () => {
   for (const size of [248, 279, 302, 364, 420, 522, 668, 794, 1066, 1520, 2115]) {

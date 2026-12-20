@@ -285,7 +285,13 @@ export function MarketBoard({ jump }: { jump?: { scope: MarketScope } }) {
       <div className="board-tools">
         <div role="group" aria-label={t('Filter items', '筛选物品')} className="board-filter">
           {scopes.map(([k, label]) => (
-            <button type="button" key={k} aria-pressed={scope === k} onClick={() => setScope(k)}>
+            <button
+              className="plain-btn"
+              type="button"
+              key={k}
+              aria-pressed={scope === k}
+              onClick={() => setScope(k)}
+            >
               {label}
             </button>
           ))}

@@ -15,7 +15,7 @@ function InputBar() {
     <label className="input-bar">
       {label}
       <span className={'xp-input' + (number(s.xp).length > 9 ? ' many-digits' : '')}>
-        <Numeric label={label} value={s.xp} max={1e10} digits={2} onChange={(xp) => change({ xp })} />
+        <Numeric label={label} value={s.xp} digits={2} onChange={(xp) => change({ xp })} />
         <IconPencil aria-hidden="true" />
       </span>
     </label>
@@ -164,7 +164,7 @@ function Meter() {
           )}
         </div>
       </div>
-      {guide && <Timeline guide={guide} key={[page, target.id, guide.limit, s.xp].join('/')} />}
+      {guide && <Timeline guide={guide} key={[page, target.id, guide.limit].join('/')} />}
     </>
   )
 }

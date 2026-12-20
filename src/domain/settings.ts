@@ -176,7 +176,6 @@ const choices: Record<string, string[]> = {
 const bounds: Record<string, number> = {
   flipper: 2,
   binDiscount: 100,
-  xp: 1e10,
   excluded: 14,
   pity: 10,
   resourceful: 5,

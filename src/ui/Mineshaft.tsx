@@ -54,10 +54,10 @@ function Sequence({ path, counts }: { path: Path; counts: number[] }) {
         )}
         {hit && p < 1 && xp > 0 && (
           <div className="outcomes" role="group" aria-label={t('Outcome of step ', '步骤结果 ') + (idx + 1)}>
-            <button type="button" aria-pressed={!got} onClick={() => choose(false)}>
+            <button className="plain-btn" type="button" aria-pressed={!got} onClick={() => choose(false)}>
               {t('Miss', '未命中')}
             </button>
-            <button type="button" aria-pressed={got} onClick={() => choose(true)}>
+            <button className="plain-btn" type="button" aria-pressed={got} onClick={() => choose(true)}>
               {t('Hit', '已命中')}
             </button>
           </div>

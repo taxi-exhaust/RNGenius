@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type CSSProperties } from 'react'
 import {
+  IconArrowsHorizontal,
   IconCheck,
   IconMinus,
   IconChevronLeft,
@@ -16,6 +17,7 @@ import { Sprite } from './components'
 import { art } from './paths'
 import {
   packMarkers,
+  packCaptions,
   openingAt,
   percentXP,
   switchPercent,
@@ -186,7 +188,7 @@ function laneAt(parts: Phase[], row: number, ui: ReturnType<typeof useResults>) 
 
 export function Timeline({ guide }: { guide: Guide }) {
   const ui = useResults()
-  const { s, data, t, preview, previewXP, page } = ui
+  const { s, data, t, preview, previewXP, page, change } = ui
   const frozen = page === 'frozen-corpses'
   const [zoom, setZoom] = useState<[number, number]>()
   const [hover, setHover] = useState<number>()
@@ -264,40 +266,35 @@ export function Timeline({ guide }: { guide: Guide }) {
     claim: t('Claim', '领取'),
   }
   const xpAndPercent = (x: number) => number(x) + ' XP · ' + percentXP(x, limit)
-  // Keep the text centred whenever possible. A saved or preview cursor near
-  // the middle of a phase should never slice through its icon or action.
-  const axisWidth = width - gutter
+  const axisWidth = Math.max(1, width - gutter)
   const xPixel = (x: number) => clamp((x - origin) / span) * axisWidth
-  const cursors = [Math.min(limit, saved), previewXP]
-    .filter((x): x is number => x !== undefined && x >= origin && x <= end)
-    .map((x) => clamp(xPixel(x), 3, axisWidth - 4))
-  const dividers = [...cursors, ...parts.map((p) => xPixel(p.from))].sort((a, b) => a - b)
-  const cursorX = clamp(xPixel(position), 3, axisWidth - 4)
-  const before = cursorX > axisWidth / 2
-  const badgeStart = before ? cursorX - 76 : cursorX
-  const badgeEnd = before ? cursorX : cursorX + 76
-  function labelStyle(from: number, distance: number, withBadge = false): CSSProperties | undefined {
-    const size = distance * axisWidth
-    if (size <= (frozen ? 90 : 126)) return
-    const start = xPixel(from)
-    const cuts = withBadge ? [...dividers, badgeStart, badgeEnd].sort((a, b) => a - b) : dividers
-    const gaps = [0, ...cuts.map((x) => x - start).filter((x) => x > 0 && x < size), size]
-    let left = 0,
-      right = 0
-    for (let i = 1; i < gaps.length; i++) {
-      if (withBadge && gaps[i - 1] + start < badgeEnd - 0.01 && gaps[i] + start > badgeStart + 0.01) continue
-      if (gaps[i] - gaps[i - 1] > right - left) {
-        left = gaps[i - 1]
-        right = gaps[i]
-      }
-    }
-    if (right - left < (frozen ? 69 : 92)) return
-    return {
-      maxWidth: right - left - 8,
-      '--label-left': left + 4 - size / 2 + 'px',
-      '--label-right': right - 4 - size / 2 + 'px',
-    } as CSSProperties
-  }
+  const lanes = frozen ? corpses : ['']
+  const markers = (
+    <>
+      <div className="track-grid" />
+      {parts.map(
+        (p) =>
+          p.from > origin &&
+          p.from < end && <span key={p.from} className="switch-line" style={{ left: percent(p.from) }} />,
+      )}
+      {Math.min(limit, saved) >= origin && Math.min(limit, saved) <= end && (
+        <span className="you" style={{ left: pointer(saved) }} />
+      )}
+      {previewXP !== undefined && <span className="pointer" style={{ left: pointer(position) }} />}
+    </>
+  )
+  // The slider edits the bank. Top-ups are already included in the chart's
+  // coordinates, so exclude them from the saved value and keep the axis aligned.
+  const minimum = clamp(data.bonusXP, origin, end)
+  const sliderXP = clamp(saved, minimum, end)
+  const xpLabel = t('Current XP', '当前 XP')
+  const dragHint = t('Drag to set your current XP', '拖动设置当前 XP')
+  const sliderNote =
+    minimum === end
+      ? t('XP items already cover this range', '道具增加的 XP 已覆盖此区间')
+      : data.bonusXP
+        ? t('Includes ', '含道具增加的 ') + number(data.bonusXP) + t(' XP from items', ' XP')
+        : dragHint
   return (
     <div
       className={'timeline' + (frozen ? ' frozen' : ' single') + (layout.levels > 1 ? ' dense' : '')}
@@ -319,114 +316,97 @@ export function Timeline({ guide }: { guide: Guide }) {
           />
         </div>
         <div className="track-field">
-          {frozen ? (
-            corpses.map((name, i) => {
-              const states = laneAt(parts, i, ui)
-              const event = data.events[i]
-              const currentAction = openingAt(readout, i, event)
-              // A claim can occupy a single XP. Give short actions a readable
-              // pointer label without enlarging their actual time span.
-              const activeRun = states.find(({ p, to }) => position >= p.from && Math.floor(position) <= to)
-              const badge =
-                activeRun &&
-                (activeRun.action !== currentAction ||
-                  xPixel(activeRun.to + 1) - xPixel(activeRun.p.from) <= 90)
-              return (
-                <div
-                  key={name}
-                  className={'lane lane-' + i}
-                  role="group"
-                  aria-label={name + ' · ' + opening[currentAction]}
-                  data-action={currentAction}
-                >
-                  <div className="lane-name" title={name + ' · ' + opening[currentAction]}>
+          {lanes.map((name, row) => {
+            const bands: { p: Phase; to: number; action?: Opening }[] = frozen
+              ? laneAt(parts, row, ui)
+              : parts.map((p) => ({ p, to: p.to }))
+            const active = Math.max(
+              0,
+              bands.findIndex(({ to }) => Math.floor(position) <= to),
+            )
+            const actionNow = frozen ? openingAt(readout, row, data.events[row]) : undefined
+            const captions = packCaptions(
+              bands.map(({ p }) => xPixel(p.from)),
+              active,
+              axisWidth,
+              frozen ? 86 : axisWidth < 500 ? 124 : 168,
+            )
+            return (
+              <div
+                key={name}
+                className={'lane lane-' + row}
+                role="group"
+                aria-label={actionNow ? name + ' · ' + opening[actionNow] : phaseText(readout, ui).label}
+                data-action={actionNow}
+              >
+                {actionNow && (
+                  <div className="lane-name" title={name + ' · ' + opening[actionNow]}>
                     <img src={art(name.toLowerCase())} alt="" />
                     <span>{name}</span>
                     {width >= 780 && <span className="action-dot" aria-hidden="true" />}
                   </div>
+                )}
+                <div className="lane-body" aria-hidden="true">
                   <div className="track">
-                    {states.map(({ p, action, to }) => {
+                    {bands.map(({ p, action, to }) => {
                       const distance = (Math.min(end, to + 1) - Math.max(origin, p.from)) / span
-                      const label = labelStyle(p.from, distance, badge)
-                      const terminal = p.from === end && end === limit
+                      const alt = !frozen && p.id && p.id !== data.plan.goal?.id
                       return (
                         <div
                           key={p.from}
                           data-start={p.from}
                           data-end={to}
-                          className={'phase ' + action + (terminal ? ' endpoint' : '')}
-                          style={{ left: percent(p.from), width: distance * 100 + '%' }}
-                        >
-                          {label && (
-                            <span className="phase-label" style={label}>
-                              {action === 'open' ? (
-                                <IconCheck />
-                              ) : action === 'claim' ? (
-                                <Sprite id={typeIcon(p)} size={16} />
-                              ) : (
-                                <IconMinus />
-                              )}
-                              <span>{opening[action]}</span>
-                            </span>
-                          )}
-                        </div>
+                          className={
+                            'phase ' +
+                            (action ?? p.kind) +
+                            (alt ? ' alt' : '') +
+                            (p.from === end && end === limit ? ' endpoint' : '')
+                          }
+                          style={{ left: percent(p.from), width: Math.max(0, distance * 100) + '%' }}
+                        />
                       )
                     })}
-                    {badge && (
-                      <span
-                        className={'short-action ' + (before ? 'before' : 'after')}
-                        style={{ '--marker': pointer(position) } as CSSProperties}
-                        aria-hidden="true"
-                      >
-                        {opening[currentAction]}
-                      </span>
-                    )}
+                    {markers}
+                  </div>
+                  <div className="lane-labels">
+                    {bands.map((band, i) => {
+                      const caption = captions[i]
+                      if (!caption) return null
+                      const p = i === active ? readout : band.p
+                      const action = i === active ? actionNow : band.action
+                      const text = action
+                        ? opening[action]
+                        : p.kind === 'target' && p.id
+                          ? ui.item(p.id)
+                          : phaseText(p, ui).title
+                      return (
+                        <span
+                          key={band.p.from}
+                          className={
+                            'phase-label ' + (action ?? p.kind) + (caption.short ? ' short-action' : '')
+                          }
+                          style={{
+                            marginLeft: (100 * caption.left) / axisWidth + '%',
+                            width: (100 * caption.width) / axisWidth + '%',
+                          }}
+                        >
+                          {action === 'open' ? (
+                            <IconCheck />
+                          ) : action && action !== 'claim' ? (
+                            <IconMinus />
+                          ) : (
+                            <Sprite id={typeIcon(p)} size={16} />
+                          )}
+                          <span>{text}</span>
+                        </span>
+                      )
+                    })}
                   </div>
                 </div>
-              )
-            })
-          ) : (
-            <div className="lane">
-              <div className="track">
-                {parts.map((p, i) => {
-                  const last = parts[i + 1]?.from ?? end
-                  const distance = (last - Math.max(p.from, origin)) / span
-                  const label = labelStyle(p.from, distance)
-                  return (
-                    <div
-                      key={p.from}
-                      data-start={p.from}
-                      className={
-                        'phase ' +
-                        p.kind +
-                        (p.id && p.id !== data.plan.goal?.id ? ' alt' : '') +
-                        (p.from === end && end === limit ? ' endpoint' : '')
-                      }
-                      style={{ left: percent(p.from), width: Math.max(0, distance * 100) + '%' }}
-                    >
-                      {label && (
-                        <span className="phase-label" style={label}>
-                          <Sprite id={typeIcon(p)} size={32} />
-                          <span>{p.kind === 'target' && p.id ? ui.item(p.id) : phaseText(p, ui).title}</span>
-                        </span>
-                      )}
-                    </div>
-                  )
-                })}
               </div>
-            </div>
-          )}
+            )
+          })}
           <div className="axis-overlay">
-            <div className="track-grid" />
-            {parts.map(
-              (p) =>
-                p.from > origin &&
-                p.from < end && <span key={p.from} className="switch-line" style={{ left: percent(p.from) }} />,
-            )}
-            {Math.min(limit, saved) >= origin && Math.min(limit, saved) <= end && (
-              <span className="you" style={{ left: pointer(saved) }} />
-            )}
-            {previewXP !== undefined && <span className="pointer" style={{ left: pointer(position) }} />}
             {tip && hover !== undefined && (
               <span
                 className="phase-tip"
@@ -455,20 +435,57 @@ export function Timeline({ guide }: { guide: Guide }) {
             />
           </div>
         </div>
-        <div className={'ticks' + (zoom ? ' zoomed' : '')} aria-hidden="true">
-          {[0, 1, 2, 3, 4].map((tick) => {
-            const x = origin + Math.round((tick * span) / 4)
-            return (
-              <span className="tick-text" key={tick} title={xpAndPercent(x)}>
-                {zoom ? number(x) : tick * 25 + '%'}
-              </span>
-            )
-          })}
+        <div className="xp-control">
+          <div className="xp-caption">
+            <label htmlFor="current-xp">
+              <IconArrowsHorizontal size={17} aria-hidden="true" />
+              {xpLabel}
+              <b>{number(saved)}</b>
+            </label>
+            <span id="slider-note">{sliderNote}</span>
+          </div>
+          <div
+            className="xp-rail"
+            style={{ '--progress': percent(sliderXP), '--minimum': percent(minimum) } as CSSProperties}
+          >
+            <input
+              id="current-xp"
+              className="xp-slider"
+              type="range"
+              min={minimum}
+              max={end}
+              step={1}
+              disabled={minimum === end}
+              value={Math.round(sliderXP)}
+              aria-label={xpLabel}
+              title={sliderNote}
+              aria-describedby="slider-note"
+              aria-valuetext={xpAndPercent(sliderXP)}
+              onChange={(e) => {
+                setHover(undefined)
+                change({ xp: Math.max(0, Number(e.currentTarget.value) - data.bonusXP) })
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') inspect()
+              }}
+            />
+          </div>
+          <div className={'ticks' + (zoom ? ' zoomed' : '')} aria-hidden="true">
+            {[0, 1, 2, 3, 4].map((tick) => {
+              const x = origin + Math.round((tick * span) / 4)
+              return (
+                <span className="tick-text" key={tick} title={xpAndPercent(x)}>
+                  {zoom ? number(x) : tick * 25 + '%'}
+                </span>
+              )
+            })}
+          </div>
         </div>
       </div>
       <div className="timeline-tools">
         <div className="phase-nav">
           <button
+            className="plain-btn"
             type="button"
             disabled={!index}
             onClick={() => inspect(phases[index - 1].from)}
@@ -477,6 +494,7 @@ export function Timeline({ guide }: { guide: Guide }) {
             <IconChevronLeft />
           </button>
           <button
+            className="plain-btn"
             type="button"
             disabled={index >= phases.length - 1}
             onClick={() => inspect(phases[index + 1].from)}
