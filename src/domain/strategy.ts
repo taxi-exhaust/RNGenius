@@ -1,6 +1,6 @@
 import type { Settings, Global } from './settings'
 
-export type Outcome = { chance: number; gain: number }
+export type Outcome = { chance: number; gain: number; appearance?: number }
 export type Goal = {
   id: string
   need: number
@@ -8,7 +8,14 @@ export type Goal = {
   eval: (progress: number) => Outcome // fraction of XP, 1 means guaranteed
   approximate?: boolean
 }
-export type Component = { id: string; count: number; net: number; chance?: number }
+export type Component = {
+  id: string
+  count: number
+  net: number
+  chance?: number
+  approximate?: boolean
+  pairChance?: number
+}
 export type Expense = { id: string; amount: number; quantity?: number }
 export type Encounter = {
   name: string
@@ -18,6 +25,9 @@ export type Encounter = {
   weight: number
   goals: Goal[]
   parts: Component[]
+  // First roll of each available chest, before Kismet or a purchase decision.
+  chestDrops?: Record<string, number>[]
+  manualTargets?: Record<string, number>
   expenses: Expense[]
   rolls?: number
   details?: Record<string, number>

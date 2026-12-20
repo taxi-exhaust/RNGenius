@@ -156,6 +156,7 @@ const trade = async (side, mode) => {
 }
 const search = (term) => role('searchbox', 'Search items or IDs').fill(term)
 const rowButton = (name) => role('button', name, $('.market-board'))
+const marketRow = (id) => $('.offer:has(.item-label[title="' + id + '"])')
 const prices = () => $('.body-card .profit').allTextContents()
 const step = (s) => console.log('✓', s)
 const lang = async (chinese) => {
@@ -208,6 +209,8 @@ const layout = async () => {
       '.market-board',
       '.offers',
       '.offer',
+      '.drop-sources > div',
+      '.loot-list button',
       '.panels',
       '.input-bar',
       '.site-footer',
@@ -531,6 +534,17 @@ try {
   await button('Other items').click()
   assert.equal(await $('.ranked').count(), 0)
   assert.ok(await $('.unranked').count())
+  await button('Sort by Drop chance').click()
+  assert.equal(await $('thead .col-chance').getAttribute('aria-sort'), 'descending')
+  const scrap = marketRow('SUSPICIOUS_SCRAP')
+  assert.match(await scrap.locator('.col-chance').innerText(), /%/)
+  assert.equal(await $('.offers tbody tr').last().locator('.col-chance').innerText(), 'Cost only')
+  await rowButton('Suspicious Scrap').click()
+  assert.equal(await $('.drop-sources > div:not(.drop-columns)').count(), 4)
+  assert.match(await $('.drop-sources').innerText(), /Vanguard/)
+  assert.equal(await button('Set as meter target').count(), 0)
+  await close()
+  step('Natural rates for ordinary drops, all four sources and a distinct label for cost-only materials')
   await button('Targets 26').click()
   assert.equal(await $('.unranked').count(), 0)
   await button('Sort by Buy').click()
@@ -698,12 +712,53 @@ try {
 
   await open('catacombs')
   await edit('Stored XP', 10000)
+  const wither = marketRow('SHARD_WITHER')
+  assert.match(await wither.locator('.col-chance').innerText(), /%/)
+  assert.equal(await wither.locator('.col-need').innerText(), '—')
+  assert.equal(await role('combobox', 'Meter target').locator('option[value="SHARD_WITHER"]').count(), 0)
   assert.equal(await $('.floor-row button').count(), 7)
   assert.equal(await button('F7').getAttribute('aria-pressed'), 'true')
   await pick('M · Master')
   assert.equal(await $('.floor-row button').count(), 7)
   assert.equal(await button('M7').getAttribute('aria-pressed'), 'true')
   assert.equal(await button('F7').count(), 0)
+  await p.goto(root + 'catacombs/?floor=M4')
+  await ready()
+  assert.equal(await button('M4').getAttribute('aria-pressed'), 'true')
+  assert.equal(await $('.ranked').count(), 22)
+  const mask = marketRow('SPIRIT_MASK')
+  assert.equal(await mask.locator('.col-need').innerText(), '87,900')
+  const firstRate = await mask.locator('.col-chance').innerText()
+  assert.equal(firstRate, '0.526%')
+  assert.equal(await marketRow('SHARD_THORN').locator('.col-chance').innerText(), '100%')
+  await rowButton('Spirit Mask').click()
+  assert.match(await $('.drop-sources').innerText(), /Obsidian Chest/)
+  await button('Set as meter target').click()
+  await ready()
+  assert.equal(await role('combobox', 'Meter target').inputValue(), 'SPIRIT_MASK')
+  assert.equal(await role('slider', 'Preview XP').getAttribute('max'), '87900')
+  await edit('Stored XP', 87900)
+  assert.equal(await mask.locator('.col-chance').innerText(), firstRate)
+  assert.equal(await mask.locator('.col-hit').innerText(), '100%')
+  await button('Breakdown').click()
+  await $('.group:has(.loot-list) summary').click()
+  assert.equal(await $('.loot-list button').filter({ hasText: 'Wither Essence' }).count(), 1)
+  assert.equal(
+    await $('.loot-list button').filter({ hasText: 'Spirit Mask' }).locator('.loot-rate').innerText(),
+    firstRate,
+  )
+  await close()
+  await select('Meter target', '')
+  await edit('Stored XP', 0)
+  await pick('M6')
+  assert.equal(new URL(p.url()).searchParams.get('floor'), 'M6')
+  const gk = marketRow('ENCHANTMENT_GIANT_KILLER_7')
+  assert.match(await gk.locator('.col-item').innerText(), /unverified/i)
+  await select('Meter target', 'ENCHANTMENT_GIANT_KILLER_7')
+  assert.match(await $('.strategy-fields').innerText(), /Simulation only/)
+  await select('Meter target', '')
+  assert.equal(await gk.locator('.col-hit').innerText(), '—')
+  step('M4 Spirit Mask selection, 87,900 cap, item probabilities, F7 exclusion and opt-in M6 simulation')
   await pick('M3')
   await edit('Stored XP', 1)
   assert.match(await $('.current-choice').innerText(), /Recombobulator 3000/)
@@ -805,6 +860,16 @@ try {
   await lang(false)
   step('Tier, Magic Find, independent boss progress and language preference')
   await open('experimentation')
+  const packs = marketRow('GRAND_EXP_BOTTLE')
+  assert.equal(await packs.locator('.col-chance').innerText(), 'Unknown')
+  await packs.locator('.item-label').click()
+  await role('switch', 'Override Collection chance').click()
+  await edit('Collection chance', 27.5)
+  assert.equal(await packs.locator('.col-chance').innerText(), '27.5%')
+  await role('switch', 'Override Collection chance').click()
+  await close()
+  await ready()
+  assert.equal(await packs.locator('.col-chance').innerText(), 'Unknown')
   await pick('Beginner', $('.type-panel'))
   const n = await $('.board-filter button').nth(1).innerText()
   await pick('Metaphysical', $('.type-panel'))
@@ -855,6 +920,12 @@ try {
       assert.equal(await $('.tab[aria-current=page]').getAttribute('href'), prefix + slug + '/')
       await layout()
       if (size <= 390) {
+        await select('Sort by', 'chance')
+        assert.equal(await $('thead .col-chance').getAttribute('aria-sort'), 'descending')
+        if (slug === 'frozen-corpses') {
+          assert.ok(await marketRow('SUSPICIOUS_SCRAP').locator('.col-chance').isVisible())
+          assert.match(await marketRow('SUSPICIOUS_SCRAP').locator('.col-chance').innerText(), /%/)
+        }
         if (size === 390 && slug === 'frozen-corpses') {
           await search('SKELETON_KEY')
           await edit('Skeleton Key · Buy', '12.3k')

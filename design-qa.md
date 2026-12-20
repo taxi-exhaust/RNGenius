@@ -40,6 +40,13 @@ The five tabs have equal widths. At 1024 CSS pixels and above, strategy and modi
 
 The [die](public/art/die.svg) uses an SVG pixel grid and the stepped frames use CSS. The [asset manifest](public/art/sources.txt) links the in-game locations, character renders and icons. The [artwork script](scripts/artwork.mjs) retains smooth edges in the renders. Headings and prominent values use [grid-aligned type](scripts/pixel-fonts.py). Controls, prices and supporting text use Inter and system fonts. Check the display text at native resolution because fractional scaling can resample pixel fonts.
 
+## Checking item odds
+
+- [M4 at 43,950 Dungeon Score](docs/qa/mask.webp) has 22 active targets. With the bundled prices and default quality, Spirit Mask shows a 0.526% natural chance and 1.05% for the targeted roll. Its 100% threshold is 87,900. Open [M4](https://taxi-exhaust.github.io/RNGenius/catacombs/?floor=M4) and choose **Spirit Mask** to try it with current quotes.
+- [Obsidian Chest in Chinese](docs/qa/chest.webp) shows the first roll before and after selection. Changing the sale value can change the purchase decision. It leaves the raw chest odds unchanged.
+- [Suspicious Scrap on a phone](docs/qa/ordinary.webp) has no meter threshold. Its 36.59% chance across random encounters is a weighted average. Opening Lapis yields a 12.70% chance, Umber and Tungsten each yield 60.48%, and Vanguard yields 36.65%.
+- The [probability tests](tests/drops.test.ts) check all 76 chests, every supported Slayer tier and all six stakes. Wither Shard is an ordinary F7 reward. The unverified M6 Giant Killer VII simulation has no effect on automatic recommendations.
+
 ## Reading the estimate
 
 1. **Select now** and **Claim now** indicate the current action. The adjacent percentage is the current hit chance. With no selection, the label shows the goal to save for. The meter always uses the goal’s full XP requirement.

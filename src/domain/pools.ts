@@ -140,7 +140,7 @@ export function weighted({ pool, targets, rolls, dye, dyeRate }: WeightedPool, s
       id,
       count: (model.count * (1 - dp) * entry.quantity) / total,
       net: model.count * per * value,
-      chance: model.any(per),
+      chance: w > 0 ? model.any(per) : undefined,
     })
     if (!targets[id]) continue
     goals.push({
@@ -209,7 +209,7 @@ export function frozen(s: Settings, p: Pricing): Encounter[] {
     const spend = source.price * (1 - s.resourceful / 100)
     const powder = [1500, 7500, 37500][type] + (s.hotm10 ? [100, 1000, 5000][type] : 0)
     const parts = entry.parts.slice()
-    if (s.powder) parts.push({ id: 'powder', count: powder, net: powder * s.powder })
+    parts.push({ id: 'powder', count: powder, net: powder * s.powder, chance: 1 })
     const expenses = key ? [{ id: key, amount: spend, quantity: 1 - s.resourceful / 100 }] : []
     return {
       name,

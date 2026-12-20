@@ -15,7 +15,7 @@ export type ChestDrop = [
 ]
 export type Boss = { name: string; tiers: { fee: number; xp: number; loot: BossDrop[] }[] }
 export type Chest = { price: number; quality: number; loot: ChestDrop[] }
-export type Floor = { targets: Table; chests: Chest[] }
+export type Floor = { targets: Table; manualTargets?: Table; chests: Chest[] }
 interface Loot {
   experiments: Table
   corpses: { pools: PoolDrop[][]; targets: Table }

@@ -2,7 +2,7 @@
 
 A bilingual [Hypixel SkyBlock RNG Meter](https://hypixelskyblock.minecraft.wiki/w/RNG_Meters) calculator. Compare the expected net coins from targeting each item, saving progress and opening or skipping a Frozen Corpse. English is the default. Choose **EN → 简体中文** for the [Chinese interface](#中文使用说明).
 
-[Open RNGenius](https://taxi-exhaust.github.io/RNGenius/) · [Calculation notes](#model) · [Data and sources](#references) · [Development](#development) · [Design QA](design-qa.md)
+[Open RNGenius](https://taxi-exhaust.github.io/RNGenius/) · [Jump to M4](https://taxi-exhaust.github.io/RNGenius/catacombs/?floor=M4) · [Drop chances](#reading-drop-chances) · [Calculation notes](#model) · [Data and sources](#references) · [Development](#development) · [Design QA](design-qa.md)
 
 ![Frozen Corpses with a shared target, progress and strategy cards above four opening tracks, and strategy settings on the right](docs/qa/desktop.webp)
 
@@ -37,6 +37,25 @@ If you know which bodies are present, choose **Plan a mineshaft** and enter the 
 
 The site uses no player ID or API key. It places no trades. Settings, item overrides and price caches stay in local browser storage. Older global buy, sell and objective settings become the initial values for each independent strategy. Floors and bosses have their own XP. Tiers of one boss share stored XP and player stats, as do Superpairs stakes. Drop-rate overrides for Slayer and Superpairs follow the current tier or stakes. Language, quotes, manual prices and fees apply across the site. **Reset modifiers** keeps stored XP and the current trade settings.
 
+## Reading drop chances
+
+The [market table](docs/qa/mask.webp) has two sortable probability columns. **Drop chance** is the chance of at least one copy with no target and your current modifiers. **Meter hit** measures the chance of a hit if you select that item at the displayed XP. Use **Other items** to see ordinary rewards. **Cost only** marks a supply or a price reference that cannot drop in this setup. Click an item to inspect its sources. The profit breakdown shows the chance next to the average quantity, which can exceed one.
+
+- **Catacombs** combines independent first rolls across the available chests using `1 − ∏(1 − p)`. [Chest details](docs/qa/chest.webp) compare each chest before and after selection. The meter affects the highest eligible chest. The hit column follows your claim and Kismet rules. A guaranteed appearance can still lead to a skipped purchase.
+- **Frozen Corpses** weights the [individual opening probabilities](docs/qa/ordinary.webp) by encounter frequency. Natural odds assume you open every type. Meter hits account for the optimal skips and your exclusions.
+- **Crystal Nucleus** includes fixed rewards, so Fine Gemstones have a 100% chance even when a random roll adds extra copies. **Slayer** rates are per kill. **Experiments** rates are per collection attempt and include matching. Item details also show the chance a pair appears before matching.
+- **Unknown** marks an unpublished rate. Enter observed XP bottle collection odds in the item dialog and average bottle counts under Modifiers. A stack size alone cannot determine a probability. **≈** marks estimates. A temporarily unavailable target retains its known XP without entering the active ranking.
+
+### Target checks
+
+The December 20, 2026 review covers 299 Catacombs floor targets across 76 chests, 104 Slayer boss targets, 58 Experiments targets, 26 Frozen Corpses targets and 17 Crystal Nucleus targets. The same item can count on multiple floors or bosses. Unlocks, stakes and available chests restrict the active list.
+
+- [M4 Spirit Mask](https://hypixelskyblock.minecraft.wiki/w/Spirit_Mask) is selectable at **87,900 Dungeon Score**, confirmed from the in-game menu. [NEU's original record](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/pull/2351) predates the February 26 drop-rate change. The [Obsidian Chest](https://hypixelskyblock.minecraft.wiki/w/The_Catacombs_-_Floor_IV/Master_Mode_Loot) has total weight 293. The confirmed Spirit Mask and Second Master Star scores agree with that total. The importer recalculates the 20 M4 rows that still used 292 with `floor(300 × 293 / weight)`. Item-level overrides take priority.
+- [Wither Shard](https://hypixelskyblock.minecraft.wiki/w/Wither_Shard) can appear in F7 Bedrock and M7 Obsidian. It is absent from the in-game F7 menu, so it only contributes ordinary drops and weight.
+- [Giant Killer VII](https://hypixelskyblock.minecraft.wiki/w/Giant_Killer_Enchantment) joined M6 Bedrock on December 7, after the published meter list. Its eligibility is unverified. It contributes normal drops, and **Auto** excludes it from target decisions. You can manually simulate it at an estimated 81,540 Dungeon Score or enter a custom threshold. Its separate Superpairs target is unaffected.
+
+The [importer](scripts/import_wiki.py) checks the highest chest against each floor’s target list in both directions. New unexplained differences require review. The [drop tests](tests/drops.test.ts) exercise all five activities, lower-chest rewards, fixed stacks, unavailable targets, exclusions and overrides.
+
 ## Model
 
 ### What is optimized
@@ -67,7 +86,7 @@ This counts the selected drop once and excludes the starting balance. Spending p
 max over t of Σᵢ w(i) × max(V(x), Q(i,t))
 ```
 
-over eligible targets and leaving the meter off. At any fixed target the four opening decisions are independent, so their combined maximum checks the same possibilities as all 16 opening subsets. One target is chosen for the whole sum. Excluded types and missing key prices force a skip. The ranking’s probability is per encounter, accounting for skipped types. Select a row to see the individual pool odds.
+over eligible targets and leaving the meter off. At any fixed target the four opening decisions are independent, so their combined maximum checks the same possibilities as all 16 opening subsets. One target is chosen for the whole sum. Excluded types and missing key prices force a skip. The ranking’s **Meter hit** column counts these skips when computing the chance per encounter. Select a row to see the individual pool odds.
 
 The horizon can be 8, 32, 64 or 128 opportunities. Terminal XP is valued at the selected cycle’s net guarantee value per XP. Auto chooses the best available rate and allows temporary selections before the threshold. Pinning restricts the plan to that item and saving XP. At 100% the plan retains the target for an eligible claim. Unspent overflow survives. **Next action** gives no terminal value to saved XP. The estimates assume current prices and unchanged modifiers. Actual sale proceeds depend on trade fills.
 
@@ -154,6 +173,10 @@ The fonts ship with the static site. After editing Chinese labels, run `python3 
 Check item IDs, English names, Wiki aliases and icon mappings when items change. Review the diff before publishing. The importer validates table counts and pool weights. `check:chests` compares both reference quality columns for every chest. The release check covered 2,828 rows across 152 columns. Published residual Undead Essence quantities disagree with the remaining quality budget in 48 rows by up to 0.817 essence. The code conserves the published total quality and records those differences separately. All other differences were below 0.0004 percentage points.
 
 ## 中文使用说明
+
+- [直达 M4](https://taxi-exhaust.github.io/RNGenius/catacombs/?floor=M4) 可以选择 **Spirit Mask**，保底需要 **87,900 Dungeon Score**。根据游戏内数值和当前总权重 293，已按公式更新 M4 仍沿用旧权重的 20 项门槛。F7 的 Wither Shard 只计入普通掉落。M6 的 Giant Killer VII 已确认会掉落，能否设为 RNG Meter 目标尚待核实，仅可手动模拟，预计门槛为 81,540，不参与自动推荐。
+- [自然掉率](docs/qa/mask.webp)指未选目标、保留当前加成时至少获得一件或在宝箱看到一次的概率。[目标命中](docs/qa/chest.webp)按显示的 XP 选中该物品，计入开箱、重抽或跳过的策略。Catacombs 自然掉率合并各可用宝箱第一次出现的概率，点击物品可看各箱明细。Frozen Corpses 按出现频率加权，假设全部开启，点击物品可看[每种尸体的掉率](docs/qa/ordinary.webp)。固定奖励和额外随机份数合并显示。
+- 「仅成本」表示当前设置只用它计算成本。「未公布」表示缺少可靠概率。可在物品详情中填写普通 Experience Bottle 和 Grand Experience Bottle 的实测获得概率，收益仍按加成设置中的平均瓶数计算。
 
 - 默认英文，右上角 **EN → 简体中文** 切换界面。玩法、物品、Boss、技能等专有名词保留英文，方便在游戏中查找。无需登录、玩家 UUID 或 API 密钥。设置和估价保存在本机浏览器。
 - 收益区右侧显示现在应选的物品、获得概率、新增 RNG XP 和预计收益。暂不选择时显示要积攒 XP 的保底目标。Catacombs 先选 **F · Normal** 或 **M · Master**，再选楼层。Slayer 选择 Boss 和 Tier，Superpairs 选择档位。

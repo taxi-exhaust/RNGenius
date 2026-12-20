@@ -43,7 +43,7 @@ export function FocusSelect() {
 }
 
 export function useRanking() {
-  const { data, t, g, page } = useResults()
+  const { data, t, g } = useResults()
   const d = data.plan
   const zero = d.xp === 0
   const label = zero
@@ -62,11 +62,7 @@ export function useRanking() {
     label,
     value,
     d,
-    info:
-      info +
-      (page === 'frozen-corpses'
-        ? t(' Chance includes all four types and skips.', ' 概率按四种尸体的出现频率和跳过策略计算。')
-        : ''),
+    info,
   }
 }
 

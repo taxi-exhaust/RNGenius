@@ -2,10 +2,12 @@ import type { Market } from '../market/api'
 import { pricing, type Pricing } from '../market/pricing'
 import { dyeEffect } from '../market/rotation'
 import { catacombs } from './dungeons'
+import { loot } from './data'
+import { dropOdds } from './drops'
 import { experiment, slayer } from './independent'
 import { frozen, nucleus } from './pools'
 import { enabled, type RunConfig } from './settings'
-import { forecast, optimize, planningRange, policy, type Guide } from './strategy'
+import { forecast, optimize, planningRange, policy, requirement, type Guide } from './strategy'
 import { planMineshaft } from './mineshaft'
 // Chest distributions are expensive and independent of the stored progress.
 // The worker keeps just one floor in memory while the user changes XP or Pity.
@@ -14,7 +16,15 @@ function dungeon(config: RunConfig, prices: Pricing, market: Market) {
   const { floor, s, g } = config
   const key = JSON.stringify([
     floor,
-    { ...s, xp: 0, pity: 0, meterTarget: null, planLength: 0, juice: 0, juiceXP: 0 },
+    {
+      ...s,
+      xp: 0,
+      pity: 0,
+      meterTarget: loot.floors[floor].manualTargets?.[s.meterTarget] ? s.meterTarget : null,
+      planLength: 0,
+      juice: 0,
+      juiceXP: 0,
+    },
     { ...g, lang: null, objective: null, autoAuction: null },
     market,
   ])
@@ -89,6 +99,14 @@ export function calculate(
       if (!['motes', 'bits', 'quest', 'pass'].includes(entry.id)) ids.add(entry.id)
     for (const id of event.required ?? []) ids.add(id)
   }
-  return { events, plan, guide, shaft, prices, ids: [...ids], bonusXP, charge }
+  const drops = dropOdds(events, xp)
+  // A lower-rank run may show a reward that is a valid floor target, but
+  // cannot use the meter now. Keep its known threshold out of the optimizer.
+  if (page === 'catacombs') {
+    for (const [id, base] of Object.entries(loot.floors[floor].targets)) {
+      if (drops[id]) drops[id].need = requirement(s, id, base)
+    }
+  }
+  return { events, plan, guide, shaft, prices, ids: [...ids], drops, bonusXP, charge }
 }
 export type Result = ReturnType<typeof calculate>

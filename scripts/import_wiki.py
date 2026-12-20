@@ -143,7 +143,9 @@ def item(name, cell=None):
 
 
 def meter(table):
-    return {item(r[0], cell): num(r[-1]) for cell, r in rows(table)}
+    entries = [(item(r[0], cell), num(r[-1])) for cell, r in rows(table)]
+    assert len(dict(entries)) == len(entries), "Duplicate RNG Meter target"
+    return dict(entries)
 
 
 def pool(table):
@@ -193,6 +195,52 @@ def chest(table, base_quality):
 reference_chances = []
 
 
+def dungeon_targets(name, table, top):
+    """Reconcile both directions. A new weighted reward needs review even
+    when the separate list of RNG Meter targets has not caught up yet."""
+    goals = meter(table)
+    weights = {r[0]: r[4] for r in top["loot"] if r[4]}
+    dyes = {r[0] for r in top["loot"] if r[0].startswith("DYE_")}
+    candidates = (weights.keys() - {"ESSENCE_WITHER"}) | dyes
+    assert not goals.keys() - candidates, (name, "No roll for target", goals.keys() - candidates)
+    # M4 eligibility was observed in game and recorded by NEU #2351.
+    # NEU's Feb 25 score predates the Feb 26 Spirit Mask rate correction.
+    confirmed = {("M4", "SPIRIT_MASK"): 87900}  # /rngmeter, 20 Dec 2026
+    # Wither Shard is rolled with weight 350, but does not appear in the F7
+    # meter menu. Keep the weight in the denominator and show its natural odds.
+    drop_only = {("F7", "SHARD_WITHER")}  # /rngmeter, 20 Dec 2026
+    assert not any((name, uid) in drop_only for uid in goals), (name, "Review drop-only items")
+    # Giant Killer VII was added to M6 on Dec 7, after the published menu
+    # table. Offer an opt-in simulation until eligibility is confirmed.
+    unconfirmed = {("M6", "ENCHANTMENT_GIANT_KILLER_7")}
+    manual = {}
+    for uid in sorted(candidates - goals.keys()):
+        key = (name, uid)
+        if key in drop_only:
+            continue
+        if key not in confirmed.keys() | unconfirmed:
+            raise ValueError(f"{name}: check whether {uid} is in the in-game RNG Meter")
+        score = 300 * sum(weights.values()) // weights[uid]
+        if key in confirmed:
+            assert score == confirmed[key], (key, "Review in-game score", score)
+            goals[uid] = confirmed[key]
+        else:
+            manual[uid] = score
+    # Some M4 rows still reflect the former 292-weight pool. Spirit Mask
+    # (87,900) and Second Master Star (10,987) both confirm 293 today.
+    if name == "M4":
+        total = sum(weights.values())
+        assert goals["SPIRIT_MASK"] == total * 300 == 87900
+        assert goals["SECOND_MASTER_STAR"] == total * 300 // weights["SECOND_MASTER_STAR"]
+        for uid in goals.keys() & weights.keys():
+            if goals[uid] == 300 * 292 // weights[uid]:
+                goals[uid] = 300 * total // weights[uid]
+    result = {"targets": goals}
+    if manual:
+        result["manualTargets"] = manual
+    return result
+
+
 def floors():
     targets = [t for t in tables("RNG_Meters") if "RNG Meter Target" in text(t)[:80]]
     qualities = [r[1:] for _, r in rows(tables("Dungeon_Reward_Chest")[2])]
@@ -219,10 +267,7 @@ def floors():
                     "values": [chance(r[col]) for _, r in rows(tab)]
                 })
         assert len(chests) == (6 if floor >= 5 else 5)
-        goals = meter(t)
-        missing = goals.keys() - {r[0] for r in chests[-1]["loot"]}
-        assert not missing, (name, missing)
-        result[name] = {"targets": goals, "chests": chests}
+        result[name] = {**dungeon_targets(name, t, chests[-1]), "chests": chests}
     return result
 
 
@@ -237,6 +282,19 @@ data = {
     "slayers": [import_slayer(boss) for boss in bosses],
     "floors": floors()
 }
+for activity, heading, dye in [
+    ("corpses", "Frozen Corpses RNG Meter XP Values", "DYE_FROSTBITTEN"),
+    ("nucleus", "Crystal Nucleus RNG Meter XP Values", "DYE_JADE"),
+]:
+    entry = data[activity]
+    reference = next(t for t in tables("RNG_Meters") if text(t).startswith(heading))
+    assert entry["targets"] == meter(reference), (activity, "Conflicting target tables")
+    pools = entry["pools"] if activity == "corpses" else [entry["pool"]]
+    ids = {r[0] for pool in pools for r in pool} | {dye}
+    assert not entry["targets"].keys() - ids, (activity, "Target absent from loot pool")
+for boss in data["slayers"]:
+    for tier in boss["tiers"][2:]:
+        assert [r[0] for r in tier["loot"] if r[2] == 1] == [tier["loot"][0][0]], boss["name"]
 for extra in ["Kismet Feather", "Dungeon Chest Key", "Ananke Feather", "Precursor Apparatus", "Jungle Key", "Experience Bottle",
               "Goblin Egg", "Grand Experience Bottle", "Wishing Compass", "Colossal Experience Bottle",
               "Perfect Plate", "Sludge Juice",

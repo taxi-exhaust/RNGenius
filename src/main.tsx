@@ -39,12 +39,17 @@ function onResize(notify: () => void) {
   return () => wideScreen.removeEventListener('change', notify)
 }
 
+function linkedFloor(fallback: string) {
+  if (currentPage() !== 'catacombs') return fallback
+  const floor = new URLSearchParams(location.search).get('floor')?.toUpperCase()
+  return floor && Object.hasOwn(loot.floors, floor) ? floor : fallback
+}
 function loadLocation() {
   const { boss, floor } = restore('location', { boss: 0, floor: 'F7' })
   return {
     page: currentPage(),
     boss: loot.slayers[boss] ? boss : 0,
-    floor: Object.hasOwn(loot.floors, floor) ? floor : 'F7',
+    floor: linkedFloor(Object.hasOwn(loot.floors, floor) ? floor : 'F7'),
   }
 }
 function App() {
@@ -93,6 +98,12 @@ function App() {
   function navigate(next: Route, who = boss, where = floor, push = true) {
     preview(undefined)
     if (push && page !== next) history.pushState(null, '', href(next))
+    if (push && page === next && next === 'catacombs' && where !== floor) {
+      // Share a floor without embedding a player's XP, prices or chosen target.
+      const url = new URL(location.href)
+      url.searchParams.set('floor', where)
+      history.replaceState(null, '', url)
+    }
     if (profileKey(page, boss, floor) !== profileKey(next, who, where))
       setProfile(readProfile(next, who, where, initial))
     setWhere({ page: next, boss: who, floor: where })
@@ -104,7 +115,7 @@ function App() {
     }
   }
   useEffect(() => {
-    const back = () => navigate(currentPage(), boss, floor, false)
+    const back = () => navigate(currentPage(), boss, linkedFloor(floor), false)
     window.addEventListener('popstate', back)
     return () => window.removeEventListener('popstate', back)
   })

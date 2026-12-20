@@ -9,6 +9,7 @@ import { useResults, useUI } from './context'
 import { number, chance } from './language'
 import { Field, Toggle, Sprite, Numeric, Dialog, Money, Stat, External } from './components'
 import { PerkSelect } from './SettingsControls'
+import { DropDetails, useOdds } from './Odds'
 
 export function Search({ term, set, label }: { term: string; set: (v: string) => void; label: string }) {
   return (
@@ -290,6 +291,10 @@ export function ItemDetail({ id }: { id: string }) {
     boss,
   } = useResults()
   const info = items[id]
+  const { hit, hitLabel, meterHit } = useOdds()
+  const drop = data.drops[id]
+  const manual = data.events[0].manualTargets?.[id]
+  const pack = page === 'experimentation' && drop && (id === 'EXP_BOTTLE' || id === 'GRAND_EXP_BOTTLE')
   const source = useSource()
   const r = data.plan.ranking.find((o) => o.id === id)
   const bin = market.auctions.bins[id],
@@ -302,7 +307,9 @@ export function ItemDetail({ id }: { id: string }) {
   }
   const base =
     page === 'slayer' ? loot.slayers[boss].tiers[s.tier - 1].loot.find((d) => d[0] === id)?.[2] : undefined
-  const probability = base ?? (r?.baseChance ?? 0) / (s.match / 100 || 1)
+  const pairChance =
+    page === 'experimentation' ? data.events[0].parts.find((v) => v.id === id)?.pairChance : undefined
+  const probability = base ?? pairChance ?? 0
   const key = rateKey(id, page === 'slayer' ? s.tier : s.stake)
   return (
     <Dialog title={item(id)}>
@@ -313,47 +320,59 @@ export function ItemDetail({ id }: { id: string }) {
           {info.wiki && <External url={wiki + info.wiki}>{t('View on Wiki', '查看 Wiki')}</External>}
         </div>
       </div>
+      <DropDetails id={id} />
+      {pairChance !== undefined && (
+        <Stat label={t('Pair appears before matching', '配对前的奖励出现概率')}>
+          {r?.approximate ? '≈' : ''}
+          {chance(pairChance, true)}
+        </Stat>
+      )}
+      {manual && (
+        <p className="note warning">
+          {t(
+            'This drop is missing from the published target list. Check /rngmeter before using this simulation.',
+            '已知该物品会掉落，但公开目标表未收录。模拟前请在 /rngmeter 核实。',
+          )}{' '}
+          {s.requirements[id] ? t('Custom XP', '自定义 XP') : t('Estimated XP', '预计所需 XP')} ·{' '}
+          {number(manual)}
+        </p>
+      )}
+      {!r && !manual && drop && (
+        <Stat label={t('Meter target', 'RNG Meter 目标')}>
+          {drop.need
+            ? t('Unavailable here', '当前设置不可用') + ' · ' + number(drop.need) + ' XP'
+            : t('Drop only', '仅普通掉落')}
+        </Stat>
+      )}
+      {(r || !!manual) && (
+        <button
+          type="button"
+          className="link-row"
+          onClick={() => {
+            change({ meterTarget: s.meterTarget === id ? '' : id })
+            close()
+            requestAnimationFrame(() => {
+              if (!document.querySelector('dialog[open]'))
+                document.getElementById('meter')?.scrollIntoView({ block: 'nearest' })
+            })
+          }}
+        >
+          <Sprite id="COMPASS" size={32} />
+          {s.meterTarget === id
+            ? t('Restore automatic target', '恢复自动选择')
+            : manual
+              ? t('Simulate this target', '模拟此目标')
+              : t('Set as meter target', '设为 RNG Meter 目标')}
+        </button>
+      )}
       {r && (
         <>
-          <button
-            type="button"
-            className="link-row"
-            onClick={() => {
-              change({ meterTarget: s.meterTarget === id ? '' : id })
-              close()
-              requestAnimationFrame(() => {
-                if (!document.querySelector('dialog[open]'))
-                  document.getElementById('meter')?.scrollIntoView({ block: 'nearest' })
-              })
-            }}
-          >
-            <Sprite id="COMPASS" size={32} />
-            {s.meterTarget === id
-              ? t('Restore automatic target', '恢复自动选择')
-              : t('Set as meter target', '设为 RNG Meter 目标')}
-          </button>
           <h3>{t('If selected', '选中该物品时')}</h3>
-          {page === 'frozen-corpses' && (
-            <div className="pool-list">
-              {data.plan.decisions.map((d, i) => {
-                if (data.events[i].disabled || !data.events[i].weight) return null
-                const entry = d.ranking.find((o) => o.id === id)
-                return entry ? (
-                  <Stat label={data.events[i].name} key={i}>
-                    {chance(entry.baseChance, true)} → {chance(entry.chance, true)}
-                  </Stat>
-                ) : null
-              })}
-            </div>
-          )}
           <Stat label={t('Stored / required XP', '已存 / 所需 XP')}>
             {number(data.plan.xp)} / {number(r.need)}
           </Stat>
-          {page !== 'frozen-corpses' && (
-            <Stat label={t('Base → selected chance', '基础概率 → 选中后概率')}>
-              {chance(r.baseChance, true)} → {chance(r.chance, true)}
-            </Stat>
-          )}
+          <Stat label={hitLabel}>{meterHit(r, true)}</Stat>
+          <p className="note">{hit}</p>
           <Stat
             label={
               page === 'frozen-corpses'
@@ -419,6 +438,21 @@ export function ItemDetail({ id }: { id: string }) {
             />
           )}
         </>
+      )}
+      {pack && (
+        <Editor
+          label={t('Collection chance', '获得概率')}
+          note={t(
+            'Chance to collect at least one pack at these stakes. Set the average number of bottles in Modifiers to price your rewards.',
+            '在本档实验中至少获得一组的概率。收益按加成设置中填写的平均瓶数计算。',
+          )}
+          unit="%"
+          fallback={0}
+          max={100}
+          digits={6}
+          value={s.rates[key]}
+          set={(v) => change({ rates: replace(s.rates, key, v) })}
+        />
       )}
       <h3>{t('Market value', '市场估值')}</h3>
       {book && (

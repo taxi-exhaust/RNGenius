@@ -7,7 +7,8 @@ import { levelCost } from '../domain/independent'
 import { useUI, useResults } from './context'
 import { Sprite, Money, Numeric, Loading } from './components'
 import { art } from './paths'
-import { routeNames, number, chance } from './language'
+import { routeNames, number } from './language'
+import { useOdds } from './Odds'
 
 function TypeOptions() {
   const { page, boss, floor, choose, s, t, bossName, stake, change } = useUI()
@@ -258,6 +259,7 @@ function Activity() {
 
 function CurrentChoice() {
   const ui = useResults()
+  const { meterHit } = useOdds()
   const {
     t,
     item,
@@ -285,10 +287,7 @@ function CurrentChoice() {
               : p.kind === 'skip'
                 ? t('Skip all · Goal', '全部跳过 · 保底目标')
                 : t('No selection · Goal', '暂不选择 · 保底目标')
-  const hit =
-    selected && plan.selected && (!via || p.kind !== 'claim')
-      ? (plan.selected.approximate ? '≈ ' : '') + chance(plan.selected.chance)
-      : ''
+  const hit = selected && plan.selected && (!via || p.kind !== 'claim') ? meterHit(plan.selected) : ''
   const hint = hit
     ? (via
         ? t('Chance per encounter', '每遇一具的获得概率')

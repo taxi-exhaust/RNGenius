@@ -322,16 +322,85 @@
   font-weight: 700;
   margin-bottom: 0.65em;
 }
+.drop-detail {
+  margin-block: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+.drop-detail .stat.important strong,
+.loot-list .loot-rate {
+  color: var(--accent);
+}
+.drop-sources {
+  margin-block: 0.75em;
+  line-height: 1.35;
+}
+.drop-sources > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5em;
+  padding: 0.46em 0;
+  border-bottom: 1px solid var(--soft-line);
+  align-items: center;
+  text-align: right;
+}
+.drop-sources.compared > div {
+  grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 0.87fr));
+}
+.drop-sources span:first-child,
+.loot-head span:first-child {
+  text-align: left;
+}
+.drop-columns,
+.loot-head {
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.drop-sources.compared > div:not(.drop-columns) span:last-child {
+  color: var(--accent);
+}
+.loot-head,
 .loot-list button {
   width: 100%;
   display: grid;
-  grid-template-columns: 1.7fr 0.8fr 0.87fr;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 0.88fr) minmax(0, 0.91fr) minmax(0, 0.81fr);
   align-items: center;
   text-align: right;
   gap: 0.55em;
   padding-block: 0.55em;
   min-height: 2.7em;
   font-variant-numeric: tabular-nums;
+}
+.loot-head {
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 580px) {
+  .drop-sources.compared > div {
+    grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 1.18fr));
+    gap: 0.24em;
+    font-size: 12px;
+  }
+  .loot-head,
+  .loot-list button {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    font-size: 12px;
+    gap: 0.4em;
+    padding-block: 0.75em;
+  }
+  .loot-head > span:first-child {
+    display: none;
+  }
+  .loot-head > span:nth-child(2),
+  .loot-list .loot-rate {
+    text-align: left;
+  }
+  .loot-list button .item-label {
+    grid-column: 1/-1;
+    font-size: 13px;
+  }
+  .loot-list button .item-label .sprite {
+    --icon-size: 24px !important;
+  }
 }
 .loot-list button + button {
   border-top: 1px solid #ffffff15;

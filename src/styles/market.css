@@ -54,10 +54,22 @@
   width: 1.24em;
 }
 .board-caption {
-  padding: 0.38em var(--board-pad) 0.91em;
+  padding: 0.38em var(--board-pad) 0.32em;
   line-height: 1.4;
   color: var(--muted);
   font-weight: 400;
+}
+.odds-hint {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+  margin: 0;
+  padding: 0 var(--board-pad) 0.9em;
+}
+.cost-only {
+  font-size: 12px;
+  font-weight: 450;
+  color: var(--muted);
 }
 .board-caption svg {
   height: 1.25em;
@@ -82,21 +94,22 @@
   text-align: left;
 }
 .offers .col-rank {
-  width: 4.7%;
+  width: 4%;
   text-align: center;
   color: var(--muted);
 }
 .offers .col-item {
-  width: 23%;
+  width: 21%;
 }
 .offers .col-need {
-  width: 13.6%;
+  width: 11%;
 }
-.offers .col-chance {
-  width: 12.9%;
+.offers .col-chance,
+.offers .col-hit {
+  width: 10.6%;
 }
 .offers .col-value {
-  width: 14%;
+  width: 12%;
 }
 .offers .col-buy {
   width: 15%;
@@ -147,9 +160,14 @@
   font-size: 13px;
   font-weight: 580;
 }
-.offers tbody .col-need,
-.offers tbody .col-chance {
+.offers tbody .col-need {
   color: var(--muted);
+}
+.offers tbody .ranked .col-hit {
+  color: var(--accent);
+}
+.offers tbody .col-chance {
+  font-variant-numeric: tabular-nums;
 }
 .offers .col-sell {
   padding-inline-end: var(--board-pad);
@@ -360,7 +378,8 @@
     padding: 13px var(--board-pad);
     border-bottom: 1px solid var(--soft-line);
   }
-  .offers tbody tr.unranked td:is(.col-chance, .col-need, .col-value, .col-rank) {
+  .offers tbody tr.unranked td:is(.col-hit, .col-value, .col-rank),
+  .offers tbody tr.unranked:not(.has-need) td.col-need {
     display: none;
   }
   .offers tbody tr :is(td, th)[class] {
@@ -383,10 +402,18 @@
     padding-inline-start: 1.9em;
   }
   .offers tbody td[data-label] {
-    grid-column: span 2;
-  }
-  .offers tbody td[data-label]:is(.col-buy, .col-sell) {
     grid-column: span 3;
+  }
+  .offers tbody .unranked:not(.has-need) .col-item {
+    grid-column: 1/5;
+  }
+  .offers tbody .unranked:not(.has-need) .col-chance {
+    grid-column: 5/-1;
+    grid-row: 1;
+    text-align: right;
+  }
+  .offers .offer.unranked:not(.has-need) .item-label .inspect {
+    display: none;
   }
   .offer td[data-label]::before {
     display: block;
@@ -465,7 +492,11 @@
     --icon-size: 24px !important;
   }
   .offers .col-item {
-    width: 20.5%;
+    width: 18.5%;
+  }
+  .offers .col-chance,
+  .offers .col-hit {
+    width: 11%;
   }
   .offers .col-buy {
     width: 16%;

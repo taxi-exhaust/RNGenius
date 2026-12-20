@@ -17,23 +17,27 @@ import { PriceCell } from './PriceCell'
 import { Money, Sprite, Loading, Select } from './components'
 import { matches, Search } from './Market'
 import { useRanking } from './Panels'
-import { chance, number } from './language'
+import { number } from './language'
+import { useOdds } from './Odds'
 
-type Column = 'rank' | 'item' | 'chance' | 'need' | 'value' | 'buy' | 'sell'
+type Column = 'rank' | 'item' | 'chance' | 'hit' | 'need' | 'value' | 'buy' | 'sell'
 type Sort = { by: Column; reverse: boolean }
 type Row = {
   id: string
   item: string
   rank?: number
   target?: Ranked
+  need?: number
   buy: Quote
   sell: Quote
   missing: boolean
 }
 
 function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
-  const { t, item, data, show, g } = useResults()
+  const { t, item, data, show, g, s } = useResults()
   const { d, label, value, info } = useRanking()
+  const { dropLabel, hitLabel, meterHit, costOnly, natural, hit, format, tooltip } = useOdds()
+  const manual = data.events[0].manualTargets
   const [sort, setSort] = useState<Sort>({ by: 'rank', reverse: false })
   const targets = new Map(d.ranking.map((r, i) => [r.id, { rank: i + 1, target: r }]))
   const ids = new Set([...targets.keys(), ...data.ids])
@@ -47,16 +51,19 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
     const buy = data.prices.quote(id, 'buy')
     const missing = sell.missing || buy.missing || buy.partial
     if (scope === 'unpriced' && !missing) continue
-    rows.push({ id, item: name, ...target, buy, sell, missing })
+    const need = target?.target.need ?? data.drops[id]?.need ?? manual?.[id]
+    rows.push({ id, item: name, ...target, need, buy, sell, missing })
   }
   function metric(row: Row) {
     switch (sort.by) {
       case 'rank':
         return row.rank
       case 'chance':
-        return row.target?.chance
+        return data.drops[row.id]?.chance
+      case 'hit':
+        return row.target?.ready || data.drops[row.id]?.chance !== undefined ? row.target?.chance : undefined
       case 'need':
-        return row.target?.need
+        return row.need
       case 'value':
         return row.target ? value(row.target) : undefined
       case 'buy':
@@ -76,13 +83,13 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
   })
   const buyText = t('Buy', '买入价')
   const sellText = t('Net sell', '卖出实收')
-  const oddsText = t('Chance', '概率')
   const xpText = t('Required XP', '所需 XP')
   const columns: [Column, string][] = [
     ['rank', '#'],
     ['item', t('Item', '物品')],
     ['need', xpText],
-    ['chance', oddsText],
+    ['chance', dropLabel],
+    ['hit', hitLabel],
     ['value', label],
     ['buy', buyText],
     ['sell', sellText],
@@ -90,7 +97,7 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
   const sortBy = (by: Column) =>
     setSort({
       by,
-      reverse: sort.by === by ? !sort.reverse : ['chance', 'value', 'buy', 'sell'].includes(by),
+      reverse: sort.by === by ? !sort.reverse : ['chance', 'hit', 'value', 'buy', 'sell'].includes(by),
     })
   const source = (row: Row) =>
     row.sell.via === 'npc'
@@ -115,6 +122,9 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
           )}
         </span>
       </div>
+      <p className="odds-hint">
+        {natural} {hit}
+      </p>
       <div className="mobile-sort">
         <label>
           {t('Sort by', '排序')}
@@ -140,6 +150,7 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
                   scope="col"
                   key={key}
                   className={'col-' + key}
+                  title={key === 'chance' ? natural : key === 'hit' ? hit : undefined}
                   aria-sort={!active ? 'none' : sort.reverse ? 'descending' : 'ascending'}
                 >
                   <button
@@ -166,11 +177,18 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
         <tbody>
           {rows.map((row) => {
             const { id, rank, target: r, buy, sell } = row
+            const drop = data.drops[id]
+            const unverified = !!manual?.[id]
             const best = r && id === (d.selected ?? d.goal)?.id
             return (
               <tr
                 key={id}
-                className={'offer' + (r ? ' ranked' : ' unranked') + (best ? ' best' : '')}
+                className={
+                  'offer' +
+                  (r ? ' ranked' : ' unranked') +
+                  (best ? ' best' : '') +
+                  (row.need ? ' has-need' : '')
+                }
                 onClick={() => show({ id })}
               >
                 <td className="col-rank">{rank ?? '·'}</td>
@@ -179,17 +197,23 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
                     <Sprite id={id} size={32} />
                     <span>
                       {row.item}
-                      <small>{source(row)}</small>
+                      <small>
+                        {source(row)}
+                        {unverified && t(' · unverified target', ' · 目标待核实')}
+                      </small>
                     </span>
                     {g.overrides[id] && <IconPencil size={15} />}
                     <IconChevronRight className="inspect" />
                   </button>
                 </th>
                 <td className="col-need" data-label={xpText}>
-                  {r ? number(r.need) : '—'}
+                  {row.need ? (unverified && !s.requirements[id] ? '≈' : '') + number(row.need) : '—'}
                 </td>
-                <td className="col-chance" data-label={oddsText}>
-                  {r ? (r.approximate ? '≈' : '') + chance(r.chance) : '—'}
+                <td className="col-chance" data-label={dropLabel} title={tooltip(id)}>
+                  {drop ? format(drop) : <span className="cost-only">{costOnly}</span>}
+                </td>
+                <td className="col-hit" data-label={hitLabel}>
+                  {r ? meterHit(r) : '—'}
                 </td>
                 <td className="col-value" data-label={label}>
                   {r ? <Money n={value(r)} signed /> : '—'}
@@ -204,7 +228,7 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
       {!rows.length && <div className="empty">{t('No matching items', '找不到匹配物品')}</div>}
       <div className="market-end">
         <span>
-          {rows.length} {t('items · ≈ marks estimated rates', '项 · ≈ 表示估计概率')}
+          {rows.length} {t('items · ≈ marks estimates', '项 · ≈ 表示估算值')}
         </span>
         <button type="button" className="inline-link" onClick={() => window.scrollTo(0, 0)}>
           <IconArrowUpBar size={17} />

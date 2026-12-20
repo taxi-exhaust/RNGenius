@@ -53,12 +53,12 @@ export function slayer(bossIndex: number, s: Settings, p: Pricing, market: Marke
   }
   if (s.bitsEligible) {
     const bits = [0, 2, 5, 8, 12, 15][tier]
-    parts.push({ id: 'bits', count: bits, net: bits * s.pricePerBit })
+    parts.push({ id: 'bits', count: bits, net: bits * s.pricePerBit, chance: 1 })
   }
   if (s.bonusMobs > 0) {
     const qty = 3 * s.bonusMobs,
       id = drops[0][0]
-    parts.push({ id, count: qty, net: p.sell(id, qty) })
+    parts.push({ id, count: qty, net: p.sell(id, qty), chance: 1 })
   }
   return [
     {
@@ -150,18 +150,27 @@ export function experiment(s: Settings, p: Pricing, derpy: boolean): Encounter[]
       value = p.sell(id, qty)
     const goal = independent(id, requirement(s, id, needed), clamp(raw), value, 1, match)
     goals.push({ ...goal, approximate: approximate && rate === undefined })
-    parts.push({ id, count: qty * raw * match, net: value * raw * match, chance: raw * match })
+    const unknown = ultra && stake < 5 && s.lowerUltra === 0 && rate === undefined
+    parts.push({
+      id,
+      count: qty * raw * match,
+      net: value * raw * match,
+      chance: unknown ? undefined : clamp(raw) * match,
+      pairChance: unknown ? undefined : clamp(raw),
+      approximate: approximate && rate === undefined,
+    })
   }
   // These packs cannot be selected as a meter target. Count actual average
   // bottles collected, so the pair collection multiplier is not applied twice.
-  if (stake <= 1 && s.normalBottles > 0)
-    parts.push({ id: 'EXP_BOTTLE', count: s.normalBottles, net: p.sell('EXP_BOTTLE', s.normalBottles) })
-  if (stake >= 1 && s.grandBottles > 0)
-    parts.push({
-      id: 'GRAND_EXP_BOTTLE',
-      count: s.grandBottles,
-      net: p.sell('GRAND_EXP_BOTTLE', s.grandBottles),
-    })
+  // The number of bottles per pack varies. An average quantity alone does
+  // not identify the chance of at least one pack, so accept that observation
+  // separately and leave it unknown when the player has not entered one.
+  function packs(id: string, count: number) {
+    const rate = s.rates[rateKey(id, stake)]
+    parts.push({ id, count, net: p.sell(id, count), chance: rate === undefined ? undefined : rate / 100 })
+  }
+  if (stake <= 1) packs('EXP_BOTTLE', s.normalBottles)
+  if (stake >= 1) packs('GRAND_EXP_BOTTLE', s.grandBottles)
   if (s.buyXP) {
     expenses.push(bottleCost(levelCost[stake], s, p))
     if (s.reset) expenses.push(bottleCost(resetLevels[s.reset], s, p))

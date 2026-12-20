@@ -36,7 +36,7 @@ test('Every eligible floor and top chest exposes all targets with valid probabil
   )
   assert.equal(
     floors.reduce((n, [, f]) => n + Object.keys(f.targets).length, 0),
-    298,
+    299,
   )
   for (const [floor, f] of floors) {
     const e = catacombs(floor, s, p, market)[0]
@@ -52,6 +52,27 @@ test('Every eligible floor and top chest exposes all targets with valid probabil
       }
     }
   }
+})
+test('M4 Spirit Mask is a 87,900 Dungeon Score target with a separate guarantee', () => {
+  const floor = loot.floors.M4
+  const mask = 'SPIRIT_MASK'
+  assert.equal(floor.targets[mask], 87900)
+  const top = floor.chests.at(-1)!
+  assert.equal(
+    top.loot.reduce((sum, r) => sum + r[4], 0),
+    293,
+  )
+  assert.equal(top.loot.find((r) => r[0] === mask)![4], 1)
+  const [e] = catacombs('M4', { ...s, claimOnly: false }, p, market)
+  const target = e.goals.find((g) => g.id === mask)!
+  assert.equal(target.need, 87900)
+  const initial = target.eval(0)
+  approx(initial.chance, 0.00525785113)
+  approx(initial.appearance!, initial.chance)
+  assert.ok(target.eval(87899 / target.need).chance < 0.02)
+  assert.equal(target.eval(1).chance, 1)
+  assert.equal(target.eval(1).appearance, 1)
+  assert.ok(!catacombs('F4', s, p, market)[0].goals.some((g) => g.id === mask))
 })
 test('Bedrock handle and scroll odds agree with F7 and M7 Wiki roll examples', () => {
   for (const [floor, quality, odds, scroll] of [

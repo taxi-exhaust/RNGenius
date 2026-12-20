@@ -9,6 +9,8 @@ import { Money, Stat, Dialog, Sprite } from './components'
 import { art } from './paths'
 import { FocusSelect } from './Panels'
 import { amount, chance, number } from './language'
+import { mergeDrops } from '../domain/drops'
+import { useOdds } from './Odds'
 
 function ProfitEquation({ result }: { result: Estimate }) {
   const { t, g } = useResults()
@@ -737,7 +739,7 @@ function ActivityNotes() {
       <h3>{t('Finding a reward in Superpairs', 'Superpairs 奖励出现概率')}</h3>
       {s.stake >= 3 && (
         <Stat label={t('Base chance of an ultra-rare reward', '超稀有奖励的基础出现概率')}>
-          {chance(dt.rare)}
+          {s.stake < 5 && s.lowerUltra === 0 ? t('Unknown', '未公布') : chance(dt.rare)}
         </Stat>
       )}
       <Stat label={t('Chance you match a pair after seeing it', '奖励出现后配对成功的概率')}>
@@ -759,6 +761,7 @@ function ActivityNotes() {
 
 function Loot() {
   const { t, page, focus, data, show, item } = useResults()
+  const { format, dropLabel } = useOdds()
   const e = data.events[focus]
   if (!e.parts.length) return null
   return (
@@ -771,21 +774,35 @@ function Loot() {
         <p className="note">
           {page === 'catacombs'
             ? t(
-                'Average item amounts and values in the highest available chest before paying to open it. This includes offers you might skip.',
-                '可获得的最高级宝箱内各物品的平均数量和价值。包含你可能放弃的宝箱，尚未扣除开箱费用。',
+                'First roll of the highest available chest. Values include item surcharges and exclude the base chest fee. Select an item to compare chests.',
+                '按最高级宝箱首次开出的结果计算，价值已扣除物品附加费，尚未扣除宝箱基础费用。点击物品可查看各箱掉率。',
               )
             : t(
                 'Each row shows the average quantity and coin value per attempt, including attempts where that item never drops.',
                 '每行显示一种物品平均每次的数量和金币价值，计算时包含没有掉落该物品的次数。',
               )}
         </p>
-        {[...e.parts]
+        <div className="loot-head">
+          <span>{t('Item', '物品')}</span>
+          <span>{dropLabel}</span>
+          <span>{t('Avg. qty', '平均数量')}</span>
+          <span>{t('Avg. value', '平均价值')}</span>
+        </div>
+        {mergeDrops(e.parts)
           .sort((a, b) => b.net - a.net)
-          .map((part, i) => (
-            <button type="button" key={i} disabled={!items[part.id]} onClick={() => show({ id: part.id })}>
+          .map((part) => (
+            <button
+              type="button"
+              key={part.id}
+              disabled={!items[part.id]}
+              onClick={() => show({ id: part.id })}
+            >
               <span className="item-label">
                 <Sprite id={part.id} size={32} />
                 {item(part.id)}
+              </span>
+              <span className="loot-rate" title={format(part, true)}>
+                {format(part)}
               </span>
               <span>×{number(part.count, 6)}</span>
               <Money n={part.net} />

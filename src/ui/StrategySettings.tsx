@@ -362,10 +362,11 @@ export function StrategySettings({ inline = false }: { inline?: boolean }) {
   const target = t('Meter target', 'RNG Meter 目标')
   const objective = t('Optimize for', '优化目标')
   const { scope, unit, planFor, planNote } = useStrategyLabels()
-  const options = [...(data?.plan.ranking ?? [])].sort(
+  const manual = data?.events[0].manualTargets
+  const options = [...(data?.plan.ranking ?? []).filter((r) => !manual?.[r.id])].sort(
     (a, b) => a.need - b.need || item(a.id).localeCompare(item(b.id)),
   )
-  const value = options.some((r) => r.id === s.meterTarget) ? s.meterTarget : ''
+  const value = manual?.[s.meterTarget] || options.some((r) => r.id === s.meterTarget) ? s.meterTarget : ''
   const controls = (
     <div className="strategy-fields">
       <div className="strategy-scope">
@@ -391,6 +392,7 @@ export function StrategySettings({ inline = false }: { inline?: boolean }) {
           options={[
             ['', t('Auto · Best return', '自动 · 最高收益')],
             ...options.map((r) => [r.id, item(r.id)] as const),
+            ...Object.keys(manual ?? {}).map((id) => [id, item(id) + t(' · unverified', ' · 待核实')] as const),
           ]}
           onChange={(meterTarget) => change({ meterTarget })}
         />
@@ -430,7 +432,12 @@ export function StrategySettings({ inline = false }: { inline?: boolean }) {
       )}
       {value && (
         <p className="note">
-          {t('Pinned · only this item and saving XP are compared.', '已锁定 · 仅比较此物品与保留 XP。')}
+          {manual?.[value]
+            ? t(
+                'Simulation only. Check availability and XP in /rngmeter.',
+                '仅供模拟，请在 /rngmeter 核对能否选择及所需 XP。',
+              )
+            : t('Pinned · only this item and saving XP are compared.', '已锁定 · 仅比较此物品与保留 XP。')}
         </p>
       )}
       {s.meterTarget && !value && data && (

@@ -3,6 +3,7 @@ import type { Pricing } from '../market/pricing'
 import { chests, items, loot, type Chest, type ChestDrop } from './data'
 import { enabled, type Settings } from './settings'
 import { boxMultiplier } from './pools'
+import { mergeDrops } from './drops'
 import {
   boost,
   clamp,
@@ -92,6 +93,7 @@ type Node = {
   bad: number
   nextValue: number
   hit: number
+  appearance: number
   nextBad: number
 }
 function node(q: number, mask: number, raw: number): Node {
@@ -107,6 +109,7 @@ function node(q: number, mask: number, raw: number): Node {
     bad: 0,
     nextValue: 0,
     hit: 0,
+    appearance: 0,
     nextBad: 0,
   }
 }
@@ -251,9 +254,12 @@ export function buildChest(
   // incremental value is larger than the price of the irreversible reroll.
   function effective(value: number, bad: number, hit: number) {
     const retry = feather < value ? bad : 0
+    const chance = clamp(hit * (1 + retry))
     return {
       cash: value + (retry > 0 ? retry * (value - feather) : 0),
-      chance: clamp(hit * (1 + retry)),
+      // A guaranteed purchase can sum to 0.9999999999999997 across the DAG.
+      // Do not display a fictitious miss branch for round-off at the endpoint.
+      chance: 1 - chance < 1e-12 ? 1 : chance,
       retry,
     }
   }
@@ -272,7 +278,7 @@ export function buildChest(
             dp * dyeBad + (1 - dp) * noDyeBad,
             dp * (s.claimOnly ? dyeBuy : 1),
           )
-          return { chance: offer.chance, gain: offer.cash - base.cash }
+          return { chance: offer.chance, gain: offer.cash - base.cash, appearance: dp }
         },
       }
     }
@@ -284,10 +290,11 @@ export function buildChest(
     const qualityCost = draws[slot][3],
       bit = bits[slot]
     const affected = graph.filter((n) => n.quality >= qualityCost && !contains(n.mask, bit) && n.weight)
-    const evaluate = (mult: number): Outcome => {
+    const evaluate = (mult: number): Outcome & { appearance: number } => {
       for (const n of affected) {
         let val = 0,
           hit = 0,
+          appearance = 0,
           bad = 0,
           total = 0
         for (const e of n.edges) {
@@ -298,14 +305,22 @@ export function buildChest(
           total += w
           val += w * (same ? child.value : child.nextValue)
           hit += w * (picked ? (s.claimOnly ? child.buy : 1) : same ? 0 : child.hit)
+          appearance += w * (picked ? 1 : same ? 0 : child.appearance)
           bad += w * (same ? child.bad : child.nextBad)
         }
         n.nextValue = val / total
         n.hit = hit / total
+        n.appearance = appearance / total
         n.nextBad = bad / total
       }
       const result = effective(root.nextValue, root.nextBad, root.hit)
-      return { chance: result.chance, gain: mult === 1 ? 0 : result.cash - base.cash }
+      // All first-draw paths that can still hit the item end in a purchase
+      // or a pass. Track appearance separately from the reset rule.
+      return {
+        chance: result.chance,
+        gain: mult === 1 ? 0 : result.cash - base.cash,
+        appearance: clamp(root.appearance),
+      }
     }
     const guaranteed = effective(first.value, first.bad, s.claimOnly ? first.buy : 1)
     // Sample the continuous odds curve, keeping the guarantee discontinuity separate.
@@ -316,19 +331,27 @@ export function buildChest(
       need,
       value: each[slot] - c.price * discount,
       eval: (progress) => {
-        if (progress >= 1) return { chance: guaranteed.chance, gain: guaranteed.cash - base.cash }
+        if (progress >= 1)
+          return { chance: guaranteed.chance, gain: guaranteed.cash - base.cash, appearance: 1 }
         const scaled = progress * resolution
         const i = Math.min(resolution - 1, Math.floor(scaled)),
           mix = scaled - i
         const a = samples[i],
           b = samples[i + 1]
-        return { chance: a.chance + (b.chance - a.chance) * mix, gain: a.gain + (b.gain - a.gain) * mix }
+        return {
+          chance: a.chance + (b.chance - a.chance) * mix,
+          gain: a.gain + (b.gain - a.gain) * mix,
+          appearance: a.appearance + (b.appearance - a.appearance) * mix,
+        }
       },
     }
   }
   return {
     outcomes,
     parts,
+    // Both repeatable Essence entries also have a guaranteed stack in
+    // every chest. Use the fixed probability, never their expected count.
+    drops: Object.fromEntries(mergeDrops(parts).map((part) => [part.id, clamp(part.chance ?? 0)])),
     curve,
     base,
     pruned,
@@ -377,19 +400,33 @@ export function catacombs(floorName: string, s: Settings, p: Pricing, market: Ma
   const qs = open.map((c, i) =>
     quality(floorName === 'M5' && i === 0 && s.m5Wood === 140 ? 140 : c.quality, plus, s),
   )
+  const chestDrops: Record<string, number>[] = []
   const others = open.slice(0, -1).map((c, i) => {
     const data = buildChest(c, qs[i], factor, s, p, undefined, master)
+    chestDrops.push(data.drops)
     details['net' + i] = data.standalone
     return data.outcomes
   })
   const hurdle = alternatives(others, key)
   const rolled = buildChest(top, qs[qs.length - 1], factor, s, p, hurdle, master)
+  chestDrops.push(rolled.drops)
   const goals = Object.entries(floor.targets)
     .map(([id, need]) => rolled.curve(id, requirement(s, id, need)))
     .filter((t): t is Goal => !!t)
   const feather = rolled.base.retry ? rolled.base.retry * p.buy('KISMET_FEATHER') : 0
   const expenses = feather ? [{ id: 'KISMET_FEATHER', amount: feather, quantity: rolled.base.retry }] : []
   const xp = score >= 270 && s.completed ? earn(score * (plus ? 1 : 0.7), s) : 0
+  const manualTargets: Record<string, number> = {}
+  if (xp > 0) {
+    for (const [id, need] of Object.entries(floor.manualTargets ?? {})) {
+      if (!rolled.drops[id]) continue
+      manualTargets[id] = requirement(s, id, need)
+      if (s.meterTarget === id) {
+        const pinned = rolled.curve(id, manualTargets[id])
+        if (pinned) goals.push(pinned)
+      }
+    }
+  }
   qs.forEach((value, i) => (details['q' + i] = value))
   Object.assign(details, {
     ['net' + (open.length - 1)]: rolled.standalone,
@@ -410,6 +447,8 @@ export function catacombs(floorName: string, s: Settings, p: Pricing, market: Ma
       loot: hurdle.baseline + rolled.base.cash + feather + s.extraLoot,
       cost: s.extraCost + feather,
       parts: rolled.parts,
+      chestDrops,
+      manualTargets,
       required: [
         ...new Set(['DUNGEON_CHEST_KEY', 'KISMET_FEATHER', ...open.flatMap((c) => c.loot.map((r) => r[0]))]),
       ],
