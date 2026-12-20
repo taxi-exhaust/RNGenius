@@ -1,0 +1,7 @@
+node_modules
+dist
+.cache
+src/data
+public
+package-lock.json
+docs/qa

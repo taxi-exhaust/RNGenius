@@ -1,0 +1,2264 @@
+{
+  "ADAPTIVE_BELT": {
+    "name": "Adaptive Belt",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Adaptive_Belt"
+  },
+  "ADAPTIVE_BOOTS": {
+    "name": "Adaptive Boots",
+    "source": "auction",
+    "npc": 20000,
+    "wiki": "Adaptive_Boots"
+  },
+  "ADAPTIVE_CHESTPLATE": {
+    "name": "Adaptive Chestplate",
+    "source": "auction",
+    "npc": 20000,
+    "wiki": "Adaptive_Chestplate"
+  },
+  "ADAPTIVE_HELMET": {
+    "name": "Adaptive Helmet",
+    "source": "auction",
+    "npc": 20000,
+    "wiki": "Adaptive_Helmet"
+  },
+  "ADAPTIVE_LEGGINGS": {
+    "name": "Adaptive Leggings",
+    "source": "auction",
+    "npc": 20000,
+    "wiki": "Adaptive_Leggings"
+  },
+  "ANANKE_FEATHER": {
+    "name": "Ananke Feather",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Ananke_Feather"
+  },
+  "AOTE_STONE": {
+    "name": "Warped Stone",
+    "source": "bazaar",
+    "npc": 1,
+    "wiki": "Warped_Stone"
+  },
+  "AQUAMARINE_CRYSTAL": {
+    "name": "Aquamarine Crystal",
+    "source": "manual",
+    "npc": 0,
+    "wiki": "Aquamarine_Crystal"
+  },
+  "ARCHFIEND_DICE": {
+    "name": "Archfiend Dice",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Archfiend_Dice"
+  },
+  "ARROW_BUNDLE_MAGMA": {
+    "name": "Bundle of Magma Arrows",
+    "source": "bazaar",
+    "npc": 32000,
+    "wiki": "Bundle_of_Magma_Arrows"
+  },
+  "AUTO_RECOMBOBULATOR": {
+    "name": "Auto Recombobulator 3000",
+    "source": "auction",
+    "npc": 1000,
+    "wiki": "Auto_Recombobulator"
+  },
+  "BALLOON_SNAKE": {
+    "name": "Balloon Snake",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Balloon_Snake"
+  },
+  "BEHEADED_HORROR": {
+    "name": "Beheaded Horror",
+    "source": "auction",
+    "npc": 15000,
+    "wiki": "Beheaded_Horror"
+  },
+  "BEJEWELED_HANDLE": {
+    "name": "Bejeweled Handle",
+    "source": "bazaar",
+    "npc": 100,
+    "wiki": "Bejeweled_Handle"
+  },
+  "BOB_OMB": {
+    "name": "Bob-omb",
+    "source": "bazaar",
+    "npc": 1000,
+    "wiki": "Bob-omb"
+  },
+  "BONZO_MASK": {
+    "name": "Bonzo's Mask",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Bonzo's_Mask"
+  },
+  "BONZO_STAFF": {
+    "name": "Bonzo's Staff",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Bonzo's_Staff"
+  },
+  "BOWL_OF_FRESH_AIR": {
+    "name": "Bowl of Fresh Air",
+    "source": "bazaar",
+    "npc": 250000,
+    "wiki": "Bowl_of_Fresh_Air"
+  },
+  "BUBBA_BLISTER": {
+    "name": "Bubba Blister",
+    "source": "bazaar",
+    "npc": 10000,
+    "wiki": "Bubba_Blister"
+  },
+  "CAGED_WISP": {
+    "name": "Caged Wisp",
+    "source": "auction",
+    "npc": 5000000,
+    "wiki": "Caged_Wisp"
+  },
+  "CHAIN_END_TIMES": {
+    "name": "Chain of the End Times",
+    "source": "bazaar",
+    "npc": 1000000,
+    "wiki": "Chain_of_the_End_Times"
+  },
+  "CHOCOLATE_CHIP": {
+    "name": "Fang-tastic Chocolate Chip",
+    "source": "bazaar",
+    "npc": 10000,
+    "wiki": "Fang-tastic_Chocolate_Chip"
+  },
+  "CITRINE_CRYSTAL": {
+    "name": "Citrine Crystal",
+    "source": "manual",
+    "npc": 0,
+    "wiki": "Citrine_Crystal"
+  },
+  "CLAW_FOSSIL": {
+    "name": "Claw Fossil",
+    "source": "bazaar",
+    "npc": 10000,
+    "wiki": "Claw_Fossil"
+  },
+  "COLOSSAL_EXP_BOTTLE": {
+    "name": "Colossal Experience Bottle",
+    "source": "bazaar",
+    "npc": 5000,
+    "wiki": "Colossal_Experience_Bottle"
+  },
+  "CONTROL_SWITCH": {
+    "name": "Control Switch",
+    "source": "bazaar",
+    "npc": 10000,
+    "wiki": "Control_Switch"
+  },
+  "COVEN_SEAL": {
+    "name": "Coven Seal",
+    "source": "manual",
+    "npc": 0,
+    "wiki": "Coven_Seal"
+  },
+  "CRUDE_GABAGOOL_DISTILLATE": {
+    "name": "Gabagool Distillate",
+    "source": "bazaar",
+    "npc": 2500,
+    "wiki": "Gabagool_Distillate"
+  },
+  "DARK_CLAYMORE": {
+    "name": "Dark Claymore",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Dark_Claymore"
+  },
+  "DARK_ORB": {
+    "name": "Dark Orb",
+    "source": "bazaar",
+    "npc": 1,
+    "wiki": "Dark_Orb"
+  },
+  "DEAD_MANS_CHESTPLATE": {
+    "name": "Dead Man's Chestplate",
+    "source": "auction",
+    "npc": 100000,
+    "wiki": "Dead_Man's_Chestplate"
+  },
+  "DERELICT_ASHE": {
+    "name": "Derelict Ashe",
+    "source": "bazaar",
+    "npc": 1,
+    "wiki": "Derelict_Ashe"
+  },
+  "DIGESTED_MOSQUITO": {
+    "name": "Digested Mosquito",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Digested_Mosquito"
+  },
+  "DIVAN_ALLOY": {
+    "name": "Divan's Alloy",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Divan's_Alloy"
+  },
+  "DIVAN_FRAGMENT": {
+    "name": "Divan Fragment",
+    "source": "bazaar",
+    "npc": 200000,
+    "wiki": "Divan_Fragment"
+  },
+  "DUNGEON_CHEST_KEY": {
+    "name": "Dungeon Chest Key",
+    "source": "bazaar",
+    "npc": 5000,
+    "wiki": "Dungeon_Chest_Key"
+  },
+  "DWARVEN_OS_GEMSTONE_GRAHAMS": {
+    "name": "Dwarven O's Gemstone Grahams",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Dwarven_O's_Gemstone_Grahams"
+  },
+  "DWARVEN_OS_METALLIC_MINIS": {
+    "name": "Dwarven O's Metallic Minis",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Dwarven_O's_Metallic_Minis"
+  },
+  "DYE_BRICK_RED": {
+    "name": "Brick Red Dye",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Brick_Red_Dye"
+  },
+  "DYE_BYZANTIUM": {
+    "name": "Byzantium Dye",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Byzantium_Dye"
+  },
+  "DYE_CELESTE": {
+    "name": "Celeste Dye",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Celeste_Dye"
+  },
+  "DYE_FLAME": {
+    "name": "Flame Dye",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Flame_Dye"
+  },
+  "DYE_FROSTBITTEN": {
+    "name": "Frostbitten Dye",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Frostbitten_Dye"
+  },
+  "DYE_JADE": {
+    "name": "Jade Dye",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Jade_Dye"
+  },
+  "DYE_LIVID": {
+    "name": "Livid Dye",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Livid_Dye"
+  },
+  "DYE_MATCHA": {
+    "name": "Matcha Dye",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Matcha_Dye"
+  },
+  "DYE_NADESHIKO": {
+    "name": "Nadeshiko Dye",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Nadeshiko_Dye"
+  },
+  "DYE_NECRON": {
+    "name": "Necron Dye",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Necron_Dye"
+  },
+  "DYE_SANGRIA": {
+    "name": "Sangria Dye",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Sangria_Dye"
+  },
+  "ELECTRON_TRANSMITTER": {
+    "name": "Electron Transmitter",
+    "source": "bazaar",
+    "npc": 10000,
+    "wiki": "Electron_Transmitter"
+  },
+  "ENCHANTED_BLAZE_POWDER": {
+    "name": "Enchanted Blaze Powder",
+    "source": "bazaar",
+    "npc": 1440,
+    "wiki": "Enchanted_Blaze_Powder"
+  },
+  "ENCHANTED_GLACITE": {
+    "name": "Enchanted Glacite",
+    "source": "bazaar",
+    "npc": 1920,
+    "wiki": "Enchanted_Glacite"
+  },
+  "ENCHANTED_TUNGSTEN": {
+    "name": "Enchanted Tungsten",
+    "source": "bazaar",
+    "npc": 1600,
+    "wiki": "Enchanted_Tungsten"
+  },
+  "ENCHANTED_UMBER": {
+    "name": "Enchanted Umber",
+    "source": "bazaar",
+    "npc": 1600,
+    "wiki": "Enchanted_Umber"
+  },
+  "ENCHANTMENT_ARCANE_6": {
+    "name": "Woodsplitter VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Woodsplitter"
+  },
+  "ENCHANTMENT_BANE_OF_ARTHROPODS_6": {
+    "name": "Bane of Arthropods VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_BIG_BRAIN_3": {
+    "name": "Big Brain III",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_BLAST_PROTECTION_6": {
+    "name": "Blast Protection VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Blast_Protection"
+  },
+  "ENCHANTMENT_BLAST_PROTECTION_7": {
+    "name": "Blast Protection VII",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Blast_Protection"
+  },
+  "ENCHANTMENT_BUTCHER_6": {
+    "name": "Butcher VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_CLEAVE_6": {
+    "name": "Cleave VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Cleave"
+  },
+  "ENCHANTMENT_CRITICAL_6": {
+    "name": "Critical VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_CUBISM_6": {
+    "name": "Cubism VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Cubism"
+  },
+  "ENCHANTMENT_DRAGON_HUNTER_6": {
+    "name": "Gravity VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Gravity"
+  },
+  "ENCHANTMENT_ENDER_SLAYER_6": {
+    "name": "Ender Slayer VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Ender_Slayer"
+  },
+  "ENCHANTMENT_EXECUTE_6": {
+    "name": "Execute VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Execute"
+  },
+  "ENCHANTMENT_FEATHER_FALLING_6": {
+    "name": "Feather Falling VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_FEATHER_FALLING_7": {
+    "name": "Feather Falling VII",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Feather_Falling"
+  },
+  "ENCHANTMENT_FIRE_PROTECTION_6": {
+    "name": "Fire Protection VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Fire_Protection"
+  },
+  "ENCHANTMENT_FIRE_PROTECTION_7": {
+    "name": "Fire Protection VII",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Fire_Protection"
+  },
+  "ENCHANTMENT_FIRST_STRIKE_5": {
+    "name": "First Strike V",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "First_Strike"
+  },
+  "ENCHANTMENT_FORTUNE_4": {
+    "name": "Fortune IV",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_GIANT_KILLER_6": {
+    "name": "Giant Killer VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Giant_Killer"
+  },
+  "ENCHANTMENT_GIANT_KILLER_7": {
+    "name": "Giant Killer VII",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_GROWTH_6": {
+    "name": "Growth VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Growth"
+  },
+  "ENCHANTMENT_GROWTH_7": {
+    "name": "Growth VII",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Growth"
+  },
+  "ENCHANTMENT_ICE_COLD_1": {
+    "name": "Ice Cold I",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_INFINITE_QUIVER_6": {
+    "name": "Infinite Quiver VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_INFINITE_QUIVER_7": {
+    "name": "Infinite Quiver VII",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Infinite_Quiver"
+  },
+  "ENCHANTMENT_LAPIDARY_1": {
+    "name": "Lapidary I",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_LETHALITY_6": {
+    "name": "Lethality VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Lethality"
+  },
+  "ENCHANTMENT_LIFE_STEAL_4": {
+    "name": "Life Steal IV",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Life_Steal"
+  },
+  "ENCHANTMENT_LIFE_STEAL_5": {
+    "name": "Life Steal V",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Life_Steal"
+  },
+  "ENCHANTMENT_MANA_STEAL_1": {
+    "name": "Mana Steal I",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_OVERLOAD_1": {
+    "name": "Overload I",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Overload"
+  },
+  "ENCHANTMENT_POWER_6": {
+    "name": "Power VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Power"
+  },
+  "ENCHANTMENT_POWER_7": {
+    "name": "Power VII",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Power"
+  },
+  "ENCHANTMENT_PROJECTILE_PROTECTION_6": {
+    "name": "Projectile Protection VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Projectile_Protection"
+  },
+  "ENCHANTMENT_PROJECTILE_PROTECTION_7": {
+    "name": "Projectile Protection VII",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Projectile_Protection"
+  },
+  "ENCHANTMENT_PROSECUTE_6": {
+    "name": "Prosecute VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Prosecute"
+  },
+  "ENCHANTMENT_PROTECTION_6": {
+    "name": "Protection VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Protection"
+  },
+  "ENCHANTMENT_PROTECTION_7": {
+    "name": "Protection VII",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Protection"
+  },
+  "ENCHANTMENT_QUANTUM_3": {
+    "name": "Quantum III",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book_Bundle_(Quantum_III)"
+  },
+  "ENCHANTMENT_REJUVENATE_1": {
+    "name": "Rejuvenate I",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_REJUVENATE_2": {
+    "name": "Rejuvenate II",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_REJUVENATE_3": {
+    "name": "Rejuvenate III",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Rejuvenate"
+  },
+  "ENCHANTMENT_RESPITE_3": {
+    "name": "Respite III",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Respite"
+  },
+  "ENCHANTMENT_SCAVENGER_5": {
+    "name": "Scavenger V",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Scavenger"
+  },
+  "ENCHANTMENT_SHARPNESS_6": {
+    "name": "Sharpness VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Sharpness"
+  },
+  "ENCHANTMENT_SHARPNESS_7": {
+    "name": "Sharpness VII",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_SMARTY_PANTS_1": {
+    "name": "Smarty Pants I",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_SMITE_6": {
+    "name": "Smite VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_SMOLDERING_6": {
+    "name": "Smoldering VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_SNIPE_4": {
+    "name": "Snipe IV",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Snipe"
+  },
+  "ENCHANTMENT_SYPHON_4": {
+    "name": "Drain IV",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Drain"
+  },
+  "ENCHANTMENT_SYPHON_5": {
+    "name": "Drain V",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Drain"
+  },
+  "ENCHANTMENT_THUNDERBOLT_6": {
+    "name": "Thunderbolt VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Thunderbolt"
+  },
+  "ENCHANTMENT_THUNDERBOLT_7": {
+    "name": "Thunderbolt VII",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Thunderbolt"
+  },
+  "ENCHANTMENT_THUNDERLORD_7": {
+    "name": "Thunderlord VII",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Thunderlord"
+  },
+  "ENCHANTMENT_TITAN_KILLER_6": {
+    "name": "Titan Killer VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Titan_Killer"
+  },
+  "ENCHANTMENT_TITAN_KILLER_7": {
+    "name": "Titan Killer VII",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Titan_Killer"
+  },
+  "ENCHANTMENT_TRIPLE_STRIKE_5": {
+    "name": "Triple-Strike V",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Triple-Strike"
+  },
+  "ENCHANTMENT_ULTIMATE_BANK_1": {
+    "name": "Bank I",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_ULTIMATE_BANK_2": {
+    "name": "Bank II",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_ULTIMATE_BANK_3": {
+    "name": "Bank III",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Bank"
+  },
+  "ENCHANTMENT_ULTIMATE_COMBO_1": {
+    "name": "Combo I",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_ULTIMATE_COMBO_2": {
+    "name": "Combo II",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Combo"
+  },
+  "ENCHANTMENT_ULTIMATE_JERRY_1": {
+    "name": "Ultimate Jerry I",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_ULTIMATE_JERRY_2": {
+    "name": "Ultimate Jerry II",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_ULTIMATE_JERRY_3": {
+    "name": "Ultimate Jerry III",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Ultimate_Jerry"
+  },
+  "ENCHANTMENT_ULTIMATE_LAST_STAND_1": {
+    "name": "Last Stand I",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_ULTIMATE_LAST_STAND_2": {
+    "name": "Last Stand II",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Last_Stand"
+  },
+  "ENCHANTMENT_ULTIMATE_LEGION_1": {
+    "name": "Legion I",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Legion"
+  },
+  "ENCHANTMENT_ULTIMATE_NO_PAIN_NO_GAIN_1": {
+    "name": "No Pain No Gain I",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_ULTIMATE_NO_PAIN_NO_GAIN_2": {
+    "name": "No Pain No Gain II",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "No_Pain_No_Gain"
+  },
+  "ENCHANTMENT_ULTIMATE_ONE_FOR_ALL_1": {
+    "name": "One For All I",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "One_For_All"
+  },
+  "ENCHANTMENT_ULTIMATE_REITERATE_1": {
+    "name": "Duplex I",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_ULTIMATE_REND_1": {
+    "name": "Rend I",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_ULTIMATE_REND_2": {
+    "name": "Rend II",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Rend"
+  },
+  "ENCHANTMENT_ULTIMATE_SOUL_EATER_1": {
+    "name": "Soul Eater I",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Soul_Eater"
+  },
+  "ENCHANTMENT_ULTIMATE_SWARM_1": {
+    "name": "Swarm I",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Swarm"
+  },
+  "ENCHANTMENT_ULTIMATE_THE_ONE_4": {
+    "name": "The One IV",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book_Bundle_(The_One)"
+  },
+  "ENCHANTMENT_ULTIMATE_WISDOM_1": {
+    "name": "Wisdom I",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_ULTIMATE_WISDOM_2": {
+    "name": "Wisdom II",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Wisdom"
+  },
+  "ENCHANTMENT_ULTIMATE_WISE_1": {
+    "name": "Ultimate Wise I",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Enchanted_Book"
+  },
+  "ENCHANTMENT_ULTIMATE_WISE_2": {
+    "name": "Ultimate Wise II",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Ultimate_Wise"
+  },
+  "ENCHANTMENT_VENOMOUS_6": {
+    "name": "Venomous VI",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Venomous"
+  },
+  "ENDSTONE_IDOL": {
+    "name": "End Stone Idol",
+    "source": "bazaar",
+    "npc": 1000000,
+    "wiki": "End_Stone_Idol"
+  },
+  "ENSNARED_SNAIL": {
+    "name": "Ensnared Snail",
+    "source": "bazaar",
+    "npc": 1000000,
+    "wiki": "Ensnared_Snail"
+  },
+  "ESSENCE_DIAMOND": {
+    "name": "Diamond Essence",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Diamond_Essence"
+  },
+  "ESSENCE_GOLD": {
+    "name": "Gold Essence",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Gold_Essence"
+  },
+  "ESSENCE_UNDEAD": {
+    "name": "Undead Essence",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Undead_Essence"
+  },
+  "ESSENCE_WITHER": {
+    "name": "Wither Essence",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Wither_Essence"
+  },
+  "ETHERWARP_MERGER": {
+    "name": "Etherwarp Merger",
+    "source": "auction",
+    "npc": 50000,
+    "wiki": "Etherwarp_Merger"
+  },
+  "EVER_REGENERATING_HEART": {
+    "name": "Ever Regenerating Heart",
+    "source": "auction",
+    "npc": 100000,
+    "wiki": "Ever_Regenerating_Heart"
+  },
+  "EXCEEDINGLY_RARE_ENDER_ARTIFACT_UPGRADER": {
+    "name": "Exceedingly Rare Ender Artifact Upgrade",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Exceedingly_Rare_Ender_Artifact_Upgrade"
+  },
+  "EXPERIMENT_THE_FISH": {
+    "name": "Experiment the Fish",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Experiment_the_Fish"
+  },
+  "EXP_BOTTLE": {
+    "name": "Experience Bottle",
+    "source": "bazaar",
+    "npc": 5,
+    "wiki": "Experience_Bottle"
+  },
+  "FATEFUL_STINGER": {
+    "name": "Fateful Stinger",
+    "source": "bazaar",
+    "npc": 1000000,
+    "wiki": "Fateful_Stinger"
+  },
+  "FEL_SKULL": {
+    "name": "Fel Skull",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Fel_Skull"
+  },
+  "FESTERING_MAGGOT": {
+    "name": "Festering Maggot",
+    "source": "bazaar",
+    "npc": 250000,
+    "wiki": "Festering_Maggot"
+  },
+  "FIFTH_MASTER_STAR": {
+    "name": "Fifth Master Star",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Fifth_Master_Star"
+  },
+  "FINE_AMBER_GEM": {
+    "name": "Fine Amber Gemstone",
+    "source": "bazaar",
+    "npc": 25600,
+    "wiki": "Fine_Amber_Gemstone"
+  },
+  "FINE_AMETHYST_GEM": {
+    "name": "Fine Amethyst Gemstone",
+    "source": "bazaar",
+    "npc": 25600,
+    "wiki": "Fine_Amethyst_Gemstone"
+  },
+  "FINE_AQUAMARINE_GEM": {
+    "name": "Fine Aquamarine Gemstone",
+    "source": "bazaar",
+    "npc": 38400,
+    "wiki": "Fine_Aquamarine_Gemstone"
+  },
+  "FINE_CITRINE_GEM": {
+    "name": "Fine Citrine Gemstone",
+    "source": "bazaar",
+    "npc": 38400,
+    "wiki": "Fine_Citrine_Gemstone"
+  },
+  "FINE_JADE_GEM": {
+    "name": "Fine Jade Gemstone",
+    "source": "bazaar",
+    "npc": 25600,
+    "wiki": "Fine_Jade_Gemstone"
+  },
+  "FINE_JASPER_GEM": {
+    "name": "Fine Jasper Gemstone",
+    "source": "bazaar",
+    "npc": 38400,
+    "wiki": "Fine_Jasper_Gemstone"
+  },
+  "FINE_ONYX_GEM": {
+    "name": "Fine Onyx Gemstone",
+    "source": "bazaar",
+    "npc": 38400,
+    "wiki": "Fine_Onyx_Gemstone"
+  },
+  "FINE_OPAL_GEM": {
+    "name": "Fine Opal Gemstone",
+    "source": "bazaar",
+    "npc": 25600,
+    "wiki": "Fine_Opal_Gemstone"
+  },
+  "FINE_PERIDOT_GEM": {
+    "name": "Fine Peridot Gemstone",
+    "source": "bazaar",
+    "npc": 38400,
+    "wiki": "Fine_Peridot_Gemstone"
+  },
+  "FINE_RUBY_GEM": {
+    "name": "Fine Ruby Gemstone",
+    "source": "bazaar",
+    "npc": 19200,
+    "wiki": "Fine_Ruby_Gemstone"
+  },
+  "FINE_SAPPHIRE_GEM": {
+    "name": "Fine Sapphire Gemstone",
+    "source": "bazaar",
+    "npc": 25600,
+    "wiki": "Fine_Sapphire_Gemstone"
+  },
+  "FINE_TOPAZ_GEM": {
+    "name": "Fine Topaz Gemstone",
+    "source": "bazaar",
+    "npc": 32000,
+    "wiki": "Fine_Topaz_Gemstone"
+  },
+  "FIRST_MASTER_STAR": {
+    "name": "First Master Star",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "First_Master_Star"
+  },
+  "FLAWED_AMBER_GEM": {
+    "name": "Flawed Amber Gemstone",
+    "source": "bazaar",
+    "npc": 320,
+    "wiki": "Flawed_Amber_Gemstone"
+  },
+  "FLAWED_AMETHYST_GEM": {
+    "name": "Flawed Amethyst Gemstone",
+    "source": "bazaar",
+    "npc": 320,
+    "wiki": "Flawed_Amethyst_Gemstone"
+  },
+  "FLAWED_AQUAMARINE_GEM": {
+    "name": "Flawed Aquamarine Gemstone",
+    "source": "bazaar",
+    "npc": 480,
+    "wiki": "Flawed_Aquamarine_Gemstone"
+  },
+  "FLAWED_CITRINE_GEM": {
+    "name": "Flawed Citrine Gemstone",
+    "source": "bazaar",
+    "npc": 480,
+    "wiki": "Flawed_Citrine_Gemstone"
+  },
+  "FLAWED_JADE_GEM": {
+    "name": "Flawed Jade Gemstone",
+    "source": "bazaar",
+    "npc": 320,
+    "wiki": "Flawed_Jade_Gemstone"
+  },
+  "FLAWED_JASPER_GEM": {
+    "name": "Flawed Jasper Gemstone",
+    "source": "bazaar",
+    "npc": 480,
+    "wiki": "Flawed_Jasper_Gemstone"
+  },
+  "FLAWED_ONYX_GEM": {
+    "name": "Flawed Onyx Gemstone",
+    "source": "bazaar",
+    "npc": 480,
+    "wiki": "Flawed_Onyx_Gemstone"
+  },
+  "FLAWED_PERIDOT_GEM": {
+    "name": "Flawed Peridot Gemstone",
+    "source": "bazaar",
+    "npc": 480,
+    "wiki": "Flawed_Peridot_Gemstone"
+  },
+  "FLAWED_RUBY_GEM": {
+    "name": "Flawed Ruby Gemstone",
+    "source": "bazaar",
+    "npc": 240,
+    "wiki": "Flawed_Ruby_Gemstone"
+  },
+  "FLAWED_SAPPHIRE_GEM": {
+    "name": "Flawed Sapphire Gemstone",
+    "source": "bazaar",
+    "npc": 320,
+    "wiki": "Flawed_Sapphire_Gemstone"
+  },
+  "FLAWED_TOPAZ_GEM": {
+    "name": "Flawed Topaz Gemstone",
+    "source": "bazaar",
+    "npc": 400,
+    "wiki": "Flawed_Topaz_Gemstone"
+  },
+  "FLAWLESS_AMBER_GEM": {
+    "name": "Flawless Amber Gemstone",
+    "source": "bazaar",
+    "npc": 2048000,
+    "wiki": "Flawless_Amber_Gemstone"
+  },
+  "FLAWLESS_AMETHYST_GEM": {
+    "name": "Flawless Amethyst Gemstone",
+    "source": "bazaar",
+    "npc": 2048000,
+    "wiki": "Flawless_Amethyst_Gemstone"
+  },
+  "FLAWLESS_AQUAMARINE_GEM": {
+    "name": "Flawless Aquamarine Gemstone",
+    "source": "bazaar",
+    "npc": 3072000,
+    "wiki": "Flawless_Aquamarine_Gemstone"
+  },
+  "FLAWLESS_CITRINE_GEM": {
+    "name": "Flawless Citrine Gemstone",
+    "source": "bazaar",
+    "npc": 3072000,
+    "wiki": "Flawless_Citrine_Gemstone"
+  },
+  "FLAWLESS_JADE_GEM": {
+    "name": "Flawless Jade Gemstone",
+    "source": "bazaar",
+    "npc": 2048000,
+    "wiki": "Flawless_Jade_Gemstone"
+  },
+  "FLAWLESS_JASPER_GEM": {
+    "name": "Flawless Jasper Gemstone",
+    "source": "bazaar",
+    "npc": 3072000,
+    "wiki": "Flawless_Jasper_Gemstone"
+  },
+  "FLAWLESS_ONYX_GEM": {
+    "name": "Flawless Onyx Gemstone",
+    "source": "bazaar",
+    "npc": 3072000,
+    "wiki": "Flawless_Onyx_Gemstone"
+  },
+  "FLAWLESS_PERIDOT_GEM": {
+    "name": "Flawless Peridot Gemstone",
+    "source": "bazaar",
+    "npc": 3072000,
+    "wiki": "Flawless_Peridot_Gemstone"
+  },
+  "FLAWLESS_RUBY_GEM": {
+    "name": "Flawless Ruby Gemstone",
+    "source": "bazaar",
+    "npc": 1536000,
+    "wiki": "Flawless_Ruby_Gemstone"
+  },
+  "FLAWLESS_SAPPHIRE_GEM": {
+    "name": "Flawless Sapphire Gemstone",
+    "source": "bazaar",
+    "npc": 2048000,
+    "wiki": "Flawless_Sapphire_Gemstone"
+  },
+  "FLAWLESS_TOPAZ_GEM": {
+    "name": "Flawless Topaz Gemstone",
+    "source": "bazaar",
+    "npc": 2560000,
+    "wiki": "Flawless_Topaz_Gemstone"
+  },
+  "FLY_SWATTER": {
+    "name": "Fly Swatter",
+    "source": "bazaar",
+    "npc": 500000,
+    "wiki": "Fly_Swatter"
+  },
+  "FOUL_FLESH": {
+    "name": "Foul Flesh",
+    "source": "bazaar",
+    "npc": 10000,
+    "wiki": "Foul_Flesh"
+  },
+  "FOURTH_MASTER_STAR": {
+    "name": "Fourth Master Star",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Fourth_Master_Star"
+  },
+  "FROZEN_SCUTE": {
+    "name": "Frozen Scute",
+    "source": "bazaar",
+    "npc": 5000000,
+    "wiki": "Frozen_Scute"
+  },
+  "FTX_3070": {
+    "name": "FTX 3070",
+    "source": "bazaar",
+    "npc": 10000,
+    "wiki": "FTX_3070"
+  },
+  "FUMING_POTATO_BOOK": {
+    "name": "Fuming Potato Book",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Fuming_Potato_Book"
+  },
+  "FURBALL": {
+    "name": "Furball",
+    "source": "bazaar",
+    "npc": 1,
+    "wiki": "Furball"
+  },
+  "GEMSTONE_MIXTURE": {
+    "name": "Gemstone Mixture",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Gemstone_Mixture"
+  },
+  "GIANTS_SWORD": {
+    "name": "Giant's Sword",
+    "source": "auction",
+    "npc": 1000,
+    "wiki": "Giant's_Sword"
+  },
+  "GIANT_TOOTH": {
+    "name": "Giant Tooth",
+    "source": "bazaar",
+    "npc": 1,
+    "wiki": "Giant_Tooth"
+  },
+  "GLACITE_AMALGAMATION": {
+    "name": "Glacite Amalgamation",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Glacite_Amalgamation"
+  },
+  "GLACITE_JEWEL": {
+    "name": "Glacite Jewel",
+    "source": "bazaar",
+    "npc": 2000,
+    "wiki": "Glacite_Jewel"
+  },
+  "GOBLIN_EGG": {
+    "name": "Goblin Egg",
+    "source": "bazaar",
+    "npc": 421,
+    "wiki": "Goblin_Egg"
+  },
+  "GOBLIN_EGG_BLUE": {
+    "name": "Blue Goblin Egg",
+    "source": "bazaar",
+    "npc": 100000,
+    "wiki": "Blue_Goblin_Egg"
+  },
+  "GOBLIN_EGG_GREEN": {
+    "name": "Green Goblin Egg",
+    "source": "bazaar",
+    "npc": 1000,
+    "wiki": "Green_Goblin_Egg"
+  },
+  "GOBLIN_EGG_RED": {
+    "name": "Red Goblin Egg",
+    "source": "bazaar",
+    "npc": 25000,
+    "wiki": "Red_Goblin_Egg"
+  },
+  "GOBLIN_EGG_YELLOW": {
+    "name": "Yellow Goblin Egg",
+    "source": "bazaar",
+    "npc": 10000,
+    "wiki": "Yellow_Goblin_Egg"
+  },
+  "GOLDEN_BOUNTY": {
+    "name": "Golden Bounty",
+    "source": "bazaar",
+    "npc": 1000000,
+    "wiki": "Golden_Bounty"
+  },
+  "GOLDEN_TOOTH": {
+    "name": "Golden Tooth",
+    "source": "bazaar",
+    "npc": 128,
+    "wiki": "Golden_Tooth"
+  },
+  "GOLDOR_THE_FISH": {
+    "name": "Goldor the Fish",
+    "source": "auction",
+    "npc": 50000,
+    "wiki": "Goldor_the_Fish"
+  },
+  "GOLD_BOTTLE_CAP": {
+    "name": "Gold Bottle Cap",
+    "source": "bazaar",
+    "npc": 1000000,
+    "wiki": "Gold_Bottle_Cap"
+  },
+  "GRAND_EXP_BOTTLE": {
+    "name": "Grand Experience Bottle",
+    "source": "bazaar",
+    "npc": 480,
+    "wiki": "Grand_Experience_Bottle"
+  },
+  "GRIZZLY_BAIT": {
+    "name": "Grizzly Salmon",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Grizzly_Salmon"
+  },
+  "GUARDIAN_LUCKY_BLOCK": {
+    "name": "Guardian Lucky Block",
+    "source": "bazaar",
+    "npc": 30000,
+    "wiki": "Guardian_Lucky_Block"
+  },
+  "HAMSTER_WHEEL": {
+    "name": "Hamster Wheel",
+    "source": "bazaar",
+    "npc": 20000,
+    "wiki": "Hamster_Wheel"
+  },
+  "HANDY_BLOOD_CHALICE": {
+    "name": "Handy Blood Chalice",
+    "source": "auction",
+    "npc": 100000,
+    "wiki": "Handy_Blood_Chalice"
+  },
+  "HAZMAT_ENDERMAN": {
+    "name": "Hazmat Enderman",
+    "source": "bazaar",
+    "npc": 10000,
+    "wiki": "Hazmat_Enderman"
+  },
+  "HELIX": {
+    "name": "Helix Fossil",
+    "source": "bazaar",
+    "npc": 10000,
+    "wiki": "Helix_Fossil"
+  },
+  "HIGH_CLASS_ARCHFIEND_DICE": {
+    "name": "High Class Archfiend Dice",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "High_Class_Archfiend_Dice"
+  },
+  "HOT_POTATO_BOOK": {
+    "name": "Hot Potato Book",
+    "source": "bazaar",
+    "npc": 38400,
+    "wiki": "Hot_Potato_Book"
+  },
+  "IMPLOSION_SCROLL": {
+    "name": "Implosion",
+    "source": "bazaar",
+    "npc": 1,
+    "wiki": "Implosion"
+  },
+  "ITEM_SPIRIT_BOW": {
+    "name": "Spirit Shortbow",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Spirit_Shortbow"
+  },
+  "JADERALD": {
+    "name": "Jaderald",
+    "source": "bazaar",
+    "npc": 1000000,
+    "wiki": "Jaderald"
+  },
+  "JASPER_CRYSTAL": {
+    "name": "Jasper Crystal",
+    "source": "manual",
+    "npc": 0,
+    "wiki": "Jasper_Crystal"
+  },
+  "JUDGEMENT_CORE": {
+    "name": "Judgement Core",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Judgement_Core"
+  },
+  "JUNGLE_KEY": {
+    "name": "Jungle Key",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Jungle_Key"
+  },
+  "KELVIN_INVERTER": {
+    "name": "Kelvin Inverter",
+    "source": "bazaar",
+    "npc": 25000,
+    "wiki": "Kelvin_Inverter"
+  },
+  "KISMET_FEATHER": {
+    "name": "Kismet Feather",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Kismet_Feather"
+  },
+  "LAST_BREATH": {
+    "name": "Last Breath",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Last_Breath"
+  },
+  "LIVID_DAGGER": {
+    "name": "Livid Dagger",
+    "source": "auction",
+    "npc": 500000,
+    "wiki": "Livid_Dagger"
+  },
+  "MANA_DISINTEGRATOR": {
+    "name": "Mana Disintegrator",
+    "source": "bazaar",
+    "npc": 2500,
+    "wiki": "Mana_Disintegrator"
+  },
+  "MASTER_SKULL_TIER_1": {
+    "name": "Master Skull - Tier 1",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Master_Skull_-_Tier_1"
+  },
+  "MASTER_SKULL_TIER_2": {
+    "name": "Master Skull - Tier 2",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Master_Skull_-_Tier_2"
+  },
+  "MASTER_SKULL_TIER_3": {
+    "name": "Master Skull - Tier 3",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Master_Skull_-_Tier_3"
+  },
+  "MASTER_SKULL_TIER_4": {
+    "name": "Master Skull - Tier 4",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Master_Skull_-_Tier_4"
+  },
+  "MASTER_SKULL_TIER_5": {
+    "name": "Master Skull - Tier 5",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Master_Skull_-_Tier_5"
+  },
+  "MAXOR_THE_FISH": {
+    "name": "Maxor the Fish",
+    "source": "auction",
+    "npc": 50000,
+    "wiki": "Maxor_the_Fish"
+  },
+  "MCGRUBBER_BURGER": {
+    "name": "McGrubber's Burger",
+    "source": "manual",
+    "npc": 0,
+    "wiki": "McGrubber's_Burger"
+  },
+  "METAPHYSICAL_SERUM": {
+    "name": "Metaphysical Serum",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Metaphysical_Serum"
+  },
+  "MITHRIL_PLATE": {
+    "name": "Mithril Plate",
+    "source": "bazaar",
+    "npc": 10108,
+    "wiki": "Mithril_Plate"
+  },
+  "NATURE_SPIRIT": {
+    "name": "Nature Spirit",
+    "source": "bazaar",
+    "npc": 1000000,
+    "wiki": "Nature_Spirit"
+  },
+  "NECROMANCER_BROOCH": {
+    "name": "Necromancer's Brooch",
+    "source": "bazaar",
+    "npc": 1,
+    "wiki": "Necromancer's_Brooch"
+  },
+  "NECROMANCER_LORD_BOOTS": {
+    "name": "Necromancer Lord Boots",
+    "source": "auction",
+    "npc": 5000,
+    "wiki": "Necromancer_Lord_Boots"
+  },
+  "NECROMANCER_LORD_CHESTPLATE": {
+    "name": "Necromancer Lord Chestplate",
+    "source": "auction",
+    "npc": 5000,
+    "wiki": "Necromancer_Lord_Chestplate"
+  },
+  "NECROMANCER_LORD_HELMET": {
+    "name": "Necromancer Lord Helmet",
+    "source": "auction",
+    "npc": 5000,
+    "wiki": "Necromancer_Lord_Helmet"
+  },
+  "NECROMANCER_LORD_LEGGINGS": {
+    "name": "Necromancer Lord Leggings",
+    "source": "auction",
+    "npc": 5000,
+    "wiki": "Necromancer_Lord_Leggings"
+  },
+  "NECROMANCER_SWORD": {
+    "name": "Necromancer Sword",
+    "source": "auction",
+    "npc": 1000,
+    "wiki": "Necromancer_Sword"
+  },
+  "NECRON_HANDLE": {
+    "name": "Necron's Handle",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Necron's_Handle"
+  },
+  "NULL_ATOM": {
+    "name": "Null Atom",
+    "source": "bazaar",
+    "npc": 5000,
+    "wiki": "Null_Atom"
+  },
+  "NULL_SPHERE": {
+    "name": "Null Sphere",
+    "source": "bazaar",
+    "npc": 1,
+    "wiki": "Null_Sphere"
+  },
+  "OCTOPUS_TENDRIL": {
+    "name": "Octopus Tendril",
+    "source": "bazaar",
+    "npc": 1000000,
+    "wiki": "Octopus_Tendril"
+  },
+  "OIL_BARREL": {
+    "name": "Oil Barrel",
+    "source": "bazaar",
+    "npc": 1000,
+    "wiki": "Oil_Barrel"
+  },
+  "ONYX_CRYSTAL": {
+    "name": "Onyx Crystal",
+    "source": "manual",
+    "npc": 0,
+    "wiki": "Onyx_Crystal"
+  },
+  "OPAL_CRYSTAL": {
+    "name": "Opal Crystal",
+    "source": "manual",
+    "npc": 0,
+    "wiki": "Opal_Crystal"
+  },
+  "OVERFLUX_CAPACITOR": {
+    "name": "Overflux Capacitor",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Overflux_Capacitor"
+  },
+  "PERFECT_PLATE": {
+    "name": "Perfect Plate",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Perfect_Plate"
+  },
+  "PERIDOT_CRYSTAL": {
+    "name": "Peridot Crystal",
+    "source": "manual",
+    "npc": 0,
+    "wiki": "Peridot_Crystal"
+  },
+  "PESTHUNTING_GUIDE": {
+    "name": "A Beginner's Guide to Pesthunting",
+    "source": "bazaar",
+    "npc": 1000000,
+    "wiki": "A_Beginner's_Guide_to_Pesthunting"
+  },
+  "PET_GUARDIAN_LEGENDARY": {
+    "name": "Guardian Pet",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Guardian_Pet"
+  },
+  "PET_ITEM_QUICK_CLAW": {
+    "name": "Quick Claw",
+    "source": "auction",
+    "npc": 5000000,
+    "wiki": "Quick_Claw"
+  },
+  "PET_SKIN_ENDERMAN_SLAYER": {
+    "name": "Void Conqueror Enderman Skin",
+    "source": "auction",
+    "npc": 100000,
+    "wiki": "Void_Conqueror_Enderman_Skin"
+  },
+  "PET_SPIRIT_EPIC": {
+    "name": "EPIC Spirit Pet",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Spirit_Pet"
+  },
+  "PET_SPIRIT_LEGENDARY": {
+    "name": "Spirit Pet",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Spirit_Pet"
+  },
+  "PICKONIMBUS": {
+    "name": "Pickonimbus 2000",
+    "source": "auction",
+    "npc": 12,
+    "wiki": "Pickonimbus_2000"
+  },
+  "PLASMA_NUCLEUS": {
+    "name": "Plasma Nucleus",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Plasma_Nucleus"
+  },
+  "POCKET_ESPRESSO_MACHINE": {
+    "name": "Pocket Espresso Machine",
+    "source": "auction",
+    "npc": 50000,
+    "wiki": "Pocket_Espresso_Machine"
+  },
+  "POINTY_EYE": {
+    "name": "Pointy Eye",
+    "source": "bazaar",
+    "npc": 1000000,
+    "wiki": "Pointy_Eye"
+  },
+  "PRECIOUS_PEARL": {
+    "name": "Precious Pearl",
+    "source": "bazaar",
+    "npc": 500000,
+    "wiki": "Precious_Pearl"
+  },
+  "PRECURSOR_APPARATUS": {
+    "name": "Precursor Apparatus",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Precursor_Apparatus"
+  },
+  "PRECURSOR_EYE": {
+    "name": "Precursor Eye",
+    "source": "auction",
+    "npc": 1000,
+    "wiki": "Precursor_Eye"
+  },
+  "PRECURSOR_GEAR": {
+    "name": "Precursor Gear",
+    "source": "bazaar",
+    "npc": 1,
+    "wiki": "Precursor_Gear"
+  },
+  "PREHISTORIC_EGG": {
+    "name": "Prehistoric Egg",
+    "source": "auction",
+    "npc": 1000,
+    "wiki": "Prehistoric_Egg"
+  },
+  "PRIMORDIAL_EYE": {
+    "name": "Primordial Eye",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Primordial_Eye"
+  },
+  "RECALL_POTION": {
+    "name": "Recall Potion",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Recall_Potion"
+  },
+  "RECOMBOBULATOR_3000": {
+    "name": "Recombobulator 3000",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Recombobulator_3000"
+  },
+  "RED_CLAW_EGG": {
+    "name": "Red Claw Egg",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Red_Claw_Egg"
+  },
+  "RED_NOSE": {
+    "name": "Red Nose",
+    "source": "bazaar",
+    "npc": 1,
+    "wiki": "Red_Nose"
+  },
+  "RED_SCARF": {
+    "name": "Red Scarf",
+    "source": "bazaar",
+    "npc": 1,
+    "wiki": "Red_Scarf"
+  },
+  "REFINED_TUNGSTEN": {
+    "name": "Refined Tungsten",
+    "source": "bazaar",
+    "npc": 256000,
+    "wiki": "Refined_Tungsten"
+  },
+  "REFINED_UMBER": {
+    "name": "Refined Umber",
+    "source": "bazaar",
+    "npc": 256000,
+    "wiki": "Refined_Umber"
+  },
+  "REVENANT_CATALYST": {
+    "name": "Revenant Catalyst",
+    "source": "bazaar",
+    "npc": 8000,
+    "wiki": "Revenant_Catalyst"
+  },
+  "REVENANT_FLESH": {
+    "name": "Revenant Flesh",
+    "source": "bazaar",
+    "npc": 1,
+    "wiki": "Revenant_Flesh"
+  },
+  "REVENANT_VISCERA": {
+    "name": "Revenant Viscera",
+    "source": "bazaar",
+    "npc": 128,
+    "wiki": "Revenant_Viscera"
+  },
+  "ROBOTRON_REFLECTOR": {
+    "name": "Robotron Reflector",
+    "source": "bazaar",
+    "npc": 10000,
+    "wiki": "Robotron_Reflector"
+  },
+  "RUBY_CRYSTAL": {
+    "name": "Ruby Crystal",
+    "source": "manual",
+    "npc": 0,
+    "wiki": "Ruby_Crystal"
+  },
+  "RUNE_BITE_1": {
+    "name": "Bite Rune",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Bite_Rune"
+  },
+  "RUNE_COUTURE_1": {
+    "name": "Couture Rune",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Couture_Rune"
+  },
+  "RUNE_DARKNESS_WITHIN_1": {
+    "name": "Darkness Within Rune",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Darkness_Within_Rune"
+  },
+  "RUNE_ENCHANT_1": {
+    "name": "Enchant Rune",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Enchant_Rune"
+  },
+  "RUNE_ENDERSNAKE_1": {
+    "name": "Endersnake Rune",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Endersnake_Rune"
+  },
+  "RUNE_END_1": {
+    "name": "End Rune",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "End_Rune"
+  },
+  "RUNE_FIERY_BURST_1": {
+    "name": "Fiery Burst Rune",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Fiery_Burst_Rune"
+  },
+  "RUNE_LAVATEARS_1": {
+    "name": "Lavatears Rune",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Lavatears_Rune"
+  },
+  "RUNE_PESTILENCE_1": {
+    "name": "Pestilence Rune",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Pestilence_Rune"
+  },
+  "RUNE_SNAKE_1": {
+    "name": "Snake Rune",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Snake_Rune"
+  },
+  "RUNE_SOULTWIST_1": {
+    "name": "Soultwist Rune",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Soultwist_Rune"
+  },
+  "RUNE_SPIRIT_1": {
+    "name": "Spirit Rune",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Spirit_Rune"
+  },
+  "SADAN_BROOCH": {
+    "name": "Sadan's Brooch",
+    "source": "bazaar",
+    "npc": 1,
+    "wiki": "Sadan's_Brooch"
+  },
+  "SCARF_STUDIES": {
+    "name": "Scarf's Studies",
+    "source": "auction",
+    "npc": 1000,
+    "wiki": "Scarf's_Studies"
+  },
+  "SCORCHED_BOOKS": {
+    "name": "Scorched Books",
+    "source": "bazaar",
+    "npc": 10000,
+    "wiki": "Scorched_Books"
+  },
+  "SCORCHED_POWER_CRYSTAL": {
+    "name": "Scorched Power Crystal",
+    "source": "bazaar",
+    "npc": 350000,
+    "wiki": "Scorched_Power_Crystal"
+  },
+  "SCYTHE_BLADE": {
+    "name": "Scythe Blade",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Scythe_Blade"
+  },
+  "SECOND_MASTER_STAR": {
+    "name": "Second Master Star",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Second_Master_Star"
+  },
+  "SEVERED_HAND": {
+    "name": "Severed Hand",
+    "source": "bazaar",
+    "npc": 1000000,
+    "wiki": "Severed_Hand"
+  },
+  "SEVERED_PINCER": {
+    "name": "Severed Pincer",
+    "source": "bazaar",
+    "npc": 1000000,
+    "wiki": "Severed_Pincer"
+  },
+  "SHADOW_ASSASSIN_BOOTS": {
+    "name": "Shadow Assassin Boots",
+    "source": "auction",
+    "npc": 5000,
+    "wiki": "Shadow_Assassin_Boots"
+  },
+  "SHADOW_ASSASSIN_CHESTPLATE": {
+    "name": "Shadow Assassin Chestplate",
+    "source": "auction",
+    "npc": 5000,
+    "wiki": "Shadow_Assassin_Chestplate"
+  },
+  "SHADOW_ASSASSIN_CLOAK": {
+    "name": "Shadow Assassin Cloak",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Shadow_Assassin_Cloak"
+  },
+  "SHADOW_ASSASSIN_HELMET": {
+    "name": "Shadow Assassin Helmet",
+    "source": "auction",
+    "npc": 5000,
+    "wiki": "Shadow_Assassin_Helmet"
+  },
+  "SHADOW_ASSASSIN_LEGGINGS": {
+    "name": "Shadow Assassin Leggings",
+    "source": "auction",
+    "npc": 5000,
+    "wiki": "Shadow_Assassin_Leggings"
+  },
+  "SHADOW_FURY": {
+    "name": "Shadow Fury",
+    "source": "auction",
+    "npc": 500000,
+    "wiki": "Shadow_Fury"
+  },
+  "SHADOW_WARP_SCROLL": {
+    "name": "Shadow Warp",
+    "source": "bazaar",
+    "npc": 1,
+    "wiki": "Shadow_Warp"
+  },
+  "SHARD_APEX_DRAGON": {
+    "name": "Apex Dragon Shard",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Apex_Dragon_Shard"
+  },
+  "SHARD_BONZO": {
+    "name": "Bonzo Shard",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Bonzo_Shard"
+  },
+  "SHARD_BURNINGSOUL": {
+    "name": "Inferno Demonlord Shard",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Inferno_Demonlord_Shard"
+  },
+  "SHARD_OF_THE_SHREDDED": {
+    "name": "Shredded Sinew",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Shredded_Sinew"
+  },
+  "SHARD_PACKMASTER": {
+    "name": "Packmaster Shard",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Packmaster_Shard"
+  },
+  "SHARD_PARAGON": {
+    "name": "Paragon Shard",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Paragon_Shard"
+  },
+  "SHARD_POWER_DRAGON": {
+    "name": "Power Dragon Shard",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Power_Dragon_Shard"
+  },
+  "SHARD_PRIMORDIAL": {
+    "name": "Primordial Shard",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Primordial_Shard"
+  },
+  "SHARD_REVENANT": {
+    "name": "Revenant Shard",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Revenant_Shard"
+  },
+  "SHARD_SCARF": {
+    "name": "Scarf Shard",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Scarf_Shard"
+  },
+  "SHARD_THORN": {
+    "name": "Thorn Shard",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Thorn_Shard"
+  },
+  "SHARD_WITHER": {
+    "name": "Wither Shard",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Wither_Shard"
+  },
+  "SHATTERED_PENDANT": {
+    "name": "Shattered Locket",
+    "source": "auction",
+    "npc": 5000000,
+    "wiki": "Shattered_Locket"
+  },
+  "SHRIVELED_WASP": {
+    "name": "Shriveled Wasp",
+    "source": "auction",
+    "npc": 100000,
+    "wiki": "Shriveled_Wasp"
+  },
+  "SINFUL_DICE": {
+    "name": "Sinful Dice",
+    "source": "auction",
+    "npc": 100000,
+    "wiki": "Sinful_Dice"
+  },
+  "SKELETON_KEY": {
+    "name": "Skeleton Key",
+    "source": "bazaar",
+    "npc": 10000,
+    "wiki": "Skeleton_Key"
+  },
+  "SLAYENT_RING": {
+    "name": "Slayen't Ring",
+    "source": "auction",
+    "npc": 100000,
+    "wiki": "Slayen't_Ring"
+  },
+  "SLUDGE_JUICE": {
+    "name": "Sludge Juice",
+    "source": "bazaar",
+    "npc": 1000,
+    "wiki": "Sludge_Juice"
+  },
+  "SOULWEAVER_GLOVES": {
+    "name": "Soulweaver Gloves",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Soulweaver_Gloves"
+  },
+  "SOUL_OF_THE_OMEGA": {
+    "name": "Soul of the Omega",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Soul_of_the_Omega"
+  },
+  "SPIDER_CATALYST": {
+    "name": "Spider Catalyst",
+    "source": "bazaar",
+    "npc": 2000,
+    "wiki": "Spider_Catalyst"
+  },
+  "SPIRIT_BONE": {
+    "name": "Spirit Bone",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Spirit_Bone"
+  },
+  "SPIRIT_DECOY": {
+    "name": "Spirit Stone",
+    "source": "bazaar",
+    "npc": 1,
+    "wiki": "Spirit_Stone"
+  },
+  "SPIRIT_MASK": {
+    "name": "Spirit Mask",
+    "source": "auction",
+    "npc": 20000,
+    "wiki": "Spirit_Mask"
+  },
+  "SPIRIT_SWORD": {
+    "name": "Spirit Sword",
+    "source": "auction",
+    "npc": 1000,
+    "wiki": "Spirit_Sword"
+  },
+  "SPIRIT_WING": {
+    "name": "Spirit Wing",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Spirit_Wing"
+  },
+  "STONE_BLADE": {
+    "name": "Adaptive Blade",
+    "source": "auction",
+    "npc": 20000,
+    "wiki": "Adaptive_Blade"
+  },
+  "STORM_THE_FISH": {
+    "name": "Storm the Fish",
+    "source": "auction",
+    "npc": 50000,
+    "wiki": "Storm_the_Fish"
+  },
+  "SUBZERO_INVERTER": {
+    "name": "Subzero Inverter",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Subzero_Inverter"
+  },
+  "SUMMONING_EYE": {
+    "name": "Summoning Eye",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Summoning_Eye"
+  },
+  "SUMMONING_RING": {
+    "name": "Summoning Ring",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Summoning_Ring"
+  },
+  "SUPERLITE_MOTOR": {
+    "name": "Superlite Motor",
+    "source": "bazaar",
+    "npc": 10000,
+    "wiki": "Superlite_Motor"
+  },
+  "SUSPICIOUS_SCRAP": {
+    "name": "Suspicious Scrap",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Suspicious_Scrap"
+  },
+  "SUSPICIOUS_VIAL": {
+    "name": "Suspicious Vial",
+    "source": "bazaar",
+    "npc": 1,
+    "wiki": "Suspicious_Vial"
+  },
+  "SYNTHETIC_HEART": {
+    "name": "Synthetic Heart",
+    "source": "bazaar",
+    "npc": 10000,
+    "wiki": "Synthetic_Heart"
+  },
+  "TARANTULA_CATALYST": {
+    "name": "Tarantula Catalyst",
+    "source": "bazaar",
+    "npc": 10000,
+    "wiki": "Tarantula_Catalyst"
+  },
+  "TARANTULA_SILK": {
+    "name": "Tarantula Silk",
+    "source": "bazaar",
+    "npc": 128,
+    "wiki": "Tarantula_Silk"
+  },
+  "TARANTULA_TALISMAN": {
+    "name": "Tarantula Talisman",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Tarantula_Talisman"
+  },
+  "TARANTULA_WEB": {
+    "name": "Tarantula Web",
+    "source": "bazaar",
+    "npc": 1,
+    "wiki": "Tarantula_Web"
+  },
+  "THIRD_MASTER_STAR": {
+    "name": "Third Master Star",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Third_Master_Star"
+  },
+  "THORNS_BOOTS": {
+    "name": "Spirit Boots",
+    "source": "auction",
+    "npc": 100000,
+    "wiki": "Spirit_Boots"
+  },
+  "TITANIC_EXP_BOTTLE": {
+    "name": "Titanic Experience Bottle",
+    "source": "bazaar",
+    "npc": 5000,
+    "wiki": "Titanic_Experience_Bottle"
+  },
+  "TOXIC_ARROW_POISON": {
+    "name": "Toxic Arrow Poison",
+    "source": "bazaar",
+    "npc": 2000,
+    "wiki": "Toxic_Arrow_Poison"
+  },
+  "TRANSMISSION_TUNER": {
+    "name": "Transmission Tuner",
+    "source": "bazaar",
+    "npc": 10000,
+    "wiki": "Transmission_Tuner"
+  },
+  "TREASURITE": {
+    "name": "Treasurite",
+    "source": "bazaar",
+    "npc": 5000,
+    "wiki": "Treasurite"
+  },
+  "TROUBLED_BUBBLE": {
+    "name": "Troubled Bubble",
+    "source": "bazaar",
+    "npc": 1000000,
+    "wiki": "Troubled_Bubble"
+  },
+  "TUNGSTEN_KEY": {
+    "name": "Tungsten Key",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Tungsten_Key"
+  },
+  "TUNGSTEN_PLATE": {
+    "name": "Tungsten Plate",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Tungsten_Plate"
+  },
+  "TWILIGHT_ARROW_POISON": {
+    "name": "Twilight Arrow Poison",
+    "source": "bazaar",
+    "npc": 320,
+    "wiki": "Twilight_Arrow_Poison"
+  },
+  "UMBER_KEY": {
+    "name": "Umber Key",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Umber_Key"
+  },
+  "UMBER_PLATE": {
+    "name": "Umber Plate",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Umber_Plate"
+  },
+  "UNDEAD_CATALYST": {
+    "name": "Undead Catalyst",
+    "source": "bazaar",
+    "npc": 2000,
+    "wiki": "Undead_Catalyst"
+  },
+  "UNFANGED_VAMPIRE_PART": {
+    "name": "Unfanged Vampire Part",
+    "source": "manual",
+    "npc": 0,
+    "wiki": "Unfanged_Vampire_Part"
+  },
+  "VIAL_OF_VENOM": {
+    "name": "Vial of Venom",
+    "source": "bazaar",
+    "npc": 250000,
+    "wiki": "Vial_of_Venom"
+  },
+  "VIBRANT_CORAL": {
+    "name": "Vibrant Coral",
+    "source": "bazaar",
+    "npc": 1000000,
+    "wiki": "Vibrant_Coral"
+  },
+  "WARDEN_HEART": {
+    "name": "Warden Heart",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Warden_Heart"
+  },
+  "WILSON_ENGINEERING_PLANS": {
+    "name": "Wilson's Engineering Plans",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Wilson's_Engineering_Plans"
+  },
+  "WISHING_COMPASS": {
+    "name": "Wishing Compass",
+    "source": "bazaar",
+    "npc": 1,
+    "wiki": "Wishing_Compass"
+  },
+  "WISP_POTION": {
+    "name": "Wisp's Ice-Flavored Water I Splash Potion",
+    "source": "auction",
+    "npc": 0,
+    "wiki": "Wisp's_Ice-Flavored_Water_I_Splash_Potion"
+  },
+  "WITHER_BLOOD": {
+    "name": "Wither Blood",
+    "source": "bazaar",
+    "npc": 1,
+    "wiki": "Wither_Blood"
+  },
+  "WITHER_BOOTS": {
+    "name": "Wither Boots",
+    "source": "auction",
+    "npc": 5000,
+    "wiki": "Wither_Boots"
+  },
+  "WITHER_CATALYST": {
+    "name": "Wither Catalyst",
+    "source": "bazaar",
+    "npc": 0,
+    "wiki": "Wither_Catalyst"
+  },
+  "WITHER_CHESTPLATE": {
+    "name": "Wither Chestplate",
+    "source": "auction",
+    "npc": 5000,
+    "wiki": "Wither_Chestplate"
+  },
+  "WITHER_CLOAK": {
+    "name": "Wither Cloak Sword",
+    "source": "auction",
+    "npc": 1000,
+    "wiki": "Wither_Cloak_Sword"
+  },
+  "WITHER_HELMET": {
+    "name": "Wither Helmet",
+    "source": "auction",
+    "npc": 5000,
+    "wiki": "Wither_Helmet"
+  },
+  "WITHER_LEGGINGS": {
+    "name": "Wither Leggings",
+    "source": "auction",
+    "npc": 5000,
+    "wiki": "Wither_Leggings"
+  },
+  "WITHER_SHIELD_SCROLL": {
+    "name": "Wither Shield",
+    "source": "bazaar",
+    "npc": 1,
+    "wiki": "Wither_Shield"
+  },
+  "WOLF_TOOTH": {
+    "name": "Wolf Tooth",
+    "source": "bazaar",
+    "npc": 1,
+    "wiki": "Wolf_Tooth"
+  }
+}
