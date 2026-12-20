@@ -1,7 +1,5 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
-import '@fontsource/jersey-10/latin-400.css'
-import '@fontsource-variable/nunito-sans/wght.css'
 import { routes, loot, type Route } from './domain/data'
 import {
   defaults,
@@ -13,16 +11,18 @@ import {
   type Global,
 } from './domain/settings'
 import { useMarket } from './market/useMarket'
+import { modifierDefaults } from './domain/boosts'
 import { validShaft } from './domain/mineshaft'
 import { language } from './ui/language'
 import { Context, type MarketScope, type Popup } from './ui/context'
 import { root, currentPage, href } from './ui/paths'
 import { useCalculator } from './ui/useCalculator'
 import { Header, Footer } from './ui/Navigation'
-import { Arena } from './ui/Arena'
+import { Arena, TypeSelection } from './ui/Arena'
 import { Panels } from './ui/Panels'
 import { MarketBoard } from './ui/MarketBoard'
 import { Modifiers } from './ui/Modifiers'
+import { StrategySettings } from './ui/StrategySettings'
 import { Overlays } from './ui/Overlays'
 import './styles/base.css'
 import './styles/arena.css'
@@ -70,6 +70,7 @@ function readSettings(page: Route, boss: number, floor: string) {
 
 function App() {
   const [{ page, boss, floor }, setWhere] = useState(loadLocation)
+  const [previewXP, preview] = useState<number>()
   const [g, setG] = useState(() => restore('global', globalDefaults))
   const [s, setS] = useState(() => readSettings(page, boss, floor))
   // Keep the personal preset accessible when the mobile sheet is closed or
@@ -84,11 +85,15 @@ function App() {
     setJump({ scope })
   }
   useEffect(() => {
-    if (wide) setPopups((list) => list.filter((p) => p !== 'modifiers'))
+    if (wide) setPopups((list) => list.filter((p) => p !== 'modifiers' && p !== 'strategy'))
   }, [wide])
   const strings = useMemo(() => language(g.lang), [g.lang])
   const feeds = useMarket(g.autoAuction)
-  const config = useMemo(() => ({ page, boss, floor, g, s }), [page, boss, floor, g, s])
+  // A new price set can change the goal and its entire XP range.
+  useEffect(() => {
+    preview(undefined)
+  }, [feeds.market])
+  const config = useMemo(() => ({ page, boss, floor, g, s, previewXP }), [page, boss, floor, g, s, previewXP])
   const result = useCalculator(config, feeds.market, true, popups.includes('shaft'))
   const focus = page === 'frozen-corpses' ? s.focus : 0
   useEffect(() => {
@@ -103,6 +108,7 @@ function App() {
   }, [s, page, boss, floor])
 
   function navigate(next: Route, who = boss, where = floor, push = true) {
+    preview(undefined)
     if (push && page !== next) history.pushState(null, '', href(next))
     if (profileKey(page, boss, floor) !== profileKey(next, who, where)) setS(readSettings(next, who, where))
     setWhere({ page: next, boss: who, floor: where })
@@ -118,9 +124,15 @@ function App() {
     window.addEventListener('popstate', back)
     return () => window.removeEventListener('popstate', back)
   })
-  const change = (v: Partial<Settings>) => setS((prev) => ({ ...prev, ...v }))
-  const global = (v: Partial<Global>) => setG((prev) => ({ ...prev, ...v }))
-  const reset = () => setS({ ...defaults(page, boss, floor), xp: s.xp, focus: s.focus })
+  const change = (v: Partial<Settings>) => {
+    if (Object.keys(v).some((k) => k !== 'focus' && k !== 'shaft')) preview(undefined)
+    setS((prev) => ({ ...prev, ...v }))
+  }
+  const global = (v: Partial<Global>) => {
+    if (!v.lang) preview(undefined)
+    setG((prev) => ({ ...prev, ...v }))
+  }
+  const reset = () => change(modifierDefaults(page, boss, floor, s.tier))
   const close = () => setPopups((a) => a.slice(0, -1))
   const show = (p: Popup) => setPopups((a) => [...a, p])
 
@@ -137,6 +149,7 @@ function App() {
         rememberPreset: (value) => setBackups((before) => ({ ...before, [profile]: value })),
         feeds,
         focus,
+        preview,
         show,
         viewMarket,
         close,
@@ -152,18 +165,24 @@ function App() {
         <main>
           <div className="calculator">
             <section className="dashboard">
+              <TypeSelection />
               <Arena />
               <Panels />
             </section>
             <MarketBoard key={page} jump={jump} />
           </div>
-          {wide && <Modifiers inline key={profile} />}
+          {wide && (
+            <aside className="settings-rail" key={profile}>
+              <StrategySettings inline />
+              <Modifiers inline />
+            </aside>
+          )}
         </main>
         <Footer />
+        {popups.map((p, i) => (
+          <Overlays key={i} popup={p} />
+        ))}
       </div>
-      {popups.map((p, i) => (
-        <Overlays key={i} popup={p} />
-      ))}
     </Context.Provider>
   )
 }

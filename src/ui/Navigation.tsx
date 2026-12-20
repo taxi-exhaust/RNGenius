@@ -80,23 +80,9 @@ function MarketStatus() {
     t,
     viewMarket,
   } = useUI()
-  const [now, setNow] = useState(Date.now)
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 30_000)
-    return () => clearInterval(timer)
-  }, [])
-  const fresh = (s: string) => s === 'current' || s === 'cached'
   const syncing = Object.values(status).includes('updating')
-  const live =
-    fresh(status.bazaar) &&
-    fresh(status.auctions) &&
-    now - market.bazaar.ts < 180000 &&
-    now - market.auctions.ts < 1200000
-  const label = live
-    ? t('Live Market', '实时行情')
-    : syncing
-      ? t('Updating', '更新中')
-      : t('Saved Prices', '已保存行情')
+  const live = status.bazaar === 'current' && status.auctions !== 'failed'
+  const label = syncing ? t('Updating', '更新中') : live ? t('Prices', '行情') : t('Saved prices', '已存行情')
   const stamp = new Date(market.bazaar.ts).toLocaleTimeString('en-GB', {
     hour: '2-digit',
     minute: '2-digit',
@@ -112,14 +98,14 @@ function MarketStatus() {
         aria-label={t('Market prices', '市场行情') + ' · ' + label}
         onClick={() => viewMarket()}
         aria-controls="market"
-        title={t('Jump to target ranking and prices', '跳转到目标排行与市场行情')}
+        title={t('Prices as of this time · go to ranking', '行情时间 · 点击查看排行')}
       >
         {live || syncing ? <IconChartBarPopular stroke={2.5} /> : <IconCloudOff />}
         <span>{label}</span>
         <span className="ticker">{value}</span>
         <span className="short-status">
-          {live
-            ? t('Live', '实时')
+          {live && !syncing
+            ? stamp
             : syncing
               ? total && status.auctions === 'updating'
                 ? value
@@ -192,7 +178,7 @@ export function Header() {
             }
           }}
         >
-          <img src={root + 'art/die.svg'} alt="" width="44" height="44" />
+          <img src={root + 'art/die.svg'} alt="" width="32" height="32" />
           RNGenius
         </a>
         <TradeModes />
@@ -208,7 +194,7 @@ export function Header() {
             key={r}
             aria-label={route(r)}
             title={route(r)}
-            className="tab frame"
+            className={'tab frame theme-' + routes.indexOf(r)}
             aria-current={page === r ? 'page' : undefined}
             onClick={(e) => {
               if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
@@ -218,7 +204,7 @@ export function Header() {
               }
             }}
           >
-            <Sprite id={routeNames[r].icon} size="2.03em" />
+            <Sprite id={routeNames[r].icon} size={32} />
             <span className="tab-label">{route(r)}</span>
             <span className="tab-short">{routeNames[r].short}</span>
           </a>

@@ -18,15 +18,17 @@ function check(page: Route, floor = 'F7', boss = 0, g: Global = globalDefaults, 
   const { events, plan, guide } = calculate({ page, boss, floor, g, s }, snapshot, true)
   assert.ok(guide)
   const { limit, phases } = guide
-  const compiled = policy(events, limit, g, s.planLength)
+  const compiled = policy(events, Math.max(plan.xp, limit), g, s.planLength, s.meterTarget)
   const probes = new Set<number>([0, limit])
   for (let i = 1; i <= 4096; i++) {
     probes.add(Math.floor((i * limit) / 4096))
-    probes.add(Math.floor((i * (plan.goal?.need ?? limit)) / 4096))
+    // A second sequence concentrates probes near the final decision.
+    probes.add(limit - Math.ceil((i * i * limit) / (4096 * 4096)))
   }
-  for (const rows of phases) {
+  assert.equal(limit, plan.goal?.need ?? 1)
+  {
     let start = 0
-    for (const p of rows) {
+    for (const p of phases) {
       assert.equal(p.from, start)
       assert.ok(p.to >= p.from)
       probes.add(p.from)
@@ -47,25 +49,30 @@ function check(page: Route, floor = 'F7', boss = 0, g: Global = globalDefaults, 
     .join(' ')
   for (const xp of probes) {
     const live = optimize(events, xp, g, s.planLength, compiled)
-    live.decisions.forEach((d, i) => {
-      const kind = !Number.isFinite(d.cash)
-        ? 'missing'
-        : !d.open
-          ? 'skip'
-          : !d.selected
-            ? 'save'
-            : d.selected.ready
-              ? 'claim'
-              : 'target'
-      const id = d.open ? d.selected?.id : undefined
-      const band = phases[i].find((p) => xp >= p.from && xp <= p.to)
-      checks++
-      if (!band || band.kind !== kind || band.id !== id) {
-        assert.fail(JSON.stringify({ profile: label, lane: i, xp, expected: { kind, id }, band }))
-      }
-    })
+    const mask = live.decisions.reduce((m, d, i) => m | (d.open ? 1 << i : 0), 0)
+    const active = live.decisions.some((d) => d.open && d.selected)
+    const missing = live.decisions.some((d, i) => !events[i].disabled && !Number.isFinite(d.cash))
+    const hold = live.goal?.ready && !active
+    const kind = hold
+      ? 'hold'
+      : !mask
+        ? missing
+          ? 'missing'
+          : 'skip'
+        : !active
+          ? 'save'
+          : live.selected?.ready
+            ? 'claim'
+            : 'target'
+    const id = hold ? live.goal?.id : active ? live.selected?.id : undefined
+    const band = phases.find((p) => xp >= p.from && xp <= p.to)
+    checks++
+    if (!band || band.kind !== kind || band.id !== id || band.open !== mask) {
+      assert.fail(JSON.stringify({ profile: label, xp, expected: { kind, id, mask }, band }))
+    }
+    assert.ok(live.decisions.every((d) => !d.selected || d.selected.id === live.selected?.id))
   }
-  console.log(label, probes.size * phases.length)
+  console.log(label, probes.size)
   profiles++
 }
 for (const page of routes) {
@@ -76,4 +83,15 @@ for (const page of routes) {
   check(page, 'F7', 0, { ...globalDefaults, sellMode: 'orders' }, { pity: 3, xp: 12345 })
   check(page, 'F7', 0, { ...globalDefaults, buyMode: 'orders', sellMode: 'orders', objective: 'next' })
 }
+check('frozen-corpses', 'F7', 0, globalDefaults, { meterTarget: 'DYE_FROSTBITTEN', pity: 5 })
+check('frozen-corpses', 'F7', 0, globalDefaults, { meterTarget: 'SKELETON_KEY', excluded: 1 })
+check('frozen-corpses', 'F7', 0, globalDefaults, { excluded: 8, xp: 4_000_000 })
+check('crystal-nucleus', 'F7', 0, globalDefaults, {
+  meterTarget: 'DIVAN_ALLOY',
+  requirements: { DIVAN_ALLOY: 120345 },
+})
+check('slayer', 'F7', 0, globalDefaults, { meterTarget: 'WARDEN_HEART', xp: 12345 })
+check('frozen-corpses', 'F7', 0, globalDefaults, { meterTarget: 'ONYX_CRYSTAL' })
+check('frozen-corpses', 'F7', 0, globalDefaults, { excluded: 7, planLength: 8 })
+check('frozen-corpses', 'F7', 0, globalDefaults, { customFairy: true, fairy: 0 })
 console.log('Verified', checks, 'chart decisions across', profiles, 'profiles.')

@@ -221,6 +221,7 @@ export function frozen(s: Settings, p: Pricing): Encounter[] {
       loot: entry.base + powder * s.powder + s.extraLoot,
       cost: spend + s.extraCost,
       canSkip: true,
+      disabled: !!(s.excluded & (1 << i)),
       xp: earn([500, 2500, 25000][type], s),
       // Normalize by all potential openings, including negative-EV opportunities.
       weight: i === 3 ? fairy : (1 - fairy) * (2.5 + extra) * (i === 0 ? 0.5 : 0.25),

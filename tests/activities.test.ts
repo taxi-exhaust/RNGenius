@@ -356,3 +356,26 @@ test('Cole multiplies Quick Forge first and Kinetic subtracts seconds from each 
   approx(frozen(s, p)[1].cost, 1920 + 150 + 30 * 0.7 * 0.75 - 2)
   approx(frozen({ ...s, moltenForge: 'off' }, p)[1].cost, 1920 + 150 + 30 * 0.7 - 2)
 })
+
+test('An unavailable Ananke Feather cost cannot leave a claim active or contaminate the no-feather guide', () => {
+  const empty: Market = structuredClone(market)
+  delete empty.bazaar.books.ANANKE_FEATHER
+  delete empty.auctions.bins.ANANKE_FEATHER
+  const config = {
+    page: 'experimentation' as const,
+    floor: 'F7',
+    boss: 0,
+    g: base,
+    s: { ...defaults('experimentation'), feathers: 1 },
+  }
+  const absent = calculate(config, empty, true)
+  assert.equal(absent.charge, Infinity)
+  assert.equal(absent.plan.decisions[0].open, false)
+  assert.equal(absent.plan.phase.kind, 'missing')
+  assert.equal(absent.plan.goal, undefined)
+  assert.equal(absent.plan.expected, 0)
+  const free = calculate({ ...config, s: { ...config.s, feathers: 0 } }, empty, true)
+  assert.ok(free.plan.goal)
+  assert.equal(free.plan.decisions[0].open, true)
+  assert.equal(free.guide?.phases.at(-1)?.kind, 'claim')
+})

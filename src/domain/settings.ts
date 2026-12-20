@@ -51,6 +51,8 @@ export const baseSettings = {
   hotm10: false,
   vanguardWeight: 0,
   focus: 3,
+  excluded: 0,
+  meterTarget: '',
   locks: [] as string[],
   shaft: [1, 1, 0, 0],
   // Crystal Nucleus
@@ -128,7 +130,7 @@ export const baseSettings = {
   salvageEssence: 0,
 }
 export type Settings = typeof baseSettings
-export type RunConfig = { page: Route; floor: string; boss: number; g: Global; s: Settings }
+export type RunConfig = { previewXP?: number; page: Route; floor: string; boss: number; g: Global; s: Settings }
 export const profileKey = (page: Route, boss: number, floor: string) =>
   page === 'slayer' ? 'boss' + boss : page === 'catacombs' ? floor : page
 
@@ -174,6 +176,7 @@ const bounds: Record<string, number> = {
   flipper: 2,
   binDiscount: 100,
   xp: 1e10,
+  excluded: 14,
   pity: 10,
   resourceful: 5,
   deadChest: 50,
@@ -219,6 +222,8 @@ export function restore<T extends object>(key: string, initial: T): T {
         (!Number.isFinite(value) || value < 0 || value > (bounds[String(k)] ?? 1e12))
       )
         continue
+      if (k === 'excluded' && !Number.isInteger(value)) continue
+      if (k === 'meterTarget' && value && !Object.hasOwn(items, value)) continue
       if (typeof value === 'string') {
         const valid = choices[String(k)] ?? (initial[k] === 'auto' ? ['auto', 'on', 'off'] : undefined)
         if (valid && !valid.includes(value)) continue
@@ -235,6 +240,7 @@ export function restore<T extends object>(key: string, initial: T): T {
         const valid = (n: unknown) =>
           typeof n === 'number' &&
           Number.isFinite(n) &&
+          (k !== 'requirements' || Number.isInteger(n)) &&
           n >= (k === 'requirements' ? 1 : 0) &&
           n <= (k === 'rates' ? 100 : 1e12)
         base[k] = Object.fromEntries(

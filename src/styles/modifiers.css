@@ -1,173 +1,215 @@
-.mod-panel {
+.settings-rail {
+  height: var(--stage);
+  min-height: 500px;
   position: sticky;
   top: var(--pinned);
-  height: var(--stage);
-  min-height: 320px;
-  font-size: clamp(14px, 0.99vw, 18px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+.settings-rail .panel-header {
+  padding: 7px 10px;
+  min-height: 48px;
+}
+.settings-rail h2,
+.type-panel h2 {
+  text-transform: uppercase;
+  line-height: 18px;
+}
+.settings-rail .panel-header h2 {
+  font: 16px/18px var(--pixel);
+  letter-spacing: 1px;
+}
+.settings-rail .panel-header h2:lang(zh-CN) {
+  font-family: Operator, Han, monospace;
+  font-weight: 700;
+}
+.strategy-panel {
+  flex: none;
+}
+.costs-btn {
+  padding: 4px 8px;
+  background: var(--bg);
+}
+.strategy-fields {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
+.dialog .strategy-fields {
+  padding: 0;
+}
+.strategy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.strategy-row > span:first-child {
+  color: var(--muted);
+  line-height: 18px;
+  flex: 0 0 37%;
+}
+.strategy-row .select {
+  flex: 1;
+  font-weight: 700;
+}
+.strategy-row select {
+  height: 32px;
+}
+.strategy-row.target-picker select {
+  color: var(--accent);
+}
+.mod-panel {
+  min-height: 0;
+  flex: 1;
   display: flex;
   flex-direction: column;
 }
-.mod-panel .panel-header {
-  padding: 0.52rem 0.9rem;
-  justify-content: space-between;
+.mod-panel .reset {
+  min-height: 30px;
 }
-.reset {
-  min-height: 1.75em;
-  font-size: 0.96em;
-  color: var(--muted);
-}
-.mod-panel .presets {
-  padding: 0.75em 0.88em 0.65em;
-  border-bottom: 1px solid #633b6f;
+.presets {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--soft-line);
 }
 .presets > div {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.42em;
+  gap: 7px;
 }
 .presets button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.24em;
-  padding: 0.51em 0.1em;
-  line-height: 1.28;
-  border: 1px solid #855b94;
-  background: #442353;
+  gap: 4px;
+  padding: 5px 2px;
+  min-height: 32px;
+  line-height: 18px;
+  border: 1px solid var(--line);
+  background: var(--head);
   box-shadow:
-    inset 0 2px #573365,
-    inset 0 -2px #240e32;
-  font-weight: 830;
-  border-radius: 5px;
-  font-size: 0.95em;
+    inset 0 2px #ffffff0f,
+    inset 0 -2px #0002;
+  font-weight: 700;
 }
 .presets button svg {
-  width: 1.08em;
-  height: 1.08em;
+  width: 16px;
+  height: 16px;
 }
 .presets button[aria-pressed='true'] {
-  background: #ffcf61;
-  color: #2f1608;
-  border-color: #ffc363;
-  box-shadow:
-    inset 0 2px #fff3a7,
-    inset 0 -2px #c78424;
+  background: var(--selected);
+  color: var(--accent);
+  border-color: var(--accent);
 }
-.presets button:hover:not(:disabled) {
-  filter: brightness(1.2);
+.presets button:hover:enabled {
+  border-color: var(--accent);
 }
 .presets button:disabled {
-  opacity: 0.52;
-}
-.presets .note {
-  font-size: 0.87em;
-  margin: 0.55em 0 0;
+  opacity: 0.55;
 }
 .modifier-scroll {
   min-height: 0;
   overflow-y: auto;
-  scrollbar-color: #835894 #1b0c23;
+  scrollbar-color: var(--line) var(--input);
   scrollbar-width: thin;
-  padding: 0.02em 0.86em 0.8em;
+  padding: 0 12px 10px;
   flex: 1;
 }
 .modifier-scroll:focus-visible {
   outline-offset: -3px;
 }
 .mod-panel .field {
-  gap: 0.7em;
-  padding: 0.66em 0;
+  gap: 10px;
+  padding: 10px 0;
 }
 .mod-panel .field-name {
-  font-weight: 805;
-  line-height: 1.24;
+  font-weight: 700;
+  line-height: 18px;
 }
 .mod-panel .field .note {
-  margin-top: 0.22em;
-  line-height: 1.32;
+  margin-top: 4px;
+  line-height: 18px;
 }
 .mod-panel .numbox,
 .mod-panel .field > .select select,
 .mod-panel .field > input {
-  padding: 0.45em 0.55em;
+  padding: 5px 8px;
+  min-height: 32px;
 }
 .mod-panel .field > .select select {
-  padding-right: 1.9em;
+  padding-right: 26px;
 }
 .mod-panel .numbox {
-  width: 6em;
+  width: 82px;
   max-width: 43%;
   flex: none;
 }
 .mod-panel .field > .select {
-  max-width: 49%;
-  font-size: 0.96em;
-}
-.mod-panel .field > .select select {
-  font-weight: 780;
+  max-width: 48%;
 }
 .mod-panel .group {
-  margin: 0 -0.86em;
-  border-top: 1px solid #6a4275;
+  margin: 0 -12px;
+  border-top: 1px solid var(--soft-line);
   background: none;
 }
 .mod-panel .group > div {
-  padding-inline: 0.86em;
+  padding-inline: 12px;
 }
 .mod-panel .group summary {
-  padding: 0.7em 0.86em;
-  font-weight: 840;
-  min-height: 2.55em;
+  padding: 5px 12px;
+  font-weight: 700;
+  min-height: 42px;
   display: flex;
   align-items: center;
-  gap: 0.3em;
+  gap: 8px;
+  justify-content: flex-start;
+}
+.group summary > svg {
+  margin-left: auto;
 }
 .mod-panel .group[open] summary {
-  color: #ffdc8c;
-  background: #3c204a;
-}
-.mod-panel .switch {
-  font-size: 0.92em;
+  color: var(--accent);
+  background: var(--head);
 }
 .mod-panel .group summary:hover {
-  background: #5b3069;
+  background: var(--selected);
 }
 .stepper {
   display: grid;
-  grid-template-columns: 2.05em 2.4em 2.05em;
-  border: 1px solid #91609d;
+  grid-template-columns: 30px 34px 30px;
+  border: 1px solid var(--line);
   overflow: hidden;
-  border-radius: 5px;
 }
 .stepper button {
   display: grid;
   place-items: center;
-  background: #472657;
-  color: #f4dffb;
+  background: var(--head);
+  color: var(--text);
 }
 .stepper button:disabled {
-  opacity: 0.52;
+  opacity: 0.5;
 }
-.stepper button:not(:disabled):hover {
-  background: #6b3980;
+.stepper button:enabled:hover {
+  background: var(--selected);
 }
 .stepper button svg {
-  height: 1.12em;
-  width: 1.12em;
-  stroke-width: 2.7;
+  height: 16px;
+  width: 16px;
+  stroke-width: 2.5;
 }
 .field .stepper input {
-  padding: 0.48em 0.25em;
-  font-weight: 820;
+  padding: 5px 3px;
+  font-weight: 700;
   text-align: center;
   width: 100%;
   border: 0;
-  border-left: 1px solid #835192;
-  border-right: 1px solid #835192;
-  border-radius: 0;
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
 }
 .stepper:focus-within {
-  border-color: var(--gold);
+  border-color: var(--accent);
 }
 .stepper :focus-visible {
   outline-offset: -3px;

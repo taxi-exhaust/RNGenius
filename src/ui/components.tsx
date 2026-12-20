@@ -7,29 +7,26 @@ import { amount, number } from './language'
 
 export function Sprite({
   id,
-  size = '1em',
+  size = 16,
   className = '',
 }: {
   id: string
-  size?: string | number
+  size?: 16 | 32 | 64 | 96 | 128 | 160 | 192 | 256
   className?: string
 }) {
   const i = (atlas.index as Record<string, number>)[id] ?? atlas.index.GOLD_COIN
   const style: CSSProperties = {
-    width: size,
-    height: size,
+    '--icon-size': size + 'px',
     backgroundImage: 'url("' + art('items') + '")',
-    backgroundSize: atlas.cols * 100 + '% ' + atlas.rows * 100 + '%',
+    backgroundSize: 'calc(var(--icon-size) * ' + atlas.cols + ') calc(var(--icon-size) * ' + atlas.rows + ')',
     backgroundPosition:
-      ((i % atlas.cols) / (atlas.cols - 1)) * 100 +
-      '% ' +
-      (Math.floor(i / atlas.cols) / (atlas.rows - 1)) * 100 +
-      '%',
-  }
+      'calc(var(--icon-size) * -' +
+      (i % atlas.cols) +
+      ') calc(var(--icon-size) * -' +
+      Math.floor(i / atlas.cols) +
+      ')',
+  } as CSSProperties
   return <span aria-hidden="true" className={'sprite ' + className} style={style} />
-}
-export function Coin() {
-  return <Sprite id="GOLD_COIN" size="1.12em" className="coin" />
 }
 export function Money({
   n,
@@ -130,6 +127,7 @@ export function Select<T extends number | string>({
   return (
     <span className={'select ' + className}>
       <select
+        title={options.find(([key]) => key === value)?.[1]}
         aria-label={label}
         value={value}
         disabled={disabled}
@@ -163,7 +161,7 @@ export function Segments<T extends string>({
     <div className="segments frame" role="group" aria-label={label}>
       {options.map(([v, name]) => (
         <button key={v} type="button" aria-pressed={v === value} onClick={() => onChange(v)}>
-          {name}
+          <span className="crisp">{name}</span>
         </button>
       ))}
     </div>

@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
 import {
-  IconTrophyFilled,
   IconSettings,
   IconArrowUp,
   IconArrowDown,
@@ -15,9 +14,9 @@ import { items } from '../domain/data'
 import type { Ranked } from '../domain/strategy'
 import type { Quote } from '../market/pricing'
 import { useUI, useResults, type MarketScope } from './context'
-import { Money, Sprite, Loading } from './components'
+import { Money, Sprite, Loading, Select } from './components'
 import { matches, Search } from './Market'
-import { FocusSelect, useRanking } from './Panels'
+import { useRanking } from './Panels'
 import { chance, number } from './language'
 
 type Column = 'rank' | 'item' | 'chance' | 'need' | 'value' | 'buy' | 'sell'
@@ -33,7 +32,7 @@ type Row = {
 }
 
 function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
-  const { t, item, data, show, g, focus } = useResults()
+  const { t, item, data, show, g } = useResults()
   const { d, label, value, info } = useRanking()
   const [sort, setSort] = useState<Sort>({ by: 'rank', reverse: false })
   const targets = new Map(d.ranking.map((r, i) => [r.id, { rank: i + 1, target: r }]))
@@ -88,6 +87,11 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
     ['buy', buyText],
     ['sell', sellText],
   ]
+  const sortBy = (by: Column) =>
+    setSort({
+      by,
+      reverse: sort.by === by ? !sort.reverse : ['chance', 'value', 'buy', 'sell'].includes(by),
+    })
   const price = (q: Quote) =>
     q.missing ? (
       <span className="no-quote" title={t('Missing quote · edit value', '缺失报价 · 编辑估值')}>
@@ -115,7 +119,22 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
         <IconInfoCircle />
         {info}
       </div>
-      <table className="offers" key={focus}>
+      <div className="mobile-sort">
+        <label>
+          {t('Sort by', '排序')}
+          <Select
+            label={t('Sort by', '排序依据')}
+            value={sort.by}
+            options={columns.map(([key, title]) => [key, key === 'rank' ? t('Rank', '排名') : title] as const)}
+            onChange={sortBy}
+          />
+        </label>
+        <button type="button" className="soft-btn" onClick={() => sortBy(sort.by)}>
+          {sort.reverse ? <IconArrowDown /> : <IconArrowUp />}
+          {sort.reverse ? t('Descending', '降序') : t('Ascending', '升序')}
+        </button>
+      </div>
+      <table className="offers">
         <thead>
           <tr>
             {columns.map(([key, title]) => {
@@ -130,12 +149,7 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
                   <button
                     type="button"
                     aria-label={t('Sort by ', '排序依据 · ') + (key === 'rank' ? t('Rank', '排名') : title)}
-                    onClick={() => {
-                      setSort({
-                        by: key,
-                        reverse: active ? !sort.reverse : ['chance', 'value', 'buy', 'sell'].includes(key),
-                      })
-                    }}
+                    onClick={() => sortBy(key)}
                   >
                     {title}
                     {active ? (
@@ -156,7 +170,7 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
         <tbody>
           {rows.map((row) => {
             const { id, rank, target: r, buy, sell } = row
-            const best = r && id === d.selected?.id
+            const best = r && id === (d.selected ?? d.goal)?.id
             return (
               <tr
                 key={id}
@@ -166,7 +180,7 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
                 <td className="col-rank">{rank ?? '·'}</td>
                 <th scope="row" className="col-item">
                   <button type="button" className="item-label" aria-label={row.item} title={row.id}>
-                    <Sprite id={id} size="2.15em" />
+                    <Sprite id={id} size={32} />
                     <span>
                       {row.item}
                       <small>{source(row)}</small>
@@ -210,7 +224,7 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
 }
 
 export function MarketBoard({ jump }: { jump?: { scope: MarketScope } }) {
-  const { page, t, data, focus, show, g, calculating } = useUI()
+  const { t, data, show, g, calculating, previewXP } = useUI()
   const [scope, setScope] = useState<MarketScope>('all')
   const [term, set] = useState('')
   const ref = useRef<HTMLElement>(null)
@@ -224,7 +238,7 @@ export function MarketBoard({ jump }: { jump?: { scope: MarketScope } }) {
     })
     return () => cancelAnimationFrame(handle)
   }, [jump])
-  const count = data?.plan.decisions[focus]?.ranking.length ?? 0
+  const count = data?.plan.ranking.length ?? 0
   const scopes: [MarketScope, string][] = [
     ['all', t('All items', '全部物品')],
     ['targets', t('Targets', '目标') + ' ' + count],
@@ -237,11 +251,15 @@ export function MarketBoard({ jump }: { jump?: { scope: MarketScope } }) {
     <section className="panel frame market-board" id="market" tabIndex={-1} ref={ref} aria-busy={calculating}>
       <header className="panel-header">
         <h2 className="pixel">
-          <IconTrophyFilled />
+          <Sprite id="COINS" size={32} />
           {t('Target ranking & market', '目标排行与市场行情')}
         </h2>
         <div className="board-actions">
-          {page === 'frozen-corpses' && <FocusSelect table />}
+          {previewXP !== undefined && (
+            <span>
+              {t('Preview', '预览')} · {number(previewXP)} XP
+            </span>
+          )}
           <button type="button" className="soft-btn" onClick={() => show('market')}>
             <IconSettings />
             {t('Prices & fees', '行情与税费')}

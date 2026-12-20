@@ -1,114 +1,21 @@
-import { type ReactNode, createContext, useContext } from 'react'
-import {
-  IconRotateClockwise,
-  IconChevronDown,
-  IconCoins,
-  IconCheck,
-  IconAdjustmentsHorizontal,
-  IconArrowBackUp,
-  IconPlus,
-  IconMinus,
-} from '@tabler/icons-react'
+import { Group, Num, Switch, PerkField, Inline } from './SettingsControls'
+import { IconRotateClockwise, IconCheck, IconArrowBackUp, IconPlus, IconMinus } from '@tabler/icons-react'
 import { bonusPreset, previousBonuses } from '../domain/boosts'
 import { loot, roman } from '../domain/data'
-import { fairChance, frozenCrystals, nucleusCrystals } from '../domain/pools'
-import { enabled, type Settings, type Perk } from '../domain/settings'
+import { fairChance, frozenCrystals } from '../domain/pools'
+import { type Settings } from '../domain/settings'
 import { useUI } from './context'
 import { dyeEffect } from '../market/rotation'
 import { Field, Toggle, Select, Numeric, Dialog, Sprite } from './components'
 import { chance } from './language'
 
-type Key<T> = { [P in keyof Settings]: Settings[P] extends T ? P : never }[keyof Settings]
-const Inline = createContext(false)
-function Group({ title, children, open = false }: { title: string; children: ReactNode; open?: boolean }) {
-  return (
-    <details className="group" open={useContext(Inline) || open}>
-      <summary>
-        {title}
-        <IconChevronDown size="1.1em" />
-      </summary>
-      <div>{children}</div>
-    </details>
-  )
-}
-type Control = { label: string; note?: ReactNode }
-function Num({
-  k,
-  label,
-  note,
-  max = 1e10,
-  min = 0,
-  digits = 0,
-  unit,
-}: { k: Key<number>; max?: number; min?: number; digits?: number; unit?: string } & Control) {
-  const { s, change } = useUI()
-  return (
-    <Field label={label} note={note}>
-      <span className="numbox">
-        <Numeric
-          label={label}
-          min={min}
-          max={max}
-          value={s[k]}
-          onChange={(v) => change({ [k]: v })}
-          digits={digits}
-        />
-        {unit && <span>{unit}</span>}
-      </span>
-    </Field>
-  )
-}
-function Switch({ k, label, note }: { k: Key<boolean> } & Control) {
-  const { s, change } = useUI()
-  return (
-    <Field label={label} note={note}>
-      <Toggle label={label} checked={s[k]} onChange={(v) => change({ [k]: v })} />
-    </Field>
-  )
-}
-export function PerkSelect({
-  label,
-  perk,
-  value,
-  onChange,
-}: {
-  label: string
-  perk: string
-  value: Perk
-  onChange: (newValue: Perk) => void
-}) {
-  const {
-    t,
-    feeds: { market },
-  } = useUI()
-  const on = t('On', '开启'),
-    off = t('Off', '关闭')
-  const auto = t('Auto', '自动') + ' · ' + (enabled(market, 'auto', perk) ? on : off)
-  return (
-    <Select
-      value={value}
-      label={label}
-      options={[
-        ['auto', auto],
-        ['on', on],
-        ['off', off],
-      ]}
-      onChange={onChange}
-    />
-  )
-}
-function PerkField({ k, perk, label, note }: { k: Key<Perk>; perk: string } & Control) {
-  const { s, change } = useUI()
-  return (
-    <Field label={label} note={note}>
-      <PerkSelect label={label} perk={perk} value={s[k]} onChange={(v) => change({ [k]: v })} />
-    </Field>
-  )
-}
 function Locks({ ids }: { ids: string[] }) {
   const { t, item, s, change } = useUI()
   return (
-    <Group title={t('Crystal locking', '锁定 Crystal') + ' · ' + s.locks.length + '/' + ids.length}>
+    <Group
+      icon="ONYX_CRYSTAL"
+      title={t('Crystal locking', '锁定 Crystal') + ' · ' + s.locks.length + '/' + ids.length}
+    >
       <p className="note">
         {t(
           'Turn on crystals you already hold to remove them from the roll pool.',
@@ -136,10 +43,10 @@ function Locks({ ids }: { ids: string[] }) {
   )
 }
 function Frozen() {
-  const { s, t, change } = useUI()
+  const { s, t } = useUI()
   return (
     <>
-      <Group open title={t('Corpse rewards & keys', 'Frozen Corpses 奖励与钥匙')}>
+      <Group open icon="FROZEN" title={t('Corpse rewards', 'Frozen Corpses 奖励')}>
         <Num
           k="milestone"
           label="Frozen Corpse milestone"
@@ -162,57 +69,6 @@ function Frozen() {
           label="Resourceful"
           note={t('Beryl’s perk · chance to keep the key', 'Beryl 商店升级 · 不消耗钥匙的概率')}
         />
-        <Field
-          label={t('Key source', '钥匙来源')}
-          note={t(
-            'Forge assumes unlocked recipes. Skeleton Keys require HotM 10, otherwise use market prices.',
-            '使用 Forge 时假设已解锁配方。HotM 未到 10 级时，Skeleton Key 仍按市场价计算。',
-          )}
-        >
-          <Select
-            label={t('Key source', '钥匙来源')}
-            value={s.keySource}
-            options={[
-              ['market', t('Market', '市场直购')],
-              ['cheapest', t('Lowest cost', '最低成本')],
-              ['forge', 'Forge'],
-            ]}
-            onChange={(keySource) => change({ keySource })}
-          />
-        </Field>
-        {s.keySource !== 'market' && (
-          <>
-            <Num
-              k="forgeHour"
-              label={t('Coins per forge slot-hour', '每个 Forge 槽的时薪')}
-              note={t('Profit forgone while this slot is occupied.', '用 Forge 做钥匙放弃的其他收益。')}
-            />
-            <Num
-              k="forgeReduction"
-              max={100}
-              digits={2}
-              unit="%"
-              label="Quick Forge"
-              note={t('Time reduction before Cole.', '未计 Cole 加成的耗时减免。')}
-            />
-            <PerkField
-              k="moltenForge"
-              perk="Molten Forge"
-              label="Cole · Molten Forge"
-              note={t('25% shorter forge time for new jobs.', '新 Forge 任务再缩短 25% 耗时。')}
-            />
-            <Num
-              k="kinetic"
-              max={1800}
-              digits={1}
-              label={t('Kinetic seconds saved', 'Kinetic 节约的秒数')}
-              note={t(
-                'Average seconds per job after percentage reductions.',
-                '每个 Forge 任务的平均减免秒数，在比例扣减后应用。',
-              )}
-            />
-          </>
-        )}
         <Switch
           k="blueCheese"
           label="Blue Cheese Goblin Omelette"
@@ -223,15 +79,9 @@ function Frozen() {
           label="Heart of the Mountain 10"
           note={t('Includes converted Glacite Powder', '计入转换所得的 Glacite Powder')}
         />
-        <Num
-          k="powder"
-          digits={3}
-          label={t('Coins per Glacite Powder', '每份 Glacite Powder 估值')}
-          note={t('Personal value of non-tradable powder', '无法交易，按个人估值计入收益')}
-        />
       </Group>
       <Locks ids={frozenCrystals} />
-      <Group title={t('Mineshaft encounters', 'Mineshaft 出现概率')}>
+      <Group icon="PICKAXE" title={t('Mineshaft encounters', 'Mineshaft 出现概率')}>
         <Num
           k="deadChest"
           max={50}
@@ -291,10 +141,10 @@ function Echoes() {
   )
 }
 function Nucleus() {
-  const { t, s } = useUI()
+  const { t } = useUI()
   return (
     <>
-      <Group open title={t('Nucleus loot rolls', 'Crystal Nucleus 抽取次数')}>
+      <Group open icon="CRYSTAL" title={t('Nucleus loot rolls', 'Crystal Nucleus 抽取次数')}>
         <Switch
           k="minersBlessing"
           label="Miner’s Blessing"
@@ -320,64 +170,6 @@ function Nucleus() {
         />
         <Echoes />
       </Group>
-      <Locks ids={nucleusCrystals} />
-      <Group title={t('Crystal costs', 'Crystal 成本')}>
-        <Switch k="jungleKey" label={t('Buy a Jungle Key', '购买 Jungle Key')} />
-        {s.jungleKey && (
-          <Switch
-            k="odawa"
-            label={t('Trade with Odawa', '与 Odawa 交易')}
-            note={t(
-              'Use 100 Sludge Juice if cheaper than a Jungle Key.',
-              '若更便宜，使用 100 份 Sludge Juice 兑换 Jungle Key。',
-            )}
-          />
-        )}
-        <Switch
-          k="egg"
-          label={t('Buy a Goblin Egg', '购买 Goblin Egg')}
-          note={t('Uses the cheapest color', '选择当前最便宜的颜色')}
-        />
-        <Num
-          k="compasses"
-          label={t('Wishing Compasses per run', '每次消耗的 Wishing Compass')}
-          digits={2}
-          max={100}
-          note={t('Use a fractional amount for shared charges.', '分摊消耗次数时可以填小数。')}
-        />
-        <Num
-          k="passCost"
-          label={t('Pass cost per run', '每次分摊通行费')}
-          note={t(
-            'Divide your Crystal Hollows entry cost by runs per pass.',
-            'Crystal Hollows 通行费除以每张通行证的完成次数。',
-          )}
-        />
-      </Group>
-      <Group title={t('Powder values', 'Powder 估值')}>
-        <Switch
-          k="hotm10"
-          label="Heart of the Mountain 10"
-          note={t(
-            '2,000–7,000 powder instead of 800 HotM XP. The two types are assumed equally likely.',
-            'HotM XP 奖励改为 2,000–7,000 Powder，假设两种 Powder 等概率。',
-          )}
-        />
-        {s.hotm10 && (
-          <>
-            <Num
-              k="gemstonePowder"
-              digits={3}
-              label={t('Coins per Gemstone Powder', '每份 Gemstone Powder 估值')}
-            />
-            <Num
-              k="mithrilPowder"
-              digits={3}
-              label={t('Coins per Mithril Powder', '每份 Mithril Powder 估值')}
-            />
-          </>
-        )}
-      </Group>
     </>
   )
 }
@@ -387,7 +179,7 @@ function Slayer() {
   const tiers = loot.slayers[boss].tiers.length
   return (
     <>
-      <Group open title={t('Slayer profile', 'Slayer 设置')}>
+      <Group open icon="SWORD" title={t('Slayer profile', 'Slayer 设置')}>
         <Num
           k="level"
           max={vamp ? 5 : 9}
@@ -422,36 +214,6 @@ function Slayer() {
           label="Hunting Fortune"
           note={t('Bonus shard quantity', '增加 Shard 数量')}
         />
-        {vamp ? (
-          <Num
-            k="pricePerMote"
-            digits={5}
-            label={t('Coins per Mote', '每个 Mote 估值')}
-            note={t(
-              'Values Rift quest fees and Mote sales. Default keeps Motes separate.',
-              '用于折算 Rift 任务费用和 Motes 收入。默认单独列出 Motes。',
-            )}
-          />
-        ) : (
-          <Field
-            label={t('Quest discount', '任务折扣')}
-            note={t(
-              'Level VII in the first three Slayers or the Brewery project.',
-              '前三类 Slayer 均达 VII 级或完成 Brewery 项目。',
-            )}
-          >
-            <Select
-              label={t('Quest discount', '任务折扣')}
-              value={s.questDiscount}
-              options={[
-                [0, t('None', '无')],
-                [4, 'Slayer VII · 4%'],
-                [5, 'Brewery · 5%'],
-              ]}
-              onChange={(questDiscount) => change({ questDiscount })}
-            />
-          </Field>
-        )}
         <Num
           k="bonusMobs"
           max={50}
@@ -470,9 +232,8 @@ function Slayer() {
             '仅当 Booster Cookie 仍有可获得的 Bits 额度时开启。',
           )}
         />
-        {s.bitsEligible && <Num k="pricePerBit" digits={2} label={t('Coins per Bit', '每个 Bit 估值')} />}
       </Group>
-      <Group title={t('Aatrox perks', 'Aatrox 加成')}>
+      <Group icon="AATROX" title={t('Aatrox perks', 'Aatrox 加成')}>
         <PerkField
           k="pathfinder"
           perk="Pathfinder"
@@ -500,7 +261,7 @@ function Dungeons() {
   const { s, change, t, floor } = useUI()
   return (
     <>
-      <Group open title={t('Reward quality', '奖励品质')}>
+      <Group open icon="TREASURE" title={t('Reward quality', '奖励品质')}>
         <Switch k="completed" label={t('Boss defeated', '通关成功')} />
         {!s.completed && floor === 'M7' && (
           <Switch
@@ -571,80 +332,7 @@ function Dungeons() {
           )}
         />
       </Group>
-      <Group title={t('Chests & rerolls', '开箱与重抽')}>
-        <Switch
-          k="secondChest"
-          label="Dungeon Chest Key"
-          note={t(
-            'Buy a second chest only when it covers the cost of the key.',
-            '仅当第二箱的利润能覆盖钥匙成本时开启。',
-          )}
-        />
-        <Switch
-          k="rollKismet"
-          label="Kismet Feather"
-          note={t(
-            'Reroll a nonpositive top chest once if the expected gain covers a feather.',
-            '最高级箱收益不为正且重抽期望足以支付羽毛时，重抽一次。',
-          )}
-        />
-        <Switch
-          k="claimOnly"
-          label={t('Spend meter on claim', '领取后才消耗 RNG Meter XP')}
-          note={t(
-            'Turn off to model losing progress when the target appears.',
-            '关闭后，目标一旦出现就消耗进度。',
-          )}
-        />
-        <Num
-          k="extraDiscount"
-          max={100}
-          unit="%"
-          digits={2}
-          label={t('Other chest discounts', '其他宝箱折扣')}
-        />
-        <Num
-          k="salvageEssence"
-          label="Catacombs Gobbler"
-          note={t(
-            'Undead Essence equivalent salvaged per run. Adds 10% to chest loot.',
-            '每次回收的物品折合 Undead Essence 数量。其 10% 计入宝箱。',
-          )}
-        />
-      </Group>
-      <Group title={t('Weapon & armor upgrades', '武器和盔甲升级')}>
-        <p className="note">
-          {t(
-            'Enter the extra coins you expect to receive on sale. The model weights these by upgrade probability.',
-            '输入升级装备出售时多得到的净金币，模型会按升级概率折算。',
-          )}
-        </p>
-        <Num
-          k="starPrice"
-          label={t('Premium per star', '每颗星溢价')}
-          note={
-            floor[0] === 'M'
-              ? t('Master Mode · 0.84 stars on average', 'Master Mode · 平均 0.84 星')
-              : t('Normal · 0.42 stars on average', 'Normal Mode · 平均 0.42 星')
-          }
-        />
-        <Num
-          k="rarityPremium"
-          label={t('Rarity upgrade premium', '稀有度升级溢价')}
-          note={t('1% chance on eligible equipment', '适用装备的概率为 1%')}
-        />
-        <Num
-          k="enchantPremium"
-          label={t('Growth VI / Protection VI premium', 'Growth VI / Protection VI 溢价')}
-          note={t('1% each on armor', '盔甲各有 1% 概率')}
-        />
-        <Num
-          k="gearBonus"
-          label={t('Other average equipment premium', '其他装备平均溢价')}
-          note={t('Per eligible weapon or armor drop.', '每件适用武器或盔甲的额外净收益。')}
-        />
-      </Group>
-      <Group title={t('Paul perks', 'Paul 加成')}>
+      <Group icon="PAUL" title={t('Paul perks', 'Paul 加成')}>
         <PerkField k="ezpz" perk="EZPZ" label="EZPZ" note={t('+10 Dungeon Score', 'Dungeon Score +10')} />
         <PerkField
           k="marauder"
@@ -657,10 +345,10 @@ function Dungeons() {
   )
 }
 function Experiments() {
-  const { s, t, change } = useUI()
+  const { s, t } = useUI()
   return (
     <>
-      <Group open title={t('Superpairs rewards', 'Superpairs 奖励')}>
+      <Group open icon="PET_GUARDIAN_LEGENDARY" title={t('Superpairs rewards', 'Superpairs 奖励')}>
         <Num
           k="guardian"
           max={100}
@@ -732,112 +420,6 @@ function Experiments() {
           note={t('Derpy is applied separately in Market.', 'Derpy 的加成在行情设置中单独计算。')}
         />
       </Group>
-      <Group title={t('Resets & XP costs', '重置与经验成本')}>
-        <Field label={t('Daily reset', '当日重置')}>
-          <Select
-            label={t('Daily reset', '当日重置')}
-            value={s.reset}
-            options={[
-              [0, t('Free run', '首次免费')],
-              [1, t('1st · 150 Bits', '第 1 次 · 150 Bits')],
-              [2, t('2nd · 300 Bits', '第 2 次 · 300 Bits')],
-              [3, t('3rd · 500 Bits', '第 3 次 · 500 Bits')],
-            ]}
-            onChange={(reset) => change({ reset })}
-          />
-        </Field>
-        {s.reset > 0 && (
-          <>
-            <Switch
-              k="bitsMarket"
-              label={t('Market value of Bits', 'Bits 按市场估值')}
-              note={t('One Kismet Feather per 1,350 Bits', '按 1,350 Bits 兑换 1 根 Kismet Feather 估值')}
-            />
-            {!s.bitsMarket && <Num k="pricePerBit" digits={2} label={t('Coins per Bit', '每个 Bit 估值')} />}
-          </>
-        )}
-        <Switch
-          k="buyXP"
-          label={t('Buy XP bottles', '购买 Experience Bottle')}
-          note={t('Calculate each level requirement from level zero.', '各项等级消耗单独从 0 级起算。')}
-        />
-        {s.buyXP && (
-          <>
-            <Field label={t('Bottle type', 'Experience Bottle 类型')}>
-              <Select
-                label={t('Bottle type', 'Experience Bottle 类型')}
-                value={s.xpBottle}
-                options={[
-                  ['auto', t('Lowest cost', '最低成本')],
-                  ['normal', 'Normal'],
-                  ['grand', 'Grand'],
-                  ['titanic', 'Titanic'],
-                  ['colossal', 'Colossal'],
-                ]}
-                onChange={(xpBottle) => change({ xpBottle })}
-              />
-            </Field>
-            <Switch
-              k="wholeBottles"
-              label={t('Round up to whole bottles', '用量向上取整')}
-              note={t(
-                'Off amortizes spare XP. On discards unused points for each cost.',
-                '默认摊销多余经验。开启后每项消耗均不保留剩余经验。',
-              )}
-            />
-            <Num
-              k="bottleMultiplier"
-              min={0.01}
-              max={100}
-              unit="×"
-              digits={2}
-              label={t('Bottle XP multiplier', 'Experience Bottle 倍率')}
-              note={t('Your total effective XP per bottle divided by base XP.', '每瓶实际经验除以基础经验。')}
-            />
-          </>
-        )}
-      </Group>
-      <Group title={t('Reward rates & feathers', '奖励概率与 Ananke Feather')}>
-        <Num
-          k="ultra"
-          max={100}
-          unit="%"
-          digits={5}
-          label={t('Metaphysical rare pool', 'Metaphysical 的 Ultra-Rare 奖励池')}
-          note={t('Shared equally between ultra-rare items.', '由各 Ultra-Rare 物品均分。')}
-        />
-        <Num
-          k="lowerUltra"
-          max={100}
-          unit="%"
-          digits={5}
-          label={t('Supreme and Transcendent', 'Supreme 和 Transcendent 的 Ultra-Rare 池')}
-          note={t(
-            'No published numeric rate. Zero excludes random appearances.',
-            '未公布准确概率，设为 0 时不计自然出现。',
-          )}
-        />
-        <Num
-          k="ordinary"
-          max={100}
-          unit="%"
-          digits={5}
-          label={t('Standard book estimate', '普通书籍概率估计')}
-          note={t(
-            'Per item. Edit individual rates from Target Ranking.',
-            '每种物品的概率。可从目标排行逐个修正。',
-          )}
-        />
-        <Num
-          k="feathers"
-          max={100}
-          label={t('Ananke Feathers', 'Ananke Feather 数量')}
-          note={t(
-            'Adds 150,000 XP each. Charged once at the buy price.',
-            '每根增加 150,000 XP，按买入价一次性扣费。',
-          )}
-        />
-      </Group>
     </>
   )
 }
@@ -846,7 +428,12 @@ function Pity() {
   const { s, t, change } = useUI()
   return (
     <Field
-      label="Pity"
+      label={
+        <span className="item-label">
+          <Sprite id="PITY" size={32} />
+          Pity
+        </span>
+      }
       note={t('Daemon Shard · +1% meter XP per level.', 'Daemon Shard · 每级 +1% RNG Meter XP。')}
     >
       <span className="stepper">
@@ -878,24 +465,10 @@ function Pity() {
 }
 
 function ModifierFields() {
-  const { g, s, page, t, change, global, show, feeds, item, boss, floor } = useUI()
+  const { page, s, t, change, feeds, item, boss, floor } = useUI()
   const { dye, known, year, rate } = dyeEffect(feeds.market, page, boss, floor, s)
   return (
     <>
-      <Field
-        label={t('Optimize for', '优化目标')}
-        note={t('Long term values XP carried into future runs.', '长期策略会考虑留给后续使用的 XP 价值。')}
-      >
-        <Select
-          label={t('Optimize for', '优化目标')}
-          value={g.objective}
-          options={[
-            ['long', t('Long term', '长期收益')],
-            ['next', t('Next action', '本次收益')],
-          ]}
-          onChange={(objective) => global({ objective })}
-        />
-      </Field>
       <Pity />
       {page === 'frozen-corpses' ? (
         <Frozen />
@@ -908,43 +481,8 @@ function ModifierFields() {
       ) : (
         <Nucleus />
       )}
-      <Group title={t('Meter & other effects', 'RNG Meter 和其他效果')}>
-        <Num
-          k="juice"
-          max={100}
-          label={t('RNG Juice to use', 'RNG Juice 用量')}
-          note={
-            t('Owned, one-time bonus', '消耗库存，一次性增加进度') +
-            ' · +' +
-            s.juiceXP.toLocaleString('en-US') +
-            t(' XP per bottle', ' XP / 瓶')
-          }
-        />
-        {s.juice > 0 && <Num k="juiceXP" label={t('XP per Juice', '每瓶 RNG Juice 增加的 XP')} />}
-        {g.objective === 'long' && (
-          <Field
-            label={t('Planning horizon', '规划长度')}
-            note={t('Number of future opportunities, including this one.', '预估将遇到的机会次数，含本次。')}
-          >
-            <Select
-              label={t('Planning horizon', '规划长度')}
-              options={[8, 32, 64, 128].map((v) => [v, String(v)])}
-              value={s.planLength}
-              onChange={(planLength) => change({ planLength })}
-            />
-          </Field>
-        )}
-        {(page === 'frozen-corpses' || page === 'crystal-nucleus') && (
-          <Switch
-            k="bonusGuarantee"
-            label={t('Extra roll at full meter', 'RNG Meter 满时额外抽取一次')}
-            note={t(
-              'Off assumes a guaranteed reward replaces a normal roll.',
-              '关闭时，假设必得的物品替代一次正常抽取。',
-            )}
-          />
-        )}
-        {dye && (
+      {dye && (
+        <Group icon={dye} title={t('Dye rotation', 'Dye 轮换')}>
           <Field
             label={t('Vincent’s dye rotation', 'Vincent 的 Dye 轮换')}
             note={
@@ -967,26 +505,11 @@ function ModifierFields() {
               onChange={(v) => change({ autoDye: v === 0, dye: v || 1 })}
             />
           </Field>
-        )}
-        <Num
-          k="extraCost"
-          label={t('Additional cost', '每次额外成本')}
-          note={t('Coins per action, including consumables or time.', '按单次计算，可计入消耗品或时间成本。')}
-        />
-        <Num
-          k="extraLoot"
-          label={t('Additional income', '每次额外收入')}
-          note={t('Coins per action from unlisted rewards.', '其他未列出的奖励折算为金币。')}
-        />
-      </Group>
-      <button className="link-row" type="button" onClick={() => show('market')}>
-        <IconCoins />
-        {t('Market prices, taxes & fees', '市场价格、税费与手续费')}
-      </button>
+        </Group>
+      )}
     </>
   )
 }
-
 export function Modifiers({ inline = false }: { inline?: boolean }) {
   const { page, boss, s, t, change, reset, close, presetBackup: backup, rememberPreset } = useUI()
   const on = bonusPreset(page, boss, true)
@@ -1000,13 +523,19 @@ export function Modifiers({ inline = false }: { inline?: boolean }) {
     Object.entries(patch).every(([key, v]) => s[key as keyof Settings] === v)
   const title = t('Modifiers', '加成设置')
   const shortcuts = (
-    <div className="presets">
+    <div
+      className="presets"
+      title={t(
+        'Max or zero perk levels. Personal stats and costs stay as entered.',
+        '加成等级设为最高或归零，个人属性与成本输入保持不变。',
+      )}
+    >
       <div role="group" aria-label={t('Bonus presets', '加成预设')}>
         <button type="button" aria-pressed={active(on)} onClick={() => apply(on)}>
-          {t('All on', '全部开启')}
+          <span className="crisp">{t('All on', '全部开启')}</span>
         </button>
         <button type="button" aria-pressed={active(off)} onClick={() => apply(off)}>
-          {t('All off', '全部关闭')}
+          <span className="crisp">{t('All off', '全部关闭')}</span>
         </button>
         <button
           type="button"
@@ -1017,15 +546,9 @@ export function Modifiers({ inline = false }: { inline?: boolean }) {
           }}
         >
           <IconArrowBackUp />
-          {t('Undo', '撤销')}
+          <span className="crisp">{t('Undo', '撤销')}</span>
         </button>
       </div>
-      <p className="note">
-        {t(
-          'Max or zero perk levels. Personal stats and costs stay as entered.',
-          '加成等级设为最高或归零，个人属性与成本输入保持不变。',
-        )}
-      </p>
     </div>
   )
   const resetButton = (
@@ -1045,10 +568,10 @@ export function Modifiers({ inline = false }: { inline?: boolean }) {
   )
   if (inline)
     return (
-      <aside className="frame panel mod-panel" aria-label={title}>
+      <section className="frame panel mod-panel" aria-label={title}>
         <header className="panel-header">
-          <h2 className="pixel">
-            <IconAdjustmentsHorizontal />
+          <h2>
+            <Sprite id="STAR" size={32} />
             {title}
           </h2>
           {resetButton}
@@ -1064,7 +587,7 @@ export function Modifiers({ inline = false }: { inline?: boolean }) {
             <ModifierFields />
           </Inline.Provider>
         </div>
-      </aside>
+      </section>
     )
   return (
     <Dialog

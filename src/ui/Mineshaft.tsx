@@ -34,7 +34,7 @@ function Sequence({ path, counts }: { path: Path; counts: number[] }) {
         <div className="shaft-line">
           {id ? (
             <span className="item-label">
-              <Sprite id={id} size="1.78em" />
+              <Sprite id={id} size={32} />
               {item(id)} · {chance(p)}
             </span>
           ) : (
@@ -85,7 +85,7 @@ export function Mineshaft() {
     corpse,
     change,
     g,
-    show,
+    viewMarket,
   } = useResults()
   const total = s.shaft.reduce((sum, n) => sum + n, 0)
   function adjust(i: number, delta: number) {
@@ -102,6 +102,13 @@ export function Mineshaft() {
           '输入尚未开启的尸体数量。普通 Mineshaft 最多四具，Fairy Mineshaft 只有一具 Vanguard。',
         )}
       </p>
+      {s.excluded !== 0 && (
+        <p className="note">
+          {t('Excluded from the plan', '排除的类型') +
+            ' · ' +
+            corpses.filter((_, i) => s.excluded & (1 << i)).join(', ')}
+        </p>
+      )}
       <div className="shaft-inputs">
         {corpses.map((name, i) => (
           <div key={name}>
@@ -119,7 +126,7 @@ export function Mineshaft() {
               <span>{s.shaft[i]}</span>
               <button
                 type="button"
-                disabled={i === 3 ? !!s.shaft[3] : total >= 4}
+                disabled={!!(s.excluded & (1 << i)) || (i === 3 ? !!s.shaft[3] : total >= 4)}
                 aria-label={t('Add ', '增加') + corpse(i)}
                 onClick={() => adjust(i, 1)}
               >
@@ -146,7 +153,7 @@ export function Mineshaft() {
           )}
           <Stat label={t('Expected XP on exit', '离开时期望进度')}>{number(shaft.path.endXP)} XP</Stat>
           {shaft.missing.length > 0 && (
-            <button type="button" className="link-row" onClick={() => show('market')}>
+            <button type="button" className="link-row" onClick={() => viewMarket('unpriced')}>
               {t('Missing key cost', '缺少钥匙报价') + ' · ' + shaft.missing.map(corpse).join(', ')}
               <IconChevronRight />
             </button>

@@ -6,6 +6,8 @@ import { type Popup, useUI, useResults } from './context'
 import { Money, Stat, Dialog, External, Sprite, Loading } from './components'
 import { Market, ItemDetail } from './Market'
 import { Modifiers } from './Modifiers'
+import { Costs } from './Costs'
+import { StrategySettings } from './StrategySettings'
 import { FocusSelect } from './Panels'
 import { chance, number, routeNames } from './language'
 import { Guide } from './Guide'
@@ -170,21 +172,30 @@ function Profit() {
     dungeon = page === 'catacombs'
   const valueMissing = !Number.isFinite(d.cash)
   const title = frozen ? corpse(focus) : page === 'slayer' ? bossName(boss) : route(page)
-  const decision = valueMissing
-    ? t('Set a buy price', '请设置买入价')
-    : frozen
-      ? d.open
-        ? t('Open', '开启')
-        : t('Skip', '跳过')
-      : d.wait
-        ? t('Save XP', '保留经验')
-        : t('Select target', '选中目标')
+  const decision = e.disabled
+    ? t('Excluded', '已排除')
+    : !e.weight
+      ? t('No spawn', '不出现')
+      : valueMissing
+        ? t('Set a buy price', '请设置买入价')
+        : frozen
+          ? d.open
+            ? t('Open', '开启')
+            : t('Skip', '跳过')
+          : d.wait
+            ? t('Save XP', '保留经验')
+            : t('Select target', '选中目标')
   const goTo = (id: string) => {
     if (items[id]) show({ id })
   }
-  const ifOpen = d.selected
-    ? t('Select ', '选择') + item(d.selected.id)
-    : t('Leave the meter off', '不选目标，保留 XP')
+  const ifOpen =
+    frozen && plan.selected && !d.selected
+      ? t('Keep ', '保留目标 ') +
+        item(plan.selected.id) +
+        t(' selected. This type cannot drop it.', '，此类型不会掉落该物品。')
+      : d.selected
+        ? t('Select ', '选择') + item(d.selected.id)
+        : t('Leave the meter off', '不选目标，保留 XP')
   return (
     <Dialog wide title={title + ' · ' + t('Breakdown', '收益明细')}>
       {frozen && (
@@ -300,7 +311,7 @@ function Profit() {
             .map((part, i) => (
               <button type="button" key={i} disabled={!items[part.id]} onClick={() => goTo(part.id)}>
                 <span className="item-label">
-                  <Sprite id={part.id} size="1.55em" />
+                  <Sprite id={part.id} size={32} />
                   {item(part.id)}
                 </span>
                 <span>×{number(part.count, 6)}</span>
@@ -325,8 +336,8 @@ function Method() {
       <h3>{t('One decision at a time', '每次行动前重新判断')}</h3>
       <p>
         {t(
-          'Read the colored bands from left to right, or drag to preview any XP without changing your save. All ranges lists the switching points. Enter Stored XP to mark your current progress in gold. Each floor and Slayer boss has its own save.',
-          '从左到右查看色带，拖动可预览任意 XP，不会修改存档。「全部区间」列出各切换点。也可在「已存 XP」输入当前进度，金线会标出你的位置。每个 Catacombs 楼层和 Slayer Boss 分别保存进度。',
+          'The bar ends at the target’s required XP. Auto picks the best net full-meter return per XP, allowing temporary selections along the way. Choose a specific target to compare only that item and saving XP. Drag to preview without changing your stored XP. Each floor and Slayer boss has its own save.',
+          '进度条终点是目标的必得 XP。自动模式按满进度时每 XP 净价值选定目标，中途可临时切换。锁定目标时只比较该物品与保留 XP。拖动预览不会修改已存 XP。每个 Catacombs 楼层和 Slayer Boss 分别保存进度。',
         )}
       </p>
       <p>
@@ -372,8 +383,8 @@ function Method() {
       <p>
         {page === 'frozen-corpses'
           ? t(
-              'The four numbers show profit if opened, after the key cost. Open or Skip includes the value of XP in long-term mode. Pick a corpse to see its break-even key price or select a type in RNG Meter to compare its eligible drops.',
-              '四个数字表示扣除钥匙费用后的开启期望净利润。长期模式下，开启或跳过的建议还包括经验价值。点击尸体查看钥匙保本价，或在 RNG Meter 面板切换类型，对比可选物品。',
+              'One target is shared across all four types. Each target is evaluated with the best set of openings, weighted by encounter frequency. Amounts show expected cash after key costs if opened. Pick a corpse to check its break-even key price.',
+              '四种尸体共用同一目标。针对每个目标计算最优开启组合，按出现概率加权比较。金额是开启后扣除钥匙费用的预计净收入。点击尸体可查看钥匙保本价。',
             )
           : page === 'catacombs'
             ? t(
@@ -407,6 +418,8 @@ function Method() {
 
 export function Overlays({ popup }: { popup: Popup }) {
   const { data, t } = useUI()
+  if (popup === 'strategy') return <StrategySettings />
+  if (popup === 'costs') return <Costs />
   if (popup === 'modifiers') return <Modifiers />
   if (popup === 'market') return <Market />
   if (popup === 'method') return <Method />

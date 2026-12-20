@@ -14,7 +14,7 @@ function dungeon(config: RunConfig, prices: Pricing, market: Market) {
   const { floor, s, g } = config
   const key = JSON.stringify([
     floor,
-    { ...s, xp: 0, pity: 0, planLength: 0, juice: 0, juiceXP: 0 },
+    { ...s, xp: 0, pity: 0, meterTarget: null, planLength: 0, juice: 0, juiceXP: 0 },
     { ...g, lang: null, objective: null, autoAuction: null },
     market,
   ])
@@ -27,7 +27,7 @@ function dungeon(config: RunConfig, prices: Pricing, market: Market) {
 // incur another full policy build. Keep only the most recent policy per worker.
 let lastPolicy: { key: string; limit: number; compiled: ReturnType<typeof policy>; guide: Guide } | undefined
 export function calculate(
-  { page, boss, floor, g, s }: RunConfig,
+  { page, boss, floor, g, s, previewXP }: RunConfig,
   market: Market,
   includeGuide = false,
   includeShaft = false,
@@ -46,20 +46,26 @@ export function calculate(
             : frozen(s, prices)
   const bonusXP = (page === 'experimentation' ? s.feathers * 150000 : 0) + s.juice * s.juiceXP
   const charge = page === 'experimentation' && s.feathers ? prices.buy('ANANKE_FEATHER', s.feathers) : 0
-  const xp = s.xp + bonusXP
+  // Unpriced top-ups cannot fund a recommendation. Finite charges are
+  // applied only to the current action after the repeating policy is solved.
+  const unpricedTopUp = !Number.isFinite(charge)
+  if (unpricedTopUp) events[0].cost = Infinity
+  const stored = s.xp + bonusXP
+  const xp = previewXP ?? stored
   const key = includeGuide
     ? JSON.stringify([
         page,
         boss,
         floor,
         { ...s, xp: 0, focus: 0, shaft: null, juice: 0, juiceXP: 0, feathers: 0 },
+        unpricedTopUp,
         { ...g, lang: null, autoAuction: null },
         market,
       ])
     : ''
-  const limit = planningRange(events, xp)
+  const limit = Math.max(planningRange(events, s.meterTarget), stored, xp)
   let cached = includeGuide && lastPolicy?.key === key && lastPolicy.limit === limit ? lastPolicy : undefined
-  const compiled = cached?.compiled ?? policy(events, includeGuide ? limit : xp, g, s.planLength)
+  const compiled = cached?.compiled ?? policy(events, limit, g, s.planLength, s.meterTarget)
   const plan = optimize(events, xp, g, s.planLength, compiled)
   if (includeGuide && !cached) {
     cached = { key, limit, compiled, guide: forecast(events, plan, compiled.v) }
@@ -73,8 +79,7 @@ export function calculate(
     events[0].expenses.push({ id: 'ANANKE_FEATHER', amount: charge, quantity: s.feathers })
     plan.decisions[0].cash -= charge
     plan.decisions[0].value -= charge
-    plan.decisions[0].open = Number.isFinite(charge)
-    plan.expected -= charge
+    if (plan.decisions[0].open) plan.expected -= charge
   }
   const ids = new Set<string>()
   for (const event of events) {

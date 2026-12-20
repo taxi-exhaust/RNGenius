@@ -86,47 +86,95 @@ test('Full-meter value includes the cost of a loss-making corpse and excludes im
   assert.equal(plan.decisions[0].open, true)
   assert.equal(plan.decisions[0].cash, 75)
 })
-test('Grid solver agrees with an exhaustive finite-horizon solution on an integer lattice', () => {
+test('One target is chosen before weighting openings, with different best items per pool', () => {
   const events = [
-    encounter({ weight: 2, canSkip: true }),
-    encounter({ weight: 1, xp: 3, cost: 24, canSkip: true, goals: [independent('Y', 15, 0.2, 190)] }),
+    encounter({ canSkip: true, weight: 5, goals: [independent('A', 100, 0.1, 200)] }),
+    encounter({ canSkip: true, weight: 1, goals: [independent('B', 100, 0.1, 600)] }),
+    encounter({ canSkip: true, weight: 1, goals: [independent('B', 100, 0.1, 600)], cost: 2000 }),
+    encounter({ canSkip: true, weight: 0.1, goals: [] }),
   ]
-  const h = 5
-  const rate = optimize(events, 0, base, h).xpValue
-  // Independent reference recurrence enumerates all branches including no target.
-  function run(steps: number, bank: number): number {
-    if (!steps) return bank * rate
-    return events.reduce(
-      (sum, e) => sum + (e.weight / 3) * Math.max(run(steps - 1, bank), ...choices(e, steps, bank)),
-      0,
-    )
+  const g = { ...base, objective: 'next' as const }
+  const a = optimize(events, 50, g)
+  assert.equal(a.selected?.id, 'A')
+  assert.deepEqual(
+    a.decisions.map((d) => d.selected?.id),
+    ['A', undefined, undefined, undefined],
+  )
+  assert.equal(a.decisions[1].cash, 2)
+  assert.equal(a.decisions[2].open, false)
+  const b = optimize(
+    events.map((e, i) => (i === 1 ? { ...e, weight: 3 } : e)),
+    50,
+    g,
+  )
+  assert.equal(b.selected?.id, 'B')
+  assert.equal(b.decisions[0].cash, 2)
+  assert.equal(b.decisions[1].cash, 62)
+  assert.equal(b.ranking.length, 2)
+})
+
+test('Joint grid agrees with exhaustive enumeration of all targets and 16 opening subsets on every turn', () => {
+  const events = [
+    encounter({ canSkip: true, weight: 4, goals: [independent('A', 10, 0.05, 100)] }),
+    encounter({ canSkip: true, xp: 2, cost: 21, weight: 2, goals: [independent('B', 12, 0.2, 190)] }),
+    encounter({
+      canSkip: true,
+      xp: 2,
+      cost: 70,
+      weight: 2,
+      goals: [independent('B', 12, 0.2, 190), independent('A', 10, 0.1, 25)],
+    }),
+    encounter({ canSkip: true, xp: 4, cost: 50, weight: 1, goals: [independent('A', 10, 0.1, 170)] }),
+  ]
+  const turns = 5
+  const referenceRate = (170 * 0.9 - 40) / 10
+  const better = (190 * 0.8 - 11) / 12
+  assert.ok(better > referenceRate)
+  const memory = new Map<string, number>()
+  function exact(n: number, x: number): number {
+    if (!n) return x * better
+    const key = n + '@' + x
+    if (memory.has(key)) return memory.get(key)!
+    let best = -Infinity
+    for (const id of x >= 12 ? ['B'] : ['', 'A', 'B']) {
+      for (let mask = 0; mask < 16; mask++) {
+        let total = 0
+        events.forEach((e, i) => {
+          if (!(mask & (1 << i))) {
+            total += e.weight * exact(n - 1, x)
+            return
+          }
+          const goal = e.goals.find((t) => t.id === id)
+          const o = goal?.eval(Math.min(1, x / goal.need)) ?? { gain: 0, chance: 0 }
+          total +=
+            e.weight *
+            (e.loot -
+              e.cost +
+              o.gain +
+              (1 - o.chance) * exact(n - 1, x + e.xp) +
+              o.chance * exact(n - 1, Math.max(0, x - (goal?.need ?? 0)) + e.xp))
+        })
+        best = Math.max(best, total / 9)
+      }
+    }
+    memory.set(key, best)
+    return best
   }
-  function choices(e: Encounter, steps: number, bank: number) {
-    const base = e.loot - e.cost,
-      next = bank + e.xp,
-      miss = run(steps - 1, next)
-    return [
-      base + miss,
-      ...e.goals.map((t) => {
-        const o = t.eval(Math.min(1, bank / t.need))
-        const hit = run(steps - 1, Math.max(0, bank - t.need) + e.xp)
-        return base + o.gain + o.chance * hit + (1 - o.chance) * miss
-      }),
-    ]
-  }
-  for (const xp of [0, 2, 9, 10, 14, 15, 22]) {
-    const plan = optimize(events, xp, base, h)
-    events.forEach((e, i) => {
-      const advantage = Math.max(...choices(e, h, xp)) - run(h - 1, xp)
-      approx(plan.decisions[i].value, advantage)
-      assert.equal(plan.decisions[i].open, advantage >= 0)
-    })
+  for (let x = 0; x <= 24; x++) {
+    const compiled = policy(events, x, base, turns)
+    const plan = optimize(events, x, base, turns, compiled)
+    assert.equal(plan.goal?.id, 'B')
+    approx(plan.xpValue, better)
+    approx(compiled.v.at(x), exact(turns - 1, x))
+    const delta = plan.decisions.reduce((sum, d, i) => sum + (d.open ? events[i].weight * d.value : 0), 0) / 9
+    approx(delta + compiled.v.at(x), exact(turns, x))
   }
 })
+
 test('Forecast covers the range without gaps, preserving exact guarantee boundaries', () => {
   const e = encounter()
   const guide = forecast([e], optimize([e], 5, base, 8))
-  const rows = guide.phases[0]
+  const rows = guide.phases
   assert.equal(rows[0].from, 0)
   assert.ok(rows.some((x) => x.kind === 'save'))
   assert.equal(rows.at(-1)?.kind, 'claim')
@@ -134,19 +182,30 @@ test('Forecast covers the range without gaps, preserving exact guarantee boundar
   rows.slice(1).forEach((row, i) => assert.equal(row.from, rows[i].to + 1))
 })
 
-test('The guide extends beyond the best per-XP target and includes one-point full claims', () => {
+test('A chart ends at the chosen target even with overfill or a more expensive dye in the pool', () => {
   const best = independent('best', 100, 0.02, 1000)
   const dye = independent('dye', 25_000_000, 1e-8, 4000)
   const events = [encounter({ goals: [best, dye] })]
   const g = { ...base, objective: 'next' as const }
-  const plan = optimize(events, 0, g)
-  const guide = forecast(events, plan)
-  assert.equal(plan.goal?.id, 'best')
-  assert.equal(guide.limit, dye.need)
-  const bands = guide.phases[0]
-  assert.deepEqual(bands.at(-1), { from: dye.need, to: dye.need, kind: 'claim', id: 'dye' })
-  assert.equal(bands.find((p) => p.from === 100)?.id, 'best')
-  assert.equal(planningRange(events, dye.need + 15.2), dye.need + 16)
+  for (const xp of [0, 99, 100, dye.need + 15.2]) {
+    const plan = optimize(events, xp, g)
+    const guide = forecast(events, plan)
+    assert.equal(plan.goal?.id, 'best')
+    assert.equal(guide.limit, best.need)
+    assert.equal(guide.phases.at(-1)?.from, 100)
+    assert.equal(guide.phases.at(-1)?.to, 100)
+    assert.equal(guide.phases.at(-1)?.id, 'best')
+    assert.equal(plan.xp, xp)
+  }
+  const override = policy(events, dye.need, g, 1, 'dye')
+  const plan = optimize(events, 0, g, 1, override)
+  assert.equal(plan.locked, true)
+  const chart = forecast(events, plan, override.v)
+  assert.equal(chart.limit, dye.need)
+  assert.equal(chart.phases.at(-1)?.kind, 'claim')
+  assert.equal(chart.phases.at(-1)?.id, 'dye')
+  assert.ok(chart.phases.every((p) => !p.id || p.id === 'dye'))
+  assert.equal(planningRange(events, 'missing'), 100)
 })
 test('Earned XP between guarantees does not cause artificial claim and wait cycles', () => {
   const e = encounter({
@@ -156,28 +215,27 @@ test('Earned XP between guarantees does not cause artificial claim and wait cycl
   const events = [e]
   const c = policy(events, 26100, base)
   const guide = forecast(events, optimize(events, 0, base, 32, c), c.v)
-  const claims = guide.phases[0].filter((p) => p.kind === 'claim')
-  assert.deepEqual(claims, [{ from: 6525, to: 26100, kind: 'claim', id: 'best' }])
+  const claims = guide.phases.filter((p) => p.kind === 'claim')
+  assert.deepEqual(claims, [
+    { from: 6525, to: 6525, kind: 'claim', id: 'best', open: 1, eligible: 1, missing: 0 },
+  ])
   for (const xp of [6525, 10799, 10800, 10801, 11099, 11100, 11101, 25999, 26100]) {
     const choice = optimize(events, xp, base, 32, c).decisions[0]
     assert.equal(choice.selected?.id, 'best')
     assert.ok(choice.selected!.advantage >= -1e-5)
   }
 })
-test('Four lanes preserve missing prices and one common XP axis', () => {
+test('Missing prices and excluded types stay outside the shared opening set', () => {
   const events = [
     encounter({ canSkip: true }),
     encounter({ canSkip: true, cost: Infinity }),
     encounter({ canSkip: true, cost: 2e5 }),
-    encounter({ goals: [independent('last', 247, 0.01, 1000)] }),
+    encounter({ disabled: true, canSkip: true, goals: [independent('last', 247, 0.01, 1e8)] }),
   ]
   const guide = forecast(events, optimize(events, 0, base))
-  assert.equal(guide.limit, 247)
-  assert.equal(guide.phases.length, 4)
-  assert.deepEqual(guide.phases[1], [{ from: 0, to: 247, kind: 'missing' }])
-  assert.equal(guide.phases[2].length, 1)
-  assert.equal(guide.phases[2][0].kind, 'skip')
-  for (const rows of guide.phases) assert.equal(rows.at(-1)?.to, 247)
+  assert.equal(guide.limit, 10)
+  assert.ok(guide.phases.every((p) => p.missing === 2 && p.open === 1))
+  assert.equal(guide.phases.at(-1)?.kind, 'claim')
 })
 test('Known mineshaft: a free opener can unlock a profitable key use in the same visit', () => {
   const free = encounter({ xp: 1, canSkip: true, goals: [] })
@@ -218,4 +276,53 @@ test('Known mineshaft handles partial counts, isolated Fairy layouts and unavail
   assert.equal(path.step, undefined)
   assert.deepEqual(missing, [3])
   assert.equal(path.endXP, 6)
+})
+
+test('A pinned reward at 100% distinguishes an uneconomic key from an unfilled meter', () => {
+  const events = [
+    encounter({ canSkip: true, goals: [], cost: 0 }),
+    encounter({ canSkip: true, goals: [independent('personal', 100, 0.01, 0)], cost: 200 }),
+  ]
+  const compiled = policy(events, 100, base, 8, 'personal')
+  const plan = optimize(events, 100, base, 8, compiled)
+  assert.equal(plan.phase.kind, 'hold')
+  assert.equal(plan.phase.open, 1)
+  assert.equal(plan.phase.id, 'personal')
+  assert.equal(plan.goal?.ready, true)
+  const guide = forecast(events, plan, compiled.v)
+  assert.equal(guide.phases.at(-1)?.from, 100)
+  assert.equal(guide.phases.at(-1)?.kind, 'hold')
+  events[1].goals = [independent('personal', 100, 0.01, 500)]
+  const profitable = optimize(events, 100, base, 8, policy(events, 100, base, 8, 'personal'))
+  assert.equal(profitable.phase.kind, 'claim')
+  assert.equal(profitable.phase.open, 3)
+})
+test('Zero-frequency or excluded types cannot supply a goal or contribute to a joint probability', () => {
+  const unreachable = independent('absent', 4, 0.01, 10000)
+  const events = [
+    encounter({ canSkip: true, weight: 1 }),
+    encounter({ canSkip: true, weight: 0, goals: [unreachable] }),
+    encounter({ canSkip: true, weight: 3, goals: [unreachable], disabled: true }),
+  ]
+  const plan = optimize(events, 10, base)
+  assert.deepEqual(
+    plan.ranking.map((r) => r.id),
+    ['X'],
+  )
+  assert.equal(plan.phase.open, 1)
+  assert.equal(plan.selected?.chance, 0.25)
+  approx(plan.expected, 97 / 4)
+})
+test('A fractional XP boundary uses the exact current state even when the displayed range has integer ticks', () => {
+  const e = encounter({ xp: 1.75, canSkip: true })
+  const events = [e]
+  const compiled = policy(events, 10, base, 8)
+  const short = optimize(events, 9.99, base, 8, compiled)
+  assert.equal(short.phase.from, 9.99)
+  assert.equal(short.goal?.ready, false)
+  assert.notEqual(short.phase.kind, 'claim')
+  const full = optimize(events, 10.01, base, 8, compiled)
+  assert.equal(full.phase.kind, 'claim')
+  assert.equal(full.phase.id, full.goal?.id)
+  approx(nextXP(full.xp, e.xp, full.goal!.need, true), 1.76)
 })

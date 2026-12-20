@@ -7,7 +7,7 @@ import { type Quote } from '../market/pricing'
 import { useResults, useUI } from './context'
 import { number, chance } from './language'
 import { Field, Toggle, Sprite, Numeric, Dialog, Money, Stat, External } from './components'
-import { PerkSelect } from './Modifiers'
+import { PerkSelect } from './SettingsControls'
 
 export function Search({ term, set, label }: { term: string; set: (v: string) => void; label: string }) {
   return (
@@ -178,14 +178,14 @@ export function Market() {
         {market.mayor.minister && ' · Minister ' + market.mayor.minister}
       </p>
       <Field
-        label={t('Automatic BIN scans', '自动扫描 Auction House')}
+        label={t('Include Auction House', '包含 Auction House')}
         note={t(
-          'Scans every 10 min. Downloads all auction pages and may use significant data. Bazaar refreshes every minute.',
-          '每 10 分钟扫描全部拍卖页，可能消耗较多流量。Bazaar 每分钟刷新。',
+          'Prices update once on entry or when you press Refresh. Including all BIN pages uses more data.',
+          '进入网站时更新一次，之后点「刷新」才会更新。扫描全部 BIN 页面会消耗较多流量。',
         )}
       >
         <Toggle
-          label={t('Automatic BIN scans', '自动扫描 Auction House')}
+          label={t('Include Auction House', '包含 Auction House')}
           checked={g.autoAuction}
           onChange={(autoAuction) => global({ autoAuction })}
         />
@@ -280,7 +280,7 @@ export function ItemDetail({ id }: { id: string }) {
     s,
     g,
     page,
-    focus,
+    close,
     change,
     global,
     item,
@@ -290,8 +290,7 @@ export function ItemDetail({ id }: { id: string }) {
   } = useResults()
   const info = items[id]
   const source = useSource()
-  const decision = data.plan.decisions[focus]
-  const r = decision.ranking.find((o) => o.id === id)
+  const r = data.plan.ranking.find((o) => o.id === id)
   const bin = market.auctions.bins[id],
     book = market.bazaar.books[id]
   const buy = data.prices.quote(id, 'buy'),
@@ -310,7 +309,7 @@ export function ItemDetail({ id }: { id: string }) {
   return (
     <Dialog title={item(id)}>
       <div className="detail-heading">
-        <Sprite id={id} size="4em" />
+        <Sprite id={id} size={64} />
         <div>
           <div className="note code">{id}</div>
           {info.wiki && <External url={wiki + info.wiki}>{t('View on Wiki', '查看 Wiki')}</External>}
@@ -318,17 +317,61 @@ export function ItemDetail({ id }: { id: string }) {
       </div>
       {r && (
         <>
+          <button
+            type="button"
+            className="link-row"
+            onClick={() => {
+              change({ meterTarget: s.meterTarget === id ? '' : id })
+              close()
+              requestAnimationFrame(() => {
+                if (!document.querySelector('dialog[open]'))
+                  document.getElementById('meter')?.scrollIntoView({ block: 'nearest' })
+              })
+            }}
+          >
+            <Sprite id="COMPASS" size={32} />
+            {s.meterTarget === id
+              ? t('Restore automatic target', '恢复自动选择')
+              : t('Set as meter target', '设为 RNG Meter 目标')}
+          </button>
           <h3>{t('If selected', '选中该物品时')}</h3>
+          {page === 'frozen-corpses' && (
+            <div className="pool-list">
+              {data.plan.decisions.map((d, i) => {
+                if (data.events[i].disabled || !data.events[i].weight) return null
+                const entry = d.ranking.find((o) => o.id === id)
+                return entry ? (
+                  <Stat label={data.events[i].name} key={i}>
+                    {chance(entry.baseChance, true)} → {chance(entry.chance, true)}
+                  </Stat>
+                ) : null
+              })}
+            </div>
+          )}
           <Stat label={t('Stored / required XP', '已存 / 所需 XP')}>
             {number(data.plan.xp)} / {number(r.need)}
           </Stat>
-          <Stat label={t('Base → selected chance', '基础概率 → 选中后概率')}>
-            {chance(r.baseChance, true)} → {chance(r.chance, true)}
-          </Stat>
-          <Stat label={t('Net gain this action', '本次额外收益')}>
+          {page !== 'frozen-corpses' && (
+            <Stat label={t('Base → selected chance', '基础概率 → 选中后概率')}>
+              {chance(r.baseChance, true)} → {chance(r.chance, true)}
+            </Stat>
+          )}
+          <Stat
+            label={
+              page === 'frozen-corpses'
+                ? t('Net gain per encounter', '每遇到一具尸体的净增益')
+                : t('Net gain this action', '本次额外收益')
+            }
+          >
             <Money n={r.gain} signed full />
           </Stat>
-          <Stat label={t('Gain at full meter', 'RNG Meter 满时的额外收益')}>
+          <Stat
+            label={
+              page === 'frozen-corpses'
+                ? t('Full gain in best eligible pool', '最优掉落池满进度增益')
+                : t('Gain at full meter', 'RNG Meter 满时的额外收益')
+            }
+          >
             <Money n={r.guaranteed} signed full />
           </Stat>
           <Stat label={t('Value per 1,000 XP', '每千 XP 价值')}>

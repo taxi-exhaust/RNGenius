@@ -5,7 +5,8 @@ import type { Feeds } from '../market/useMarket'
 import type { language } from './language'
 import type { DisplayResult } from './useCalculator'
 
-export type Popup = 'modifiers' | 'market' | 'profit' | 'method' | 'guide' | 'shaft' | { id: string }
+export type Popup =
+  'strategy' | 'costs' | 'modifiers' | 'market' | 'profit' | 'method' | 'guide' | 'shaft' | { id: string }
 export type MarketScope = 'all' | 'targets' | 'other' | 'unpriced'
 export type UI = ReturnType<typeof language> &
   RunConfig & {
@@ -22,6 +23,7 @@ export type UI = ReturnType<typeof language> &
     reset: () => void
     presetBackup?: Partial<Settings>
     rememberPreset: (value?: Partial<Settings>) => void
+    preview: (xp?: number) => void
     focus: number
   }
 export const Context = createContext<UI | null>(null)

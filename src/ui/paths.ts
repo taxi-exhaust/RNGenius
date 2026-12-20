@@ -1,3 +1,4 @@
+import atlas from '../data/icons.json'
 import { routes, type Route } from '../domain/data'
 
 const tail = () =>
@@ -14,4 +15,6 @@ const prefix = routes.includes(tail())
 export const root = prefix.endsWith('/') ? prefix : prefix + '/'
 export const currentPage = () => (routes.includes(tail()) ? tail() : routes[0])
 export const href = (r: Route) => root + r + '/'
-export const art = (name: string) => root + 'art/' + name + '.webp'
+// Atlas positions and cached image bytes must always be from one build.
+const hashes: Record<string, string> = atlas.hashes
+export const art = (name: string) => root + 'art/' + name + '.webp?v=' + hashes[name]

@@ -1,17 +1,10 @@
-import {
-  IconChartBarPopular,
-  IconPencil,
-  IconChevronRight,
-  IconInfoCircle,
-  IconListDetails,
-  IconLoader2,
-} from '@tabler/icons-react'
+import { IconPencil, IconInfoCircle, IconListDetails, IconLoader2 } from '@tabler/icons-react'
 import { corpses } from '../domain/data'
 import { clamp, type Ranked } from '../domain/strategy'
 import { useUI, useResults } from './context'
 import { Sprite, Numeric, Select, Loading } from './components'
 import { number } from './language'
-import { Timeline } from './Timeline'
+import { Timeline, phaseText } from './Timeline'
 
 function InputBar() {
   const { s, t, change } = useUI()
@@ -27,13 +20,13 @@ function InputBar() {
   )
 }
 
-export function FocusSelect({ table = false }: { table?: boolean }) {
+export function FocusSelect() {
   const { page, corpse, focus, t, change } = useUI()
   return page === 'frozen-corpses' ? (
     <Select
       className="context-select"
       value={focus}
-      label={table ? t('Ranking for corpse', '排行对应的尸体') : t('Corpse type', '尸体类型')}
+      label={t('Corpse type', '尸体类型')}
       options={corpses.map((_, i) => [i, corpse(i)])}
       onChange={(focus) => change({ focus })}
     />
@@ -41,9 +34,9 @@ export function FocusSelect({ table = false }: { table?: boolean }) {
 }
 
 export function useRanking() {
-  const { data, focus, t, g } = useResults()
-  const d = data.plan.decisions[focus]
-  const zero = data.plan.xp === 0
+  const { data, t, g, page } = useResults()
+  const d = data.plan
+  const zero = d.xp === 0
   const label = zero
     ? t('Per 1k XP', '每千 XP')
     : g.objective === 'next'
@@ -52,28 +45,36 @@ export function useRanking() {
   const value = (r: Ranked) => (zero ? 1000 * r.valuePerXP : r.advantage)
   const info = zero
     ? t(
-        'Extra value at a full meter per 1,000 XP, after any loss from opening a skipped corpse. All targets have the same zero boost at 0 XP.',
-        '按满进度时每千 XP 的额外价值排序，扣除原本跳过的尸体的开启亏损。0 XP 时所有目标的即时加成都为零。',
+        'At 0 XP, targets are ranked by net value at full progress per 1,000 XP.',
+        '0 XP 时按满进度每千 XP 的净价值排序。',
       )
-    : g.objective === 'next'
-      ? t(
-          'Extra expected profit for this action compared with leaving the meter off.',
-          '相对于不选目标，本次目标带来的额外期望收益。',
-        )
-      : t(
-          'Extra expected value compared with leaving the meter off for this action. Includes the cost of losing XP on a hit.',
-          '相对于本次不选目标的额外期望收益，已计入命中后消耗的经验价值。',
-        )
-  return { label, value, info, d }
+    : t('Gain compares selecting the item with saving XP.', '增益以保留 XP 为基准。')
+  return {
+    label,
+    value,
+    d,
+    info:
+      info +
+      (page === 'frozen-corpses'
+        ? t(' Chance includes all four types and skips.', ' 概率按四种尸体的出现频率和跳过策略计算。')
+        : ''),
+  }
 }
 
 function Meter() {
-  const { t, item, focus, page, corpse, data, show, s } = useResults()
-  const { plan, events } = data
-  const d = plan.decisions[focus],
-    event = events[focus]
-  const frozen = page === 'frozen-corpses'
-  const target = d.target
+  const ui = useResults()
+  const { t, item, page, data, show, s, previewXP, viewMarket } = ui
+  const { plan, guide } = data
+  const target = plan.goal
+  if (!target && data.events.some((e) => !e.disabled && !Number.isFinite(e.cost)))
+    return (
+      <div className="empty">
+        <IconInfoCircle />
+        <button type="button" className="inline-link" onClick={() => viewMarket('unpriced')}>
+          {t('Enter missing costs to calculate a strategy', '补全缺失的成本报价后即可计算策略')}
+        </button>
+      </div>
+    )
   if (!target)
     return (
       <div className="empty">
@@ -85,74 +86,78 @@ function Meter() {
                 'Complete a run with rank S or higher to earn meter XP.',
                 '完成至少 S 评级的通关后才能积累 RNG Meter XP。',
               )
-          : t(
-              'No eligible drop. Check the unlock level in Modifiers.',
-              '暂无可选目标，请在加成设置中检查解锁等级。',
-            )}
+          : page === 'frozen-corpses'
+            ? t(
+                'Choose a type that can spawn with your current settings.',
+                '请选择当前设置下能够出现的尸体类型。',
+              )
+            : t(
+                'No eligible drop. Check the unlock level in Modifiers.',
+                '暂无可选目标，请在加成设置中检查解锁等级。',
+              )}
       </div>
     )
-  const progress = clamp(plan.xp / target.need)
-  const meterText = number(plan.xp) + ' / ' + number(target.need) + ' XP'
-  const advice = !Number.isFinite(d.cash)
-    ? t('Set the missing cost', '补全缺失成本')
-    : frozen && !d.open
-      ? t('Skip ', '跳过 ') + corpse(focus)
-      : d.wait
-        ? t('Leave the meter off', '不选目标，保留 XP')
-        : target.ready
-          ? t('Claim now', '现在领取')
-          : t('Select now', '现在选择')
+  const x = previewXP ?? s.xp + data.bonusXP
+  const current = Math.min(x, target.need)
+  const progress = clamp(current / target.need)
+  const shown = progress >= 1 ? 100 : Math.min(99.9, Math.round(progress * 1000) / 10)
+  const percent = number(shown, 1) + '%'
+  const meterText = number(current) + ' / ' + number(target.need) + ' XP'
   const name = item(target.id)
-  const actionLabel = frozen ? t('per opening', '每次开启') : t('per run', '每次完成')
+  const phase = plan.phase
+  const action = phaseText(phase, ui)
+  const same = phase.id === target.id
+  const advice =
+    phase.kind === 'hold'
+      ? t('Ready · Cost exceeds value', '已满 · 成本高于当前估值')
+      : action.via && phase.kind === 'claim'
+        ? t('Claim from ', '开启 ') + action.via
+        : same && phase.kind === 'target'
+          ? t('Select now', '现在选择')
+          : same && phase.kind === 'claim'
+            ? t('Claim now', '现在领取')
+            : action.target
   return (
     <>
       <div className="meter-detail">
-        <div className="goal">
-          <button
-            type="button"
-            className="target-image"
-            aria-label={t('View ', '查看 ') + name}
-            onClick={() => show({ id: target.id })}
-          >
-            <Sprite id={target.id} size="100%" />
-          </button>
-          <div className="target-info">
-            <button
-              type="button"
-              className="target-name pixel"
-              title={name}
-              onClick={() => show({ id: target.id })}
-            >
-              {name}
-            </button>
-            <button type="button" className="target-note" onClick={() => show('profit')}>
-              <span>{advice}</span>
-              <span className="note-xp">
-                +{number(event.xp)} XP {actionLabel}
-              </span>
-              <IconChevronRight />
-            </button>
-          </div>
-        </div>
+        <button
+          type="button"
+          className="goal"
+          onClick={() => show({ id: target.id })}
+          aria-label={t('View ', '查看 ') + name}
+        >
+          <span className="target-image">
+            <Sprite id={target.id} size={64} />
+          </span>
+          <span className="target-info">
+            <span className={'target-name pixel' + (name.length > 22 ? ' long-name' : '')}>{name}</span>
+            <span className="target-note">{advice}</span>
+          </span>
+        </button>
         <div className="progress-summary">
-          <div>
+          <div className="progress-value">
             <span title={meterText}>{meterText}</span>
-            <strong>{Math.floor(progress * 100)}%</strong>
+            <strong className="pixel">{percent}</strong>
           </div>
           <div
             className="progress"
             role="progressbar"
             aria-label={name}
             aria-valuetext={meterText}
-            aria-valuenow={Math.floor(progress * 100)}
+            aria-valuenow={shown}
             aria-valuemin={0}
             aria-valuemax={100}
           >
             <div style={{ width: progress * 100 + '%' }} />
           </div>
+          {x > target.need && (
+            <small>
+              +{number(x - target.need)} XP {t('carried over', '结余')}
+            </small>
+          )}
         </div>
       </div>
-      {data.guide && <Timeline guide={data.guide} key={[page, plan.xp, data.guide.limit].join('/')} />}
+      {guide && <Timeline guide={guide} key={[page, target.id, guide.limit, s.xp].join('/')} />}
     </>
   )
 }
@@ -162,14 +167,14 @@ export function Panels() {
     <section className="panels panel frame meter-panel" id="meter" aria-busy={calculating}>
       <header className="panel-header">
         <h2 className="pixel">
-          <IconChartBarPopular />
+          <Sprite id="XP_ORB" size={32} />
           RNG Meter
         </h2>
-        <FocusSelect />
         {calculating && <IconLoader2 className="spin" />}
         <InputBar />
         <button
           className="soft-btn all-ranges"
+          disabled={!data?.plan.goal}
           type="button"
           aria-label={t('All XP ranges', '全部 XP 区间')}
           onClick={() => show('guide')}

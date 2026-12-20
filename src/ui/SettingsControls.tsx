@@ -1,0 +1,103 @@
+import { type ReactNode, createContext, useContext } from 'react'
+import { IconChevronDown } from '@tabler/icons-react'
+import { enabled, type Settings, type Perk } from '../domain/settings'
+import { useUI } from './context'
+import { Field, Toggle, Select, Numeric, Sprite } from './components'
+
+type Key<T> = { [P in keyof Settings]: Settings[P] extends T ? P : never }[keyof Settings]
+export const Inline = createContext(false)
+export function Group({
+  icon,
+  title,
+  children,
+  open = false,
+}: {
+  icon: string
+  title: string
+  children: ReactNode
+  open?: boolean
+}) {
+  return (
+    <details className="group" open={useContext(Inline) || open}>
+      <summary>
+        <Sprite id={icon} size={32} /> <span>{title}</span>
+        <IconChevronDown size="1.1em" />
+      </summary>
+      <div>{children}</div>
+    </details>
+  )
+}
+type Control = { label: string; note?: ReactNode }
+export function Num({
+  k,
+  label,
+  note,
+  max = 1e10,
+  min = 0,
+  digits = 0,
+  unit,
+}: { k: Key<number>; max?: number; min?: number; digits?: number; unit?: string } & Control) {
+  const { s, change } = useUI()
+  return (
+    <Field label={label} note={note}>
+      <span className="numbox">
+        <Numeric
+          label={label}
+          min={min}
+          max={max}
+          value={s[k]}
+          onChange={(v) => change({ [k]: v })}
+          digits={digits}
+        />
+        {unit && <span>{unit}</span>}
+      </span>
+    </Field>
+  )
+}
+export function Switch({ k, label, note }: { k: Key<boolean> } & Control) {
+  const { s, change } = useUI()
+  return (
+    <Field label={label} note={note}>
+      <Toggle label={label} checked={s[k]} onChange={(v) => change({ [k]: v })} />
+    </Field>
+  )
+}
+export function PerkSelect({
+  label,
+  perk,
+  value,
+  onChange,
+}: {
+  label: string
+  perk: string
+  value: Perk
+  onChange: (newValue: Perk) => void
+}) {
+  const {
+    t,
+    feeds: { market },
+  } = useUI()
+  const on = t('On', '开启'),
+    off = t('Off', '关闭')
+  const auto = t('Auto', '自动') + ' · ' + (enabled(market, 'auto', perk) ? on : off)
+  return (
+    <Select
+      value={value}
+      label={label}
+      options={[
+        ['auto', auto],
+        ['on', on],
+        ['off', off],
+      ]}
+      onChange={onChange}
+    />
+  )
+}
+export function PerkField({ k, perk, label, note }: { k: Key<Perk>; perk: string } & Control) {
+  const { s, change } = useUI()
+  return (
+    <Field label={label} note={note}>
+      <PerkSelect label={label} perk={perk} value={s[k]} onChange={(v) => change({ [k]: v })} />
+    </Field>
+  )
+}

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { bonusPreset, previousBonuses } from '../src/domain/boosts'
+import { bonusPreset, previousBonuses, modifierDefaults } from '../src/domain/boosts'
 import { defaults } from '../src/domain/settings'
 import { routes, corpses, chests, stakes, loot } from '../src/domain/data'
 import { language } from '../src/ui/language'
@@ -64,4 +64,38 @@ test('Game names match in English and Chinese while interface copy still changes
   chests.forEach((value, i) => assert.equal(zh.chest(i), value + ' Chest'))
   loot.slayers.forEach((boss, i) => assert.equal(zh.bossName(i), boss.name))
   for (const key of ['bits', 'powder', 'mithril', 'gemstone', 'motes']) assert.equal(zh.item(key), en.item(key))
+})
+
+test('Resetting the modifiers panel preserves target, costs, rules and activity selection', () => {
+  for (const page of routes) {
+    const initial = defaults(page)
+    const patch = modifierDefaults(page, 0, 'F7', initial.tier)
+    for (const k of Object.keys(bonusPreset(page, 0, true)) as (keyof typeof initial)[])
+      assert.equal(patch[k], initial[k])
+    for (const k of [
+      'xp',
+      'meterTarget',
+      'planLength',
+      'keySource',
+      'extraLoot',
+      'extraCost',
+      'juice',
+      'juiceXP',
+      'shaft',
+      'excluded',
+      'tier',
+      'score',
+      'reset',
+      'stake',
+      'rollKismet',
+      'claimOnly',
+      'sapphire',
+      'rates',
+      'requirements',
+      'feathers',
+    ])
+      assert.equal(Object.hasOwn(patch, k), false, k)
+  }
+  assert.equal(Object.hasOwn(modifierDefaults('crystal-nucleus', 0, 'F7', 4), 'locks'), false)
+  assert.deepEqual(modifierDefaults('frozen-corpses', 0, 'F7', 4).locks, [])
 })

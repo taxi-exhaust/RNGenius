@@ -6,7 +6,6 @@ export const snapshot = seed as unknown as Market
 export type Feed = keyof Market
 type State = 'snapshot' | 'updating' | 'current' | 'cached' | 'failed'
 const feeds: Feed[] = ['bazaar', 'auctions', 'mayor']
-const age: Record<Feed, number> = { bazaar: 60_000, auctions: 600_000, mayor: 900_000 }
 const key = (feed: Feed) => 'rngenius.quotes.v2.' + feed
 function cached<T extends Feed>(feed: T): Market[T] | undefined {
   try {
@@ -75,11 +74,11 @@ export function useMarket(autoAuction: boolean) {
       >,
   )
   const [progress, setProgress] = useState<[number, number]>([0, 0])
-  const timers = useRef<Record<Feed, number>>({ bazaar: 0, auctions: 0, mayor: 0 })
+  const auctionOnEntry = useRef(autoAuction)
   const running = useRef(new Map<Feed, AbortController>())
   const newest = useRef(market)
   const refresh = useCallback(async (feed: Feed, manual = false) => {
-    if (running.current.has(feed) || (!manual && Date.now() < timers.current[feed])) return
+    if (running.current.has(feed)) return
     const controller = new AbortController()
     running.current.set(feed, controller)
     const get = reader(controller.signal)
@@ -91,12 +90,6 @@ export function useMarket(autoAuction: boolean) {
     }
     const read = async () => {
       if (controller.signal.aborted) return
-      const saved = cached(feed)
-      if (!manual && saved && Date.now() - saved.ts < age[feed] && saved.ts >= newest.current[feed].ts) {
-        apply(saved, 'cached')
-        timers.current[feed] = saved.ts + age[feed]
-        return
-      }
       setStatus((s) => ({ ...s, [feed]: 'updating' }))
       if (feed === 'auctions') setProgress([0, 0])
       const data = await (feed === 'bazaar'
@@ -117,47 +110,39 @@ export function useMarket(autoAuction: boolean) {
       } catch {
         /* In-memory data still works. */
       }
-      timers.current[feed] = Date.now() + age[feed]
     }
     try {
-      // One full auction download can feed several same-origin calculator tabs.
+      // Serialize simultaneous entry scans. A saved quote is a fallback, not a reason to poll.
       if (navigator.locks && !manual) {
         await navigator.locks.request(key(feed), { signal: controller.signal }, read)
       } else await read()
     } catch {
+      if (running.current.get(feed) !== controller) return
       const cancelled = controller.signal.aborted
       controller.abort()
       setStatus((s) => ({
         ...s,
         [feed]: cancelled ? (newest.current[feed] === snapshot[feed] ? 'snapshot' : 'cached') : 'failed',
       }))
-      timers.current[feed] = cancelled ? 0 : Date.now() + (feed === 'auctions' ? 300_000 : 90_000)
     } finally {
-      running.current.delete(feed)
+      if (running.current.get(feed) === controller) running.current.delete(feed)
     }
   }, [])
+  // One request per feed on app entry, shared by every route. Changes to
+  // visibility, the network, settings and the clock never fetch more quotes.
   useEffect(() => {
     const scans = running.current
+    if (navigator.onLine) {
+      for (const feed of feeds) if (feed !== 'auctions' || auctionOnEntry.current) void refresh(feed)
+    }
     return () => {
       for (const controller of scans.values()) controller.abort()
+      scans.clear()
     }
-  }, [])
+  }, [refresh])
   useEffect(() => {
     if (!autoAuction) running.current.get('auctions')?.abort()
-    function tick() {
-      if (document.hidden || !navigator.onLine) return
-      for (const feed of feeds) if (feed !== 'auctions' || autoAuction) void refresh(feed)
-    }
-    tick()
-    const timer = setInterval(tick, 10_000)
-    document.addEventListener('visibilitychange', tick)
-    window.addEventListener('online', tick)
-    return () => {
-      clearInterval(timer)
-      document.removeEventListener('visibilitychange', tick)
-      window.removeEventListener('online', tick)
-    }
-  }, [autoAuction, refresh])
+  }, [autoAuction])
   const refreshAll = () => {
     for (const f of feeds) if (f !== 'auctions' || autoAuction) void refresh(f, true)
   }

@@ -1,6 +1,5 @@
 .market-board {
   margin-top: var(--gap);
-  font-size: clamp(14px, 1vw, 18px);
   --board-pad: 1.15rem;
   filter: none;
 }
@@ -32,24 +31,21 @@
 .board-filter button {
   color: var(--muted);
   padding: 0.5em 0.76em;
-  font-size: 0.94em;
-  font-weight: 790;
+  font-weight: 700;
   border: 1px solid transparent;
-  border-radius: 5px;
   line-height: 1.28;
   white-space: nowrap;
 }
 .board-filter button[aria-pressed='true'] {
-  color: #ffe197;
-  border-color: #946a48;
-  background: #583843;
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--selected);
 }
 .board-filter button:hover {
-  background: #573164;
+  background: var(--selected);
 }
 .board-tools .search {
   width: 30%;
-  font-size: 0.93em;
   margin: 0;
   padding: 0.6em 0.7em;
 }
@@ -60,15 +56,15 @@
 .board-caption {
   padding: 0.38em var(--board-pad) 0.91em;
   line-height: 1.4;
-  color: #c5b2cc;
-  font-weight: 620;
-  font-size: 0.91em;
+  color: var(--muted);
+  font-weight: 400;
 }
 .board-caption svg {
   height: 1.25em;
   width: 1.25em;
 }
-.mobile-prices {
+.mobile-prices,
+.mobile-sort {
   display: none;
 }
 .offers {
@@ -88,7 +84,7 @@
 .offers .col-rank {
   width: 5.7%;
   text-align: center;
-  color: #c2a8ce;
+  color: var(--muted);
 }
 .offers .col-item {
   width: 29%;
@@ -115,17 +111,16 @@
 }
 .offers thead th {
   padding: 0 0.4em 0 0;
-  background: #3b214a;
-  border-block: 1px solid #694077;
-  color: #debee9;
+  background: var(--head);
+  border-block: 1px solid var(--line);
+  color: var(--text);
 }
 .offers thead button {
   justify-content: flex-end;
   gap: 0.22em;
   width: 100%;
   min-height: 3em;
-  font-size: 0.9em;
-  font-weight: 780;
+  font-weight: 700;
   line-height: 1.1;
 }
 .offers thead .col-rank button {
@@ -145,47 +140,46 @@
 }
 .offers tbody td,
 .offers tbody th {
-  border-bottom: 1px solid #55366388;
-  font-weight: 755;
+  border-bottom: 1px solid var(--soft-line);
+  font-weight: 700;
   padding: 0.49em 0.4em 0.49em 0;
   overflow-wrap: anywhere;
 }
 .offers tbody .col-need,
 .offers tbody .col-chance {
-  color: #e8cdee;
+  color: var(--muted);
 }
 .offers .col-sell {
   padding-inline-end: var(--board-pad);
 }
 .offer {
   cursor: pointer;
-  background: #281634;
+  background: var(--bg);
 }
 .offer:nth-child(even) {
-  background: #21122e;
+  background: var(--input);
 }
 .offer.best {
-  background: #4b304554;
+  background: var(--selected);
 }
 .offer.best .col-item,
 .offer.best .col-rank {
   color: #ffda8b;
-  font-weight: 880;
+  font-weight: 700;
 }
 .offer:hover,
 .offer:focus-within {
-  background: #4a2a57;
+  background: var(--selected);
 }
 .offers .item-label {
   width: 100%;
-  font-weight: 820;
+  font-weight: 700;
 }
 .offers .item-label small {
   display: block;
-  color: #c3a9d2;
-  font-size: 0.8em;
+  color: var(--muted);
   margin-top: 0.14em;
-  font-weight: 710;
+  font-weight: 700;
 }
 .item-label svg {
   color: #ffd47e;
@@ -197,12 +191,10 @@
   justify-content: flex-end;
   gap: 0.25em;
   color: #ffcd94;
-  font-size: 0.9em;
 }
 .market-end {
   justify-content: space-between;
   padding: 0.94em var(--board-pad);
-  font-size: 0.93em;
   color: var(--muted);
 }
 /* Compact cards retain both prices next to each target on narrow screens. */
@@ -220,55 +212,49 @@
   }
   .board-filter button {
     padding: 0.55em 0.38em;
-    font-size: 0.9em;
   }
   .board-tools .search {
     width: 100%;
-    font-size: 1em;
   }
   .mobile-prices {
     display: block;
     padding: 0.45em var(--board-pad) 0;
-    color: #e5cceb;
-    font-size: 0.91em;
+    color: var(--muted);
   }
   .offers,
   .offers tbody {
     display: block;
   }
   .offers thead {
-    display: table;
-    width: 100%;
-    background: #3b214a;
-    top: var(--pinned);
-  }
-  .offers thead tr {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-around;
-  }
-  .offers thead th {
-    padding: 0 0.1em;
-    border: none;
-  }
-  .offers thead .col-rank {
-    width: auto;
-  }
-  .offers thead tr th[class] {
-    width: auto;
-    padding: 0 0.1em;
-  }
-  .offers thead button {
-    font-size: 0.83em;
-    gap: 0.12em;
-    min-height: 3.2em;
-  }
-  .offers thead button svg {
     display: none;
   }
-  .offers thead [aria-sort='ascending'] svg,
-  .offers thead [aria-sort='descending'] svg {
-    display: block;
+  .mobile-sort,
+  .mobile-sort label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+  }
+  .mobile-sort {
+    position: sticky;
+    top: var(--pinned);
+    z-index: 2;
+    background: var(--head);
+    padding: 8px var(--board-pad);
+    border-block: 1px solid var(--line);
+  }
+  .mobile-sort label {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .mobile-sort .select {
+    flex: 1;
+    min-width: 0;
+  }
+  .mobile-sort button {
+    white-space: nowrap;
+    padding-inline: 8px;
   }
   .offers tbody tr {
     display: grid;
@@ -276,7 +262,7 @@
     align-items: center;
     gap: 0.65em 0.25em;
     padding: 0.78em var(--board-pad);
-    border-bottom: 1px solid #55366388;
+    border-bottom: 1px solid var(--soft-line);
   }
   .offers tbody tr.unranked {
     grid-template-columns: minmax(0, 1fr) 5.3em 5.3em;
@@ -318,15 +304,12 @@
   .offer .item-label {
     line-height: 1.32;
   }
-  .offer td[data-label] {
-    font-size: 0.94em;
-  }
+
   .offer td[data-label]::before {
     display: block;
     content: attr(data-label);
-    font-size: 0.86em;
     color: var(--muted);
-    font-weight: 690;
+    font-weight: 400;
     margin-bottom: 0.13em;
   }
   .no-quote {
@@ -338,12 +321,11 @@
     gap: 0.58em;
     padding: 0.7em var(--board-pad);
   }
-  .market-board .panel-header h2 {
-    width: 100%;
-  }
   .board-actions {
-    width: 100%;
-    justify-content: space-between;
+    margin-left: auto;
+  }
+  .market-board .panel-header .sprite {
+    --icon-size: 16px !important;
   }
   .offers tbody tr.ranked {
     grid-template-columns: 1.15fr 1fr 1fr;
@@ -360,9 +342,7 @@
   .offers tbody tr.unranked .col-item {
     grid-column: 1/-1;
   }
-  .offers tbody tr td[data-label] {
-    font-size: 0.99em;
-  }
+
   .offers td.col-sell {
     grid-column: 2/4;
   }
@@ -376,15 +356,7 @@
   .board-filter button {
     text-align: center;
   }
-  .offers thead tr th.col-item {
-    display: none;
-  }
-  .offers thead button {
-    font-size: 0.78em;
-  }
-  .market-end {
-    font-size: 0.84em;
-  }
+
   .market-end > span {
     max-width: 60%;
   }

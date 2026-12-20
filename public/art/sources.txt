@@ -5,15 +5,17 @@ Wiki contributions are under CC BY-NC-SA 3.0 unless otherwise noted. Images are 
 re-encoded as WebP or packed together in the item atlas. These remain separate from the AGPL code.
 https://creativecommons.org/licenses/by-nc-sa/3.0/
 https://hypixelskyblock.minecraft.wiki/w/Hypixel_SkyBlock_Wiki:Copyrights
-The die and panel edges are hand-coded SVG shapes. Interface icons are from Tabler Icons.
+Foreground art uses nearest-neighbor sampling on integer grids. The die is drawn with SVG paths. Interface icons are from Tabler Icons.
 
 https://hypixelskyblock.minecraft.wiki/w/File:A_Beginner%27s_Guide_to_Pesthunting.png
+https://hypixelskyblock.minecraft.wiki/w/File:Aatrox_Head.png
 https://hypixelskyblock.minecraft.wiki/w/File:Adaptive_Belt.png
 https://hypixelskyblock.minecraft.wiki/w/File:Adaptive_Blade.png
 https://hypixelskyblock.minecraft.wiki/w/File:Adaptive_Boots.png
 https://hypixelskyblock.minecraft.wiki/w/File:Adaptive_Chestplate.png
 https://hypixelskyblock.minecraft.wiki/w/File:Adaptive_Helmet.png
 https://hypixelskyblock.minecraft.wiki/w/File:Adaptive_Leggings.png
+https://hypixelskyblock.minecraft.wiki/w/File:Anvil.png
 https://hypixelskyblock.minecraft.wiki/w/File:Apex_Dragon_Shard.png
 https://hypixelskyblock.minecraft.wiki/w/File:Aquamarine_Crystal.png
 https://hypixelskyblock.minecraft.wiki/w/File:Arachne%27s_Burrow.png
@@ -24,11 +26,13 @@ https://hypixelskyblock.minecraft.wiki/w/File:Bedrock_Chest_Render.png
 https://hypixelskyblock.minecraft.wiki/w/File:Beheaded_Horror.png
 https://hypixelskyblock.minecraft.wiki/w/File:Bejeweled_Handle.png
 https://hypixelskyblock.minecraft.wiki/w/File:Blaze.gif
+https://hypixelskyblock.minecraft.wiki/w/File:Blue_Cheese_Goblin_Omelette.png
 https://hypixelskyblock.minecraft.wiki/w/File:Blue_Goblin_Egg.png
 https://hypixelskyblock.minecraft.wiki/w/File:Bob-omb.png
 https://hypixelskyblock.minecraft.wiki/w/File:Bonzo%27s_Staff.png
 https://hypixelskyblock.minecraft.wiki/w/File:Bonzo_Head.png
 https://hypixelskyblock.minecraft.wiki/w/File:Bonzo_Shard.png
+https://hypixelskyblock.minecraft.wiki/w/File:Book_and_Quill.png
 https://hypixelskyblock.minecraft.wiki/w/File:Bottle_o%27_Enchanting.png
 https://hypixelskyblock.minecraft.wiki/w/File:Bowl_of_Fresh_Air.png
 https://hypixelskyblock.minecraft.wiki/w/File:Brick_Red_Dye.png
@@ -40,21 +44,27 @@ https://hypixelskyblock.minecraft.wiki/w/File:Celeste_Dye.png
 https://hypixelskyblock.minecraft.wiki/w/File:Chain_of_the_End_Times.png
 https://hypixelskyblock.minecraft.wiki/w/File:Chainmail_Chestplate.png
 https://hypixelskyblock.minecraft.wiki/w/File:Charcoal.png
+https://hypixelskyblock.minecraft.wiki/w/File:Chest.png
 https://hypixelskyblock.minecraft.wiki/w/File:Citrine_Crystal.png
 https://hypixelskyblock.minecraft.wiki/w/File:Claw_Fossil.png
+https://hypixelskyblock.minecraft.wiki/w/File:Clock.png
 https://hypixelskyblock.minecraft.wiki/w/File:Coins.png
+https://hypixelskyblock.minecraft.wiki/w/File:Compass.png
 https://hypixelskyblock.minecraft.wiki/w/File:Control_Switch.png
 https://hypixelskyblock.minecraft.wiki/w/File:Couture_Rune.png
 https://hypixelskyblock.minecraft.wiki/w/File:Crit_Chance.png
 https://hypixelskyblock.minecraft.wiki/w/File:Crypts.png
 https://hypixelskyblock.minecraft.wiki/w/File:Crystal_Fragment.png
 https://hypixelskyblock.minecraft.wiki/w/File:Crystal_Nucleus.png
+https://hypixelskyblock.minecraft.wiki/w/File:Daemon_Shard.png
 https://hypixelskyblock.minecraft.wiki/w/File:Dark_Claymore.png
 https://hypixelskyblock.minecraft.wiki/w/File:Dark_Orb.png
 https://hypixelskyblock.minecraft.wiki/w/File:Darkness_Within_Rune.png
 https://hypixelskyblock.minecraft.wiki/w/File:Derelict_Ashe.png
 https://hypixelskyblock.minecraft.wiki/w/File:Diamond_Chest_Render.png
 https://hypixelskyblock.minecraft.wiki/w/File:Diamond_Essence.png
+https://hypixelskyblock.minecraft.wiki/w/File:Diamond_Pickaxe.png
+https://hypixelskyblock.minecraft.wiki/w/File:Diamond_Sword.png
 https://hypixelskyblock.minecraft.wiki/w/File:Divan%27s_Alloy.gif
 https://hypixelskyblock.minecraft.wiki/w/File:Divan_Fragment.gif
 https://hypixelskyblock.minecraft.wiki/w/File:Dragon%27s_Nest.png
@@ -62,6 +72,7 @@ https://hypixelskyblock.minecraft.wiki/w/File:Dungeon_Chest_Key.png
 https://hypixelskyblock.minecraft.wiki/w/File:Dwarven_O%27s_Gemstone_Grahams.png
 https://hypixelskyblock.minecraft.wiki/w/File:Dwarven_O%27s_Metallic_Minis.png
 https://hypixelskyblock.minecraft.wiki/w/File:Electron_Transmitter.png
+https://hypixelskyblock.minecraft.wiki/w/File:Emerald.png
 https://hypixelskyblock.minecraft.wiki/w/File:Emerald_Chest_Render.png
 https://hypixelskyblock.minecraft.wiki/w/File:Enchant_Rune.png
 https://hypixelskyblock.minecraft.wiki/w/File:Enchanted_Blaze_Powder.png
@@ -87,10 +98,12 @@ https://hypixelskyblock.minecraft.wiki/w/File:Ensnared_Snail.png
 https://hypixelskyblock.minecraft.wiki/w/File:Etherwarp_Merger.png
 https://hypixelskyblock.minecraft.wiki/w/File:Ever_Regenerating_Heart.gif
 https://hypixelskyblock.minecraft.wiki/w/File:Exceedingly_Rare_Ender_Artifact_Upgrade.png
+https://hypixelskyblock.minecraft.wiki/w/File:Experience_Orb.png
 https://hypixelskyblock.minecraft.wiki/w/File:Experimentation_Table.png
 https://hypixelskyblock.minecraft.wiki/w/File:Experimentation_Table_Render.png
 https://hypixelskyblock.minecraft.wiki/w/File:F7NecronPhase.png
 https://hypixelskyblock.minecraft.wiki/w/File:FTX_3070.png
+https://hypixelskyblock.minecraft.wiki/w/File:Fairy_Soul.png
 https://hypixelskyblock.minecraft.wiki/w/File:Fang-tastic_Chocolate_Chip.png
 https://hypixelskyblock.minecraft.wiki/w/File:Fateful_Stinger.png
 https://hypixelskyblock.minecraft.wiki/w/File:Fel_Skull.png
@@ -158,10 +171,12 @@ https://hypixelskyblock.minecraft.wiki/w/File:Guardian_Lucky_Block.png
 https://hypixelskyblock.minecraft.wiki/w/File:Guardian_Pet.png
 https://hypixelskyblock.minecraft.wiki/w/File:Handy_Blood_Chalice.png
 https://hypixelskyblock.minecraft.wiki/w/File:Hazmat_Enderman.png
+https://hypixelskyblock.minecraft.wiki/w/File:Heart_of_the_Mountain.png
 https://hypixelskyblock.minecraft.wiki/w/File:Helix_Fossil.png
 https://hypixelskyblock.minecraft.wiki/w/File:High_Class_Archfiend_Dice.gif
 https://hypixelskyblock.minecraft.wiki/w/File:Howling_Cave.png
 https://hypixelskyblock.minecraft.wiki/w/File:Inferno_Demonlord_Shard.png
+https://hypixelskyblock.minecraft.wiki/w/File:Jade_Crystal.png
 https://hypixelskyblock.minecraft.wiki/w/File:Jade_Dye.png
 https://hypixelskyblock.minecraft.wiki/w/File:Jaderald.png
 https://hypixelskyblock.minecraft.wiki/w/File:Jasper_Crystal.png
@@ -186,6 +201,7 @@ https://hypixelskyblock.minecraft.wiki/w/File:Maxor_the_Fish.png
 https://hypixelskyblock.minecraft.wiki/w/File:McGrubber%27s_Burger.png
 https://hypixelskyblock.minecraft.wiki/w/File:Metaphysical_Serum.png
 https://hypixelskyblock.minecraft.wiki/w/File:Mithril_Plate.png
+https://hypixelskyblock.minecraft.wiki/w/File:Mole_Pet.png
 https://hypixelskyblock.minecraft.wiki/w/File:Mooshroom_Spawn_Egg.png
 https://hypixelskyblock.minecraft.wiki/w/File:Mort_Skull.png
 https://hypixelskyblock.minecraft.wiki/w/File:Nadeshiko_Dye.png
@@ -197,6 +213,7 @@ https://hypixelskyblock.minecraft.wiki/w/File:Necromancer_Lord_Leggings.png
 https://hypixelskyblock.minecraft.wiki/w/File:Necromancer_Sword.png
 https://hypixelskyblock.minecraft.wiki/w/File:Necron_Dye.png
 https://hypixelskyblock.minecraft.wiki/w/File:Nether_Quartz.png
+https://hypixelskyblock.minecraft.wiki/w/File:Nether_Star.png
 https://hypixelskyblock.minecraft.wiki/w/File:Nether_Wart.png
 https://hypixelskyblock.minecraft.wiki/w/File:Null_Atom.png
 https://hypixelskyblock.minecraft.wiki/w/File:Null_Sphere.png
@@ -209,6 +226,7 @@ https://hypixelskyblock.minecraft.wiki/w/File:Opal_Crystal.png
 https://hypixelskyblock.minecraft.wiki/w/File:Oubliette.png
 https://hypixelskyblock.minecraft.wiki/w/File:Packmaster_Shard.png
 https://hypixelskyblock.minecraft.wiki/w/File:Paragon_Shard.png
+https://hypixelskyblock.minecraft.wiki/w/File:Paul_Head.png
 https://hypixelskyblock.minecraft.wiki/w/File:Perfect_Plate.png
 https://hypixelskyblock.minecraft.wiki/w/File:Peridot_Crystal.png
 https://hypixelskyblock.minecraft.wiki/w/File:Pestilence_Rune.png
@@ -225,6 +243,7 @@ https://hypixelskyblock.minecraft.wiki/w/File:Primordial_Eye.png
 https://hypixelskyblock.minecraft.wiki/w/File:Primordial_Shard.png
 https://hypixelskyblock.minecraft.wiki/w/File:Purple_Dye.png
 https://hypixelskyblock.minecraft.wiki/w/File:Quick_Claw.png
+https://hypixelskyblock.minecraft.wiki/w/File:RNG_Juice.png
 https://hypixelskyblock.minecraft.wiki/w/File:Raw_Salmon.png
 https://hypixelskyblock.minecraft.wiki/w/File:Reaper_Mask.png
 https://hypixelskyblock.minecraft.wiki/w/File:Recall_Potion.png
@@ -244,6 +263,7 @@ https://hypixelskyblock.minecraft.wiki/w/File:Rotten_Flesh.png
 https://hypixelskyblock.minecraft.wiki/w/File:Ruby_Crystal.png
 https://hypixelskyblock.minecraft.wiki/w/File:Sadan%27s_Brooch.png
 https://hypixelskyblock.minecraft.wiki/w/File:Sangria_Dye.png
+https://hypixelskyblock.minecraft.wiki/w/File:Sapphire_Crystal.png
 https://hypixelskyblock.minecraft.wiki/w/File:Scarf%27s_Studies.png
 https://hypixelskyblock.minecraft.wiki/w/File:Scarf_Head.png
 https://hypixelskyblock.minecraft.wiki/w/File:Scorched_Books.png
@@ -298,6 +318,7 @@ https://hypixelskyblock.minecraft.wiki/w/File:Third_Master_Star.png
 https://hypixelskyblock.minecraft.wiki/w/File:Thorn_Shard.png
 https://hypixelskyblock.minecraft.wiki/w/File:Toxic_Arrow_Poison.png
 https://hypixelskyblock.minecraft.wiki/w/File:Transmission_Tuner.png
+https://hypixelskyblock.minecraft.wiki/w/File:Treasure_Artifact.png
 https://hypixelskyblock.minecraft.wiki/w/File:Treasurite.png
 https://hypixelskyblock.minecraft.wiki/w/File:Troubled_Bubble.png
 https://hypixelskyblock.minecraft.wiki/w/File:Tube_Coral.png

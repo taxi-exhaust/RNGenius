@@ -1,4 +1,5 @@
-import { clamp, continuation, nextXP, type Encounter, type Plan } from './strategy'
+import { globalDefaults } from './settings'
+import { clamp, policy, nextXP, type Encounter, type Plan } from './strategy'
 
 export interface Path {
   xp: number
@@ -33,7 +34,8 @@ export function planMineshaft(events: Encounter[], plan: Plan, counts: number[])
   if (!validShaft(counts)) throw Error('Invalid mineshaft')
   const count = counts.reduce((sum, x) => sum + x, 0)
   const max = counts.reduce((total, x, i) => total + x * events[i].xp, plan.xp)
-  const future = continuation(events, max, Math.max(1, plan.horizon - count + 1), plan.xpValue)
+  const remaining = Math.max(1, plan.horizon - count + 1)
+  const future = policy(events, max, globalDefaults, remaining, plan.locked ? plan.goal?.id : undefined).v
   const states = new Map<string, Path>()
   function solve(left: number[], xp: number): Path {
     if (!left.some(Boolean)) return { xp, value: future.at(xp), cash: 0, endXP: xp }
@@ -43,7 +45,7 @@ export function planMineshaft(events: Encounter[], plan: Plan, counts: number[])
     let best: Path = { xp, value: future.at(xp), cash: 0, endXP: xp }
     for (let i = 0; i < 4; i++) {
       const e = events[i]
-      if (left[i] === 0 || !Number.isFinite(e.cost)) continue
+      if (left[i] === 0 || e.disabled || !Number.isFinite(e.cost)) continue
       const rest = left.slice()
       rest[i]--
       const miss = solve(rest, xp + e.xp)
@@ -58,8 +60,10 @@ export function planMineshaft(events: Encounter[], plan: Plan, counts: number[])
           best = { xp, value, cash, endXP, step: { index: i, id, chance: prob, net, hit, miss } }
         }
       }
-      offer(0, 0)
+      const redeem = plan.goal && xp >= plan.goal.need && (plan.locked || plan.goal.valuePerXP > 0)
+      if (!redeem || !e.goals.some((t) => t.id === plan.goal?.id)) offer(0, 0)
       for (const goal of e.goals) {
+        if ((redeem || plan.locked) && goal.id !== plan.goal?.id) continue
         const { chance, gain } = goal.eval(clamp(xp / goal.need))
         if (chance === 0) continue
         const hit = solve(rest, nextXP(xp, e.xp, goal.need, true))
@@ -74,6 +78,8 @@ export function planMineshaft(events: Encounter[], plan: Plan, counts: number[])
     path,
     counts,
     increment: path.value - future.at(plan.xp),
-    missing: counts.map((n, i) => (n && !Number.isFinite(events[i].cost) ? i : -1)).filter((i) => i >= 0),
+    missing: counts
+      .map((n, i) => (n && !events[i].disabled && !Number.isFinite(events[i].cost) ? i : -1))
+      .filter((i) => i >= 0),
   }
 }

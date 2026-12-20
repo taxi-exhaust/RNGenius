@@ -4,28 +4,32 @@ A bilingual [Hypixel SkyBlock RNG Meter](https://hypixelskyblock.minecraft.wiki/
 
 [Open RNGenius](https://taxi-exhaust.github.io/RNGenius/) · [Calculation notes](#model) · [Data and sources](#references) · [Development](#development) · [Design QA](design-qa.md)
 
-![Frozen Corpses with the four XP strategies and the Modifiers panel](docs/qa/desktop.webp)
+![Frozen Corpses with one shared XP strategy and separate controls for strategy and modifiers](docs/qa/desktop.webp)
 
 ## How to use it
 
-1. Choose one of the five activities. Select the floor and pre-Paul score for Catacombs, or the boss and tier for Slayer. English is the default. Item, activity, perk and boss names stay in English in both languages so you can find them in game.
-2. Set **Buy** and **Sell** independently to **Instant** or **Order**. For example, buy keys through a Bazaar order and sell loot instantly. The old shared mode initializes both settings on upgrade.
-3. Read the **RNG Meter** bars from left to right. At zero input they already cover all selectable XP thresholds. Colored bands show what to select, when to leave the meter off and when to claim. Frozen Corpses adds an open/skip decision for each body.
-4. Drag a bar or use the interval arrows to preview an XP range. A white line shows the preview. Use **Zoom here** to inspect small bands, **Full range** to return and **All ranges** to see a list. A gold line marks your actual progress. **Stored XP** is optional and can be updated after a run.
-5. Adjust **Modifiers** in the right column or use the sliders button on narrower screens. **All on** and **All off** set recurring bonuses to their maximum or zero. They preserve XP, personal stats, costs, paid actions and price overrides. **Undo** restores your previous bonus mix during the current visit.
-6. Click a profit estimate to inspect costs and drops. Scroll to [**Target ranking & market**](docs/qa/market.webp), or click the market status at the top. Filter or sort to compare chances, required XP, gain and both prices. Select a row to enter a custom price or XP requirement. **Prices & fees** shows data freshness and tax settings.
+1. Choose an activity. The top section controls the encounter type. For example, choose a Catacombs floor and pre-Paul score, a Slayer boss and tier, or the Frozen Corpse types you are willing to open. Game names stay in English in both languages.
+2. Set **Buy** and **Sell** independently to **Instant** or **Order**. You can buy keys through a Bazaar order and sell loot instantly. The site updates prices once on entry. Use **Refresh** to request new prices.
+3. In **Strategy settings**, use **Auto** for the highest estimated net guarantee value per XP or pick a **Meter target**. **Costs & rules** contains keys, paid rerolls, consumables, top-ups and extra income. Adjust personal stats and perks in **Modifiers**. On narrow screens the two buttons above the encounter open these panels.
+4. Read **RNG Meter** from 0% to the target’s own 100% threshold. For example, Shattered Locket ends at 2,500,000 XP even though Frostbitten Dye requires 5,000,000. The chart works with no XP input. Any excess XP stays in the calculation. **Save XP** means leave the meter unselected for this roll.
+5. Drag the white preview marker, use the arrows or select a switching point. The scene and ranking update for that XP, while the gold marker stays at your saved position. Press **Esc** on the slider or choose **End preview** to return. **Zoom here** expands a small interval. **All ranges** lists every detected switch, including the final claim.
+6. Click an estimate for the profit breakdown. Scroll to [**Target ranking & market**](docs/qa/market.webp), or click the top price timestamp. Sort by item, requirement, chance, gain or price. Click a row to pin a target, adjust its XP requirement or override a quote. **Prices & fees** shows each feed’s timestamp and the selling rules.
+
+**All on** and **All off** set recurring bonuses to maximum or zero. They preserve player stats, XP, prices, target and paid actions. **Undo** restores your previous bonus mix during the current visit. **Reset** restores the modifier defaults for this profile.
 
 **Long term** compares expected profit over 32 opportunities by default and assigns a value to remaining XP. **Next action** maximizes expected cash from the current attempt.
 
-| Activity | Scope | Decisions and modifiers |
-| --- | --- | --- |
-| [Frozen Corpses](https://taxi-exhaust.github.io/RNGenius/frozen-corpses/) | Lapis, Umber, Tungsten, Vanguard | Open or skip, per-key ceiling, market or forge, crystal locks, Resourceful, corpse milestones, extra rolls, powder and Fairy frequency |
-| [Crystal Nucleus](https://taxi-exhaust.github.io/RNGenius/crystal-nucleus/) | 17 targets | Seven guaranteed Fine Gemstones, 14–20 regular rolls, bonus roll sources, crystal locks, Sapphire and Amethyst acquisition choices, eggs, compasses and passes |
-| [Catacombs](https://taxi-exhaust.github.io/RNGenius/catacombs/) | F1–F7 and M1–M7, 76 chest tables | Rank, class milestone, boss completion, quality, chest price, stars and upgrades, optional second chest and Kismet reroll |
-| [Slayer](https://taxi-exhaust.github.io/RNGenius/slayer/) | All six bosses, tier III to each maximum | Unlock level, highest tier cleared, Magic Find, Hunting Fortune, quest discounts, Aatrox, miniboss tokens, Bits and Motes |
-| [Experiments](https://taxi-exhaust.github.io/RNGenius/experimentation/) | All six Superpairs stakes, 58 meter targets | Wisdom, skill XP, Guardian rarity and level, Enderman VIII, match rate, XP bottles, daily resets, Bits and Ananke Feathers |
+| Activity                                                                    | Scope                                       | Decisions and modifiers                                                                                                                                        |
+| --------------------------------------------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Frozen Corpses](https://taxi-exhaust.github.io/RNGenius/frozen-corpses/)   | Lapis, Umber, Tungsten, Vanguard            | Open or skip, per-key ceiling, market or forge, crystal locks, Resourceful, corpse milestones, extra rolls, powder and Fairy frequency                         |
+| [Crystal Nucleus](https://taxi-exhaust.github.io/RNGenius/crystal-nucleus/) | 17 targets                                  | Seven guaranteed Fine Gemstones, 14–20 regular rolls, bonus roll sources, crystal locks, Sapphire and Amethyst acquisition choices, eggs, compasses and passes |
+| [Catacombs](https://taxi-exhaust.github.io/RNGenius/catacombs/)             | F1–F7 and M1–M7, 76 chest tables            | Rank, class milestone, boss completion, quality, chest price, stars and upgrades, optional second chest and Kismet reroll                                      |
+| [Slayer](https://taxi-exhaust.github.io/RNGenius/slayer/)                   | All six bosses, tier III to each maximum    | Unlock level, highest tier cleared, Magic Find, Hunting Fortune, quest discounts, Aatrox, miniboss tokens, Bits and Motes                                      |
+| [Experiments](https://taxi-exhaust.github.io/RNGenius/experimentation/)     | All six Superpairs stakes, 58 meter targets | Wisdom, skill XP, Guardian rarity and level, Enderman VIII, match rate, XP bottles, daily resets, Bits and Ananke Feathers                                     |
 
-For Frozen Corpses, choose **Plan a mineshaft** and enter the bodies still available. The planner tries every order and target for up to four bodies or a single Vanguard. It can stop early. Use **Hit** and **Miss** on a step to preview later decisions. The preview leaves stored XP untouched. The four numbers in the main scene show net cash *if opened*. Long-term recommendations also account for retained XP, so an opening with negative immediate profit can be worthwhile.
+**Frozen Corpses share one XP bank and one target.** Each interval lists all types worth opening. Leave other bodies alone. The target can only drop from eligible types. For example, at 100% on Shattered Locket, Lapis can still earn coins and XP, while Vanguard provides the claim. If no eligible key pays for itself at a pinned threshold, the display marks the meter ready and recommends skipping the claim. Enter a personal sale value for untradeable rewards you want to collect.
+
+If you know which bodies are present, choose **Plan a mineshaft** and enter the bodies still available. The planner tries every order and target for up to four bodies or a single Vanguard. It can stop early. Use **Hit** and **Miss** on a step to preview later decisions. The preview leaves stored XP untouched. The four numbers in the main scene show net cash _if opened_. Long-term recommendations also account for retained XP, so an opening with negative immediate profit can be worthwhile.
 
 The site uses no player ID or API key. It places no trades. Settings, item overrides and price caches stay in local browser storage. Each boss and floor has a separate profile. Drop-rate overrides for Slayer and Superpairs are scoped to the current tier or stakes. **Reset modifiers** keeps stored XP and global trading settings.
 
@@ -41,13 +45,21 @@ For each eligible action, let `cash` be the expected sale proceeds after all cos
 cash + p × V(max(0, x − C) + a) + (1 − p) × V(x + a)
 ```
 
-against an empty meter selection and, for corpses, skipping without spending a key or earning XP. Future opportunities are weighted by their frequency. **Plan gain** measures the advantage of selecting the item compared with keeping the meter off for that attempt. At zero XP the immediate boost is zero for all items. The ranking instead shows the incremental value at guarantee per 1,000 XP, adjusted for the unprofitable key cost of an otherwise skipped corpse.
+against leaving the meter unselected. The latter keeps the earned XP without risking a reset. **Plan gain** compares each target with that baseline. At zero XP all selection bonuses are zero. Ranking then uses net incremental value per 1,000 XP at the guarantee, including the shortfall on an otherwise unprofitable key.
 
-The planning horizon can be 8, 32, 64 or 128 opportunities. Terminal XP is valued at the best attainable incremental full-meter return per XP. This assumes continued play, current prices and unchanged modifiers. The current action is evaluated at the actual XP. Future values use linear interpolation on an adaptive grid with a base budget of 8,192 intervals for corpses or 6,144 for other activities, plus extra points on both sides of guarantees. For a repeatable, non-skippable action, the solver checks when a guaranteed target can safely be claimed now instead of waiting for the same payout. The check uses a bound on the possible advantage of the other targets.
+**Joint Frozen Corpses strategy.** For a single shared target `t` and each type `i`, write `Q(i,t)` for the expression above. If the pool does not contain `t`, opening gives normal loot and XP without consuming the meter. Skipping gives `V(x)`. For normalized encounter frequencies `w(i)`, the solver maximizes
 
-The chart shares that future value function. It spans zero to the largest eligible requirement or current XP, whichever is higher. It samples both the whole span and the first profitable goal, checks neighbors of guarantees and relevant grid transitions, and resolves detected changes to a single integer XP. Unusually narrow intervals can still escape sampling. Use the current recommendation for fractional XP or close decisions. Expected profit depends on the assumptions and actual trade fills.
+```text
+max over t of Σᵢ w(i) × max(V(x), Q(i,t))
+```
 
-For a **known mineshaft**, the order and hit branches are evaluated separately at each reachable XP using memoization. Only opportunities after leaving the shaft use the approximate continuation. With **Next action**, the known shaft is optimized as a complete visit and leftover XP is valued at zero. The *average shaft* numbers in **All ranges** instead apply the present recommendation to a random layout with the starting XP held constant.
+over eligible targets and leaving the meter off. At any fixed target the four opening decisions are independent, so their combined maximum checks the same possibilities as all 16 opening subsets. One target is chosen for the whole sum. Excluded types and missing key prices force a skip. The ranking’s probability is per encounter, accounting for skipped types. Select a row to see the individual pool odds.
+
+The horizon can be 8, 32, 64 or 128 opportunities. Terminal XP is valued at the selected cycle’s net guarantee value per XP. Auto chooses the best available rate and allows temporary selections before the threshold. Pinning restricts the plan to that item and saving XP. At 100% the plan retains the target for an eligible claim. Unspent overflow survives. **Next action** gives no terminal value to saved XP. The estimates assume current prices and unchanged modifiers. Actual sale proceeds depend on trade fills.
+
+The solver evaluates current XP directly. For later values it interpolates on an adaptive grid with a base budget of 8,192 intervals for corpses or 6,144 for other activities, plus extra points on both sides of guarantees. The chart shares that future value function and covers one cycle from zero to the required XP. It probes the range, thresholds and relevant grid transitions, then resolves detected changes to a single integer XP. Very narrow intervals can escape sampling. Enter exact XP near a boundary or when you have fractional progress.
+
+For a **known mineshaft**, the order and hit branches are evaluated at each reachable XP using memoization. Only opportunities after leaving the shaft use the approximate continuation. With **Next action**, the known shaft is optimized as a complete visit and leftover XP is valued at zero. **All ranges** reports expected cash and new XP per random encounter at the displayed progress.
 
 ### Activity assumptions
 
@@ -63,16 +75,16 @@ For a **known mineshaft**, the order and hit branches are evaluated separately a
 
 ### Prices and availability
 
-The client reads [Hypixel’s public API](https://api.hypixel.net/) directly. No credentials or third-party price aggregator are required. A timestamped snapshot is included for first render. Live prices replace it after a successful refresh. Each feed has its own update time.
+The client reads [Hypixel’s public API](https://api.hypixel.net/) directly. No credentials or third-party price aggregator are required. A timestamped snapshot is included for first render. Live prices replace it after a successful refresh. Each feed has its own update time. An online page load starts one refresh. Switching activities, leaving the tab open, returning to it and reconnecting cause no additional price requests. A full reload starts a new visit.
 
-| Feed | Visible-tab cadence | How it is used |
-| --- | --- | --- |
-| [Bazaar](https://api.hypixel.net/v2/skyblock/bazaar) | 60 seconds | Instant buys consume the cheapest asks and instant sells consume the highest bids. Orders use the best bid for a purchase and the best ask for a sale. Order fills are uncertain. |
-| [Auction House](https://api.hypixel.net/v2/skyblock/auctions?page=0) | 10 minutes | Scan every page with bounded concurrency. Identify active BINs, normalize stacks, exclude recognized upgrades and keep the lowest matching unit price. |
-| [Election](https://api.hypixel.net/v2/resources/skyblock/election) | 15 minutes | Apply relevant mayor and minister perks. Overrides can force each perk on or off. |
-| [Vincent](https://hypixelskyblock.minecraft.wiki/w/Vincent) | Once cached per SkyBlock year | Match the current dye rotation from public Wiki data. If unavailable, Auto uses 1×. Select 1×, 2× or 3× manually. |
+| Feed                                                                 | When requested                      | How it is used                                                                                                                                                                    |
+| -------------------------------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Bazaar](https://api.hypixel.net/v2/skyblock/bazaar)                 | Entry or manual refresh             | Instant buys consume the cheapest asks and instant sells consume the highest bids. Orders use the best bid for a purchase and the best ask for a sale. Order fills are uncertain. |
+| [Auction House](https://api.hypixel.net/v2/skyblock/auctions?page=0) | Entry or manual refresh if included | Scan every page with bounded concurrency. Identify active BINs, normalize stacks, exclude recognized upgrades and keep the lowest matching unit price.                            |
+| [Election](https://api.hypixel.net/v2/resources/skyblock/election)   | Entry or manual refresh             | Apply relevant mayor and minister perks. Overrides can force each perk on or off.                                                                                                 |
+| [Vincent](https://hypixelskyblock.minecraft.wiki/w/Vincent)          | Once cached per SkyBlock year       | Match the current dye rotation from public Wiki data. If unavailable, Auto uses 1×. Select 1×, 2× or 3× manually.                                                                 |
 
-Auction pages are large. Disable **Automatic BIN scans** on a metered connection. Use **Prices & fees** to refresh one feed at a time. A failed or partial scan keeps the previous complete snapshot. The lowest BIN is an asking price. The Auction House has no guaranteed instant-buyer quote, so Instant uses an editable 3% fast-sale discount. This and the 1,200 coin listing-duration fee are defaults. BIN fees, Derpy, Bazaar Flipper and better NPC sale values are accounted for. Listings can move, be upgraded, vary in liquidity or sell before the next scan.
+Auction pages are large. Turn off **Include Auction House** on a metered connection. Use **Prices & fees** to refresh one feed at a time. A failed or partial scan keeps the previous complete snapshot. The lowest BIN is an asking price. The Auction House has no guaranteed instant-buyer quote, so Instant uses an editable 3% fast-sale discount. This and the 1,200 coin listing-duration fee are defaults. BIN fees, Derpy, Bazaar Flipper and better NPC sale values are accounted for. Listings can move, be upgraded, vary in liquidity or sell before the next scan.
 
 An unavailable sale is valued at zero unless an NPC or personal value applies. Missing or insufficient buy liquidity for a required cost blocks the affected calculation. Enter a manual price to restore it. Optional expenditures such as a second chest are skipped when unaffordable. The model keeps prices constant over its planning horizon. Additional costs and income can represent consumables, travel time or opportunity costs.
 
@@ -110,7 +122,7 @@ npx playwright install chromium
 npm run test:ui
 ```
 
-The browser suite serves the build at `/RNGenius/` and uses controlled API fixtures. It checks the five deep links, both languages, nine viewport widths, the four trading combinations, interactive range previews, bonus presets, ranking, manual prices, missing costs, auction refresh failures and mineshaft planning. `check:guide` compares the displayed bands with independently probed full rankings across 38 configurations. It uses the same model and snapshot, so this check establishes internal agreement. Actual in-game outcomes remain probabilistic.
+The browser suite serves the build at `/RNGenius/` and uses controlled API fixtures. It checks the five deep links, both languages, nine viewport widths, the four trading combinations, interactive range previews, bonus presets, ranking, manual prices, missing costs, auction refresh failures and mineshaft planning. It also checks for background refreshes, samples label edges at 1× and 2× device scale, and verifies sprite transparency. `check:guide` compares the displayed bands with independently probed full rankings across 46 configurations. It uses the same model and snapshot, so this check establishes internal agreement. Actual in-game outcomes remain probabilistic.
 
 To refresh data, run these maintenance commands from the repository root with Python 3.10+, lxml and curl. They are separate from everyday builds. Source pages are cached in `.cache/`. Move the relevant cached files aside before re-importing changed pages.
 
@@ -122,22 +134,27 @@ npm run snapshot
 npm run verify
 ```
 
+The checked-in font files need no build-time download. After editing Chinese labels, run `python3 scripts/pixel-fonts.py` with FontTools and Brotli (`python3 -m pip install 'fonttools[woff]'`) to update the Han subset. Check the rendered UI at 100% browser zoom. Non-integral display scaling can resample pixel artwork.
+
 Check item IDs, English names, Wiki aliases and icon mappings when items change. Review the diff before publishing. The importer validates table counts and pool weights. `check:chests` compares both reference quality columns for every chest. The release check covered 2,828 rows across 152 columns. Published residual Undead Essence quantities disagree with the remaining quality budget in 48 rows by up to 0.817 essence. The code conserves the published total quality and records those differences separately. All other differences were below 0.0004 percentage points.
 
 ## 中文使用说明
 
 - 默认英文，右上角 **EN → 简体中文** 切换界面。玩法、物品、Boss、技能等专有名词保留英文，方便在游戏中查找。无需登录、玩家 UUID 或 API 密钥。设置和估价保存在本机浏览器。
-- 选好玩法就能查看 **RNG Meter** 的完整策略条。拖动色带或点左右箭头，查看每段的目标、保留 XP 或领取建议。白线是预览，金线标出当前进度。用**局部放大**查看密集区间，点**全部区间**查看切换清单。**已存 XP** 可选，预览不会覆盖它。每个 Catacombs 楼层和 Slayer Boss 分别保存进度。
+- 顶部选择玩法和类型，右侧的**策略设置**可选择目标和规划长度。打开**成本与规则**设置钥匙、重抽、消耗品和额外收入。**加成设置**管理个人属性与技能。窄屏通过对应按钮打开这两组设置。
+- **RNG Meter** 从 0% 画到当前目标的 100%。自动模式按每 XP 的保底净价值选择目标，途中可临时切换。锁定后只比较所选物品与保留 XP。满进度时优先领取目标，超过门槛的 XP 会保留。
+- 拖动色带或点左右箭头，查看每段的目标、保留 XP 或领取建议。白线是预览，金线标出当前进度。用**局部放大**查看密集区间，点**全部区间**查看切换清单。**已存 XP** 可选，预览不会覆盖它。每个 Catacombs 楼层和 Slayer Boss 分别保存进度。
 - **买入**与**卖出**分别选择**即时**或**挂单**，可自由组合。Bazaar 即时交易按对手方价格和订单深度估算。挂单买入按最高买单、挂单卖出按最低卖单估算，成交时间和数量有不确定性。Auction House 按最低 BIN 买入，即时卖出默认在最低 BIN 上折让 3%，可自行调整。
-- 宽屏右侧直接显示**加成设置**，窄屏点击滑杆图标打开。**全部开启**或**全部关闭**会批量调整当前玩法的常规加成，保留玩家属性、已存 XP、付费选项及自定义估价。点**撤销**可以恢复本次批量操作前的配置。
+- 宽屏右侧直接显示**加成设置**，窄屏点击同名按钮打开。**全部开启**或**全部关闭**会批量调整当前玩法的常规加成，保留玩家属性、已存 XP、付费选项及自定义估价。点**撤销**可以恢复本次批量操作前的配置。
 - 向下滚动或点击顶部行情状态，查看**目标排行与市场行情**。同一行展示概率、所需 XP、策略增益、买入价和卖出实收。点击物品可改价、改门槛，部分玩法还可修改概率。**行情与税费**提供数据时间和手续费选项。
 - **长期收益**默认考虑 32 次机会，以当前行情估算剩余 XP 的价值。**本次收益**只看本次期望净收益。0 XP 时所有目标的即时加成为零，排行按保底时每千 XP 额外收益排序。
-- **Frozen Corpses** 的四个数字是开启后的预计净收益。长期建议另计保留 XP 的价值。点击对应角色查看收支与钥匙保本价。选择 **Mineshaft 开启规划**，填入剩余数量，比较先开哪具、选哪个目标、何时停手。还能分别预览命中和未命中后的分支。
-- Bazaar 约每分钟刷新，Auction House 约每 10 分钟扫描，Election 约每 15 分钟更新。Auction House 可能消耗较多流量，可关闭自动扫描。若刷新失败则沿用完整缓存或内置快照。没有买家的物品按可用的 NPC 价、个人估值或零价计入，必要成本缺价时会提示补全。
+- **Frozen Corpses** 共用一个目标和一条进度。每个区间同时比较四种尸体的 16 种开启组合。只开列出的类型，其余跳过。满进度后需在能掉落目标的类型上领取。当前估值不足以覆盖钥匙成本时会提示暂缓领取。可以为不可交易物品设置个人估值。
+- 四个数字分别是开启后的预计净收益。长期建议另计保留 XP 的价值。点击对应角色查看收支与钥匙保本价。选择 **Mineshaft 开启规划**，填入剩余数量，比较先开哪具、选哪个目标、何时停手。还能分别预览命中和未命中后的分支。
+- 进入网站时读取一次 Bazaar、Auction House 和 Election，之后仅手动刷新。切换玩法、恢复联网或切回浏览器标签页都不会触发请求。Auction House 需要扫描全部分页，可关闭**包含 Auction House**来节省流量。若刷新失败则沿用完整缓存或内置快照。没有买家的物品按可用的 NPC 价、个人估值或零价计入，必要成本缺价时会提示补全。
 - **模型边界**包括部分未公开的 Superpairs 概率、Vanguard 掉落 Dead Man’s Chestplate 的权重、Catacombs 重抽条件，以及规划期末 XP 的估值。近似概率带有 ≈ 标记。极短的切换区间可能被采样遗漏，接近边界时以实际进度计算为准。默认先结算掉落再加入当次 XP。实际利润还会受成交、耗时和个人操作影响。
 
 ## Attribution
 
-Source code is licensed under [AGPL-3.0](LICENSE). The [asset manifest](public/art/sources.txt) links the individual Wiki file histories, credits and applicable license terms. Wiki contributions are CC BY-NC-SA 3.0 unless separately noted. Game assets remain the property of their respective owners. The [die logo](public/art/die.svg) and [panel border](src/styles/frame.svg) are drawn using SVG paths. All scene backgrounds, models and item icons come from the game images listed in the manifest. The display and interface fonts use the [Jersey 10](public/licenses/jersey-10.txt) and [Nunito Sans](public/licenses/nunito-sans.txt) licenses. [Third-party code notices](public/licenses/vendor.txt) cover React, Tabler Icons and fflate.
+Source code is licensed under [AGPL-3.0](LICENSE). The [asset manifest](public/art/sources.txt) links the individual Wiki file histories, credits and applicable license terms. Wiki contributions are CC BY-NC-SA 3.0 unless separately noted. Game assets remain the property of their respective owners. The [die logo](public/art/die.svg) uses a 32 × 32 SVG grid. [CSS](src/styles/base.css) draws the stepped borders. All backgrounds, models and item icons come from the game images listed in the manifest.
 
-RNGenius is an independent fan calculator. Hypixel and Mojang have no affiliation with it.
+The UI uses [Pixel Operator](public/licenses/pixel-operator.txt) by Jayvee Enaguas (CC0), a renamed and grid-aligned derivative of [Jersey 10](public/licenses/jersey-10.txt) and a renamed Chinese subset of [GNU Unifont 16.0.04](public/licenses/unifont.txt) under the SIL Open Font License. [Third-party code notices](public/licenses/vendor.txt) cover React, Tabler Icons and fflate.

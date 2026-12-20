@@ -1,5 +1,5 @@
 import type { Route } from './data'
-import type { Settings } from './settings'
+import { defaults, type Settings } from './settings'
 
 // Only recurring, bounded game bonuses are presets. Prices, personal stats,
 // requirements, lock state, consumables, eligibility and paid actions are inputs.
@@ -65,4 +65,25 @@ export function previousBonuses(s: Settings, patch: Partial<Settings>) {
   return Object.fromEntries(
     (Object.keys(patch) as (keyof Settings)[]).map((key) => [key, s[key]]),
   ) as Partial<Settings>
+}
+
+// Keep strategy, purchased items, player-entered prices and type selection
+// intact. Include the perks touched by All on/off even if currently hidden.
+export function modifierDefaults(page: Route, boss: number, floor: string, tier: number) {
+  const values = defaults(page, boss, floor)
+  const fields: Record<Route, (keyof Settings)[]> = {
+    'frozen-corpses': ['matchingBlock', 'customFairy', 'fairy', 'vanguardWeight', 'locks'],
+    'crystal-nucleus': [],
+    catacombs: ['completed', 'classMilestone', 'witherKing', 'doubleQuality'],
+    slayer: ['level', 'highest', 'magicFind', 'huntingFortune', 'bonusMobs'],
+    experimentation: ['match', 'pairXP', 'normalBottles', 'grandBottles', 'wisdom', 'skillXP'],
+  }
+  values.highest = Math.max(tier, values.highest)
+  const names = [
+    'autoDye',
+    'dye',
+    ...Object.keys(bonusPreset(page, boss, true)),
+    ...fields[page],
+  ] as (keyof Settings)[]
+  return Object.fromEntries(names.map((name) => [name, values[name]])) as Partial<Settings>
 }

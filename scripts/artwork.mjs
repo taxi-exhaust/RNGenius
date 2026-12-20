@@ -1,6 +1,7 @@
 // Optional maintenance command after scripts/import_wiki.py. Pack original game renders
 // in a single, transparent atlas to avoid a request for every row in the calculator.
 import sharp from 'sharp'
+import { createHash } from 'node:crypto'
 import { readFile, writeFile, mkdir, access } from 'node:fs/promises'
 import { promisify } from 'node:util'
 import { execFile } from 'node:child_process'
@@ -38,6 +39,28 @@ const scenes = {
   obsidian: 'Obsidian_Chest_Render.png?ac2a9',
 }
 const extra = {
+  PITY: 'Daemon_Shard.png?30b0d',
+  JUICE: 'RNG_Juice.png?2227a',
+  HOTM: 'Heart_of_the_Mountain.png?5bea4',
+  OMELETTE: 'Blue_Cheese_Goblin_Omelette.png?82aaf',
+  COMPASS: 'Compass.png?aa246',
+  FAIRY: 'Fairy_Soul.png?29c61',
+  AATROX: 'Aatrox_Head.png?4fa47',
+  PAUL: 'Paul_Head.png?9cf7f',
+  ANVIL: 'Anvil.png?aeaf2',
+  QUILL: 'Book_and_Quill.png?310a5',
+  CHEST: 'Chest.png?35936',
+  CLOCK: 'Clock.png?870d7',
+  PICKAXE: 'Diamond_Pickaxe.png?35ffb',
+  SWORD: 'Diamond_Sword.png?a36d5',
+  STAR: 'Nether_Star.png?90e38',
+  XP_ORB: 'Experience_Orb.png?89c69',
+  EMERALD_ITEM: 'Emerald.png?c1511',
+  MOLE: 'Mole_Pet.png?18d21',
+  SAPPHIRE: 'Sapphire_Crystal.png?a28cc',
+  TREASURE: 'Treasure_Artifact.png?f59ad',
+  WITHER: 'Wither_Skeleton_Skull.png?31956',
+  JADE: 'Jade_Crystal.png?e95c4',
   ICE: 'Sea_Lantern.png?41da8',
   LANTERN: 'Lantern.png',
   CRYSTAL: 'Crystal_Fragment.png?3240e',
@@ -93,22 +116,48 @@ async function download() {
 await Promise.all(Array.from({ length: 4 }, download))
 const output = 'public/art/'
 await mkdir(output, { recursive: true })
-for (const [name, file] of Object.entries(scenes)) {
-  const photo = Object.hasOwn(locations, name) || name === 'table'
-  await sharp(local(file))
-    .resize({ width: photo ? 1800 : 440, withoutEnlargement: true })
-    .webp(photo ? { quality: 85 } : { lossless: true })
-    .toFile(output + name + '.webp')
+// A logical pixel is opaque or transparent. Avoid antialiasing and fractional
+// alpha at the silhouette, including inputs that are high-res Wiki renders.
+async function pixelSource(file, width, height, fit) {
+  const { data, info } = await sharp(local(file))
+    .ensureAlpha()
+    .resize(width, height, { fit, background: '#00000000', kernel: 'nearest', fastShrinkOnLoad: false })
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+  for (let i = 3; i < data.length; i += 4) data[i] = data[i] >= 128 ? 255 : 0
+  return sharp(data, { raw: info })
 }
-const side = 112,
+for (const [name, file] of Object.entries(scenes)) {
+  const photo = Object.hasOwn(locations, name)
+  if (photo) {
+    await sharp(local(file))
+      .resize({ width: 1800, withoutEnlargement: true })
+      .webp({ quality: 85 })
+      .toFile(output + name + '.webp')
+  } else {
+    // Character and container art has a fixed-height grid. The UI renders
+    // these at 1×, 2×, 3× or 4× their native size without stretching.
+    const model = await pixelSource(file, null, 80, 'inside')
+    await model.webp({ lossless: true }).toFile(output + name + '.webp')
+    // A native compact render gives the four bodies a 128px and 192px
+    // option between the usual 80px steps on short laptop screens.
+    if (file.includes('_Corpse.')) {
+      const compact = await pixelSource(file, null, 64, 'inside')
+      await compact.webp({ lossless: true }).toFile(output + name + '-64.webp')
+    }
+  }
+}
+const side = 32,
   cols = 16,
   rows = Math.ceil(unique.length / cols)
 const sprites = []
 for (const [i, file] of unique.entries()) {
-  const input = await sharp(local(file))
-    .resize(side, side, { fit: 'contain', background: '#00000000', kernel: 'nearest' })
-    .png()
-    .toBuffer()
+  const meta = await sharp(local(file)).metadata()
+  // Vanilla 16×16 textures are commonly uploaded at 160×160. Collapse
+  // each 10×10 tile before doubling so one texel occupies exactly four dots.
+  const native = meta.width === 160 && meta.height === 160 ? 16 : side
+  const source = await pixelSource(file, native, native, 'contain')
+  const input = await source.resize(side, side, { kernel: 'nearest' }).png().toBuffer()
   sprites.push({ input, top: Math.floor(i / cols) * side, left: (i % cols) * side })
 }
 await sharp({ create: { width: side * cols, height: side * rows, channels: 4, background: '#00000000' } })
@@ -120,7 +169,16 @@ const index = Object.fromEntries(
     .sort()
     .map((key) => [key, unique.indexOf(files[key])]),
 )
-await writeFile('src/data/icons.json', JSON.stringify({ cols, rows, index }, null, 2) + '\n')
+const hashes = {}
+for (const name of [
+  ...Object.keys(scenes),
+  ...['lapis', 'umber', 'tungsten', 'vanguard'].map((n) => n + '-64'),
+  'items',
+]) {
+  const bytes = await readFile(output + name + '.webp')
+  hashes[name] = createHash('sha256').update(bytes).digest('hex').slice(0, 10)
+}
+await writeFile('src/data/icons.json', JSON.stringify({ cols, rows, index, hashes }, null, 2) + '\n')
 const sources = [...new Set([...Object.values(scenes), ...unique.map((path) => path.slice(8))])].sort()
 const links = sources.map((file) => base + '/w/File:' + file.split('?')[0])
 await writeFile(
@@ -133,7 +191,7 @@ await writeFile(
     're-encoded as WebP or packed together in the item atlas. These remain separate from the AGPL code.',
     'https://creativecommons.org/licenses/by-nc-sa/3.0/',
     'https://hypixelskyblock.minecraft.wiki/w/Hypixel_SkyBlock_Wiki:Copyrights',
-    'The die and panel edges are hand-coded SVG shapes. Interface icons are from Tabler Icons.',
+    'Foreground art uses nearest-neighbor sampling on integer grids. The die is drawn with SVG paths. Interface icons are from Tabler Icons.',
     '',
     ...links,
   ].join('\n') + '\n',
