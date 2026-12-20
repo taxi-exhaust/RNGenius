@@ -1,45 +1,15 @@
+import { encounterXP } from '../domain/strategy'
 import { IconCheck, IconChevronRight, IconInfoCircle, IconMinus } from '@tabler/icons-react'
 import { bossKeys, corpses, loot, roman, stakes, items } from '../domain/data'
 import { levelCost } from '../domain/independent'
-import { frozenKeys, nucleusCrystals } from '../domain/pools'
 import { useUI, useResults } from './context'
 import { Sprite, Money, Numeric, Loading } from './components'
 import { art } from './paths'
 import { routeNames, number } from './language'
 
 function TypeOptions() {
-  const { page, boss, floor, choose, s, t, bossName, stake, change, item } = useUI()
+  const { page, boss, floor, choose, s, t, bossName, stake, change } = useUI()
   const bossTier = loot.slayers[boss].tiers.length
-  if (page === 'frozen-corpses')
-    return (
-      <div className="type-chips" role="group" aria-label={t('Eligible corpse types', '可开启的尸体类型')}>
-        {corpses.map((name, i) => {
-          const bit = 1 << i,
-            included = !(s.excluded & bit),
-            next = s.excluded ^ bit
-          return (
-            <button
-              type="button"
-              className={'type-chip type-' + i}
-              key={name}
-              aria-label={t('Include ', '纳入计算 · ') + name}
-              aria-pressed={included}
-              disabled={next === 15}
-              title={
-                next === 15
-                  ? t('Keep at least one type', '至少保留一种类型')
-                  : t('Include in the shared strategy', '纳入全局策略')
-              }
-              onClick={() => change({ excluded: next })}
-            >
-              <Sprite id={frozenKeys[i] || 'ICE'} size={32} />
-              <span>{name}</span>
-              <span className="check-box">{included && <IconCheck size={14} stroke={3.5} />}</span>
-            </button>
-          )
-        })}
-      </div>
-    )
   if (page === 'slayer')
     return (
       <>
@@ -155,56 +125,12 @@ function TypeOptions() {
         </div>
       </>
     )
-  const methods = [
-    ['cheapest', 'COINS', t('Lowest cost', '最低成本')],
-    ['parts', 'CONTROL_SWITCH', t('Robot parts', 'Automaton 零件')],
-    ['apparatus', 'PRECURSOR_APPARATUS', 'Precursor Apparatus'],
-    ['free', 'SAPPHIRE', t('Already owned', '已持有')],
-  ] as const
-  return (
-    <>
-      <div className="type-chips sapphire-choices" role="group" aria-label="Sapphire Crystal">
-        {methods.map(([key, icon, title]) => (
-          <button
-            key={key}
-            type="button"
-            className="type-chip"
-            aria-pressed={s.sapphire === key}
-            onClick={() => change({ sapphire: key })}
-          >
-            <Sprite id={icon} size={32} />
-            <span>{title}</span>
-          </button>
-        ))}
-      </div>
-      <div className="type-subtitle">{t('Owned crystals', '已持有的 Crystal')}</div>
-      <div className="tier-row owned" role="group" aria-label={t('Owned crystals', '已持有的 Crystal')}>
-        {nucleusCrystals.map((id) => {
-          const locked = s.locks.includes(id)
-          return (
-            <button
-              type="button"
-              className="plain-btn"
-              key={id}
-              aria-pressed={locked}
-              title={t('Owned crystals are removed from the loot pool.', '已持有的 Crystal 会从掉落池移除。')}
-              onClick={() => change({ locks: locked ? s.locks.filter((k) => k !== id) : [...s.locks, id] })}
-            >
-              <Sprite id={id} size={32} />
-              {item(id).split(' ')[0]}
-              <span className="check-box">{locked && <IconCheck size={14} stroke={3} />}</span>
-            </button>
-          )
-        })}
-      </div>
-    </>
-  )
+  return null
 }
 export function TypeSelection() {
-  const { page, t, show } = useUI()
+  const { page, t } = useUI()
+  if (page === 'frozen-corpses' || page === 'crystal-nucleus') return null
   const [icon, label] = {
-    'frozen-corpses': ['CHEST', t('Corpse types', '尸体类型')],
-    'crystal-nucleus': ['SAPPHIRE', 'Sapphire Crystal'],
     catacombs: ['CATA', t('Dungeon floor', 'Catacombs 楼层')],
     slayer: ['SLAYER', t('Slayer boss', 'Slayer Boss')],
     experimentation: ['TABLE', t('Superpairs stakes', 'Superpairs 档位')],
@@ -216,16 +142,6 @@ export function TypeSelection() {
           <Sprite id={icon} size={32} />
           {label}
         </h2>
-        <div className="mobile-settings">
-          <button type="button" className="soft-btn open-strategy" onClick={() => show('strategy')}>
-            <Sprite id="COMPASS" size={16} />
-            {t('Strategy settings', '策略设置')}
-          </button>
-          <button type="button" className="soft-btn open-mods" onClick={() => show('modifiers')}>
-            <Sprite id="STAR" size={16} />
-            {t('Modifiers', '加成设置')}
-          </button>
-        </div>
       </header>
       <div className="type-options">
         <TypeOptions />
@@ -235,36 +151,23 @@ export function TypeSelection() {
 }
 
 function Corpses() {
-  const { t, corpse, data, show, change } = useUI()
+  const { t, corpse, corpseAction, data, show, change } = useResults()
   return (
     <div className="corpses">
       {corpses.map((name, i) => {
-        const d = data?.plan.decisions[i]
-        const e = data?.events[i]
-        const available = !!d && Number.isFinite(d.cash)
-        const advice = !d
-          ? '…'
-          : e?.disabled
-            ? t('Excluded', '已排除')
-            : e?.weight === 0
-              ? t('No spawn', '不出现')
-              : !available
-                ? t('Set price', '设置价格')
-                : d.open
-                  ? t('Open', '开启')
-                  : t('Skip', '跳过')
+        const d = data.plan.decisions[i]
+        const e = data.events[i]
+        const advice = corpseAction(e, d)
         return (
           <button
             type="button"
             key={name}
-            className={'body-card kind-' + i + (d?.open ? ' open' : '') + (e?.disabled ? ' excluded' : '')}
+            className={'body-card kind-' + i + (d.open ? ' open' : '') + (e.disabled ? ' excluded' : '')}
             onClick={() => {
               change({ focus: i })
               show('profit')
             }}
-            title={
-              t('Profit breakdown', '收益明细') + ' · ' + corpse(i) + (e ? ' · +' + number(e.xp) + ' XP' : '')
-            }
+            title={t('Profit breakdown', '收益明细') + ' · ' + corpse(i) + ' · +' + number(e.xp) + ' XP'}
             aria-label={corpse(i) + ' · ' + advice + ' · ' + t('Profit breakdown', '收益明细')}
           >
             <span className="name-tag">{corpse(i)}</span>
@@ -277,9 +180,11 @@ function Corpses() {
                 fetchPriority="high"
               />
             </span>
-            <strong className="profit">{d ? <Money n={d.cash} signed /> : '…'}</strong>
+            <strong className="profit">
+              <Money n={d.cash} signed />
+            </strong>
             <span className="open-btn">
-              {d?.open ? <IconCheck size={16} stroke={3} /> : <IconMinus size={16} stroke={3} />}
+              {d.open ? <IconCheck size={16} stroke={3} /> : <IconMinus size={16} stroke={3} />}
               <span className="crisp">{advice}</span>
             </span>
           </button>
@@ -313,47 +218,66 @@ function Activity() {
         : page === 'slayer'
           ? bossName(boss)
           : stake(s.stake)
-  const note = event.rolls
-    ? number(event.rolls) + t(' rolls', ' 次抽取')
-    : page === 'catacombs' && top !== -1
-      ? 'Quality ' + event.details?.quality
-      : page === 'slayer'
-        ? number(event.details!.find) + ' Magic Find'
-        : ''
-  const { cash } = data.plan.decisions[0]
-  const unit =
-    page === 'slayer'
-      ? t('Net profit / boss', '单个 Boss 净收益')
-      : page === 'experimentation'
-        ? t('Net profit / experiment', '每次净收益')
-        : t('Net profit / run', '每次净收益')
   return (
-    <div className="activity">
+    <button
+      className="run-image"
+      type="button"
+      onClick={() => show('profit')}
+      aria-label={t('View loot details', '查看掉落详情')}
+    >
+      <span className="name-tag">{center}</span>
+      <img src={art(scene)} alt="" className={'feature ' + scene} />
+    </button>
+  )
+}
+
+function RunSummary() {
+  const { data, page, t, show, s } = useResults()
+  const frozen = page === 'frozen-corpses'
+  const event = data.events[0]
+  const top = event.details?.top
+  const xp = frozen ? encounterXP(data.events, data.plan) : event.xp
+  const cash = frozen ? data.plan.expected : data.plan.decisions[0].cash
+  const unit = frozen
+    ? t('Net / encounter', '每遇到一具的净收益')
+    : page === 'slayer'
+      ? t('Net profit / boss', '每个 Boss 净收益')
+      : page === 'experimentation'
+        ? t('Net / experiment', '每次实验净收益')
+        : t('Net profit / run', '每次净收益')
+  const note = frozen
+    ? t('Skips count as zero', '跳过计为零')
+    : event.rolls
+      ? number(event.rolls) + t(' rolls', ' 次抽取')
+      : page === 'catacombs' && top !== -1
+        ? 'Quality ' + event.details?.quality
+        : page === 'slayer'
+          ? number(event.details!.find) + ' Magic Find'
+          : ''
+  return (
+    <div className="run-stats">
       <div className="run-stat xp-stat">
-        <span>{t('Meter XP', 'RNG Meter XP')}</span>
-        <strong>+{number(event.xp)}</strong>
-        <span>{note}</span>
+        <span>
+          <Sprite id="XP_ORB" size={16} />{' '}
+          {frozen ? t('RNG XP / encounter', '每遇到一具的 RNG XP') : 'RNG Meter XP'}
+        </span>
+        <strong>+{number(xp)}</strong>
+        {note && <small>{note}</small>}
         {page === 'experimentation' && (
-          <span>
+          <small>
             {levelCost[s.stake]} XP {t('levels', '级')}
-          </span>
+          </small>
         )}
       </div>
-      <button
-        className="run-image"
-        type="button"
-        onClick={() => show('profit')}
-        aria-label={t('View loot details', '查看掉落详情')}
-      >
-        <span className="name-tag">{center}</span>
-        <img src={art(scene)} alt="" className={'feature ' + scene} />
-      </button>
       <div className="run-stat run-summary">
-        <span>{unit}</span>
+        <span>
+          <Sprite id="COINS" size={16} />
+          {unit}
+        </span>
         <strong className="profit">
           <Money n={cash} signed />
         </strong>
-        <button className="open-btn" type="button" onClick={() => show('profit')}>
+        <button className="open-btn" type="button" onClick={() => show(frozen ? 'encounters' : 'profit')}>
           {t('Breakdown', '收益明细')}
           <IconChevronRight size={16} />
         </button>
@@ -405,7 +329,14 @@ export function Arena() {
           </button>
         )}
       </header>
-      {frozen ? <Corpses /> : data ? <Activity /> : <Loading />}
+      {data ? (
+        <div className={'activity' + (frozen ? ' with-corpses' : '')}>
+          {frozen ? <Corpses /> : <Activity />}
+          <RunSummary />
+        </div>
+      ) : (
+        <Loading />
+      )}
       {(unavailable || missing.length > 0) && (
         <button type="button" className="notice" onClick={() => viewMarket('unpriced')}>
           <IconInfoCircle size={16} />

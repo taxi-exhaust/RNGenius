@@ -514,6 +514,13 @@ function evaluator(events: Encounter[], v: Future) {
   return { rank, evaluate }
 }
 
+// Average over all encounters, just like plan.expected. Skipped types add
+// no XP and still count when weighting the frequency of each type.
+export function encounterXP(events: Pick<Encounter, 'weight' | 'xp'>[], plan: Pick<Plan, 'decisions'>) {
+  const total = events.reduce((n, e) => n + e.weight, 0)
+  return total ? events.reduce((n, e, i) => n + (plan.decisions[i].open ? e.weight * e.xp : 0), 0) / total : 0
+}
+
 export function optimize(
   events: Encounter[],
   xp: number,

@@ -2,46 +2,13 @@ import { Group, Num, Switch, PerkField, Inline } from './SettingsControls'
 import { IconRotateClockwise, IconCheck, IconArrowBackUp, IconPlus, IconMinus } from '@tabler/icons-react'
 import { bonusPreset, previousBonuses } from '../domain/boosts'
 import { loot, roman } from '../domain/data'
-import { fairChance, frozenCrystals } from '../domain/pools'
+import { fairChance } from '../domain/pools'
 import { type Settings } from '../domain/settings'
 import { useUI } from './context'
 import { dyeEffect } from '../market/rotation'
-import { Field, Toggle, Select, Numeric, Dialog, Sprite } from './components'
+import { Field, Select, Numeric, Dialog, Sprite } from './components'
 import { chance } from './language'
 
-function Locks({ ids }: { ids: string[] }) {
-  const { t, item, s, change } = useUI()
-  return (
-    <Group
-      icon="ONYX_CRYSTAL"
-      title={t('Crystal locking', '锁定 Crystal') + ' · ' + s.locks.length + '/' + ids.length}
-    >
-      <p className="note">
-        {t(
-          'Turn on crystals you already hold to remove them from the roll pool.',
-          '勾选已经持有的 Crystal，在掉落池中移除它们，并重新分配权重。',
-        )}
-      </p>
-      {ids.map((id) => (
-        <Field
-          key={id}
-          label={
-            <span className="item-label">
-              <Sprite id={id} />
-              {item(id)}
-            </span>
-          }
-        >
-          <Toggle
-            label={item(id)}
-            checked={s.locks.includes(id)}
-            onChange={(v) => change({ locks: v ? [...s.locks, id] : s.locks.filter((k) => k !== id) })}
-          />
-        </Field>
-      ))}
-    </Group>
-  )
-}
 function Frozen() {
   const { s, t } = useUI()
   return (
@@ -80,7 +47,6 @@ function Frozen() {
           note={t('Includes converted Glacite Powder', '计入转换所得的 Glacite Powder')}
         />
       </Group>
-      <Locks ids={frozenCrystals} />
       <Group icon="PICKAXE" title={t('Mineshaft encounters', 'Mineshaft 出现概率')}>
         <Num
           k="deadChest"
@@ -532,8 +498,8 @@ export function Modifiers({ inline = false }: { inline?: boolean }) {
       title={
         page === 'frozen-corpses'
           ? t(
-              'Includes all five owned Crystal switches. Undo restores your previous selection.',
-              '同时切换五种已持有的 Crystal。撤销可恢复原来的选择。',
+              'Also updates the five Crystal locks in Strategy settings. Undo restores your original choices.',
+              '同时切换策略设置中的五个 Crystal 锁定开关。撤销可恢复原来的选择。',
             )
           : t(
               'Max or zero perk levels. Personal stats and costs stay as entered.',

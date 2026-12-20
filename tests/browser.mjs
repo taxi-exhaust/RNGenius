@@ -178,6 +178,12 @@ const layout = async () => {
       '.tab',
       '.body-card',
       '.trade-modes',
+      '.run-stats',
+      '.pool-settings',
+      '.earnings-equation',
+      '.crystal-locks',
+      '.profit-advice',
+      '.average-list',
       '.control-bar',
       '.switches',
       '.timeline',
@@ -224,9 +230,19 @@ const layout = async () => {
         const y = (r.top + r.bottom) / 2
         if (Math.abs(actual - (axis.left + (axis.width * (x - from)) / (to - from))) > 1.5)
           chartErrors.push('bad pointer x ' + x)
-        if (Math.min(Math.abs(y - axis.top), Math.abs(y - axis.bottom)) > 1.5)
+        if (Math.abs(y - axis.top) > 1.5)
           chartErrors.push('bad pointer y ' + x + ':' + [axis.top, axis.bottom, y].join(','))
         const b = mark.getBoundingClientRect()
+        if (b.bottom >= axis.top) chartErrors.push('label below switch ' + x)
+        for (const line of document.querySelectorAll('.riser')) {
+          const wire = line.getBoundingClientRect()
+          if (
+            wire.left > b.left + 1 &&
+            wire.left < b.right - 1 &&
+            Math.min(wire.bottom, b.bottom) > Math.max(wire.top, b.top) + 1
+          )
+            chartErrors.push('connector crosses label ' + x)
+        }
         for (const other of marks) {
           if (mark === other) continue
           const c = other.getBoundingClientRect()
@@ -245,14 +261,29 @@ const layout = async () => {
             chartErrors.push('covered action ' + label.innerText)
         }
       }
-      const types = document.querySelector('.type-panel').getBoundingClientRect()
+      const types = document.querySelector('.type-panel')?.getBoundingClientRect()
       const profit = document.querySelector('.arena').getBoundingClientRect()
       if (
         innerWidth >= 1024 &&
-        (types.right > profit.left || types.bottom > meter.top || profit.bottom > meter.top)
+        ((types && (types.right > profit.left || types.bottom > meter.top)) || profit.bottom > meter.top)
       )
         chartErrors.push('top panel placement')
-      if (innerWidth <= 760 && types.bottom > profit.top) chartErrors.push('stacked controls')
+      if (types && innerWidth <= 760 && types.bottom > profit.top) chartErrors.push('stacked controls')
+      if (!types && (Math.abs(profit.left - meter.left) > 1 || Math.abs(profit.right - meter.right) > 1))
+        chartErrors.push('unused scene width')
+      const xp = document.querySelector('.xp-stat').getBoundingClientRect()
+      const net = document.querySelector('.run-summary').getBoundingClientRect()
+      const scene = document.querySelector('.corpses, .run-image').getBoundingClientRect()
+      if (xp.bottom > net.top + 1 || Math.abs(net.left - xp.left) > 1 || scene.right > xp.left + 1)
+        chartErrors.push('profit column')
+      const target = document.querySelector('.meter-detail').getBoundingClientRect()
+      if (target.bottom > document.querySelector('.timeline').getBoundingClientRect().top + 1)
+        chartErrors.push('target below timeline')
+      if (
+        document.querySelector('.toolbar .trade-modes') ||
+        (rail && !document.querySelector('.strategy-panel .trade-modes'))
+      )
+        chartErrors.push('trade controls')
     }
     return [
       ...chartErrors,
@@ -284,6 +315,38 @@ try {
   assert.deepEqual(await $('.lane-name').allTextContents(), ['Lapis', 'Umber', 'Tungsten', 'Vanguard'])
   assert.deepEqual(await $('.switch-position b').allTextContents(), ['0%', '99.17%', '99.98%', '100%'])
   assert.equal(await $('.type-panel select').count(), 0)
+  assert.equal(await $('.type-panel').count(), 0)
+  assert.equal(await $('.strategy-panel .type-chip').count(), 4)
+  assert.equal(await $('.strategy-panel .crystal-chip').count(), 5)
+  assert.equal(await $('.strategy-panel .trade-side').count(), 2)
+  await button('Breakdown').click()
+  assert.equal(await $('.average-list button').count(), 4)
+  assert.equal(await $('.average-list .contribution small').count(), 4)
+  assert.equal(await $('.average-list .contribution small').nth(1).innerText(), '0 XP')
+  assert.match(await $('.average-list button').nth(1).innerText(), /Umber · Skip/)
+  await $('.average-list button').nth(1).click()
+  await role('dialog', /Umber/).waitFor()
+  assert.match(await $('.profit-advice').last().innerText(), /Skip Umber/)
+  assert.match(await $('dialog').last().innerText(), /0 coins and 0 new XP/)
+  assert.equal(await $('.earnings-equation .money').count(), 3)
+  await $('.earnings-list summary').click()
+  assert.match(await $('.earnings-list').innerText(), /Umber Key/)
+  await close()
+  await close()
+  await button('Costs & rules').click()
+  await edit('Additional income', 50000000)
+  await close()
+  assert.match(await $('.interval-action').innerText(), /Open all corpses/)
+  assert.doesNotMatch(await $('.readout').innerText(), /Lapis \+ Umber \+ Tungsten \+ Vanguard/)
+  await lang(true)
+  assert.match(await $('.interval-action').innerText(), /开启全部尸体/)
+  await lang(false)
+  await button('Costs & rules').click()
+  await edit('Additional income', 0)
+  await close()
+  step(
+    'Strategy settings group, four weighted contributions, key expenses, simplified opening instructions in both languages',
+  )
   assert.equal(await $('.lane-0').getAttribute('data-action'), 'open')
   assert.equal(await $('.lane-3').getAttribute('data-action'), 'skip')
   assert.equal(await $('.axis-overlay input').count(), 1)
@@ -296,6 +359,10 @@ try {
   assert.equal(await $('.kind-2 .open-btn').innerText(), 'Open')
   assert.equal(await $('.lane-2').getAttribute('data-action'), 'open')
   assert.equal(await $('.lane-2 .short-action').innerText(), 'Open')
+  await $('.kind-2').click()
+  assert.match(await $('.profit-advice').innerText(), /future rewards/)
+  assert.equal(await $('.earnings-equation .money.negative').count(), 1)
+  await close()
   assert.equal(await xp(), '0')
   await button('End preview').click()
   const meter = role('slider', 'Preview XP')
@@ -386,7 +453,7 @@ try {
   assert.equal(await $('.kind-3 .open-btn').innerText(), 'Open')
   await $('.kind-3').click()
   await role('dialog', /Vanguard/).waitFor()
-  assert.match(await $('dialog').innerText(), /Key price ceiling/)
+  assert.match(await $('dialog').innerText(), /Break-even key price/)
   await close()
   await button('All XP ranges').click()
   await $('.band.active.claim').waitFor({ timeout: 20000 })
@@ -479,8 +546,9 @@ try {
   assert.equal(await role('combobox', 'Meter target').inputValue(), '')
   await button('Back to top').click()
   await role('region', 'Modifiers').waitFor()
-  const locks = $('.group').filter({ hasText: 'Crystal locking' })
-  assert.equal(await locks.evaluate((el) => el.open), true)
+  const locks = $('.strategy-panel .crystal-locks')
+  assert.equal(await locks.isVisible(), true)
+  assert.equal(await $('.mod-panel .crystal-locks').count(), 0)
   await role('switch', 'Onyx Crystal', locks).click()
   await ready()
   const owned = () => locks.locator('[role=switch][aria-checked=true]').count()
@@ -525,20 +593,36 @@ try {
   assert.equal(await xp(), '2,500,000')
   assert.deepEqual(stats, { bazaar: 0, auctions: 0, mayor: 0 })
   step('Search, editable threshold, manual zero prices, validation, reset, cache and persistence')
+  await p.evaluate(() =>
+    localStorage.setItem('rngenius.v1.crystal-nucleus', JSON.stringify({ sapphire: 'free', xp: 21930 })),
+  )
   await role('link', 'Crystal Nucleus').click()
   await ready()
-  assert.equal(await xp(), '0')
+  assert.equal(await xp(), '21,930')
+  assert.equal(await button('Already owned').count(), 0)
+  assert.equal(await $('.type-panel').count(), 0)
+  assert.equal(await button('Lowest cost').getAttribute('aria-pressed'), 'true')
+  assert.equal(await $('.strategy-panel .crystal-chip').count(), 2)
+  await edit('Stored XP', 0)
   await role('switch', 'High Roller').click()
   await role('switch', 'Miner’s Blessing').click()
   await ready()
   assert.match(await $('.xp-stat').innerText(), /19 rolls/)
-  await pick('Already owned', $('.type-panel'))
+  await pick('Robot parts', $('.strategy-panel'))
+  await role('switch', 'Ruby Crystal', locks).click()
+  await ready()
+  await button('Breakdown').click()
+  assert.match(await $('dialog').innerText(), /six robot parts/i)
+  await $('.earnings-list summary').click()
+  assert.equal((await $('.earnings-list .inline-link').count()) >= 6, true)
+  await close()
   await p.goBack()
   await ready()
   assert.equal(await xp(), '2,500,000')
   await p.goForward()
   await ready()
-  assert.equal(await button('Already owned').getAttribute('aria-pressed'), 'true')
+  assert.equal(await button('Robot parts').getAttribute('aria-pressed'), 'true')
+  assert.equal(await role('switch', 'Ruby Crystal', locks).getAttribute('aria-checked'), 'true')
   step('Nucleus extra rolls, crystal costs and history navigation')
 
   await open('catacombs')
@@ -651,8 +735,8 @@ try {
       assert.ok(
         await p.evaluate(
           () =>
-            document.querySelector('.timeline').getBoundingClientRect().bottom <=
-            document.querySelector('.meter-detail').getBoundingClientRect().top + 1,
+            document.querySelector('.meter-detail').getBoundingClientRect().bottom <=
+            document.querySelector('.timeline').getBoundingClientRect().top + 1,
         ),
       )
       const mode = await p.evaluate(
@@ -683,7 +767,22 @@ try {
         await $('.tab[aria-current=page]').click()
         await lang(true)
         await layout()
+        await button('收益明细').click()
+        await layout()
+        if (slug === 'frozen-corpses') {
+          await $('.average-list button').nth(2).click()
+          await layout()
+        }
+        await $('.earnings-list summary').click()
+        await layout()
+        await close()
+        if (slug === 'frozen-corpses') await close()
         await button('策略设置').click()
+        assert.equal(await $('dialog .trade-side').count(), 2)
+        assert.equal(
+          await $('dialog .crystal-options').count(),
+          ['frozen-corpses', 'crystal-nucleus'].includes(slug) ? 1 : 0,
+        )
         await layout()
         await button('成本与规则').click()
         await layout()
@@ -750,7 +849,11 @@ try {
   await ready()
   assert.match(await $('.notice').innerText(), /Missing cost/)
   assert.match(await $('.kind-3').innerText(), /Set price/)
-  await $('.notice').click()
+  await button('Breakdown').click()
+  assert.match(await $('.dialog .warning').innerText(), /without a key price/)
+  await $('.average-list button').last().click()
+  assert.equal(await $('.earnings-equation .money').last().innerText(), '—')
+  await button('Edit missing prices').click()
   await p.waitForFunction(() => document.activeElement?.id === 'market')
   assert.equal(await button('Missing prices').getAttribute('aria-pressed'), 'true')
   await search('SKELETON_KEY')

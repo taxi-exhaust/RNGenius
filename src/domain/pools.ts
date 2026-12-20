@@ -260,8 +260,7 @@ export function nucleus(s: Settings, p: Pricing): Encounter[] {
   const egg = goblinEggs.slice().sort((a, b) => p.buy(a) - p.buy(b))[0]
   const sludge = p.buy('SLUDGE_JUICE', 100)
   const jungle = p.buy('JUNGLE_KEY')
-  if (s.sapphire !== 'free')
-    for (const id of parts ? automaton : ['PRECURSOR_APPARATUS']) expenses.push({ id, amount: p.buy(id) })
+  for (const id of parts ? automaton : ['PRECURSOR_APPARATUS']) expenses.push({ id, amount: p.buy(id) })
   if (s.egg) expenses.push({ id: egg, amount: p.buy(egg) })
   if (s.jungleKey)
     expenses.push(
@@ -293,7 +292,7 @@ export function nucleus(s: Settings, p: Pricing): Encounter[] {
       cost: expenses.reduce((sum, e) => sum + e.amount, 0) + s.extraCost,
       xp: earn(1000, s),
       weight: 1,
-      details: { totalWeight: entry.total, apparatus, partsTotal, jungle, sludge },
+      details: { totalWeight: entry.total, apparatus, partsTotal, usesParts: Number(parts), jungle, sludge },
       required: [
         ...automaton,
         ...goblinEggs,

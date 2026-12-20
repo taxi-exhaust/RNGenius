@@ -66,7 +66,7 @@ export const baseSettings = {
   mithrilPowder: 0,
   compasses: 0,
   passCost: 0,
-  sapphire: 'cheapest' as 'cheapest' | 'apparatus' | 'parts' | 'free',
+  sapphire: 'cheapest' as 'cheapest' | 'apparatus' | 'parts',
   jungleKey: true,
   egg: true,
   odawa: false,
@@ -170,7 +170,8 @@ const choices: Record<string, string[]> = {
   objective: ['long', 'next'],
   keySource: ['market', 'cheapest', 'forge'],
   xpBottle: ['auto', 'normal', 'grand', 'titanic', 'colossal'],
-  sapphire: ['cheapest', 'apparatus', 'parts', 'free'],
+  // Old 'free' profiles use the new default, without losing the rest of the profile.
+  sapphire: ['cheapest', 'apparatus', 'parts'],
 }
 const bounds: Record<string, number> = {
   flipper: 2,

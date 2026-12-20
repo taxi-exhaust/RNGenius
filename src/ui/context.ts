@@ -6,7 +6,16 @@ import type { language } from './language'
 import type { DisplayResult } from './useCalculator'
 
 export type Popup =
-  'strategy' | 'costs' | 'modifiers' | 'market' | 'profit' | 'method' | 'guide' | 'shaft' | { id: string }
+  | 'strategy'
+  | 'costs'
+  | 'modifiers'
+  | 'market'
+  | 'profit'
+  | 'encounters'
+  | 'method'
+  | 'guide'
+  | 'shaft'
+  | { id: string }
 export type MarketScope = 'all' | 'targets' | 'other' | 'unpriced'
 export type UI = ReturnType<typeof language> &
   RunConfig & {

@@ -33,54 +33,68 @@ export type Marker = {
   start: number
   depth: number
 }
-export type MarkerRow = { below: boolean; markers: Marker[]; levels: number }
+export type MarkerLayout = { markers: Marker[]; levels: number }
 /**
- * Pack captions without moving the real XP axis. Alternate above and below
- * once a single row would shrink labels too much. Additional tiers use the
- * gaps between columns to reach the axis, even across a narrow phone.
+ * All cards sit above the tracks. Alternate heights when a group of switches
+ * bunches up or a single row would shrink the text. Leave an open channel
+ * through each lower row for the line from each higher card.
  */
-export function packMarkers(fractions: number[], size: number, gutter: number): MarkerRow[] {
-  if (!fractions.length || size <= 0) return []
-  const gap = size < 530 ? 6 : 10
+export function packMarkers(fractions: number[], size: number, gutter: number): MarkerLayout {
+  const count = fractions.length
+  if (!count || size <= 0) return { markers: [], levels: 0 }
+  const gap = size < 530 ? 8 : 10
   const min = size < 390 ? 130 : size < 790 ? 151 : 186
   const capacity = Math.max(1, Math.floor((size + gap) / (min + gap)))
-  const count = fractions.length > capacity ? 2 : 1
-  const rows: MarkerRow[] = Array.from({ length: count }, (_, i) => ({
-    below: i === 1,
-    markers: [],
-    levels: 1,
-  }))
-  for (const [index, f] of fractions.entries()) {
-    const anchor = gutter + clamp(f) * (size - gutter)
-    rows[index % count].markers.push({ anchor, index, left: 0, width: 0, start: 0, depth: 0 })
+  const anchors = fractions.map((f) => gutter + clamp(f) * (size - gutter))
+  const crowded = anchors.some((x, i) => i > 0 && x - anchors[i - 1] < min * 0.55)
+  let levels = Math.max(crowded ? 2 : 1, Math.ceil(count / capacity))
+  let columns = Math.ceil(count / levels)
+  // Very long lists on a small phone need room for the connector channels.
+  while (columns > 1 && (size + gap) / columns - gap - (levels - 1) * 5 < 112) {
+    columns--
+    levels = Math.ceil(count / columns)
   }
-  for (const row of rows) {
-    const { markers } = row
-    const columns = Math.min(markers.length, capacity)
-    const width = Math.min(size >= 1200 ? 261 : 224, (size + gap) / columns - gap)
-    row.levels = Math.ceil(markers.length / columns)
-    let edge = 0
-    for (let c = 0; c < columns; c++) {
-      // Adjacent starts share a column when the screen needs multiple tiers.
-      const group = markers.slice(
-        Math.ceil((c * markers.length) / columns),
-        Math.ceil(((c + 1) * markers.length) / columns),
-      )
-      const right = size - width - (columns - c - 1) * (width + gap)
-      const left = clamp(group[0].anchor - width / 2, edge, Math.max(right, edge))
-      const channel = group.length === 1 ? 0 : Math.min(width * 0.14, group.length * 3)
-      for (const [i, m] of group.entries()) {
-        m.left = left + channel
-        m.width = width - channel
-        m.depth = group.length - i - 1
-        m.start = m.depth
-          ? left + (channel * i) / (group.length - 1)
-          : clamp(m.anchor, m.left, m.left + m.width)
-      }
-      edge = left + width + gap
+  const space = (size + gap) / columns - gap
+  const desired = size >= 1200 ? 261 : 224
+  const shift =
+    levels === 1
+      ? 0
+      : Math.min(
+          (desired * 0.48) / (levels - 1),
+          Math.max(5, (space - min + (size >= 530 ? 4 : 14)) / (levels - 1)),
+        )
+  const width = Math.min(desired, space - shift * (levels - 1))
+  const markers: Marker[] = []
+  // A pair can spread out independently. More than two tiers instead use
+  // a fixed staircase within each column, even on a phone.
+  let edge = 0
+  for (let c = 0; c < columns; c++) {
+    const first = c * levels
+    const n = Math.min(levels, count - first)
+    const block = width + (levels - 1) * shift
+    const right = size - block - (columns - c - 1) * (block + gap)
+    const left = clamp(anchors[first] - width / 2, edge, Math.max(right, edge))
+    for (let j = 0; j < n; j++) {
+      const index = first + j
+      const anchor = anchors[index]
+      const x =
+        levels === 2 && j === 1
+          ? clamp(anchor - width / 2, left + shift, Math.max(left + shift, right + shift))
+          : n === 1
+            ? clamp(anchor - width / 2, left, right + block - width)
+            : left + j * shift
+      markers.push({ index, left: x, width, anchor, start: clamp(anchor, x, x + width), depth: levels - 1 - j })
     }
+    const last = markers[markers.length - 1]
+    edge = last.left + width + gap
   }
-  return rows
+  for (const [i, m] of markers.entries()) {
+    if (!m.depth) continue
+    const next = markers[i + 1]
+    // The bottom of the card is the highest point of its connector.
+    if (next && next.depth < m.depth) m.start = clamp(m.anchor, m.left, Math.min(m.left + width, next.left - 3))
+  }
+  return { markers, levels }
 }
 
 export type Opening = 'open' | 'skip' | 'claim' | 'excluded' | 'absent' | 'missing'

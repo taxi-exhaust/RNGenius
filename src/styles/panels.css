@@ -75,31 +75,9 @@
   gap: 5px;
   position: relative;
 }
-.annotations.bottom:not(:empty) {
-  order: 1;
-  margin-top: -22px;
-}
-.annotations.bottom .leaders {
-  height: 44px;
-}
-.plot:has(.below) .ticks {
-  margin-top: 5px;
-  line-height: 17px;
-  z-index: 2;
-  pointer-events: none;
-}
-.plot:has(.below) .tick-text {
-  background: var(--bg);
-  box-shadow:
-    1px 0 var(--bg),
-    -1px 0 var(--bg);
-}
 .switches {
   display: flex;
   flex-direction: column;
-}
-.switches.below {
-  flex-direction: column-reverse;
 }
 .switch-row {
   display: grid;
@@ -112,15 +90,10 @@
   justify-self: start;
   align-self: stretch;
   border-left: 1.5px solid var(--mark, var(--accent));
+  margin-top: -5px;
+  width: 0;
+  pointer-events: none;
   opacity: 0.78;
-}
-.above .riser {
-  border-top: 1.5px solid var(--mark, var(--accent));
-  margin-top: 12px;
-}
-.below .riser {
-  border-bottom: 1.5px solid var(--mark, var(--accent));
-  margin-bottom: 12px;
 }
 .riser.claim {
   --mark: var(--mint);
@@ -216,9 +189,6 @@
   pointer-events: none;
   position: relative;
   z-index: 1;
-}
-.below .leaders {
-  transform: scaleY(-1);
 }
 .leaders path {
   stroke: var(--mark, var(--accent));
@@ -619,8 +589,8 @@
 .meter-detail {
   gap: 18px;
   padding: 12px var(--inset) 14px;
-  margin: 0 2px 1px;
-  border-top: 1px solid var(--line);
+  margin: 0 2px;
+  border-bottom: 1px solid var(--line);
   background: linear-gradient(100deg, var(--head), transparent);
   min-height: 82px;
 }

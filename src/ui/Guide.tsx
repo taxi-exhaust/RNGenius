@@ -1,3 +1,4 @@
+import { encounterXP } from '../domain/strategy'
 import { IconInfoCircle } from '@tabler/icons-react'
 import { useResults } from './context'
 import { Money, Sprite, Dialog, Loading, Stat } from './components'
@@ -43,12 +44,7 @@ export function Guide() {
             <Money n={plan.expected} signed full />
           </Stat>
           <Stat label={t('New XP per encounter', '每次遇到尸体的新增 XP')}>
-            +
-            {number(
-              events.reduce((a, e, i) => a + (plan.decisions[i].open ? e.weight * e.xp : 0), 0) /
-                (events.reduce((a, e) => a + e.weight, 0) || 1),
-            )}{' '}
-            XP
+            +{number(encounterXP(events, plan))} XP
           </Stat>
         </>
       )}
@@ -105,7 +101,7 @@ export function Guide() {
                     {frozen && (
                       <span>
                         {a.open}
-                        {a.via ? ' · ' + t('From ', '来自 ') + a.via : ''}
+                        {a.via && !a.allOpen ? ' · ' + t('From ', '来自 ') + a.via : ''}
                       </span>
                     )}
                   </span>

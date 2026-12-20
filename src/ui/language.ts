@@ -1,4 +1,5 @@
 import { items, chests, corpses, loot, stakes, type Route } from '../domain/data'
+import type { Decision, Encounter } from '../domain/strategy'
 import type { Language } from '../domain/settings'
 export const routeNames: Record<Route, { name: string; icon: string; wiki: string; short: string }> = {
   'frozen-corpses': { name: 'Frozen Corpses', icon: 'ICE', wiki: 'Frozen_Corpse', short: 'Frozen' },
@@ -60,6 +61,15 @@ export function language(lang: Language) {
         : (special[id] ?? items[id]?.name ?? id)
   const bossName = (i: number) => loot.slayers[i].name
   const corpse = (i: number) => corpses[i]
+  const corpseAction = (
+    event: Pick<Encounter, 'disabled' | 'weight'>,
+    decision: Pick<Decision, 'cash' | 'open'>,
+  ) => {
+    if (event.disabled) return t('Excluded', '已排除')
+    if (!event.weight) return t('No spawn', '不出现')
+    if (!Number.isFinite(decision.cash)) return t('Set price', '设置价格')
+    return decision.open ? t('Open', '开启') : t('Skip', '跳过')
+  }
   const chest = (i: number) => chests[i] + ' Chest'
   const stake = (i: number) => stakes[i]
   const route = (r: Route) => routeNames[r].name
@@ -72,5 +82,5 @@ export function language(lang: Language) {
       second: '2-digit',
       hour12: false,
     })
-  return { zh, t, item, bossName, corpse, chest, stake, route, time }
+  return { zh, t, item, bossName, corpse, corpseAction, chest, stake, route, time }
 }

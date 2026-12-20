@@ -4,23 +4,27 @@ import { packMarkers, openingAt, percentXP, switchPercent } from '../src/ui/time
 
 test('Switch captions preserve every phase, including densely clustered starts and endpoints', () => {
   for (const size of [248, 279, 302, 364, 420, 522, 668, 794, 1066, 1520, 2115]) {
-    for (const n of [1, 2, 3, 4, 5, 6, 9, 13, 22]) {
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 9, 13, 22]) {
       for (const power of [1, 10, 0.05]) {
         const fractions = Array.from({ length: n }, (_, i) => (i / Math.max(1, n - 1)) ** power)
-        const rows = packMarkers(fractions, size, 90)
-        assert.equal(rows.flatMap((r) => r.markers).length, n)
-        assert.equal(new Set(rows.flatMap((r) => r.markers.map((m) => m.index))).size, n)
-        for (const row of rows) {
-          const right = Array<number>(row.levels).fill(-5)
-          for (const m of row.markers) {
-            assert.ok(m.width >= 112)
-            assert.ok(m.left >= right[m.depth] + 4)
-            assert.ok(m.left + m.width <= size + 0.001)
-            assert.ok(m.start >= 0 && m.start <= m.left + m.width)
-            assert.ok(m.depth === 0 ? m.start >= m.left : m.start < m.left)
-            assert.equal(m.anchor, 90 + fractions[m.index] * (size - 90))
-            right[m.depth] = m.left + m.width
+        const { markers, levels } = packMarkers(fractions, size, 90)
+        assert.equal(markers.length, n)
+        const right = Array<number>(levels).fill(-5)
+        for (const [index, m] of markers.entries()) {
+          assert.equal(m.index, index)
+          assert.ok(m.width >= 112, JSON.stringify({ size, n, levels, m }))
+          assert.ok(m.left >= right[m.depth] + 4)
+          assert.ok(m.left + m.width <= size + 0.001)
+          assert.ok(m.start >= m.left && m.start <= m.left + m.width)
+          assert.equal(m.anchor, 90 + fractions[index] * (size - 90))
+          for (const other of markers) {
+            if (other.depth >= m.depth) continue
+            assert.ok(
+              m.start <= other.left - 2.9 || m.start >= other.left + other.width + 2.9,
+              JSON.stringify({ m, other }),
+            )
           }
+          right[m.depth] = m.left + m.width
         }
       }
     }
@@ -43,4 +47,20 @@ test('All four opening tracks read the same phase without leaking one claim into
   )
   assert.equal(openingAt(phase, 0, { weight: 0 }), 'absent')
   assert.equal(openingAt(phase, 3, { weight: 1, disabled: true }), 'excluded')
+})
+
+test('Close neighbours alternate between upper rows and stay readable in a zoomed range', () => {
+  const pair = packMarkers([0, 0.01], 1050, 0)
+  assert.equal(pair.levels, 2)
+  assert.deepEqual(
+    pair.markers.map((x) => x.depth),
+    [1, 0],
+  )
+  const crowded = packMarkers([0, 0.9956, 0.9957, 0.9994, 0.9997, 0.9998, 1], 692, 104)
+  assert.deepEqual(
+    crowded.markers.map((x) => x.depth),
+    [1, 0, 1, 0, 1, 0, 1],
+  )
+  assert.ok(crowded.markers.every((m) => m.width >= 145))
+  assert.equal(packMarkers([0, 0.5, 1], 1050, 0).levels, 1)
 })

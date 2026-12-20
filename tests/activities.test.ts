@@ -1,3 +1,4 @@
+import { encounterXP } from '../src/domain/strategy'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { language } from '../src/ui/language'
@@ -315,8 +316,11 @@ test('Key sourcing compares forging, direct purchases and the HotM X gate before
   approx(frozen({ ...s, keySource: 'forge' }, p)[2].cost, (192 + 24 + 1) * 0.95)
 })
 test('Odawa trades one Jungle Key for 100 Sludge Juice when economical and enabled', () => {
-  const s: Settings = { ...defaults('crystal-nucleus'), egg: false, sapphire: 'free' }
-  const p = pricing(market, { ...base, overrides: { JUNGLE_KEY: { buy: 2000 }, SLUDGE_JUICE: { buy: 15 } } })
+  const s: Settings = { ...defaults('crystal-nucleus'), egg: false, sapphire: 'apparatus' }
+  const p = pricing(market, {
+    ...base,
+    overrides: { PRECURSOR_APPARATUS: { buy: 0 }, JUNGLE_KEY: { buy: 2000 }, SLUDGE_JUICE: { buy: 15 } },
+  })
   assert.equal(nucleus(s, p)[0].cost, 2000)
   assert.equal(nucleus({ ...s, odawa: true }, p)[0].cost, 1500)
   assert.equal(nucleus({ ...s, odawa: true, jungleKey: false }, p)[0].cost, 0)
@@ -378,4 +382,81 @@ test('An unavailable Ananke Feather cost cannot leave a claim active or contamin
   assert.ok(free.plan.goal)
   assert.equal(free.plan.decisions[0].open, true)
   assert.equal(free.guide?.phases.at(-1)?.kind, 'claim')
+})
+
+test('Frozen Corpses averages use all encountered types and credit only the recommended openings', () => {
+  for (const patch of [
+    { xp: 0 },
+    { xp: 2486200 },
+    { xp: 2500000, pity: 10 },
+    { xp: 2500000, excluded: 9 },
+    { xp: 0, extraLoot: 50000000 },
+    { xp: 0, extraCost: 50000000 },
+  ]) {
+    const { events, plan } = run('frozen-corpses', patch)
+    const total = events.reduce((sum, e) => sum + e.weight, 0)
+    let xp = 0,
+      net = 0
+    events.forEach((e, i) => {
+      const d = plan.decisions[i]
+      approx(d.loot - e.cost, d.cash)
+      approx(d.progressValue + d.cash, d.value)
+      if (e.disabled) assert.equal(d.open, false)
+      if (plan.phase.open & (1 << i)) {
+        xp += (e.xp * e.weight) / total
+        net += (d.cash * e.weight) / total
+      }
+    })
+    approx(encounterXP(events, plan), xp)
+    approx(plan.expected, net)
+    if (patch.extraLoot) assert.equal(plan.phase.open, 15)
+    if (patch.extraCost) assert.equal(plan.phase.open, 0)
+  }
+})
+test('Sapphire acquisition includes exactly the chosen method on each Nucleus run', () => {
+  const s = { ...defaults('crystal-nucleus'), egg: false, jungleKey: false }
+  for (const price of [50, 100]) {
+    const p = pricing(market, {
+      ...base,
+      overrides: Object.fromEntries(
+        [...automaton, 'PRECURSOR_APPARATUS'].map((id) => [
+          id,
+          { buy: id === 'PRECURSOR_APPARATUS' ? price : 10 },
+        ]),
+      ),
+    })
+    for (const sapphire of ['parts', 'apparatus', 'cheapest'] as const) {
+      const e = nucleus({ ...s, sapphire }, p)[0]
+      const parts = sapphire === 'parts' || (sapphire === 'cheapest' && price > 60)
+      assert.equal(e.cost, parts ? 60 : price)
+      assert.deepEqual(
+        e.expenses.map((x) => x.id),
+        parts ? automaton : ['PRECURSOR_APPARATUS'],
+      )
+      assert.equal(e.details!.usesParts, Number(parts))
+    }
+  }
+})
+test('Income minus listed costs agrees with displayed net, including one-time items and rerolls', () => {
+  for (const page of ['frozen-corpses', 'crystal-nucleus', 'catacombs', 'slayer', 'experimentation'] as const) {
+    const patch = {
+      xp: 123456,
+      feathers: 1,
+      extraLoot: 2178,
+      extraCost: 1111,
+      rollKismet: true,
+      resourceful: 5,
+      reset: 1,
+    }
+    const { events, plan } = run(page, patch)
+    events.forEach((e, i) => {
+      const d = plan.decisions[i]
+      approx(
+        e.expenses.reduce((sum, x) => sum + x.amount, patch.extraCost),
+        e.cost,
+      )
+      approx(d.loot - e.cost, d.cash)
+      approx(e.loot + (d.selected?.gain ?? 0) - e.cost, d.cash)
+    })
+  }
 })

@@ -28,7 +28,6 @@
 .dialog-content > header,
 .dialog-content > footer,
 .dialog .detail-heading,
-.callout,
 .stat,
 .field,
 .action,
@@ -323,17 +322,6 @@
   font-weight: 700;
   margin-bottom: 0.65em;
 }
-.callout {
-  background: var(--head);
-  border: 1px solid var(--line);
-  padding: 0.87em 1.07em;
-  margin: 0.83em 0;
-  gap: 1.1em;
-}
-.callout > strong {
-  font-weight: 700;
-  color: var(--gold);
-}
 .loot-list button {
   width: 100%;
   display: grid;
@@ -590,5 +578,142 @@
 @media (max-width: 370px) {
   .focus-options button {
     font-size: 10px;
+  }
+}
+
+.profit-advice {
+  padding: 0.8em 1em;
+  margin-bottom: 0.65em;
+  background: var(--head);
+  border-left: 3px solid var(--accent);
+}
+.profit-advice strong {
+  display: block;
+  color: var(--accent);
+  font-size: 1.08em;
+}
+.profit-advice p {
+  margin: 0.32em 0 0;
+  line-height: 1.42;
+}
+.profit-advice .inline-link {
+  margin-top: 0.55em;
+}
+.earnings-equation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.45em;
+  align-items: end;
+  margin: 0.52em 0 0.75em;
+  padding: 0.78em 0.65em;
+  background: var(--head);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.earnings-equation > span {
+  color: var(--muted);
+  font-size: 1.4em;
+  line-height: 1.22;
+}
+.earnings-equation > div > span:first-child {
+  display: block;
+  margin-bottom: 0.29em;
+  color: var(--muted);
+}
+.earnings-equation .money {
+  display: block;
+  font-size: 1.4em;
+  line-height: 1.22;
+  font-weight: 800;
+}
+.earnings-list .inline-link {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.earnings-list .inline-link svg {
+  flex: none;
+}
+.average-list {
+  border: 1px solid var(--line);
+  background: var(--input);
+  margin: 0.55em 0 0.86em;
+}
+.average-list button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 0.7em;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  padding: 0.62em 0.94em;
+  font-variant-numeric: tabular-nums;
+}
+.average-list button + button {
+  border-top: 1px solid var(--line);
+}
+.average-list button:hover {
+  background: var(--selected);
+}
+.average-list button img {
+  width: 32px;
+  height: 40px;
+  object-fit: contain;
+}
+.average-list button > span {
+  overflow-wrap: anywhere;
+}
+.average-list .contribution {
+  text-align: right;
+}
+.average-list .contribution .money {
+  font-weight: 700;
+}
+.average-list .contribution small {
+  color: var(--accent);
+}
+.average-list button > svg {
+  color: var(--accent);
+}
+.average-list small {
+  display: block;
+  margin-top: 0.15em;
+  color: var(--muted);
+  font-size: 0.92em;
+}
+@media (max-width: 520px) {
+  .earnings-equation {
+    gap: 0.22em;
+    padding: 0.7em 0.25em;
+  }
+  .earnings-equation > div > span:first-child {
+    font-size: 12px;
+  }
+  .earnings-equation > span,
+  .earnings-equation .money {
+    font-size: clamp(13px, 3.8vw, 18px);
+  }
+  .average-list button {
+    padding: 0.63em 0.6em;
+    gap: 0.45em;
+  }
+  .average-list button img {
+    width: 24px;
+    height: 32px;
+  }
+  .average-list .contribution {
+    font-size: 0.92em;
+  }
+  .earnings-list .stat > strong {
+    max-width: 56%;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 365px) {
+  .average-list button img {
+    display: none;
+  }
+  .average-list button {
+    grid-template-columns: minmax(0, 1fr) auto auto;
   }
 }

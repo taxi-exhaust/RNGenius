@@ -20,7 +20,7 @@ import {
   percentXP,
   switchPercent,
   type Opening,
-  type MarkerRow,
+  type MarkerLayout,
 } from './timelineLayout'
 
 export const range = ({ from, to }: Phase) => number(from) + (from === to ? '' : ' – ' + number(to)) + ' XP'
@@ -36,8 +36,15 @@ export function phaseText(p: Phase, { t, item, page }: UI) {
     hold: t('Ready', '已满'),
   }[p.kind]
   const target = p.id ? action + ' ' + item(p.id) : action
-  const open = frozen && p.open ? t('Open ', '开启 ') + names(p.open) : ''
-  const via = frozen && p.id && p.open & p.eligible ? names(p.open & p.eligible) : ''
+  const all = (1 << corpses.length) - 1
+  const open =
+    !frozen || !p.open
+      ? ''
+      : p.open === all
+        ? t('Open all corpses', '开启全部尸体')
+        : t('Open ', '开启 ') + names(p.open)
+  const source = p.open & p.eligible
+  const via = frozen && p.id && source ? (source === all ? t('any corpse', '任意尸体') : names(source)) : ''
   const title =
     p.kind === 'hold'
       ? t('Ready · Skip claim', '已满 · 暂缓领取')
@@ -46,18 +53,11 @@ export function phaseText(p: Phase, { t, item, page }: UI) {
         : frozen && open && p.kind === 'save'
           ? open
           : target
-  const detail =
-    p.kind === 'hold'
-      ? t('Cost exceeds value', '成本高于收益')
-      : frozen && p.kind === 'save'
-        ? action
-        : via && p.kind === 'claim'
-          ? item(p.id!)
-          : via
-            ? t('From ', '来自 ') + via
-            : ''
-  const label = [p.kind === 'hold' ? title : target, open].filter(Boolean).join(' · ')
-  return { title, target, detail, open, label, via }
+  const label =
+    frozen && p.kind === 'save' && p.open === all
+      ? open
+      : [p.kind === 'hold' ? title : target, open].filter(Boolean).join(' · ')
+  return { title, target, open, label, via, allOpen: frozen && p.open === all }
 }
 const typeIcon = (p: Phase) =>
   p.id ?? (p.kind === 'save' ? 'EXP_BOTTLE' : p.kind === 'missing' ? 'COINS' : 'CLOCK')
@@ -78,7 +78,7 @@ function Callouts({
   ui,
   origin,
 }: {
-  row: MarkerRow
+  row: MarkerLayout
   width: number
   phases: Phase[]
   current: Phase
@@ -90,21 +90,20 @@ function Callouts({
 }) {
   const { t } = ui
   const wires = Math.min(46, 19 + row.markers.filter((m) => Math.abs(m.start - m.anchor) > 4).length * 4)
-  const level = (depth: number) => (row.below ? 1 + depth : row.levels - depth)
+  const level = (depth: number) => row.levels - depth
   return (
-    <div className={'switches' + (row.below ? ' below' : ' above')}>
-      <div className="switch-row" style={{ gridTemplateRows: 'repeat(' + row.levels + ',1fr)' }}>
+    <div className="switches">
+      <div className="switch-row" style={{ gridTemplateRows: 'repeat(' + row.levels + ', auto)' }}>
         {row.markers
           .filter((m) => m.depth)
-          .map(({ index, depth, left, start }) => (
+          .map(({ index, depth, start }) => (
             <span
               className={'riser ' + phases[index].kind}
               key={index}
               aria-hidden="true"
               style={{
-                gridRow: row.below ? '1 / ' + (level(depth) + 1) : level(depth) + ' / -1',
+                gridRow: level(depth) + 1 + ' / -1',
                 marginLeft: (100 * start) / width + '%',
-                width: (100 * (left - start)) / width + '%',
               }}
             />
           ))}
@@ -126,6 +125,7 @@ function Callouts({
               aria-pressed={p === current}
               title={range(p) + ' · ' + a.label}
               aria-label={label}
+              data-level={level(depth)}
               data-start={at}
               onClick={() => inspect(at)}
             >
@@ -246,7 +246,7 @@ export function Timeline({ guide }: { guide: Guide }) {
     return () => observer.disconnect()
   }, [])
   const gutter = frozen ? (width >= 780 ? 123 : width >= 500 ? 104 : width >= 338 ? 84 : 66) : 0
-  const rows = packMarkers(
+  const layout = packMarkers(
     parts.map((p) => (p.from - origin) / span),
     width,
     gutter,
@@ -255,23 +255,6 @@ export function Timeline({ guide }: { guide: Guide }) {
     parts.map((p) => Math.max(p.from, origin)),
     limit,
   )
-  const annotations = (below: boolean) =>
-    rows
-      .filter((row) => row.below === below)
-      .map((row, idx) => (
-        <Callouts
-          key={idx}
-          row={row}
-          width={width}
-          phases={parts}
-          current={current}
-          percentages={captions}
-          inspect={inspect}
-          limit={limit}
-          ui={ui}
-          origin={origin}
-        />
-      ))
   const opening = {
     open: t('Open', '开启'),
     skip: t('Skip', '跳过'),
@@ -317,13 +300,23 @@ export function Timeline({ guide }: { guide: Guide }) {
   }
   return (
     <div
-      className={'timeline' + (frozen ? ' frozen' : ' single')}
+      className={'timeline' + (frozen ? ' frozen' : ' single') + (layout.levels > 1 ? ' dense' : '')}
       role="group"
       aria-label={t('Strategy by XP', 'XP 分段策略')}
     >
       <div ref={root} className="plot" style={{ '--gutter': gutter + 'px' } as CSSProperties}>
         <div className="annotations top" role="group" aria-label={t('Switching points', '策略切换点')}>
-          {annotations(false)}
+          <Callouts
+            row={layout}
+            width={width}
+            phases={parts}
+            current={current}
+            percentages={captions}
+            inspect={inspect}
+            limit={limit}
+            ui={ui}
+            origin={origin}
+          />
         </div>
         <div className="track-field">
           {frozen ? (
@@ -462,7 +455,6 @@ export function Timeline({ guide }: { guide: Guide }) {
             />
           </div>
         </div>
-        <div className="annotations bottom">{annotations(true)}</div>
         <div className={'ticks' + (zoom ? ' zoomed' : '')} aria-hidden="true">
           {[0, 1, 2, 3, 4].map((tick) => {
             const x = origin + Math.round((tick * span) / 4)

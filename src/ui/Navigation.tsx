@@ -9,15 +9,12 @@ import {
   IconBook,
   IconInfoCircle,
   IconCloudOff,
-  IconArrowDownLeft,
-  IconArrowUpRight,
 } from '@tabler/icons-react'
 import { routes, github, wiki } from '../domain/data'
 import { useUI } from './context'
 import { href, root } from './paths'
 import { routeNames } from './language'
-import { type Mode } from '../domain/settings'
-import { Sprite, Segments } from './components'
+import { Sprite } from './components'
 
 function LanguageMenu() {
   const { g, t, global } = useUI()
@@ -127,43 +124,8 @@ function MarketStatus() {
     </>
   )
 }
-function TradeModes() {
-  const { t, g, global } = useUI()
-  const options: [Mode, string][] = [
-    ['instant', t('Instant', '即时')],
-    ['orders', t('Order', '挂单')],
-  ]
-  return (
-    <div className="trade-modes">
-      <div className="trade-side">
-        <span>
-          <IconArrowDownLeft />
-          {t('Buy', '买入')}
-        </span>
-        <Segments
-          label={t('Buy mode', '买入模式')}
-          value={g.buyMode}
-          options={options}
-          onChange={(buyMode) => global({ buyMode })}
-        />
-      </div>
-      <div className="trade-side">
-        <span>
-          <IconArrowUpRight />
-          {t('Sell', '卖出')}
-        </span>
-        <Segments
-          label={t('Sell mode', '卖出模式')}
-          value={g.sellMode}
-          options={options}
-          onChange={(sellMode) => global({ sellMode })}
-        />
-      </div>
-    </div>
-  )
-}
 export function Header() {
-  const { route, t, page, navigate } = useUI()
+  const { route, t, page, navigate, show } = useUI()
   return (
     <header className="site-header">
       <div className="toolbar">
@@ -181,7 +143,16 @@ export function Header() {
           <img src={root + 'art/die.svg'} alt="" width="32" height="32" />
           RNGenius
         </a>
-        <TradeModes />
+        <div className="mobile-settings">
+          <button type="button" className="soft-btn open-strategy" onClick={() => show('strategy')}>
+            <Sprite id="COMPASS" size={16} />
+            {t('Strategy settings', '策略设置')}
+          </button>
+          <button type="button" className="soft-btn open-mods" onClick={() => show('modifiers')}>
+            <Sprite id="STAR" size={16} />
+            {t('Modifiers', '加成设置')}
+          </button>
+        </div>
         <div className="toolbar-group">
           <MarketStatus />
           <LanguageMenu />

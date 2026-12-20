@@ -435,43 +435,10 @@ main {
   height: 32px;
   filter: drop-shadow(0 2px 0 #030509);
 }
-.toolbar-group,
-.trade-modes {
+.toolbar-group {
   font-weight: 700;
   white-space: nowrap;
   gap: 0;
-}
-.trade-modes {
-  gap: 28px;
-}
-.trade-side {
-  gap: 10px;
-}
-.trade-side > span {
-  gap: 4px;
-}
-.trade-side > span svg {
-  height: 18px;
-  width: 18px;
-  stroke-width: 3;
-  color: var(--mint);
-}
-.trade-side + .trade-side > span svg {
-  color: #ffb081;
-}
-.segments {
-  padding: 4px;
-  gap: 2px;
-  --edge: #39445a;
-  --fill: #080e17;
-  --shine: transparent;
-}
-.segments button {
-  justify-content: center;
-  padding: 4px 12px;
-  min-width: 72px;
-  line-height: 20px;
-  color: #c5ccdd;
 }
 .segments button[aria-pressed='true'],
 .action {

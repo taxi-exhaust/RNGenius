@@ -128,7 +128,6 @@ function Meter() {
             : action.target
   return (
     <>
-      {guide && <Timeline guide={guide} key={[page, target.id, guide.limit, s.xp].join('/')} />}
       <div className="meter-detail">
         <button
           type="button"
@@ -167,6 +166,7 @@ function Meter() {
           )}
         </div>
       </div>
+      {guide && <Timeline guide={guide} key={[page, target.id, guide.limit, s.xp].join('/')} />}
     </>
   )
 }
