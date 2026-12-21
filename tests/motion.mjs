@@ -61,9 +61,43 @@ async function settingsMask(page, tab, forward) {
   }
 }
 
+async function dropdownMask(page, selector) {
+  const menu = page.locator(selector)
+  const sample = () =>
+    menu.evaluate(async (container) => {
+      const options = container.querySelector('.display-options, .lang-options')
+      container.querySelector('button').click()
+      await Promise.resolve()
+      const move = options.getAnimations().find((a) => a.transitionProperty === '--menu-progress')
+      const frames = [0, 80, 160].map((time) => {
+        move.currentTime = time
+        return [getComputedStyle(options).clipPath, getComputedStyle(options, '::after').clipPath]
+      })
+      await move.finished
+      return frames
+    })
+  const opening = await sample()
+  assert.deepEqual(opening, [
+    ['inset(0px 0px 100%)', 'inset(0% 0px 0px)'],
+    ['inset(0px 0px 0%)', 'inset(0% 0px 0px)'],
+    ['inset(0px 0px 0%)', 'inset(100% 0px 0px)'],
+  ])
+  assert.deepEqual(await sample(), opening.reverse())
+}
+
 async function dialogMask(page) {
   const trigger = page.locator('.explain')
+  const layout = () =>
+    page.evaluate(() => ({
+      scrollY,
+      boxes: ['.tabs', '.toolbar-group', '.settings-rail', '#meter', '.scenery'].map((selector) =>
+        document.querySelector(selector).getBoundingClientRect().toJSON(),
+      ),
+    }))
+  await page.evaluate(() => window.scrollTo(0, 100))
   await trigger.focus()
+  const before = await layout()
+  assert.ok(before.scrollY > 0)
   const sample = (button) =>
     button.evaluate(async (el) => {
       el.click()
@@ -82,6 +116,7 @@ async function dialogMask(page) {
       return frames
     })
   const opening = await sample(trigger)
+  assert.deepEqual(await layout(), before)
   const closing = await sample(page.locator('dialog header .icon-btn'))
   assert.deepEqual(opening, closing.reverse())
   const hidden = 'inset(100% 0px 0px)'
@@ -92,7 +127,9 @@ async function dialogMask(page) {
   assert.ok(opening[1].dim > 0 && opening[1].dim < 0.5)
   assert.ok(opening[3].dim > 0.5 && opening[3].dim < 1)
   await page.locator('dialog').waitFor({ state: 'detached' })
+  assert.deepEqual(await layout(), before)
   assert.ok(await trigger.evaluate((el) => document.activeElement === el))
+  await page.evaluate(() => window.scrollTo(0, 0))
 }
 
 export async function checkMotion(browser, root) {
@@ -133,6 +170,8 @@ export async function checkMotion(browser, root) {
   await page.locator('.panels[aria-busy=false]').waitFor()
   await settingsMask(page, 'Strategy settings', true)
   await settingsMask(page, 'Modifiers', false)
+  await dropdownMask(page, '.display-menu')
+  await dropdownMask(page, '.language-menu')
   await dialogMask(page)
 
   const card = page.locator('.switch-point').nth(1)
