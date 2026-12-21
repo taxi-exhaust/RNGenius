@@ -152,21 +152,17 @@ export function switchScreen(kind: Change, update: () => void) {
 }
 
 export function dismissDialog(done: () => void) {
-  const panel = document.querySelector<HTMLElement>(
-    '.app[data-animations="true"] dialog[open]:last-child .dialog-content',
-  )
-  if (!panel) return done()
-  if (panel.inert) return
-  panel.inert = true
-  const close = [{ clipPath: 'inset(0)' }, { clipPath: 'inset(0 0 100% 0)' }]
-  panel.animate(close, { duration: 140, easing: 'ease-in-out', fill: 'forwards' })
-  const exit = panel.parentElement!.animate(close, {
-    delay: 140,
-    duration: 110,
-    easing: 'ease-in-out',
-    fill: 'forwards',
-  })
-  exit.onfinish = () => {
-    if (panel.isConnected) done()
+  const dialog = document.querySelector<HTMLDialogElement>('.app dialog[open]:last-child')
+  if (!dialog) return done()
+  if (dialog.inert) return
+  dialog.inert = true
+  const exit = dialog
+    .getAnimations()
+    .find((a) => a instanceof CSSTransition && a.transitionProperty === '--menu-progress')
+  if (!exit) return done()
+  // Switching to reduced motion cancels the transition but still closes the modal.
+  const finish = () => {
+    if (dialog.isConnected) done()
   }
+  void exit.finished.then(finish, finish)
 }

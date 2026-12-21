@@ -3,16 +3,29 @@
   top: var(--pinned);
   min-width: 0;
 }
+/* The tab indicator and both halves of the wipe share one reversible
+   transition, including when a second selection interrupts the first. */
+@property --settings-slide {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
 .settings-panel {
+  --settings-slide: 0%;
+  --switch-time: 320ms;
+  transition: --settings-slide var(--switch-time) ease-in-out;
   --inset: 16px;
   min-height: 0;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   container-type: inline-size;
+  background: var(--accent);
+}
+.settings-panel[data-tab='strategy'] {
+  --settings-slide: 100%;
 }
 .settings-rail .settings-panel {
   max-height: var(--stage);
-  background: none;
   box-shadow: none;
 }
 .settings-tabs,
@@ -33,7 +46,9 @@
   background: var(--accent);
   z-index: -1;
 }
-.settings-tabs:has([aria-selected='true']:last-child)::before,
+.settings-tabs::before {
+  transform: translateX(var(--settings-slide));
+}
 .segments:has([aria-pressed='true']:last-child)::before {
   transform: translateX(100%);
 }
@@ -59,21 +74,13 @@
 .settings-tabs [role='tab']:focus-visible {
   outline-offset: -3px;
 }
-/* The solid mask shares the pane's grid cell, outside its scrollable
-   content. Its two resting edges follow the slider in the tab strip. */
-.settings-panel::after {
-  content: '';
-  grid-area: 2 / 1;
-  z-index: 1;
-  background: var(--accent);
-  clip-path: inset(0);
-  transition: clip-path 220ms ease-in-out;
+/* Expose the accent behind the outgoing pane, then cover it with the
+   incoming pane. At 50% the mask fills the entire second grid row. */
+.settings-panel .mod-panel {
+  clip-path: inset(0 0 0 min(100%, var(--settings-slide) * 2));
 }
-.settings-panel[data-mask='modifiers']::after {
-  clip-path: inset(0 100% 0 0);
-}
-.settings-panel[data-mask='strategy']::after {
-  clip-path: inset(0 0 0 100%);
+.settings-panel .strategy-panel {
+  clip-path: inset(0 min(100%, 200% - var(--settings-slide) * 2) 0 0);
 }
 .settings-panel [role='tabpanel'] {
   grid-area: 2 / 1;
@@ -85,11 +92,12 @@
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
 }
-/* The taller of the two panes defines the shared mask area. Retain the
-   inactive pane in the grid for sizing only, outside focus and hit testing. */
-.settings-rail [role='tabpanel'][hidden] {
+/* Keep both panes in the grid for stable sizing. The outgoing pane is
+   inert immediately but remains paintable until it is clipped away. */
+.settings-panel [role='tabpanel'][hidden] {
   display: block;
   visibility: hidden;
+  transition: visibility var(--switch-time);
 }
 .dialog-content:has(.settings-panel) {
   height: min(95dvh, 850px);

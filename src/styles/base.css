@@ -569,6 +569,10 @@ main:has(> .type-panel) {
   background: var(--accent);
   color: var(--ink);
 }
+.display-options,
+.lang-options {
+  border-top: 3px solid var(--accent);
+}
 .display-options {
   position: absolute;
   right: 0;
@@ -577,7 +581,6 @@ main:has(> .type-panel) {
   max-height: calc(100dvh - var(--bar-height));
   overflow: auto;
   padding: 16px 18px 8px;
-  border-top: 3px solid var(--accent);
   text-shadow: none;
   white-space: normal;
   z-index: 5;

@@ -1,4 +1,4 @@
-import { type ReactNode, type CSSProperties, type ChangeEvent, useState, useRef, useEffect } from 'react'
+import { type ReactNode, type CSSProperties, type ChangeEvent, useState, useRef, useLayoutEffect } from 'react'
 import { IconX, IconChevronDown, IconExternalLink, IconLoader2 } from '@tabler/icons-react'
 import atlas from '../data/icons.json'
 import { art } from './paths'
@@ -254,7 +254,7 @@ export function Dialog({
 }) {
   const { close, t } = useUI()
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current!
     dialog.showModal()
     return () => dialog.close()
