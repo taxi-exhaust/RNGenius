@@ -10,6 +10,7 @@ import {
   IconInfoCircle,
   IconHelpCircle,
   IconCloudOff,
+  IconSettings,
 } from '@tabler/icons-react'
 import { routes, github, wiki } from '../domain/data'
 import { useUI } from './context'
@@ -230,13 +231,15 @@ export function Header() {
           ))}
         </nav>
         <div className="mobile-settings">
-          <button type="button" className="soft-btn open-strategy" onClick={() => show('strategy')}>
-            <Sprite id="COMPASS" size={16} />
-            {t('Strategy settings', '策略设置')}
-          </button>
-          <button type="button" className="soft-btn open-mods" onClick={() => show('modifiers')}>
-            <Sprite id="STAR" size={16} />
-            {t('Modifiers', '加成设置')}
+          <button
+            type="button"
+            className="soft-btn open-settings"
+            aria-label={t('Settings', '设置')}
+            aria-haspopup="dialog"
+            onClick={() => show('modifiers')}
+          >
+            <IconSettings />
+            <span>{t('Settings', '设置')}</span>
           </button>
         </div>
         <div className="toolbar-group">

@@ -93,10 +93,10 @@ test('Spirit Mask can drive the entire XP guide and guarantees appearance even i
   const decline = calculate({ ...config, g: poor }, market)
   assert.equal(decline.plan.goal?.chance, 0)
   assert.deepEqual(decline.drops.SPIRIT_MASK, full.drops.SPIRIT_MASK)
-  const preview = calculate({ ...config, previewXP: 43950 }, market)
-  approx(preview.drops.SPIRIT_MASK.chance, full.drops.SPIRIT_MASK.chance!)
-  const selected = preview.drops.SPIRIT_MASK.sources[0].selected!
-  assert.ok(selected > preview.drops.SPIRIT_MASK.chance! && selected < 1)
+  const half = calculate({ ...config, s: { ...config.s, xp: 43950 } }, market)
+  approx(half.drops.SPIRIT_MASK.chance, full.drops.SPIRIT_MASK.chance!)
+  const selected = half.drops.SPIRIT_MASK.sources[0].selected!
+  assert.ok(selected > half.drops.SPIRIT_MASK.chance! && selected < 1)
   const adjusted = calc('catacombs', { ...s, requirements: { SPIRIT_MASK: 98000 } }, 'M4')
   assert.equal(adjusted.plan.goal?.need, 98000)
 })

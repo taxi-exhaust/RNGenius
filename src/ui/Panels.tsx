@@ -1,26 +1,14 @@
-import { IconPencil, IconInfoCircle, IconListDetails, IconLoader2 } from '@tabler/icons-react'
+import { AnankeAdvice } from './Ananke'
+import type { Kismet } from '../domain/kismet'
+import { IconInfoCircle, IconListDetails, IconLoader2, IconPencil } from '@tabler/icons-react'
 import { corpses } from '../domain/data'
-import { clamp, type Ranked } from '../domain/strategy'
+import { type Ranked } from '../domain/strategy'
 import { useUI, useResults } from './context'
-import { Sprite, Numeric, Loading } from './components'
-import { number } from './language'
+import { Sprite, Loading, Numeric, Money } from './components'
+import { number, chance } from './language'
 import { art } from './paths'
-import { Timeline, phaseText } from './Timeline'
+import { Timeline } from './Timeline'
 import { percentXP } from './timelineLayout'
-
-function InputBar() {
-  const { s, t, change } = useUI()
-  const label = t('Stored XP', '已存 XP')
-  return (
-    <label className="input-bar">
-      {label}
-      <span className={'xp-input' + (number(s.xp).length > 9 ? ' many-digits' : '')}>
-        <Numeric label={label} value={s.xp} digits={2} onChange={(xp) => change({ xp })} />
-        <IconPencil aria-hidden="true" />
-      </span>
-    </label>
-  )
-}
 
 export function FocusSelect() {
   const { page, corpse, focus, t, change } = useUI()
@@ -45,19 +33,24 @@ export function FocusSelect() {
 export function useRanking() {
   const { data, t, g } = useResults()
   const d = data.plan
-  const zero = d.xp === 0
+  const zero = (d.ananke?.rollXP ?? d.xp) === 0
   const label = zero
     ? t('Per 1k XP', '每千 XP')
     : g.objective === 'next'
       ? t('Added profit', '额外收益')
       : t('Plan gain', '策略增益')
   const value = (r: Ranked) => (zero ? 1000 * r.valuePerXP : r.advantage)
-  const info = zero
+  const info = d.ananke?.count
     ? t(
-        'At 0 XP, targets are ranked by net value at full progress per 1,000 XP.',
-        '0 XP 时按满进度每千 XP 的净价值排序。',
+        'Ranked at ' + number(d.ananke.rollXP) + ' XP after feathers. Gains include their cost.',
+        '按用羽毛后的 ' + number(d.ananke.rollXP) + ' XP 排名，增益已扣羽毛成本。',
       )
-    : t('Gain compares selecting the item with saving XP.', '增益以保留 XP 为基准。')
+    : zero
+      ? t(
+          'At 0 XP, targets are ranked by net value at full progress per 1,000 XP.',
+          '0 XP 时按满进度每千 XP 的净价值排序。',
+        )
+      : t('Gain compares selecting the item with saving XP.', '增益以保留 XP 为基准。')
   return {
     label,
     value,
@@ -66,9 +59,125 @@ export function useRanking() {
   }
 }
 
+// XP matters only when the two decisions have different reset outcomes.
+// Keep the usual single cutoff when it classifies all possible offers.
+export function KismetConditions({ rule }: { rule: Kismet }) {
+  const { t } = useResults()
+  const target = rule.targetRule
+  if (target === undefined) return null
+  const condition = (n: number) =>
+    n > 0 ? (
+      <>
+        {t('Reroll below ', '低于 ')}
+        <Money n={n} full />
+        {t(' coins', ' 金币才重抽')}
+      </>
+    ) : (
+      t('Keep the first roll', '保留首抽')
+    )
+  return (
+    <>
+      {rule.appearance < 1 && (
+        <div>
+          {t('Without target · ', '未出目标 · ')}
+          {condition(rule.threshold)}
+        </div>
+      )}
+      <div>
+        {t('With target · ', '已出目标 · ')}
+        {typeof target === 'number'
+          ? condition(target)
+          : t('Reroll at these profits ', '仅在以下净利润重抽 ') +
+            target.map(([lo, hi]) => (lo === hi ? number(lo) : number(lo) + '–' + number(hi))).join(' / ')}
+      </div>
+    </>
+  )
+}
+
+function KismetAdvice() {
+  const { t, show, chest, data, g } = useResults()
+  const d = data.plan.decisions[0]
+  const k = d.kismet
+  if (!k) return null
+  const top = chest(data.events[0].details!.top)
+  const priced = Number.isFinite(k.price)
+  const reroll = k.retry > 0
+  const long = g.objective === 'long'
+  return (
+    <div className="feather-advice kismet-advice" data-reroll={reroll}>
+      <button
+        className="feather-price kismet-price"
+        type="button"
+        onClick={() => show({ id: 'KISMET_FEATHER' })}
+      >
+        <Sprite id="KISMET_FEATHER" size={32} />
+        <span>
+          Kismet Feather
+          <small>
+            {priced ? (
+              <>
+                {t('Price ', '单价 ')}
+                <Money n={k.price} />
+              </>
+            ) : (
+              t('Set price', '填写报价')
+            )}
+          </small>
+        </span>
+      </button>
+      <div className="feather-rule kismet-rule">
+        {reroll && k.targetRule !== undefined ? (
+          <div className="kismet-conditions">
+            <KismetConditions rule={k} />
+          </div>
+        ) : (
+          <strong>
+            {reroll ? (
+              <>
+                {t('Reroll if net profit is below ', '首抽净利润低于 ')}
+                <Money n={k.threshold} full />
+                {t(' coins', ' 金币才重抽')}
+              </>
+            ) : (
+              t('Skip reroll', '不重抽')
+            )}
+          </strong>
+        )}
+        <span>
+          {!priced
+            ? t('Missing buy price. Enter a feather price to compare.', '缺少羽毛买入价，补全报价后即可比较。')
+            : reroll
+              ? t('Check ' + top + ' first. Reroll at most once.', '先看 ' + top + '，最多重抽一次。')
+              : data.plan.inherited
+                ? t(
+                    'Keep the first ' + top + ' offer under this strategy.',
+                    '按当前分段策略，保留 ' + top + ' 首抽结果。',
+                  )
+                : t(
+                    'Keeping the first ' + top + ' offer pays at least as much.',
+                    '按当前 XP 和价格，重抽 ' + top + ' 没有额外收益。',
+                  )}
+        </span>
+      </div>
+      {reroll && (
+        <button className="feather-result kismet-result" type="button" onClick={() => show('profit')}>
+          <strong>
+            <Money n={long ? k.valueGain : k.cashGain} signed />
+            {t(' / run', ' / 次通关')}
+          </strong>
+          <small>
+            {t('Reroll chance ', '重抽概率 ')}
+            {chance(k.retry)}
+          </small>
+        </button>
+      )}
+    </div>
+  )
+}
+
 function Meter() {
   const ui = useResults()
-  const { t, item, page, data, show, s, previewXP, viewMarket } = ui
+  const { t, item, page, data, show, s, viewMarket } = ui
   const { plan, guide } = data
   const target = plan.goal
   if (!target && data.events.some((e) => !e.disabled && !Number.isFinite(e.cost)))
@@ -102,28 +211,16 @@ function Meter() {
               )}
       </div>
     )
-  const x = previewXP ?? s.xp + data.bonusXP
+  const x = s.xp + data.bonusXP
   const current = Math.min(x, target.need)
-  const progress = clamp(current / target.need)
   const percent = percentXP(current, target.need, 1)
   const shown = Number(percent.slice(0, -1))
   const meterText = number(current) + ' / ' + number(target.need) + ' XP'
   const name = item(target.id)
-  const phase = plan.phase
-  const action = phaseText(phase, ui)
-  const same = phase.id === target.id
   const advice =
-    phase.kind === 'hold'
+    plan.phase.kind === 'hold'
       ? t('Ready · Cost exceeds value', '已满 · 成本高于当前估值')
-      : action.via && phase.kind === 'claim'
-        ? t('Claim from ', '开启 ') + action.via
-        : same && phase.kind === 'target'
-          ? t('Select now', '现在选择')
-          : same && phase.kind === 'claim'
-            ? t('Claim now', '现在领取')
-            : !same && (phase.kind === 'target' || phase.kind === 'claim')
-              ? t('100% goal', '满进度目标')
-              : action.target
+      : t('100% goal', '满进度目标')
   return (
     <>
       <div className="meter-detail">
@@ -137,17 +234,16 @@ function Meter() {
             <Sprite id={target.id} size={64} />
           </span>
           <span className="target-info">
+            <span className="target-note">
+              {advice}
+              {plan.locked && t(' · Pinned', ' · 已锁定')}
+            </span>
             <span className={'target-name pixel' + (name.length > 22 ? ' long-name' : '')}>{name}</span>
-            <span className="target-note">{advice}</span>
           </span>
         </button>
         <div className="progress-summary">
-          <div className="progress-value">
-            <span title={meterText}>{meterText}</span>
-            <strong className="pixel">{percent}</strong>
-          </div>
           <div
-            className="progress"
+            className="progress-value"
             role="progressbar"
             aria-label={name}
             aria-valuetext={meterText}
@@ -155,8 +251,14 @@ function Meter() {
             aria-valuemin={0}
             aria-valuemax={100}
           >
-            <div style={{ width: progress * 100 + '%' }} />
+            <span title={meterText}>{meterText}</span>
+            <strong className="pixel">{percent}</strong>
           </div>
+          {x < target.need && (
+            <small>
+              {number(target.need - x)} XP {t('remaining', '后达到保底')}
+            </small>
+          )}
           {x > target.need && (
             <small>
               +{number(x - target.need)} XP {t('carried over', '结余')}
@@ -168,6 +270,20 @@ function Meter() {
     </>
   )
 }
+function InputBar() {
+  const { s, t, change } = useUI()
+  const label = t('Stored XP', '已存 XP')
+  return (
+    <label className="input-bar">
+      {label}
+      <span className={'xp-input' + (number(s.xp).length > 9 ? ' many-digits' : '')}>
+        <Numeric label={label} value={s.xp} digits={2} onChange={(xp) => change({ xp })} />
+        <IconPencil aria-hidden="true" />
+      </span>
+    </label>
+  )
+}
+
 export function Panels() {
   const { t, show, data, calculating } = useUI()
   return (
@@ -177,6 +293,11 @@ export function Panels() {
           <Sprite id="XP_ORB" size={32} />
           RNG Meter
         </h2>
+        {data?.guide && (
+          <span className="meter-hint">
+            {t('Drag the gold line or select a range to save XP.', '拖动金线或点选区间，自动保存 XP。')}
+          </span>
+        )}
         {calculating && <IconLoader2 className="spin" />}
         <InputBar />
         <button
@@ -191,6 +312,8 @@ export function Panels() {
         </button>
       </header>
       {data ? <Meter /> : <Loading />}
+      {data?.events[0]?.kismet && <KismetAdvice />}
+      {data?.plan.ananke && <AnankeAdvice />}
     </section>
   )
 }

@@ -1,60 +1,91 @@
 .settings-rail {
-  height: var(--stage);
-  min-height: 500px;
   position: sticky;
   top: var(--pinned);
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap);
   min-width: 0;
 }
-.settings-rail .panel-header {
-  padding: 7px 10px;
-  min-height: 48px;
-}
-.settings-rail h2,
-.type-panel h2 {
-  text-transform: uppercase;
-  line-height: 18px;
-}
-.settings-rail .panel-header h2 {
-  font: 16px/18px var(--pixel);
-  font-synthesis: none;
-  letter-spacing: 1px;
-}
-.settings-rail .panel-header h2:lang(zh-CN) {
-  font-family: var(--body);
-  font-size: 14px;
-  font-weight: 650;
-}
-.strategy-panel {
+.settings-panel {
+  --inset: 14px;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  flex: 0 1 auto;
-  min-height: 0;
+  container-type: inline-size;
 }
-.strategy-panel .panel-header {
+.settings-rail .settings-panel {
+  max-height: var(--stage);
+}
+.settings-tabs {
   flex: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line);
+  background: var(--head);
+  margin: 1px 2px 0;
 }
-.strategy-panel .strategy-fields {
+.settings-tabs [role='tab'] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 4px;
+  min-height: 46px;
+  color: var(--muted);
+  font: 400 16px/20px var(--pixel);
+  font-synthesis: none;
+  text-transform: uppercase;
+  text-align: center;
+}
+.settings-tabs [role='tab'] + [role='tab'] {
+  border-left: 1px solid var(--line);
+}
+.settings-tabs .sprite {
+  --icon-size: 22px !important;
+}
+.settings-tabs [aria-selected='true'] {
+  color: var(--accent);
+  background: var(--selected);
+  box-shadow: inset 0 -3px var(--accent);
+}
+.settings-tabs [role='tab']:hover {
+  color: var(--text);
+  background: var(--selected);
+}
+.settings-tabs [role='tab']:focus-visible {
+  outline-offset: -3px;
+}
+.settings-panel [role='tabpanel'] {
   min-height: 0;
-  grid-auto-rows: max-content;
-  align-content: start;
+  min-width: 0;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
 }
-.costs-btn {
-  padding: 4px 8px;
-  background: var(--bg);
+.dialog-body:has(> .settings-panel) {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+.dialog .settings-tabs {
+  margin: 0;
+}
+.dialog .settings-panel [role='tabpanel'] {
+  overscroll-behavior: contain;
+}
+.dialog-content:has(.settings-panel) > footer {
+  justify-content: flex-end;
+}
+.strategy-panel {
+  font-size: 13.5px;
 }
 .strategy-fields {
   display: grid;
-  gap: 8px;
-  padding: 10px 12px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: var(--inset);
 }
-.dialog .strategy-fields {
-  padding: 0;
+.costs-btn {
+  margin-top: 2px;
+  gap: 8px;
+  min-height: 38px;
 }
 .strategy-row {
   display: flex;
@@ -69,7 +100,7 @@
 }
 .strategy-row .select {
   flex: 1;
-  font-weight: 650;
+  font-weight: 580;
 }
 .strategy-row select {
   height: var(--control-height);
@@ -77,55 +108,43 @@
 .strategy-row.target-picker select {
   color: var(--accent);
 }
-.mod-panel {
-  min-height: 157px;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-.mod-panel .reset {
-  min-height: 30px;
-}
 .presets {
-  padding: 10px 12px;
+  padding: 12px var(--inset);
   border-bottom: 1px solid var(--soft-line);
 }
 .presets > div {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 5px;
 }
 .presets button {
   padding-inline: 2px;
+  gap: 3px;
 }
 .presets button svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
 }
 .modifier-scroll {
-  min-height: 0;
-  overflow-y: auto;
-  scrollbar-color: var(--line) var(--input);
-  scrollbar-width: thin;
-  padding: 0 12px 10px;
-  flex: 1;
-}
-.modifier-scroll:focus-visible {
-  outline-offset: -3px;
+  padding: 0 var(--inset) 8px;
 }
 .mod-panel .field {
   gap: 10px;
   padding: 10px 0;
 }
-.mod-panel .field-name {
-  font-weight: 650;
+.strategy-fields .field {
+  gap: 10px;
+  padding: 0;
+}
+.settings-panel .field-name {
+  font-weight: 580;
   line-height: 18px;
 }
 .mod-panel .field .note {
   margin-top: 4px;
   line-height: 18px;
 }
-.mod-panel .numbox,
+.settings-panel .numbox,
 .mod-panel .field > .select select,
 .mod-panel .field > input {
   padding: 5px 8px;
@@ -134,7 +153,7 @@
 .mod-panel .field > .select select {
   padding-right: 26px;
 }
-.mod-panel .numbox {
+.settings-panel .numbox {
   width: 82px;
   max-width: 43%;
   flex: none;
@@ -142,17 +161,19 @@
 .mod-panel .field > .select {
   max-width: 48%;
 }
-.mod-panel .group {
-  margin: 0 -12px;
+.settings-panel .mod-panel .group {
+  border: 0;
+  margin: 0 calc(-1 * var(--inset));
+  border-radius: 0;
   border-top: 1px solid var(--soft-line);
   background: none;
 }
 .mod-panel .group > div {
-  padding-inline: 12px;
+  padding-inline: var(--inset);
 }
 .mod-panel .group summary {
-  padding: 5px 12px;
-  font-weight: 650;
+  padding: 5px var(--inset);
+  font-weight: 580;
   min-height: 42px;
   display: flex;
   align-items: center;
@@ -194,7 +215,7 @@
 }
 .field .stepper input {
   padding: 5px 3px;
-  font-weight: 650;
+  font-weight: 580;
   text-align: center;
   width: 100%;
   border: 0;
@@ -226,8 +247,10 @@
   min-width: 0;
 }
 .trade-modes {
+  padding-top: 10px;
+  border-top: 1px solid var(--soft-line);
   display: grid;
-  gap: inherit;
+  gap: 9px;
 }
 .trade-side > span {
   display: flex;
@@ -246,9 +269,9 @@
 }
 .pool-settings {
   display: grid;
-  gap: 6px;
+  gap: 10px;
   border-top: 1px solid var(--soft-line);
-  padding-top: 8px;
+  padding-top: 10px;
 }
 .pool-title {
   color: var(--text);
@@ -259,14 +282,14 @@
   font-size: 13px;
 }
 .pool-settings .type-chips {
-  gap: 5px;
+  gap: 7px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .pool-settings .type-chip {
   font-size: 12.5px;
   gap: 6px;
-  min-height: 30px;
-  padding: 2px 7px;
+  min-height: 35px;
+  padding: 4px 8px;
   line-height: 16px;
 }
 .pool-settings .type-chip .sprite {
@@ -274,27 +297,28 @@
   --icon-size: 20px !important;
 }
 .crystal-locks {
-  scroll-margin-block: 6px;
+  container-type: inline-size;
   border-top: 1px solid var(--soft-line);
-  padding-top: 7px;
-  margin-top: 2px;
+  padding-top: 10px;
+  margin-top: 4px;
 }
 .crystal-options {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(max-content, 1fr);
-  gap: 4px;
-  margin-top: 6px;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+  margin-top: 8px;
 }
 .crystal-chip {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 11.5px;
+  font-size: clamp(10px, 3.14cqi, 12px);
   line-height: 15px;
   font-weight: 580;
-  padding: 3px 4px;
+  padding: 5px 0;
+  gap: 3px;
 }
 .crystal-chip > span {
   display: flex;
@@ -311,8 +335,6 @@
 .strategy-scope,
 .strategy-scope > span,
 .setting-hint,
-.held-picker,
-.held-icons,
 .held-check {
   display: flex;
   align-items: center;
@@ -322,7 +344,7 @@
   font-size: 12px;
   justify-content: space-between;
   gap: 6px;
-  margin-top: -1px;
+  margin-top: 0;
   line-height: 17px;
 }
 .strategy-scope > span {
@@ -333,7 +355,7 @@
   color: var(--text);
   font-weight: 620;
 }
-.strategy-scope .inline-link {
+.settings-help {
   font-weight: 630;
   flex: none;
   color: var(--accent);
@@ -344,49 +366,21 @@
 .strategy-fields .setting-hint {
   font-size: 12px;
   line-height: 16px;
-  margin: 4px 0 0;
+  margin: 7px 0 0;
   color: var(--muted);
   gap: 5px;
 }
+.strategy-fields .pool-settings > .setting-hint {
+  margin: 0;
+}
 .setting-hint .sprite {
   --icon-size: 18px !important;
-}
-.strategy-fields .held-picker {
-  flex: 1;
-  background: var(--input);
-  border: 1px solid var(--line);
-  padding: 4px 8px;
-  font-weight: 620;
-  min-height: var(--control-height);
-  gap: 6px;
-  line-height: 16px;
-}
-.held-picker:hover,
-.held-picker[aria-expanded='true'] {
-  border-color: var(--accent);
-}
-.held-picker > svg {
-  color: var(--accent);
-  flex: none;
-}
-.held-picker[aria-expanded='true'] > svg {
-  transform: rotate(180deg);
 }
 .held-count {
   color: var(--muted);
   font-size: 12px;
   font-weight: 560;
   margin-left: auto;
-}
-.held-icons {
-  gap: 1px;
-  flex-wrap: wrap;
-}
-.held-icons .sprite {
-  --icon-size: 18px !important;
-}
-.crystal-options[hidden] {
-  display: none;
 }
 .held-check {
   justify-content: center;
@@ -402,4 +396,109 @@
 }
 .held-check svg {
   flex: none;
+}
+
+.strategy-row.target-picker,
+.objective-picker {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.strategy-row.target-picker > span:first-child,
+.objective-picker > span,
+.pool-title {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.strategy-fields .note {
+  margin: 0;
+}
+.strategy-fields .type-chip:not([aria-pressed='true']) .sprite {
+  opacity: 0.55;
+}
+.mod-panel .stepper input {
+  border-radius: 0;
+}
+
+@container (max-width: 370px) {
+  .strategy-fields {
+    gap: 10px;
+  }
+  .strategy-panel,
+  .strategy-row,
+  .strategy-row select,
+  .presets button {
+    font-size: 13px;
+  }
+  .strategy-row {
+    gap: 6px;
+  }
+  .pool-settings .type-chip {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .segments button {
+    font-size: 12px;
+  }
+}
+@container (max-width: 316px) {
+  .settings-tabs .sprite {
+    display: none;
+  }
+  .crystal-options:has(:nth-child(5)) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+  .crystal-options:has(:nth-child(5)) .crystal-chip {
+    grid-column: span 2;
+    font-size: 12px;
+  }
+  .crystal-options:has(:nth-child(5)) .crystal-chip:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+}
+@container (max-width: 330px) {
+  .strategy-row,
+  .strategy-row select,
+  .presets button {
+    font-size: 12px;
+  }
+  .strategy-row > span:first-child {
+    flex-basis: 34%;
+  }
+  .settings-tabs [role='tab'] {
+    gap: 3px;
+  }
+  .settings-tabs .sprite {
+    --icon-size: 18px !important;
+  }
+  .presets > div {
+    gap: 4px;
+  }
+  .presets button svg {
+    display: none;
+  }
+}
+@media (max-height: 850px) {
+  .strategy-fields {
+    gap: 8px;
+    padding-block: 10px;
+  }
+  .pool-settings,
+  .trade-modes {
+    gap: 7px;
+  }
+  .strategy-row.target-picker,
+  .objective-picker {
+    gap: 5px;
+  }
+  .strategy-fields .setting-hint {
+    margin-top: 5px;
+  }
+  .trade-modes,
+  .crystal-locks,
+  .pool-settings {
+    padding-top: 7px;
+  }
 }

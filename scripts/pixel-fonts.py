@@ -1,22 +1,13 @@
-"""Rebuild checked-in display and Han subsets. Requires fonttools[woff].
+"""Rebuild the English display face after npm ci. Requires fonttools[woff].
 
-Run after npm ci. Unifont 16.0.04 is fetched once into .cache/fonts.
-These faces are used for headings and prominent values. See public/licenses/.
+Chinese text uses system sans-serif fonts without a generated subset.
 """
 from pathlib import Path
-import subprocess
 from fontTools.ttLib import TTFont
-from fontTools.subset import Subsetter, Options
 
 root = Path(__file__).resolve().parents[1]
 output = root / 'src/fonts'
-cache = root / '.cache/fonts'
-cache.mkdir(parents=True, exist_ok=True)
 output.mkdir(exist_ok=True)
-source = cache / 'unifont.otf'
-if not source.exists():
-    subprocess.run(['curl', '-fsSL', 'https://unifoundry.com/pub/unifont/unifont-16.0.04/'
-                    'font-builds/unifont-16.0.04.otf', '-o', str(source)], check=True)
 
 
 def save(font, name, filename):
@@ -43,18 +34,3 @@ for tag in ['fpgm', 'prep', 'cvt ', 'GPOS', 'GDEF', 'GSUB', 'gasp']:
 for glyph in display['glyf'].glyphs.values():
     glyph.removeHinting()
 save(display, 'RNG Grid', 'grid')
-
-# Include labels and help in both languages without shipping the whole BMP.
-han = TTFont(source, recalcTimestamp=False)
-corpus = ''.join(path.read_text() for path in (root / 'src').rglob('*.ts*'))
-corpus += '年月日时分秒上午下午，。＋−↑↓→←～％：？’“”！、•≈×⚠'
-chars = {ord(c) for c in corpus if 127 < ord(c) < 65536}
-assert not (chars - han.getBestCmap().keys())
-options = Options()
-options.prune_unicode_ranges = False
-options.name_IDs = ['*']
-subset = Subsetter(options=options)
-subset.populate(unicodes=chars)
-subset.subset(han)
-save(han, 'RNG Han', 'han')
-print('Han and symbols:', len(chars))

@@ -1,15 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type CSSProperties } from 'react'
 import {
-  IconArrowsHorizontal,
   IconCheck,
   IconMinus,
   IconChevronLeft,
   IconChevronRight,
   IconZoomIn,
   IconZoomOut,
-  IconX,
 } from '@tabler/icons-react'
 import { clamp, type Phase, type Guide } from '../domain/strategy'
+import { ANANKE_ID, ANANKE_XP } from '../domain/ananke'
 import { corpses } from '../domain/data'
 import { number } from './language'
 import { useResults, type UI } from './context'
@@ -25,7 +24,80 @@ import {
   type MarkerLayout,
 } from './timelineLayout'
 
-export const range = ({ from, to }: Phase) => number(from) + (from === to ? '' : ' – ' + number(to)) + ' XP'
+type Interval = Pick<Phase, 'from' | 'to'>
+export const range = ({ from, to }: Interval) => number(from) + (from === to ? '' : ' – ' + number(to)) + ' XP'
+
+// An inherited target can be selected before its own guarantee. The threshold
+// is already in axis XP, before any recommended Ananke Feathers.
+function atXP(phase: Phase, xp: number): Phase {
+  return phase.kind === 'target' && phase.claimAt !== undefined && xp >= phase.claimAt
+    ? { ...phase, kind: 'claim' }
+    : phase
+}
+
+export function claimHint(phase: Phase, { t, page }: UI) {
+  if (phase.claimAt === undefined) return ''
+  const xp = number(phase.claimAt) + ' XP'
+  if (page === 'experimentation')
+    return phase.feathers
+      ? t('From ' + xp + ', top up and match', xp + ' 起可补满后配对')
+      : t('Guaranteed pair from ' + xp, xp + ' 起必出目标牌，需配对')
+  return t('Claim from ' + xp, xp + ' 起可领取')
+}
+
+function kismetText(p: Phase, { t }: UI) {
+  if (!p.kismet) return t('No Kismet Feather', '不使用 Kismet Feather')
+  return t(
+    'Use a Kismet Feather only when the expected gain exceeds its cost. Check the net profit cutoff for your XP.',
+    '只有重抽的期望增益超过羽毛成本时才用 Kismet。请按当前 XP 查看首抽净利润门槛。',
+  )
+}
+
+export function KismetNote({ phase, ui, compact = false }: { phase: Phase; ui: UI; compact?: boolean }) {
+  if (ui.page !== 'catacombs') return null
+  const detail = kismetText(phase, ui)
+  return (
+    <span className={'kismet-note' + (phase.kismet ? ' reroll' : '')} title={detail}>
+      <Sprite id="KISMET_FEATHER" size={16} />
+      {compact
+        ? phase.kismet
+          ? ui.t('Kismet below cutoff', '低于门槛才用 Kismet')
+          : ui.t('No Kismet', '不用 Kismet')
+        : detail}
+    </span>
+  )
+}
+
+function anankeText(p: Phase, { t }: UI) {
+  const count = p.feathers ?? 0
+  const label = count ? 'Ananke × ' + number(count) : t('No Ananke', '不用 Ananke')
+  const detail = count
+    ? label + ' · +' + number(count * ANANKE_XP) + t(' XP before the experiment', ' XP（实验前）')
+    : label
+  return { label, detail }
+}
+
+export function AnankeNote({ phase, ui, expanded = false }: { phase: Phase; ui: UI; expanded?: boolean }) {
+  if (ui.page !== 'experimentation') return null
+  const { label, detail } = anankeText(phase, ui)
+  return (
+    <span
+      className={'ananke-note' + (phase.feathers ? ' boost' : '')}
+      data-feathers={phase.feathers ?? 0}
+      title={detail}
+    >
+      <Sprite id={ANANKE_ID} />
+      {expanded ? detail : label}
+    </span>
+  )
+}
+
+function description(p: Phase, ui: UI) {
+  const text = phaseText(p, ui).label
+  if (ui.page === 'experimentation') return anankeText(p, ui).detail + ' · ' + text
+  return ui.page === 'catacombs' ? text + ' · ' + kismetText(p, ui) : text
+}
+
 export function phaseText(p: Phase, { t, item, page }: UI) {
   const names = (bits: number) => corpses.filter((_, i) => bits & (1 << i)).join(' + ')
   const frozen = page === 'frozen-corpses'
@@ -34,7 +106,12 @@ export function phaseText(p: Phase, { t, item, page }: UI) {
     missing: t('Set price', '设置价格'),
     save: t('Save XP', '保留 XP'),
     target: t('Select', '选择'),
-    claim: t('Claim', '领取'),
+    claim:
+      page === 'experimentation'
+        ? p.feathers
+          ? t('Fill meter, then match', '补满后配对')
+          : t('Match', '配对领取')
+        : t('Claim', '领取'),
     hold: t('Ready', '已满'),
   }[p.kind]
   const target = p.id ? action + ' ' + item(p.id) : action
@@ -63,31 +140,30 @@ export function phaseText(p: Phase, { t, item, page }: UI) {
 }
 const typeIcon = (p: Phase) =>
   p.id ?? (p.kind === 'save' ? 'EXP_BOTTLE' : p.kind === 'missing' ? 'COINS' : 'CLOCK')
-export function findPhase(phases: Phase[], x: number) {
-  return Math.max(
-    0,
-    phases.findIndex((p) => Math.floor(x) >= p.from && Math.floor(x) <= p.to),
-  )
+function containsXP(p: Interval, x: number) {
+  return x >= p.from && x < p.to + 1
 }
 function Callouts({
   row,
   width,
-  phases,
+  parts,
   current,
+  readout,
   percentages,
-  inspect,
+  setPosition,
   limit,
   ui,
   origin,
 }: {
   row: MarkerLayout
   width: number
-  phases: Phase[]
+  parts: Phase[]
   current: Phase
+  readout: Phase
   percentages: string[]
-  inspect: (x: number) => void
+  setPosition: (x: number) => void
   limit: number
-  ui: UI
+  ui: ReturnType<typeof useResults>
   origin: number
 }) {
   const { t } = ui
@@ -100,7 +176,7 @@ function Callouts({
           .filter((m) => m.depth)
           .map(({ index, depth, start }) => (
             <span
-              className={'riser ' + phases[index].kind}
+              className={'riser ' + parts[index].kind}
               key={index}
               aria-hidden="true"
               style={{
@@ -110,43 +186,53 @@ function Callouts({
             />
           ))}
         {row.markers.map(({ index, left, width: card, depth }) => {
-          const p = phases[index]
+          const phase = parts[index]
+          const active = phase === current
+          const p = active ? readout : phase
           const a = phaseText(p, ui)
-          const at = Math.max(origin, p.from)
-          const label = number(at) + ' XP · ' + percentages[index] + ' · ' + a.label
+          const hint = claimHint(phase, ui)
+          const detail = [description(p, ui), hint].filter(Boolean).join(' · ')
           return (
             <button
-              key={p.from}
+              key={phase.from}
               type="button"
-              className={'switch-point ' + p.kind + (card < 184 ? ' narrow' : '')}
+              className={'switch-point switch-card ' + p.kind + (card < 184 ? ' narrow' : '')}
               style={{
                 gridRow: level(depth),
                 width: (100 * card) / width + '%',
                 marginLeft: (100 * left) / width + '%',
               }}
-              aria-pressed={p === current}
-              title={range(p) + ' · ' + a.label}
-              aria-label={label}
+              disabled={phase.to < Math.min(limit, Math.floor(ui.data.bonusXP))}
+              aria-pressed={active}
+              title={range(phase) + ' · ' + detail}
+              aria-label={number(phase.from) + ' XP · ' + percentages[index] + ' · ' + detail}
               data-level={level(depth)}
-              data-start={at}
-              onClick={() => inspect(at)}
+              data-start={Math.max(origin, phase.from)}
+              data-from={phase.from}
+              onClick={() => setPosition(phase.from)}
             >
               <span className="switch-position">
                 <b>{percentages[index]}</b>
-                <span>{number(at)} XP</span>
+                <span>{number(phase.from)} XP</span>
               </span>
+              <AnankeNote phase={p} ui={ui} />
               <span className="switch-text">
                 <Sprite id={typeIcon(p)} size={32} />
-                <strong>{a.open && (p.kind === 'save' || p.kind === 'target') ? a.label : a.title}</strong>
+                <strong>
+                  {active && hint && p.kind === 'claim' && t('Now · ', '当前 · ')}
+                  {a.open && (p.kind === 'save' || p.kind === 'target' || hint) ? a.label : a.title}
+                </strong>
               </span>
-              {p.from < origin && <small>{t('In progress', '区间内')}</small>}
+              {hint && <small className="claim-at">{hint}</small>}
+              <KismetNote phase={p} ui={ui} compact />
+              {phase.from < origin && <small>{t('Starts before this view', '起点在当前视野左侧')}</small>}
             </button>
           )
         })}
       </div>
       <svg aria-hidden="true" className="leaders" width="100%" height={wires}>
         {row.markers.map(({ index, start, anchor }, ordinal) => {
-          const p = phases[index]
+          const p = parts[index]
           const dx = anchor - start
           // Endpoints and tight clusters get individual elbow paths. Most
           // connectors run straight down to the true position on the XP axis.
@@ -156,7 +242,7 @@ function Callouts({
             <g
               key={p.from}
               data-start={Math.max(origin, p.from)}
-              className={p.kind + (p === current ? ' active' : '')}
+              className={p === current ? readout.kind + ' active' : p.kind}
             >
               {/* Only the leader bends scale with the available vertical space. */}
               <svg overflow="visible" viewBox={'0 0 ' + width + ' ' + wires} preserveAspectRatio="none">
@@ -174,30 +260,36 @@ function Callouts({
   )
 }
 
-function laneAt(parts: Phase[], row: number, ui: ReturnType<typeof useResults>) {
+type Band = Phase & { action?: Opening }
+function laneAt(parts: Phase[], row: number, ui: ReturnType<typeof useResults>, limit: number) {
   const event = ui.data.events[row]
-  const states: { p: Phase; action: Opening; to: number }[] = []
-  for (const p of parts) {
-    const action = openingAt(p, row, event)
+  const states: Band[] = []
+  for (const phase of parts) {
+    const action = openingAt(phase, row, event)
     const last = states.at(-1)
-    if (last?.action === action) last.to = p.to
-    else states.push({ p, action, to: p.to })
+    if (
+      last?.action === action &&
+      phase.from !== limit &&
+      phase.claimAt === undefined &&
+      last.claimAt === undefined
+    )
+      last.to = phase.to
+    else states.push({ ...phase, action })
   }
   return states
 }
 
 export function Timeline({ guide }: { guide: Guide }) {
   const ui = useResults()
-  const { s, data, t, preview, previewXP, page, change } = ui
+  const { s, data, t, page, change } = ui
   const frozen = page === 'frozen-corpses'
   const [zoom, setZoom] = useState<[number, number]>()
   const [hover, setHover] = useState<number>()
   const { limit, phases } = guide
   const saved = s.xp + data.bonusXP
-  const position = clamp(previewXP ?? saved, 0, limit)
+  const position = clamp(saved, 0, limit)
   const [origin, end] = zoom ?? [0, limit]
-  // The hero badge and All ranges can also move the preview. Never leave
-  // the active XP outside a zoomed slider's accessible range.
+  // An exact entry or a range selection can move XP outside the zoomed view.
   useEffect(() => {
     if (zoom && (position < zoom[0] || position > zoom[1])) {
       setHover(undefined)
@@ -206,37 +298,50 @@ export function Timeline({ guide }: { guide: Guide }) {
   }, [position, zoom])
   const span = end - origin
   const percent = (x: number) => 100 * clamp((x - origin) / span) + '%'
-  const pointer = (x: number) => 'clamp(3px, ' + percent(x) + ', 100% - 4px)'
-  const parts = phases.filter((p) => p.to >= origin && p.from <= end)
-  const index = findPhase(phases, position)
+  const inView = (p: Interval) => p.to >= origin && p.from <= end
+  const parts = phases.filter(inView)
+  const index = phases.findIndex((p) => containsXP(p, position))
   const current = phases[index]
+  const previous = phases[index - 1]
+  const next = phases[index + 1]
+  const exact = atXP(current, position)
   const actual = data.plan.phase
-  const readout = actual.from === (previewXP ?? saved) ? actual : current
-  const matches = readout.kind === current.kind && readout.id === current.id && readout.open === current.open
-  const tip = hover === undefined ? undefined : phases[findPhase(phases, hover)]
-  function inspect(x?: number) {
+  const readout = actual.from === saved ? actual : exact
+  const hint = claimHint(current, ui)
+  const matches =
+    readout.kind === exact.kind &&
+    readout.id === exact.id &&
+    readout.open === exact.open &&
+    readout.kismet === exact.kismet &&
+    readout.feathers === exact.feathers
+  const tip =
+    hover === undefined
+      ? undefined
+      : atXP(
+          phases.find((p) => containsXP(p, hover))!,
+          hover,
+        )
+  function setPosition(x: number) {
     setHover(undefined)
-    const next = x ?? Math.min(limit, saved)
-    if (next < origin || next > end) setZoom(undefined)
-    preview(x)
+    if (x < origin || x > end) setZoom(undefined)
+    change({ xp: Math.max(0, x - data.bonusXP) })
   }
   function move(e: PointerEvent<HTMLInputElement>) {
     if (e.pointerType === 'touch' || e.buttons) return
-    const box = e.currentTarget.getBoundingClientRect()
-    setHover(origin + Math.round(clamp((e.clientX - box.left) / box.width) * span))
+    const box = e.currentTarget.parentElement!.getBoundingClientRect()
+    const x = Math.max(minimum, origin + Math.round(clamp((e.clientX - box.left) / box.width) * span))
+    const same = containsXP(current, x) && atXP(current, x).kind === readout.kind
+    setHover(same && Math.abs(xPixel(x) - xPixel(position)) < 14 ? undefined : x)
   }
   function toggleZoom() {
     setHover(undefined)
     if (zoom) return setZoom(undefined)
-    // Give short decisions room for a readable label, including the final
-    // opening before a 100% guarantee that's only a few XP away.
-    const band = current.from === limit && index > 0 ? phases[index - 1] : current
+    const band = position === limit && previous ? previous : current
     const width = Math.min(limit, Math.max(4, Math.min(Math.ceil(limit / 8), 3 * (band.to - band.from + 1))))
     const left = clamp(Math.round(position - width / 2), 0, limit - width)
     setZoom([left, left + width])
   }
   const zoomLabel = zoom ? t('Full range', '全部范围') : t('Zoom here', '局部放大')
-  const previewLabel = t('Preview XP', '预览 XP')
   const root = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(960)
   useLayoutEffect(() => {
@@ -254,7 +359,7 @@ export function Timeline({ guide }: { guide: Guide }) {
     gutter,
   )
   const captions = switchPercent(
-    parts.map((p) => Math.max(p.from, origin)),
+    parts.map((p) => p.from),
     limit,
   )
   const opening = {
@@ -272,44 +377,54 @@ export function Timeline({ guide }: { guide: Guide }) {
   const markers = (
     <>
       <div className="track-grid" />
+      {page === 'experimentation' &&
+        parts.map((p) => {
+          if (!p.feathers) return null
+          const distance = (Math.min(end, p.to + 1) - Math.max(origin, p.from)) / span
+          return (
+            <span
+              key={p.from}
+              className="ananke-mark"
+              data-feathers={p.feathers}
+              style={{ left: percent(p.from), width: 100 * distance + '%' }}
+            />
+          )
+        })}
       {parts.map(
         (p) =>
           p.from > origin &&
           p.from < end && <span key={p.from} className="switch-line" style={{ left: percent(p.from) }} />,
       )}
-      {Math.min(limit, saved) >= origin && Math.min(limit, saved) <= end && (
-        <span className="you" style={{ left: pointer(saved) }} />
-      )}
-      {previewXP !== undefined && <span className="pointer" style={{ left: pointer(position) }} />}
     </>
   )
-  // The slider edits the bank. Top-ups are already included in the chart's
-  // coordinates, so exclude them from the saved value and keep the axis aligned.
+  // The slider edits the bank. The axis includes selected RNG Juice, but
+  // recommended Ananke Feathers are a future action and never move the marker.
   const minimum = clamp(data.bonusXP, origin, end)
   const sliderXP = clamp(saved, minimum, end)
   const xpLabel = t('Current XP', '当前 XP')
-  const dragHint = t('Drag to set your current XP', '拖动设置当前 XP')
   const sliderNote =
     minimum === end
       ? t('XP items already cover this range', '道具增加的 XP 已覆盖此区间')
       : data.bonusXP
         ? t('Includes ', '含道具增加的 ') + number(data.bonusXP) + t(' XP from items', ' XP')
-        : dragHint
+        : undefined
   return (
     <div
       className={'timeline' + (frozen ? ' frozen' : ' single') + (layout.levels > 1 ? ' dense' : '')}
       role="group"
+      style={{ '--gutter': gutter + 'px' } as CSSProperties}
       aria-label={t('Strategy by XP', 'XP 分段策略')}
     >
-      <div ref={root} className="plot" style={{ '--gutter': gutter + 'px' } as CSSProperties}>
+      <div ref={root} className="plot">
         <div className="annotations top" role="group" aria-label={t('Switching points', '策略切换点')}>
           <Callouts
             row={layout}
             width={width}
-            phases={parts}
+            parts={parts}
             current={current}
+            readout={readout}
             percentages={captions}
-            inspect={inspect}
+            setPosition={setPosition}
             limit={limit}
             ui={ui}
             origin={origin}
@@ -317,26 +432,25 @@ export function Timeline({ guide }: { guide: Guide }) {
         </div>
         <div className="track-field">
           {lanes.map((name, row) => {
-            const bands: { p: Phase; to: number; action?: Opening }[] = frozen
-              ? laneAt(parts, row, ui)
-              : parts.map((p) => ({ p, to: p.to }))
+            const bands: Band[] = frozen ? laneAt(parts, row, ui, limit) : parts
             const active = Math.max(
               0,
-              bands.findIndex(({ to }) => Math.floor(position) <= to),
+              bands.findIndex((band) => containsXP(band, position)),
             )
             const actionNow = frozen ? openingAt(readout, row, data.events[row]) : undefined
             const captions = packCaptions(
-              bands.map(({ p }) => xPixel(p.from)),
+              bands.map(({ from }) => xPixel(from)),
               active,
               axisWidth,
               frozen ? 86 : axisWidth < 500 ? 124 : 168,
+              frozen ? xPixel(position) : undefined,
             )
             return (
               <div
                 key={name}
                 className={'lane lane-' + row}
                 role="group"
-                aria-label={actionNow ? name + ' · ' + opening[actionNow] : phaseText(readout, ui).label}
+                aria-label={actionNow ? name + ' · ' + opening[actionNow] : description(readout, ui)}
                 data-action={actionNow}
               >
                 {actionNow && (
@@ -348,21 +462,25 @@ export function Timeline({ guide }: { guide: Guide }) {
                 )}
                 <div className="lane-body" aria-hidden="true">
                   <div className="track">
-                    {bands.map(({ p, action, to }) => {
-                      const distance = (Math.min(end, to + 1) - Math.max(origin, p.from)) / span
-                      const alt = !frozen && p.id && p.id !== data.plan.goal?.id
+                    {bands.map((phase) => {
+                      const { from, to, action } = phase
+                      const distance = (Math.min(end, to + 1) - Math.max(origin, from)) / span
+                      const alt = !frozen && phase.id && phase.id !== data.plan.goal?.id
                       return (
                         <div
-                          key={p.from}
-                          data-start={p.from}
+                          key={from}
+                          data-start={from}
                           data-end={to}
+                          data-feathers={phase.feathers}
                           className={
                             'phase ' +
-                            (action ?? p.kind) +
+                            (action ?? phase.kind) +
                             (alt ? ' alt' : '') +
-                            (p.from === end && end === limit ? ' endpoint' : '')
+                            (phase.kismet ? ' reroll' : '') +
+                            (phase.feathers ? ' ananke' : '') +
+                            (from === limit ? ' endpoint' : '')
                           }
-                          style={{ left: percent(p.from), width: Math.max(0, distance * 100) + '%' }}
+                          style={{ left: percent(from), width: Math.max(0, distance * 100) + '%' }}
                         />
                       )
                     })}
@@ -372,8 +490,16 @@ export function Timeline({ guide }: { guide: Guide }) {
                     {bands.map((band, i) => {
                       const caption = captions[i]
                       if (!caption) return null
-                      const p = i === active ? readout : band.p
+                      const p = i === active ? readout : band
                       const action = i === active ? actionNow : band.action
+                      if (
+                        i !== active &&
+                        captions[active]?.short &&
+                        action &&
+                        action === actionNow &&
+                        Math.abs(i - active) === 1
+                      )
+                        return null
                       const text = action
                         ? opening[action]
                         : p.kind === 'target' && p.id
@@ -381,7 +507,7 @@ export function Timeline({ guide }: { guide: Guide }) {
                           : phaseText(p, ui).title
                       return (
                         <span
-                          key={band.p.from}
+                          key={band.from}
                           className={
                             'phase-label ' + (action ?? p.kind) + (caption.short ? ' short-action' : '')
                           }
@@ -397,6 +523,8 @@ export function Timeline({ guide }: { guide: Guide }) {
                           ) : (
                             <Sprite id={typeIcon(p)} size={16} />
                           )}
+                          {p.kismet && <Sprite id="KISMET_FEATHER" />}
+                          {!!p.feathers && <Sprite id={ANANKE_ID} />}
                           <span>{text}</span>
                         </span>
                       )
@@ -406,89 +534,65 @@ export function Timeline({ guide }: { guide: Guide }) {
               </div>
             )
           })}
-          <div className="axis-overlay">
-            {tip && hover !== undefined && (
+          <div className="axis-overlay" style={{ '--minimum': percent(minimum) } as CSSProperties}>
+            <span className="you" aria-hidden="true" style={{ left: percent(position) }} />
+            {hover !== undefined && tip && (
               <span
                 className="phase-tip"
                 style={{ left: 'clamp(min(50%, 148px), ' + percent(hover) + ', max(50%, 100% - 148px))' }}
               >
                 <b>{xpAndPercent(hover)}</b>
+                <AnankeNote phase={tip} ui={ui} expanded />
                 <span>{phaseText(tip, ui).label}</span>
+                {tip.claimAt !== undefined && <span className="claim-at">{claimHint(tip, ui)}</span>}
+                <KismetNote phase={tip} ui={ui} />
               </span>
             )}
-            <input
-              type="range"
-              min={origin}
-              max={end}
-              step={1}
-              value={Math.floor(position)}
-              aria-label={previewLabel}
-              aria-valuetext={xpAndPercent(position) + ' · ' + phaseText(readout, ui).label}
-              onPointerMove={move}
-              onPointerLeave={() => setHover(undefined)}
-              onPointerDown={() => setHover(undefined)}
-              onChange={(e) => inspect(Number(e.target.value))}
-              onClick={(e) => inspect(Number(e.currentTarget.value))}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') inspect()
-              }}
-            />
-          </div>
-        </div>
-        <div className="xp-control">
-          <div className="xp-caption">
-            <label htmlFor="current-xp">
-              <IconArrowsHorizontal size={17} aria-hidden="true" />
-              {xpLabel}
-              <b>{number(saved)}</b>
-            </label>
-            <span id="slider-note">{sliderNote}</span>
-          </div>
-          <div
-            className="xp-rail"
-            style={{ '--progress': percent(sliderXP), '--minimum': percent(minimum) } as CSSProperties}
-          >
             <input
               id="current-xp"
               className="xp-slider"
               type="range"
+              data-origin={origin}
               min={minimum}
               max={end}
               step={1}
               disabled={minimum === end}
               value={Math.round(sliderXP)}
               aria-label={xpLabel}
-              title={sliderNote}
-              aria-describedby="slider-note"
-              aria-valuetext={xpAndPercent(sliderXP)}
-              onChange={(e) => {
-                setHover(undefined)
-                change({ xp: Math.max(0, Number(e.currentTarget.value) - data.bonusXP) })
-              }}
+              aria-describedby={sliderNote ? 'slider-note' : undefined}
+              aria-valuetext={[xpAndPercent(sliderXP), description(readout, ui), hint]
+                .filter(Boolean)
+                .join(' · ')}
+              onPointerMove={move}
+              onPointerLeave={() => setHover(undefined)}
+              onPointerDown={() => setHover(undefined)}
+              onChange={(e) => setPosition(e.currentTarget.valueAsNumber)}
               onKeyDown={(e) => {
-                if (e.key === 'Escape') inspect()
+                if (e.key === 'Escape') setZoom(undefined)
               }}
             />
           </div>
-          <div className={'ticks' + (zoom ? ' zoomed' : '')} aria-hidden="true">
-            {[0, 1, 2, 3, 4].map((tick) => {
-              const x = origin + Math.round((tick * span) / 4)
-              return (
-                <span className="tick-text" key={tick} title={xpAndPercent(x)}>
-                  {zoom ? number(x) : tick * 25 + '%'}
-                </span>
-              )
-            })}
-          </div>
+        </div>
+        <div className={'ticks' + (zoom ? ' zoomed' : '')} aria-hidden="true">
+          {[0, 1, 2, 3, 4].map((tick) => {
+            const x = origin + Math.round((tick * span) / 4)
+            return (
+              <span className="tick-text" key={tick} title={xpAndPercent(x)}>
+                {zoom ? number(x) : tick * 25 + '%'}
+              </span>
+            )
+          })}
         </div>
       </div>
+
+      {sliderNote && <div id="slider-note">{sliderNote}</div>}
       <div className="timeline-tools">
         <div className="phase-nav">
           <button
             className="plain-btn"
             type="button"
-            disabled={!index}
-            onClick={() => inspect(phases[index - 1].from)}
+            disabled={!previous || data.bonusXP >= position || previous.to < Math.floor(data.bonusXP)}
+            onClick={() => previous && setPosition(previous.from)}
             aria-label={t('Previous interval', '上一区间')}
           >
             <IconChevronLeft />
@@ -496,35 +600,29 @@ export function Timeline({ guide }: { guide: Guide }) {
           <button
             className="plain-btn"
             type="button"
-            disabled={index >= phases.length - 1}
-            onClick={() => inspect(phases[index + 1].from)}
+            disabled={!next}
+            onClick={() => next && setPosition(next.from)}
             aria-label={t('Next interval', '下一区间')}
           >
             <IconChevronRight />
           </button>
         </div>
         <div className="readout" aria-live="polite">
-          <span>
-            {previewXP !== undefined
-              ? t('Preview', '预览') + ' · ' + xpAndPercent(position)
-              : matches
-                ? range(current)
-                : xpAndPercent(actual.from)}
-          </span>
+          <span>{matches ? range(current) : xpAndPercent(saved)}</span>
+          <AnankeNote phase={readout} ui={ui} />
           <b className="interval-action">{phaseText(readout, ui).label}</b>
+          {hint && <span className="claim-at">{hint}</span>}
+          <KismetNote phase={readout} ui={ui} compact />
+          {data.plan.inherited && (
+            <span className="inherited-note">
+              {t(
+                'Using a neighboring strategy. Profit recalculated at your XP.',
+                '沿用相邻区间的策略，收益已按当前 XP 重算。',
+              )}
+            </span>
+          )}
         </div>
         <div className="timeline-actions">
-          {previewXP !== undefined && (
-            <button
-              type="button"
-              className="inline-link preview-end"
-              aria-label={t('End preview', '结束预览')}
-              onClick={() => inspect()}
-            >
-              <IconX />
-              <span>{t('End preview', '结束预览')}</span>
-            </button>
-          )}
           {limit > 2 && (
             <button type="button" className="inline-link zoom" onClick={toggleZoom} aria-label={zoomLabel}>
               {zoom ? <IconZoomOut /> : <IconZoomIn />}

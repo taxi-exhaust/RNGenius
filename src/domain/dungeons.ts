@@ -4,16 +4,8 @@ import { chests, items, loot, type Chest, type ChestDrop } from './data'
 import { enabled, type Settings } from './settings'
 import { boxMultiplier } from './pools'
 import { mergeDrops } from './drops'
-import {
-  boost,
-  clamp,
-  earn,
-  requirement,
-  type Component,
-  type Encounter,
-  type Goal,
-  type Outcome,
-} from './strategy'
+import { distribution, kismetPolicy, type Offer, type Roll } from './kismet'
+import { boost, clamp, earn, requirement, type Component, type Encounter, type Goal } from './strategy'
 
 export function quality(base: number, plus: boolean, s: Settings) {
   const treasure = 1 + 0.01 * s.treasure
@@ -77,7 +69,21 @@ export function alternatives(distributions: Distribution[], key: number) {
     const a = segments[lo]
     return { value: a.value + (profit - a.x) * a.buy, buy: a.buy }
   }
-  return { baseline, evaluate }
+  // Convert the marginal value of a reroll to a cutoff for the chest
+  // profit shown in game. Above the last other offer the slope is one.
+  function inverse(value: number) {
+    if (value <= 0) return 0
+    let lo = 0,
+      hi = segments.length
+    while (lo + 1 < hi) {
+      const mid = (lo + hi) >>> 1
+      if (segments[mid].value < value) lo = mid
+      else hi = mid
+    }
+    const a = segments[lo]
+    return a.x + (value - a.value) / a.buy
+  }
+  return { baseline, evaluate, inverse }
 }
 
 type Edge = { slot: number; weight: number; to: Node }
@@ -90,11 +96,7 @@ type Node = {
   weight: number
   value: number
   buy: number
-  bad: number
-  nextValue: number
-  hit: number
-  appearance: number
-  nextBad: number
+  offset: number
 }
 function node(q: number, mask: number, raw: number): Node {
   return {
@@ -106,11 +108,7 @@ function node(q: number, mask: number, raw: number): Node {
     weight: 0,
     value: 0,
     buy: 0,
-    bad: 0,
-    nextValue: 0,
-    hit: 0,
-    appearance: 0,
-    nextBad: 0,
+    offset: 0,
   }
 }
 const contains = (mask: number, bit: number) => Math.floor(mask / bit) % 2 === 1
@@ -168,11 +166,11 @@ export function buildChest(
   const graph: Node[] = [],
     outcomes: Distribution = []
   const frequencies = draws.map(() => 0)
+  const terminals: Node[] = []
+  const offers: Offer[] = []
   let dyeWin = 0,
     dyeBuy = 0,
-    dyeBad = 0,
-    noDyeWin = 0,
-    noDyeBad = 0
+    noDyeWin = 0
   let residue = 0,
     pruned = 0
   for (let left = q; left >= 0; left--) {
@@ -200,6 +198,8 @@ export function buildChest(
           frequencies[e.slot] += probability
         }
       } else {
+        const index = terminals.length
+        if (hurdle) terminals.push(n)
         residue += left * n.mass
         for (const v of variants) {
           const cash = n.raw + left * residual + v.price
@@ -209,16 +209,28 @@ export function buildChest(
           if (!hurdle) continue
           const plain = hurdle.evaluate(cash)
           const dyed = dye ? hurdle.evaluate(cash + dyeValue) : plain
-          const bad = Number(cash <= 0),
-            badDyed = Number(cash + dyeValue <= 0)
+          offers.push({
+            index,
+            profit: cash,
+            ...plain,
+            variant: v.prob,
+            probability: v.prob * (1 - dyeRate),
+            dyed: false,
+          })
+          if (dye)
+            offers.push({
+              index,
+              profit: cash + dyeValue,
+              ...dyed,
+              variant: v.prob,
+              probability: v.prob * dyeRate,
+              dyed: true,
+            })
           noDyeWin += prob * plain.value
-          noDyeBad += prob * bad
           dyeWin += prob * dyed.value
           dyeBuy += prob * dyed.buy
-          dyeBad += prob * badDyed
           n.value += v.prob * ((1 - dyeRate) * plain.value + dyeRate * dyed.value)
           n.buy += v.prob * ((1 - dyeRate) * plain.buy + dyeRate * dyed.buy)
-          n.bad += v.prob * ((1 - dyeRate) * bad + dyeRate * badDyed)
         }
       }
     }
@@ -238,111 +250,141 @@ export function buildChest(
     const freq = isDye(row[0]) ? dyeRate : row[5]
     parts.push({ id: row[0], count: freq * row[1], net: freq * itemValue(row, p, s, master), chance: freq })
   }
-  graph.reverse()
-  if (hurdle)
-    for (const n of graph) {
-      if (!n.weight) continue
-      for (const e of n.edges) {
-        const weight = e.weight / n.weight
-        n.value += weight * e.to.value
-        n.buy += weight * e.to.buy
-        n.bad += weight * e.to.bad
-      }
-    }
-  const feather = s.rollKismet ? p.buy('KISMET_FEATHER') : Infinity
-  // Only reroll a nonpositive top chest, and only if its unconditional
-  // incremental value is larger than the price of the irreversible reroll.
-  function effective(value: number, bad: number, hit: number) {
-    const retry = feather < value ? bad : 0
-    const chance = clamp(hit * (1 + retry))
+  // Process all partial-meter samples in parallel, reusing one scratch
+  // vector per graph node instead of walking the graph 21 times per item.
+  const resolution = 20
+  // The extra lane starts at the forced first draw. At full XP the
+  // remaining loot still varies and can be worth rerolling.
+  const guarantee = resolution + 1
+  const size = guarantee + 1
+  const weights = new Float64Array(hurdle ? graph.length * size : 0)
+  graph.forEach((n, i) => (n.offset = i * size))
+  const price = hurdle ? p.buy('KISMET_FEATHER') : Infinity
+  offers.sort((a, b) => a.profit - b.profit)
+  const decide = kismetPolicy(price, hurdle?.inverse ?? ((x) => x), s.claimOnly)
+  const ordinary = offers.filter((o) => o.probability > 0)
+  const natural = Float64Array.from(terminals, (n) => n.mass)
+  const base = decide({
+    value: noDyeWin * (1 - dyeRate) + dyeWin * dyeRate,
+    hit: 0,
+    appearance: 0,
+    misses: distribution(ordinary, natural),
+  })
+  type Result = ReturnType<typeof decide>
+  function outcome(result: Result) {
     return {
-      cash: value + (retry > 0 ? retry * (value - feather) : 0),
-      // A guaranteed purchase can sum to 0.9999999999999997 across the DAG.
-      // Do not display a fictitious miss branch for round-off at the endpoint.
-      chance: 1 - chance < 1e-12 ? 1 : chance,
-      retry,
+      chance: result.chance,
+      gain: result.cash - base.cash,
+      appearance: result.appearance,
+      kismet: result.kismet,
     }
   }
-  const base = effective(root.value, root.bad, 0)
   function curve(id: string, need: number): Goal | undefined {
     if (!hurdle) return
     if (dye && id === dye[0]) {
+      // A guaranteed dye still leaves all other loot random. Construct
+      // conditional distributions directly even at a zero natural dye rate.
+      const variantsFor = (dyed: boolean) =>
+        offers
+          .filter((o) => o.dyed === dyed)
+          .map((o) => ({
+            ...o,
+            probability: o.variant,
+          }))
+      const plain = variantsFor(false)
+      const colored = variantsFor(true)
+      const empty = new Float64Array(natural.length)
+      const none: Roll = {
+        value: noDyeWin,
+        hit: 0,
+        appearance: 0,
+        misses: distribution(plain, natural),
+        targets: distribution(colored, empty, true),
+      }
+      const all: Roll = {
+        value: dyeWin,
+        hit: s.claimOnly ? dyeBuy : 1,
+        appearance: 1,
+        misses: distribution(plain, empty),
+        targets: distribution(colored, natural, true),
+      }
       return {
         id,
         need,
         value: dyeValue,
-        eval: (progress) => {
-          const dp = progress >= 1 ? 1 : clamp(dyeRate * boost(progress))
-          const offer = effective(
-            dp * dyeWin + (1 - dp) * noDyeWin,
-            dp * dyeBad + (1 - dp) * noDyeBad,
-            dp * (s.claimOnly ? dyeBuy : 1),
-          )
-          return { chance: offer.chance, gain: offer.cash - base.cash, appearance: dp }
+        eval: (progress, delta, allowKismet) => {
+          const prob = progress >= 1 ? 1 : clamp(dyeRate * boost(progress))
+          return outcome(decide(none, all, prob, delta, allowKismet))
         },
       }
     }
     const slot = draws.findIndex((r) => r[0] === id)
-    const first = root.edges.find((e) => e.slot === slot)?.to
-    if (slot < 0 || !first) return
-    // Once the target was drawn or becomes too expensive all remaining
-    // transitions are identical to the unboosted graph. Reuse those subtrees.
-    const qualityCost = draws[slot][3],
-      bit = bits[slot]
-    const affected = graph.filter((n) => n.quality >= qualityCost && !contains(n.mask, bit) && n.weight)
-    const evaluate = (mult: number): Outcome & { appearance: number } => {
-      for (const n of affected) {
-        let val = 0,
-          hit = 0,
-          appearance = 0,
-          bad = 0,
-          total = 0
-        for (const e of n.edges) {
-          const picked = e.slot === slot,
-            child = e.to
-          const w = e.weight * (picked ? mult : 1)
-          const same = picked || child.quality < qualityCost || child.weight === 0
-          total += w
-          val += w * (same ? child.value : child.nextValue)
-          hit += w * (picked ? (s.claimOnly ? child.buy : 1) : same ? 0 : child.hit)
-          appearance += w * (picked ? 1 : same ? 0 : child.appearance)
-          bad += w * (same ? child.bad : child.nextBad)
-        }
-        n.nextValue = val / total
-        n.hit = hit / total
-        n.appearance = appearance / total
-        n.nextBad = bad / total
+    const first = root.edges.find((e) => e.slot === slot)
+    if (slot < 0 || !first || !bits[slot]) return
+    const hasTarget = terminals.map((n) => contains(n.mask, bits[slot]))
+    const targets = ordinary.filter((o) => hasTarget[o.index])
+    const misses = ordinary.filter((o) => !hasTarget[o.index])
+    // Continue through every child after a target. Its complete terminal
+    // profit and purchase probability determine whether to keep that roll.
+    const extra = Float64Array.from({ length: size }, (_, j) => (2 * first.weight * j) / resolution)
+    weights.fill(0)
+    weights.fill(1, root.offset, root.offset + guarantee)
+    weights[first.to.offset + guarantee] = 1
+    for (const n of graph) {
+      if (!n.weight) continue
+      const eligible = n.quality >= draws[slot][3] && !contains(n.mask, bits[slot])
+      if (eligible) {
+        for (let j = 0; j < guarantee; j++) weights[n.offset + j] /= n.weight + extra[j]
+      } else {
+        for (let j = 0; j < size; j++) weights[n.offset + j] /= n.weight
       }
-      const result = effective(root.nextValue, root.nextBad, root.hit)
-      // All first-draw paths that can still hit the item end in a purchase
-      // or a pass. Track appearance separately from the reset rule.
-      return {
-        chance: result.chance,
-        gain: mult === 1 ? 0 : result.cash - base.cash,
-        appearance: clamp(root.appearance),
+      for (const e of n.edges) {
+        if (e.slot === slot) {
+          for (let j = 0; j < guarantee; j++)
+            weights[e.to.offset + j] += weights[n.offset + j] * (e.weight + extra[j])
+        } else {
+          for (let j = 0; j < size; j++) weights[e.to.offset + j] += weights[n.offset + j] * e.weight
+        }
       }
     }
-    const guaranteed = effective(first.value, first.bad, s.claimOnly ? first.buy : 1)
-    // Sample the continuous odds curve, keeping the guarantee discontinuity separate.
-    const resolution = 20
-    const samples = Array.from({ length: resolution + 1 }, (_, i) => evaluate(1 + (2 * i) / resolution))
+    const samples = Array.from({ length: size }, (_, j): Roll => {
+      const mass = new Float64Array(terminals.length)
+      let value = 0,
+        hit = 0,
+        appearance = 0
+      for (let i = 0; i < terminals.length; i++) {
+        const n = terminals[i]
+        mass[i] = weights[n.offset + j]
+        value += mass[i] * n.value
+        if (hasTarget[i]) {
+          hit += mass[i] * (s.claimOnly ? n.buy : 1)
+          appearance += mass[i]
+        }
+      }
+      return {
+        value,
+        hit,
+        appearance: j === guarantee ? 1 : appearance,
+        ...(j !== guarantee && { misses: distribution(misses, mass) }),
+        targets: distribution(targets, mass, true),
+      }
+    })
+    const full = samples[guarantee]
+    // When every guaranteed offer has the same reset probability, a
+    // reroll cannot change the continuation and the cash comparison suffices.
+    const fixed = !s.claimOnly || targets[0]?.buy === targets.at(-1)?.buy ? outcome(decide(full)) : undefined
     return {
       id,
       need,
       value: each[slot] - c.price * discount,
-      eval: (progress) => {
-        if (progress >= 1)
-          return { chance: guaranteed.chance, gain: guaranteed.cash - base.cash, appearance: 1 }
-        const scaled = progress * resolution
-        const i = Math.min(resolution - 1, Math.floor(scaled)),
-          mix = scaled - i
-        const a = samples[i],
-          b = samples[i + 1]
-        return {
-          chance: a.chance + (b.chance - a.chance) * mix,
-          gain: a.gain + (b.gain - a.gain) * mix,
-          appearance: a.appearance + (b.appearance - a.appearance) * mix,
+      eval: (progress, delta, allowKismet = true) => {
+        if (progress >= 1) {
+          if (allowKismet && fixed) return fixed
+          return outcome(decide(full, full, 0, delta, allowKismet))
         }
+        const scaled = progress * resolution
+        const i = Math.min(resolution - 1, Math.floor(scaled))
+        return outcome(decide(samples[i], samples[i + 1], scaled - i, delta, allowKismet))
       },
     }
   }
@@ -387,7 +429,7 @@ export function catacombs(floorName: string, s: Settings, p: Pricing, market: Ma
         name: 'none',
         xp: 0,
         weight: 1,
-        details: { score, top: -1, fee: 0, retry: 0 },
+        details: { score, top: -1, fee: 0 },
         goals: [],
         expenses: [],
         loot: s.extraLoot,
@@ -413,8 +455,10 @@ export function catacombs(floorName: string, s: Settings, p: Pricing, market: Ma
   const goals = Object.entries(floor.targets)
     .map(([id, need]) => rolled.curve(id, requirement(s, id, need)))
     .filter((t): t is Goal => !!t)
-  const feather = rolled.base.retry ? rolled.base.retry * p.buy('KISMET_FEATHER') : 0
-  const expenses = feather ? [{ id: 'KISMET_FEATHER', amount: feather, quantity: rolled.base.retry }] : []
+  const feather = rolled.base.kismet.retry ? rolled.base.kismet.retry * p.buy('KISMET_FEATHER') : 0
+  const expenses = feather
+    ? [{ id: 'KISMET_FEATHER', amount: feather, quantity: rolled.base.kismet.retry }]
+    : []
   const xp = score >= 270 && s.completed ? earn(score * (plus ? 1 : 0.7), s) : 0
   const manualTargets: Record<string, number> = {}
   if (xp > 0) {
@@ -432,7 +476,6 @@ export function catacombs(floorName: string, s: Settings, p: Pricing, market: Ma
     ['net' + (open.length - 1)]: rolled.standalone,
     quality: qs.at(-1),
     others: hurdle.baseline,
-    retry: rolled.base.retry,
     fee: top.price * factor,
     pruned: rolled.pruned,
   })
@@ -444,6 +487,7 @@ export function catacombs(floorName: string, s: Settings, p: Pricing, market: Ma
       details,
       goals: xp > 0 ? goals : [],
       expenses,
+      kismet: rolled.base.kismet,
       loot: hurdle.baseline + rolled.base.cash + feather + s.extraLoot,
       cost: s.extraCost + feather,
       parts: rolled.parts,

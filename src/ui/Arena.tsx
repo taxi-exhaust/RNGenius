@@ -1,14 +1,24 @@
 import { planEarnings } from '../domain/earnings'
-import { phaseText } from './Timeline'
+import { CurrentChoice } from './Recommendation'
 import { encounterXP } from '../domain/strategy'
-import { IconCheck, IconChevronRight, IconInfoCircle, IconMinus } from '@tabler/icons-react'
+import {
+  IconCheck,
+  IconChevronRight,
+  IconInfoCircle,
+  IconMinus,
+  IconSnowflake,
+  IconTargetArrow,
+  IconChartBar,
+  IconTrendingUp,
+  IconCoins,
+  IconBolt,
+} from '@tabler/icons-react'
 import { bossKeys, corpses, loot, roman, stakes, items } from '../domain/data'
 import { levelCost } from '../domain/independent'
 import { useUI, useResults } from './context'
 import { Sprite, Money, Numeric, Loading } from './components'
 import { art } from './paths'
 import { routeNames, number } from './language'
-import { useOdds } from './Odds'
 
 function TypeOptions() {
   const { page, boss, floor, choose, s, t, bossName, stake, change } = useUI()
@@ -153,63 +163,81 @@ export function TypeSelection() {
   )
 }
 
-function Corpses() {
+export function Corpses() {
   const { t, corpse, corpseAction, data, show, change, g } = useResults()
+  const long = g.objective === 'long'
   return (
-    <div className="corpses">
-      {corpses.map((name, i) => {
-        const d = data.plan.decisions[i]
-        const e = data.events[i]
-        const advice = corpseAction(e, d)
-        return (
-          <button
-            type="button"
-            key={name}
-            className={'body-card kind-' + i + (d.open ? ' open' : '') + (e.disabled ? ' excluded' : '')}
-            onClick={() => {
-              change({ focus: i })
-              show('profit')
-            }}
-            title={[
-              corpse(i),
-              t('Net now ', '本次净收益 ') + number(d.cash),
-              ...(g.objective === 'long'
-                ? [t('XP value change ', 'XP 价值变化 ') + number(d.progressValue)]
-                : []),
-              '+' + number(e.xp) + ' XP',
-            ].join(' · ')}
-            aria-label={corpse(i) + ' · ' + advice + ' · ' + t('Profit breakdown', '收益明细')}
-          >
-            <span className="name-tag">{corpse(i)}</span>
-            <span className="model">
-              <img
-                className="corpse"
-                src={art(name.toLowerCase())}
-                alt=""
-                draggable="false"
-                fetchPriority="high"
-              />
-            </span>
-            <strong className="profit">
-              <Money n={d.value} signed />
-            </strong>
-            {g.objective === 'long' && (
-              <small className="body-cash">
-                {t('Now ', '本次 ')}
-                <Money n={d.cash} signed color={false} />
-              </small>
-            )}
-            <span className="open-btn">
-              {d.open ? <IconCheck size={16} stroke={3} /> : <IconMinus size={16} stroke={3} />}
-              <span className="crisp">{advice}</span>
-            </span>
-          </button>
-        )
-      })}
-    </div>
+    <section className="openings">
+      <div className="opening-heading">
+        <h2 className="pixel">
+          {t('Profit if opened', '开启收益')}
+          {long && <span>{t('Incl. XP value', '含 XP 价值')}</span>}
+        </h2>
+        <button
+          className="soft-btn plan-shaft"
+          type="button"
+          onClick={() => show('shaft')}
+          aria-label={t('Plan a single Mineshaft', '单次 Mineshaft 开启规划')}
+        >
+          <Sprite id="PICKAXE" size={32} />
+          <span>{t('Plan a single Mineshaft', '单次 Mineshaft 开启规划')}</span>
+        </button>
+      </div>
+      <div className="corpses">
+        {corpses.map((name, i) => {
+          const d = data.plan.decisions[i]
+          const e = data.events[i]
+          const advice = corpseAction(e, d)
+          const excluded = e.disabled || !e.weight
+          return (
+            <button
+              type="button"
+              key={name}
+              className={'body-card frame kind-' + i + (d.open ? ' open' : '') + (excluded ? ' excluded' : '')}
+              onClick={() => {
+                change({ focus: i })
+                show('profit')
+              }}
+              title={
+                excluded
+                  ? advice
+                  : [
+                      corpse(i),
+                      t('Net now ', '本次净收益 ') + number(d.cash),
+                      ...(long ? [t('XP value change ', 'XP 价值变化 ') + number(d.progressValue)] : []),
+                      '+' + number(e.xp) + ' XP',
+                    ].join(' · ')
+              }
+              aria-label={corpse(i) + ' · ' + advice + ' · ' + t('Profit breakdown', '收益明细')}
+            >
+              <span className="corpse-heading">
+                <span className="name-tag">{corpse(i)}</span>
+                <span className="open-btn">
+                  {d.open ? <IconCheck size={14} stroke={3} /> : <IconMinus size={14} stroke={2.5} />}
+                  {advice}
+                </span>
+              </span>
+              <span className="corpse-body">
+                <img className="corpse" src={art(name.toLowerCase())} alt="" draggable="false" />
+                <span>
+                  <strong className="profit">
+                    <Money n={excluded ? NaN : d.value} signed />
+                  </strong>
+                  {long && !excluded && (
+                    <small className="body-cash">
+                      {t('Now ', '本次 ')}
+                      <Money n={d.cash} signed color={false} />
+                    </small>
+                  )}
+                </span>
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    </section>
   )
 }
-
 function Activity() {
   const { data, page, boss, t, chest, show, bossName, stake, s, floor } = useResults()
   const event = data.events[0]
@@ -257,65 +285,7 @@ function Activity() {
   )
 }
 
-function CurrentChoice() {
-  const ui = useResults()
-  const { meterHit } = useOdds()
-  const {
-    t,
-    item,
-    show,
-    data: { plan },
-  } = ui
-  const p = plan.phase
-  const selected = p.kind === 'target' || p.kind === 'claim'
-  const id = selected ? p.id : plan.goal?.id
-  const name = id ? item(id) : t('No target', '无可选目标')
-  const via = phaseText(p, ui).via
-  const label =
-    p.kind === 'missing'
-      ? t('Missing price', '需补全价格')
-      : !id
-        ? t('RNG Meter inactive', 'RNG Meter 未生效')
-        : p.kind === 'target'
-          ? t('Select now', '现在选择')
-          : p.kind === 'claim'
-            ? via
-              ? t('Claim from ', '开启 ') + via
-              : t('Claim now', '现在领取')
-            : p.kind === 'hold'
-              ? t('Wait to claim', '暂缓领取')
-              : p.kind === 'skip'
-                ? t('Skip all · Goal', '全部跳过 · 保底目标')
-                : t('No selection · Goal', '暂不选择 · 保底目标')
-  const hit = selected && plan.selected && (!via || p.kind !== 'claim') ? meterHit(plan.selected) : ''
-  const hint = hit
-    ? (via
-        ? t('Chance per encounter', '每遇一具的获得概率')
-        : t('Chance of obtaining the target', '获得目标的概率')) +
-      ' · ' +
-      hit
-    : ''
-  return (
-    <button
-      className="current-choice"
-      type="button"
-      disabled={!id}
-      title={[label, name, hint].filter(Boolean).join(' · ')}
-      onClick={() => id && show({ id })}
-    >
-      <Sprite id={id ?? 'XP_ORB'} size={64} />
-      <span>
-        <small>
-          {label}
-          {hit && <b className="choice-chance">{hit}</b>}
-        </small>
-        <strong>{name}</strong>
-      </span>
-    </button>
-  )
-}
-
-function RunSummary() {
+export function RunSummary() {
   const { data, page, t, show, g } = useResults()
   const long = g.objective === 'long'
   const frozen = page === 'frozen-corpses'
@@ -330,39 +300,8 @@ function RunSummary() {
         : t('per run', page === 'crystal-nucleus' ? '每次循环' : '每次通关')
   const breakdown = t('Breakdown', '收益明细')
   const available = Number.isFinite(result.cash)
-  const cashNote = long
-    ? t(
-        'Average net coins after costs, including the target bonus.',
-        '扣除成本后的平均净金币，已包含目标增益。',
-      )
-    : t('Net coins after costs without selecting a target.', '不选择目标时扣除成本后的净金币。')
-  const xpNote = t(
-    'Estimated change in future earnings from gaining or spending RNG XP.',
-    '新增或消耗 RNG XP 对后续收益的预计影响。',
-  )
   return (
-    <div className={'run-stats' + (long ? '' : ' cash-only')}>
-      <CurrentChoice />
-      <div className="run-stat xp-stat">
-        <span>
-          <Sprite id="XP_ORB" size={16} /> RNG XP <small>{unit}</small>
-        </span>
-        <strong>+{number(xp)}</strong>
-      </div>
-      <div className="run-stat net-stat" title={cashNote}>
-        <span>{long ? t('Net now', '本次净收益') : t('Base net', '基础净收益')}</span>
-        <Money n={long ? result.cash : result.base} signed />
-      </div>
-      <div className={'run-stat bonus-stat' + (long ? ' included' : '')}>
-        <span>{long ? t('incl. target bonus', '其中目标增益') : t('Target bonus', '目标增益')}</span>
-        <Money n={available ? result.target : NaN} signed color={!long} />
-      </div>
-      {long && (
-        <div className="run-stat progress-stat" title={xpNote}>
-          <span>{t('XP value change', 'XP 价值变化')}</span>
-          <Money n={available ? result.progress : NaN} signed />
-        </div>
-      )}
+    <div className="run-stats">
       <div className="run-summary">
         <button
           className="open-btn"
@@ -371,22 +310,93 @@ function RunSummary() {
           title={breakdown + ' · ' + unit}
           onClick={() => show(frozen ? 'encounters' : 'profit')}
         >
-          <span className="summary-title">
-            {long ? t('Profit incl. XP', '含 XP 收益') : t('Net profit', '本次净收益')}
+          <span>
+            <IconChartBar size={16} />
+            <span className="summary-title">
+              {long ? t('Profit incl. XP', '含 XP 收益') : t('Net profit', '本次净收益')}
+            </span>
           </span>
           <strong className="profit">
             <Money n={result.total} signed />
+            <IconChevronRight size={18} />
           </strong>
-          <IconChevronRight size={16} />
+          <small>
+            {unit}
+            {frozen && t(' incl. skips', '，含跳过')}
+          </small>
         </button>
+      </div>
+      <div
+        className="run-stat net-stat"
+        title={
+          long
+            ? t('After costs, including the target bonus.', '扣除成本，已包含目标增益。')
+            : t('Net without selecting a target.', '不选择目标时的净金币。')
+        }
+      >
+        <span>
+          <IconCoins size={16} />
+          {long ? t('Net now', '本次净收益') : t('Base net', '基础净收益')}
+        </span>
+        <Money n={long ? result.cash : result.base} signed />
+        {long && result.target !== 0 && available && (
+          <small className="bonus-stat">
+            {t('incl. ', '含 ')}
+            <Money n={result.target} signed color={false} />
+            {t(' bonus', ' 增益')}
+          </small>
+        )}
+      </div>
+      {long ? (
+        <div
+          className="run-stat progress-stat"
+          title={t(
+            'Change in future earnings from gaining or spending XP.',
+            '新增或消耗 XP 对后续收益的影响。',
+          )}
+        >
+          <span>
+            <IconTrendingUp size={16} />
+            {t('XP value change', 'XP 价值变化')}
+          </span>
+          <Money n={available ? result.progress : NaN} signed />
+        </div>
+      ) : (
+        <div className="run-stat bonus-stat">
+          <span>
+            <IconTargetArrow size={16} />
+            {t('Target bonus', '目标增益')}
+          </span>
+          <Money n={available ? result.target : NaN} signed />
+        </div>
+      )}
+      <div className="run-stat xp-stat">
+        <span>
+          <IconBolt size={16} />
+          {t('RNG XP gained', '新增 RNG XP')}
+        </span>
+        <strong>+{number(xp)}</strong>
       </div>
     </div>
   )
 }
 
+export function ActivityHeading() {
+  const { page, route } = useUI()
+  const frozen = page === 'frozen-corpses'
+  return (
+    <header className="control-bar">
+      <h1 className="pixel">
+        {frozen ? <IconSnowflake size={29} /> : <Sprite id={routeNames[page].icon} size={32} />}
+        {route(page)}
+      </h1>
+    </header>
+  )
+}
+
 const bossLocations = ['crypts', 'burrow', 'cave', 'end', 'oubliette', 'tomb']
-export function Arena() {
-  const { page, t, data, viewMarket, boss, route, show, previewXP, preview } = useUI()
+export function Arena({ showSummary }: { showSummary: boolean }) {
+  const { page, t, data, viewMarket, boss, show, calculating } = useUI()
   const frozen = page === 'frozen-corpses'
   const scene = frozen
     ? 'mine'
@@ -401,41 +411,31 @@ export function Arena() {
     data?.ids.filter((id) => items[id]?.source !== 'manual' && data.prices.quote(id).missing) ?? []
   const unavailable = data?.events.some((e) => !e.disabled && !Number.isFinite(e.cost))
   return (
-    <section className={'arena frame scene-' + scene} aria-label={t('Profit estimates', '收益估算')}>
-      <div className="scene-back">
-        <img className="landscape" src={art(scene)} alt="" fetchPriority="high" draggable="false" />
-      </div>
-      <header className="control-bar">
-        <h1 className="pixel">
-          <Sprite id={frozen ? 'LANTERN' : routeNames[page].icon} size={32} />
-          {route(page)}
-        </h1>
-        {previewXP !== undefined && (
-          <button type="button" className="preview-badge" onClick={() => preview()}>
-            {t('Preview', '预览')} · {number(previewXP)} XP ×
-          </button>
-        )}
-        {frozen && (
-          <button
-            className="soft-btn plan-shaft"
-            type="button"
-            onClick={() => show('shaft')}
-            aria-label={t('Plan a mineshaft', 'Mineshaft 开启规划')}
-          >
-            <Sprite id="PICKAXE" size={16} />
-            <span>{t('Plan a mineshaft', 'Mineshaft 开启规划')}</span>
-            <span className="shaft-short">Mineshaft</span>
-          </button>
-        )}
-      </header>
-      {data ? (
-        <div className={'activity' + (frozen ? ' with-corpses' : '')}>
-          {frozen ? <Corpses /> : <Activity />}
-          <RunSummary />
+    <section
+      className={'arena scene-' + scene}
+      aria-busy={calculating}
+      aria-label={t('Recommendation', '策略建议')}
+    >
+      <div className="outlook frame" id="recommendation" tabIndex={-1}>
+        <div className="scene-back">
+          <img className="landscape" src={art(scene)} alt="" fetchPriority="high" draggable="false" />
         </div>
-      ) : (
-        <Loading />
-      )}
+        {data ? (
+          <>
+            <div className="advice">
+              <CurrentChoice />
+              {!frozen && <Activity />}
+            </div>
+            {showSummary && <RunSummary />}
+            <button type="button" className="explain" onClick={() => show('why')}>
+              <IconInfoCircle size={16} />
+              {t('Why this plan?', '推荐依据')}
+            </button>
+          </>
+        ) : (
+          <Loading />
+        )}
+      </div>
       {(unavailable || missing.length > 0) && (
         <button type="button" className="notice" onClick={() => viewMarket('unpriced')}>
           <IconInfoCircle size={16} />

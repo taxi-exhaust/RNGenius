@@ -25,6 +25,18 @@ const market: Market = { ...(seed as unknown as Market), mayor: { name: 'Cole', 
 const approx = (a: number, b: number, tolerance = 1e-6) => assert.ok(Math.abs(a - b) < tolerance, a + ' ≠ ' + b)
 const run = (page: Route, patch: Partial<Settings> = {}, boss = 0, floor = 'F7') =>
   calculate({ page, boss, floor, g: base, s: { ...defaults(page, boss, floor), ...patch } }, market)
+const nextExperiment = (xp: number, patch: Partial<Settings> = {}, quotes = market) =>
+  calculate(
+    {
+      page: 'experimentation',
+      boss: 0,
+      floor: 'F7',
+      g: { ...base, objective: 'next' },
+      s: { ...defaults('experimentation'), xp, ...patch },
+    },
+    quotes,
+    true,
+  )
 const prices = pricing(market, base)
 
 test('Imported pools, target counts, shared game names and atlas agree', () => {
@@ -228,24 +240,77 @@ test('Superpairs: correct XP bands, conditional rewards, rare chance, match prob
     false,
   )[0]
   approx(e.xp, 572)
+  approx(e.details!.enchantingXP, 520000)
   assert.equal(e.details!.poolSize, 35)
   approx(e.goals.find((g) => g.need === 500000)!.eval(0).chance, ((0.01 * 1.22) / 35) * 0.8)
   approx(e.goals.find((g) => g.id === 'DYE_NADESHIKO')!.eval(0).chance, 0.00008)
   assert.equal(e.expenses.find((x) => x.id === 'bits')!.amount, 1000)
   assert.equal(e.expenses.length, 3)
-  approx(experimentXP({ ...s, pairXP: 100000, wisdom: 20 }, true), 900)
+  assert.deepEqual(experimentXP({ ...s, pairXP: 100000, wisdom: 20 }, true), {
+    baseXP: 500000,
+    wisdom: 20,
+    skillMultiplier: 1.5,
+    enchantingXP: 900000,
+    meterXP: 900,
+  })
   assert.equal(experiment({ ...s, stake: 0, buyXP: false }, prices, false)[0].cost, 0)
   assert.equal(experiment({ ...s, stake: 1 }, prices, false)[0].goals.length, 2)
   assert.ok(!experiment({ ...s, stake: 2 }, prices, false)[0].goals.some((g) => g.need === 500000))
 })
-test('Top-ups are never multiplied by Pity, extra feathers charge once and work only on experiments', () => {
-  const boost = { pity: 10, juice: 2, feathers: 1, xp: 500 }
-  const e = run('experimentation', boost)
-  const plain = run('experimentation', { ...boost, feathers: 0, xp: 150500 })
-  assert.equal(e.plan.xp, 170500)
+test('All six stakes convert boosted Superpairs skill XP once, then apply Pity to the meter', () => {
+  const s = defaults('experimentation')
+  for (const [stake, base] of [50000, 75000, 100000, 200000, 300000, 400000].entries()) {
+    const input = { ...s, stake, pairXP: 12500, wisdom: 20, guardian: 100, skillXP: 10 }
+    const natural = base + 12500
+    const boosted = experimentXP(input, true)
+    approx(boosted.baseXP, natural)
+    approx(boosted.enchantingXP, natural * 1.5 * 1.6)
+    approx(boosted.meterXP, (natural * 1.5 * 1.6) / 1000)
+    const pity = experimentXP({ ...input, pity: 10 }, true)
+    approx(pity.enchantingXP, boosted.enchantingXP)
+    approx(pity.meterXP, boosted.meterXP * 1.1)
+  }
+})
+
+test('Wisdom affects future meter credit but not the saved balance or the pre-board Ananke boost', () => {
+  const page = 'experimentation'
+  for (const objective of ['next', 'long'] as const) {
+    const g = { ...base, objective, derpy: 'off' as const, overrides: { ANANKE_FEATHER: { buy: 20_000_000 } } }
+    const s = { ...defaults(page), xp: 200000, meterTarget: 'ENCHANTMENT_FIRST_STRIKE_5' }
+    const simulate = (wisdom: number, guide: boolean) =>
+      calculate({ page, boss: 0, floor: 'F7', s: { ...s, wisdom }, g }, market, guide)
+    const plain = simulate(0, true)
+    const boosted = simulate(20, true)
+    assert.equal(plain.events[0].details!.enchantingXP, 400000)
+    assert.equal(boosted.events[0].details!.enchantingXP, 480000)
+    assert.equal(boosted.events[0].xp, 480)
+    assert.equal(boosted.plan.xp, 200000)
+    assert.equal(boosted.plan.ananke?.count, 2)
+    assert.equal(boosted.plan.ananke?.rollXP, 500000)
+    assert.equal(boosted.plan.expected, plain.plan.expected)
+    assert.deepEqual(simulate(20, false).plan, boosted.plan)
+    if (objective === 'long') assert.notEqual(boosted.plan.decisions[0].value, plain.plan.decisions[0].value)
+  }
+})
+
+test('A Superpairs total already includes Stakes, and Guardian contributes to total Wisdom once', () => {
+  const s = { ...defaults('experimentation'), pairXP: 612_000, wisdom: 78, skillXP: 30, pity: 10 }
+  const estimate = experimentXP(s, false)
+  assert.equal(estimate.baseXP, 1_012_000)
+  approx(estimate.enchantingXP, 2_341_768)
+  approx(estimate.meterXP, 2575.9448)
+  assert.deepEqual(experimentXP({ ...s, wisdom: 48, guardian: 100 }, false), estimate)
+})
+
+test('Juice sets the starting balance, Ananke affects only the roll, and Pity multiplies only earned XP', () => {
+  const boost = { pity: 10, juice: 2, xp: 500 }
+  const e = nextExperiment(330000.5, { pity: 10, juice: 2 })
+  assert.equal(e.bonusXP, 20000)
+  assert.equal(e.plan.xp, 350000.5)
+  assert.equal(e.plan.ananke?.count, 1)
+  assert.equal(e.plan.ananke?.rollXP, 500000.5)
   assert.equal(e.charge, prices.buy('ANANKE_FEATHER'))
-  approx(e.plan.decisions[0].cash, plain.plan.decisions[0].cash - e.charge)
-  approx(e.plan.decisions[0].value, plain.plan.decisions[0].value - e.charge)
+  approx(e.events[0].xp, 440)
   assert.equal(run('frozen-corpses', boost).plan.xp, 8000)
   assert.equal(run('crystal-nucleus', boost).plan.xp, 3900)
   assert.equal(run('slayer', boost, 4).plan.xp, 2100)
@@ -273,6 +338,7 @@ test('Bottles respect market depth, quantity rounding, pet rarity and non-metere
   assert.equal(e.parts.find((x) => x.id === 'GRAND_EXP_BOTTLE')?.net, 156)
   approx(e.goals.find((g) => g.need === 500000)!.eval(0).chance, (0.01 / 35) * 0.5)
   approx(e.xp, 520)
+  approx(e.details!.enchantingXP, 520000)
   const grand = experiment({ ...s, xpBottle: 'grand' }, p, false)[0]
   approx(grand.expenses[0].quantity!, levelPoints(350) / 6000)
   assert.equal(
@@ -361,27 +427,70 @@ test('Cole multiplies Quick Forge first and Kinetic subtracts seconds from each 
   approx(frozen({ ...s, moltenForge: 'off' }, p)[1].cost, 1920 + 150 + 30 * 0.7 - 2)
 })
 
-test('An unavailable Ananke Feather cost cannot leave a claim active or contaminate the no-feather guide', () => {
+test('Metaphysical Next action switches Ananke quantities on the pre-purchase XP axis', () => {
+  const firstStrike = 'ENCHANTMENT_FIRST_STRIKE_5'
+  assert.equal(prices.buy('ANANKE_FEATHER'), 32900000)
+  for (const [xp, count, id, net] of [
+    [199999, 0, 'ENCHANTMENT_PROTECTION_6', 3419753.09],
+    [200000, 2, firstStrike, 25077000.3],
+    [349999, 2, firstStrike, 25077000.3],
+    [350000, 1, firstStrike, 57977000.3],
+    [499999, 1, firstStrike, 57977000.3],
+    [500000, 0, firstStrike, 90877000.3],
+  ] as const) {
+    const { plan, guide, charge, bonusXP, drops } = nextExperiment(xp)
+    assert.equal(bonusXP, 0)
+    assert.equal(plan.xp, xp)
+    assert.equal(plan.selected?.id, id)
+    assert.equal(plan.phase.feathers ?? 0, count)
+    assert.equal(plan.ananke?.count ?? 0, count)
+    assert.equal(charge, count * 32900000)
+    approx(plan.expected, net, 0.005)
+    if (count) {
+      assert.equal(plan.ananke?.price, 32900000)
+      assert.equal(plan.ananke?.cost, charge)
+      assert.equal(plan.ananke?.rollXP, xp + count * 150000)
+      assert.equal(plan.selected?.ready, true)
+      assert.equal(plan.selected?.remaining, 0)
+      assert.equal(plan.selected?.chance, 1)
+      assert.equal(drops[id].sources[0].selected, 1)
+      approx(drops[id].chance!, 0.01 / 35)
+    }
+    const band = guide?.phases.find((p) => p.from <= xp && xp <= p.to)
+    assert.equal(band?.id, id)
+    assert.equal(band?.feathers ?? 0, count)
+  }
+})
+
+test('Switching Superpairs stakes at the same balance recalculates both the target and Ananke guide', () => {
+  const high = nextExperiment(200000)
+  const low = nextExperiment(200000, { stake: 0 })
+  assert.equal(high.plan.ananke?.count, 2)
+  assert.equal(low.plan.xp, high.plan.xp)
+  assert.equal(low.plan.selected?.id, 'PET_GUARDIAN_LEGENDARY')
+  assert.equal(low.charge, 0)
+  assert.equal(low.guide?.limit, 150000)
+  assert.ok(low.guide?.phases.every((p) => !p.feathers))
+  const restored = nextExperiment(200000)
+  assert.deepEqual(restored.guide, high.guide)
+  assert.equal(restored.charge, high.charge)
+})
+
+test('Missing Ananke quotes disable only the purchase and restoring the quote refreshes the guide', () => {
   const empty: Market = structuredClone(market)
   delete empty.bazaar.books.ANANKE_FEATHER
   delete empty.auctions.bins.ANANKE_FEATHER
-  const config = {
-    page: 'experimentation' as const,
-    floor: 'F7',
-    boss: 0,
-    g: base,
-    s: { ...defaults('experimentation'), feathers: 1 },
-  }
-  const absent = calculate(config, empty, true)
-  assert.equal(absent.charge, Infinity)
-  assert.equal(absent.plan.decisions[0].open, false)
-  assert.equal(absent.plan.phase.kind, 'missing')
-  assert.equal(absent.plan.goal, undefined)
-  assert.equal(absent.plan.expected, 0)
-  const free = calculate({ ...config, s: { ...config.s, feathers: 0 } }, empty, true)
-  assert.ok(free.plan.goal)
-  assert.equal(free.plan.decisions[0].open, true)
-  assert.equal(free.guide?.phases.at(-1)?.kind, 'claim')
+  const absent = nextExperiment(350000, {}, empty)
+  assert.equal(absent.charge, 0)
+  assert.equal(absent.plan.decisions[0].open, true)
+  assert.equal(absent.plan.selected?.id, 'ENCHANTMENT_PROTECTION_6')
+  assert.ok(Number.isFinite(absent.plan.expected))
+  assert.ok(absent.guide?.phases.every((p) => !p.feathers))
+  assert.equal(absent.guide?.phases.at(-1)?.kind, 'claim')
+  const restored = nextExperiment(350000)
+  assert.equal(restored.plan.ananke?.count, 1)
+  assert.ok(restored.guide?.phases.some((p) => p.feathers === 2))
+  assert.ok(restored.plan.expected > absent.plan.expected)
 })
 
 test('Frozen Corpses averages use all encountered types and credit only the recommended openings', () => {
@@ -437,26 +546,60 @@ test('Sapphire acquisition includes exactly the chosen method on each Nucleus ru
     }
   }
 })
-test('Income minus listed costs agrees with displayed net, including one-time items and rerolls', () => {
+test('Income minus fixed costs and any automatic feather charge agrees with displayed net', () => {
   for (const page of ['frozen-corpses', 'crystal-nucleus', 'catacombs', 'slayer', 'experimentation'] as const) {
     const patch = {
-      xp: 123456,
-      feathers: 1,
+      xp: page === 'experimentation' ? 350000 : 123456,
       extraLoot: 2178,
       extraCost: 1111,
-      rollKismet: true,
       resourceful: 5,
       reset: 1,
     }
-    const { events, plan } = run(page, patch)
+    const { events, plan, charge } =
+      page === 'experimentation' ? nextExperiment(patch.xp, patch) : run(page, patch)
+    assert.equal(charge, page === 'experimentation' ? prices.buy('ANANKE_FEATHER') : 0)
     events.forEach((e, i) => {
       const d = plan.decisions[i]
       approx(
         e.expenses.reduce((sum, x) => sum + x.amount, patch.extraCost),
         e.cost,
       )
-      approx(d.loot - e.cost, d.cash)
+      approx(d.loot - e.cost - charge, d.cash)
       approx(e.loot + (d.selected?.gain ?? 0) - e.cost, d.cash)
     })
   }
+})
+
+test('Grand compares all guarantees crossed at once while a pinned lower-value book stays selectable', () => {
+  const page = 'experimentation'
+  const runAt = (meterTarget: string, buy: number) =>
+    calculate(
+      {
+        page,
+        boss: 0,
+        floor: 'F7',
+        g: { ...base, objective: 'next', overrides: { ANANKE_FEATHER: { buy } } },
+        s: { ...defaults(page), stake: 2, xp: 0, meterTarget },
+      },
+      market,
+      true,
+    )
+  const auto = runAt('', 1_000_000)
+  assert.equal(auto.plan.goal?.id, 'TITANIC_EXP_BOTTLE')
+  assert.equal(auto.plan.selected?.id, 'ENCHANTMENT_PROTECTION_6')
+  assert.equal(auto.plan.ananke?.count, 1)
+  approx(auto.plan.ananke!.cashGain, 1_846_605.1, 0.005)
+  const alternative = auto.plan.ranking.find(
+    (r) =>
+      r.need === 150_000 &&
+      r.guaranteed > 0 &&
+      r.id.startsWith('ENCHANTMENT_') &&
+      r.guaranteed < auto.plan.selected!.guaranteed,
+  )!
+  assert.ok(alternative)
+  const pinned = runAt(alternative.id, 0)
+  assert.equal(pinned.plan.selected?.id, alternative.id)
+  assert.equal(pinned.plan.ananke?.count, 1)
+  assert.equal(pinned.guide?.phases[0].id, alternative.id)
+  assert.equal(pinned.guide?.phases[0].feathers, 1)
 })

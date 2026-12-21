@@ -1,19 +1,21 @@
+import { AnankeBreakdown } from './Ananke'
+import { ANANKE_ID } from '../domain/ananke'
 import { IconChevronRight, IconChevronDown, IconSettings } from '@tabler/icons-react'
 import { corpses, items } from '../domain/data'
 import { forgeCost } from '../domain/pools'
 import { actionEarnings, planEarnings, type Earnings as Estimate } from '../domain/earnings'
-import { encounterXP, nextXP } from '../domain/strategy'
+import { encounterXP, nextXP, type Decision, type Expense } from '../domain/strategy'
 import { phaseText } from './Timeline'
 import { useResults } from './context'
 import { Money, Stat, Dialog, Sprite } from './components'
 import { art } from './paths'
-import { FocusSelect } from './Panels'
+import { FocusSelect, KismetConditions } from './Panels'
 import { amount, chance, number } from './language'
 import { mergeDrops } from '../domain/drops'
 import { useOdds } from './Odds'
 
-function ProfitEquation({ result }: { result: Estimate }) {
-  const { t, g } = useResults()
+export function ProfitEquation({ result }: { result: Estimate }) {
+  const { t, g, page } = useResults()
   const long = g.objective === 'long'
   const valid = Number.isFinite(result.cash)
   const change = valid ? (long ? result.progress : result.target) : NaN
@@ -52,6 +54,16 @@ function ProfitEquation({ result }: { result: Estimate }) {
                 'XP 价值变化表示本次新增或消耗的 XP 预计会给后续收益带来多少变化。',
               )}
             </>
+          ) : page === 'experimentation' ? (
+            t(
+              'Base net assumes no target and no feathers. The target bonus deducts the recommended feather cost.',
+              '基础净收益按不选目标、不用羽毛计算。目标增益已扣除建议使用的羽毛费用。',
+            )
+          ) : page === 'catacombs' ? (
+            t(
+              'Base net assumes no target. The target bonus includes any change in chest rewards and Kismet Feather spending.',
+              '基础净收益按未选目标计算。目标增益包含选中后宝箱收益和 Kismet Feather 支出的变化。',
+            )
           ) : (
             t(
               'Base net is what you would earn with no target. Only this attempt’s extra drops count toward the bonus.',
@@ -175,13 +187,14 @@ export function EncounterBreakdown() {
         )}
       </p>
       <button type="button" className="link-row" onClick={() => show('shaft')}>
-        {t('Plan a mineshaft', 'Mineshaft 开启规划')} <IconChevronRight size={16} />
+        {t('Plan a single Mineshaft', '单次 Mineshaft 开启规划')} <IconChevronRight size={16} />
       </button>
     </Dialog>
   )
 }
 
 function Advice() {
+  const ui = useResults()
   const {
     t,
     item,
@@ -193,7 +206,7 @@ function Advice() {
     show,
     corpse,
     s,
-  } = useResults()
+  } = ui
   const e = events[focus],
     d = plan.decisions[focus]
   const frozen = page === 'frozen-corpses'
@@ -215,7 +228,9 @@ function Advice() {
           : !plan.goal
             ? t('No target available', '当前没有可选目标')
             : select
-              ? (select.ready ? t('Claim ', '领取 ') : t('Select ', '选择 ')) + item(select.id)
+              ? page === 'experimentation'
+                ? phaseText(plan.phase, ui).title
+                : (select.ready ? t('Claim ', '领取 ') : t('Select ', '选择 ')) + item(select.id)
               : t('Save XP for ', '积攒 XP，等待 ') + goal
 
   function reason() {
@@ -234,6 +249,16 @@ function Advice() {
         'A required item has no buy price. Enter its cost to calculate net profit.',
         '有必需物品缺少买入价。填入价格后即可计算净收益。',
       )
+    if (plan.inherited)
+      return frozen && !d.open
+        ? t(
+            'The neighboring strategy skips this type. Skipping adds no coins or XP. The opening figures below are for comparison.',
+            '相邻策略跳过此类型，收益和新增 XP 都为零。下方列出开启时的收益供比较。',
+          )
+        : t(
+            'This short range follows the neighboring strategy. The figures below use its actions at your current XP.',
+            '当前短区间沿用相邻策略。下方收益按这套策略和实际 XP 重新计算。',
+          )
     if (frozen && !d.open) {
       if (long && d.cash >= 0)
         return t(
@@ -263,6 +288,29 @@ function Advice() {
       )
     if (select) {
       const target = item(select.id)
+      if (plan.ananke?.count) {
+        const a = plan.ananke
+        return t(
+          'Use ' +
+            a.count +
+            ' × Ananke Feather first. At ' +
+            number(a.rollXP) +
+            ' XP your chance of matching ' +
+            target +
+            ' is ' +
+            chance(select.chance) +
+            '.',
+          '先用 ' +
+            a.count +
+            ' 根 Ananke Feather 补至 ' +
+            number(a.rollXP) +
+            ' XP，本次配对获得 ' +
+            target +
+            ' 的概率为 ' +
+            chance(select.chance) +
+            '。',
+        )
+      }
       if (!plan.xp)
         return t(
           'At 0 XP the drop rate is unchanged. Set ' +
@@ -355,12 +403,44 @@ function Advice() {
   )
 }
 
+const featherID = 'KISMET_FEATHER'
+
+function featherSpend(k: NonNullable<Decision['kismet']>) {
+  return Number.isFinite(k.price) && k.retry > 0 ? k.retry * k.price : 0
+}
+
+function incomeAndExpenses(baseline: Expense[], d: Decision) {
+  const gain = d.selected?.gain ?? 0
+  const k = d.kismet
+  if (d.ananke?.count) {
+    const { count, cost } = d.ananke
+    return { expenses: [...baseline, { id: ANANKE_ID, amount: cost, quantity: count }], gain: gain + cost }
+  }
+  if (!k) return { expenses: baseline, gain }
+  // The target gain is net of the change in feather spending. Add that
+  // difference back to chest income before charging the actual expense once.
+  const previous = baseline.find((x) => x.id === featherID)?.amount ?? 0
+  const expenses = baseline.filter((x) => x.id !== featherID)
+  const spent = featherSpend(k)
+  if (k.retry > 0 && Number.isFinite(k.price)) {
+    expenses.push({ id: featherID, amount: spent, quantity: k.retry })
+  }
+  return { expenses, gain: gain + spent - previous }
+}
+
 function Earnings() {
   const { focus, t, item, page, s, data, show } = useResults()
   const e = data.events[focus],
     d = data.plan.decisions[focus]
   const frozen = page === 'frozen-corpses',
     dungeon = page === 'catacombs'
+  const { expenses, gain } = incomeAndExpenses(e.expenses, d)
+  // Without a target there is no separate target-gain row to account
+  // for a change in reroll policy. Show actual pre-feather income here.
+  const income =
+    dungeon && !d.selected
+      ? d.cash + s.extraCost + expenses.reduce((sum, entry) => sum + entry.amount, 0)
+      : e.loot
   const label = t('Net now', '本次净收益')
   const title = frozen
     ? t('If you open this corpse', '如果开启这具尸体')
@@ -394,15 +474,21 @@ function Earnings() {
           <Stat
             label={
               dungeon
-                ? t('Chest profit without a target', '未选目标时的宝箱收益')
+                ? t('Chest profit before feathers · no target', '未选目标时的宝箱收益（未扣羽毛费）')
                 : t('Drops without a target', '未选目标时的掉落收入')
             }
           >
-            <Money n={e.loot - s.extraLoot} full />
+            <Money n={income - s.extraLoot} full />
           </Stat>
           {d.selected && (
-            <Stat label={t('Change from selecting ', '选择目标带来的收益变化 · ') + item(d.selected.id)}>
-              <Money n={d.selected.gain} signed full />
+            <Stat
+              label={
+                (dungeon
+                  ? t('Change in chest profit · ', '宝箱收益变化 · ')
+                  : t('Change from selecting ', '选择目标带来的收益变化 · ')) + item(d.selected.id)
+              }
+            >
+              <Money n={gain} signed full />
             </Stat>
           )}
           {!!s.extraLoot && (
@@ -410,9 +496,12 @@ function Earnings() {
               <Money n={s.extraLoot} signed full />
             </Stat>
           )}
-          {e.expenses.map(({ id, amount: spent, quantity }, i) => {
+          {expenses.map(({ id, amount: spent, quantity }, i) => {
             const name =
-              item(id) + (quantity !== undefined && quantity !== 1 ? ' × ' + number(quantity, 4) : '')
+              item(id) +
+              (quantity !== undefined && (quantity !== 1 || id === featherID)
+                ? ' × ' + number(quantity, 4)
+                : '')
             return (
               <Stat
                 key={i}
@@ -440,7 +529,7 @@ function Earnings() {
           <Stat label={label} important>
             <Money n={d.cash} signed full />
           </Stat>
-          {e.expenses.some((x) => x.quantity && !Number.isInteger(x.quantity)) && (
+          {expenses.some((x) => x.quantity && !Number.isInteger(x.quantity)) && (
             <p className="note">
               {t(
                 'Fractional quantities are average amounts used over many attempts.',
@@ -448,16 +537,95 @@ function Earnings() {
               )}
             </p>
           )}
-          {dungeon && s.rollKismet && (
+          {d.kismet && (
             <p className="note">
               {t(
-                'The Kismet Feather cost assumes no target. If selecting an item changes how often you reroll, the difference is included in that item’s profit change.',
-                'Kismet Feather 消耗按未选目标计算。选中目标后，重抽次数变化带来的费用差额已算入该目标带来的收益变化。',
+                'Chest profit includes rewards from any rerolls. Average feather spending equals the price of one feather times the reroll chance for this plan.',
+                '宝箱收益已计入重抽后的奖励。平均羽毛费按羽毛单价乘以当前方案的重抽概率计算，单独扣除一次。',
               )}
             </p>
           )}
         </div>
       </details>
+    </>
+  )
+}
+
+function KismetBreakdown() {
+  const { t, show, g, data, chest } = useResults()
+  const d = data.plan.decisions[0]
+  const k = d.kismet
+  if (!k) return null
+  const top = chest(data.events[0].details!.top)
+  const hasPrice = Number.isFinite(k.price)
+  return (
+    <>
+      <h3>{t('Kismet Feather · Automatic reroll', 'Kismet Feather · 自动重抽')}</h3>
+      <p className="note">
+        {!hasPrice
+          ? t(
+              'No feather price is available. Enter a buy price to check whether a reroll pays off.',
+              '缺少羽毛报价，当前按不重抽计算。填入买入价后即可判断是否值得重抽。',
+            )
+          : !k.retry && data.plan.inherited
+            ? t(
+                'Keep the first ' + top + ' offer under the current strategy.',
+                '按当前分段策略，保留 ' + top + ' 首抽结果。',
+              )
+            : !k.retry
+              ? t(
+                  'Keeping the first ' + top + ' offer is worth at least as much as rerolling at this price.',
+                  '按当前价格，保留 ' + top + ' 首抽的收益不低于重抽。',
+                )
+              : t(
+                  'Check ' + top + ' first. Compare net profit even if the target drops. Reroll at most once.',
+                  '先看 ' + top + '。即使已出目标，也按首抽净利润判断，最多重抽一次。',
+                )}
+      </p>
+      {k.retry > 0 &&
+        (k.targetRule === undefined ? (
+          <Stat important label={t('Reroll below this net profit', '首抽净利润低于此值时重抽')}>
+            <Money n={k.threshold} full />
+          </Stat>
+        ) : (
+          <div className="kismet-conditions">
+            <KismetConditions rule={k} />
+          </div>
+        ))}
+      <Stat
+        label={
+          <button type="button" className="inline-link" onClick={() => show({ id: featherID })}>
+            <Sprite id={featherID} />
+            {t('Feather price', '羽毛单价')}
+            <IconChevronRight size={14} />
+          </button>
+        }
+      >
+        {hasPrice ? <Money n={k.price} full /> : t('Missing', '缺少报价')}
+      </Stat>
+      <Stat label={t('Reroll chance', '重抽概率')}>{chance(k.retry)}</Stat>
+      {k.retryTarget > 0 && (
+        <Stat label={t('Runs rerolled after a first-roll target', '首抽已出目标仍重抽的通关占比')}>
+          {chance(k.retryTarget)}
+        </Stat>
+      )}
+      <Stat label={t('Average feather cost per run', '每次通关平均羽毛支出')}>
+        <Money n={featherSpend(k)} full />
+      </Stat>
+      <Stat label={t('Net coins gained per run', '每次通关净收益增量')}>
+        <Money n={k.cashGain} signed full />
+      </Stat>
+      {g.objective === 'long' && (
+        <Stat label={t('Gain per run including XP', '每次通关收益增量（含 XP）')}>
+          <Money n={k.valueGain} signed full />
+        </Stat>
+      )}
+      <p className="note">
+        {t(
+          'Gains compare this plan with keeping every first roll. They include feather costs and are already in the totals above.',
+          '增量以始终保留首抽结果为基准，已扣除羽毛费，也已计入上方总收益。',
+        )}
+      </p>
     </>
   )
 }
@@ -469,7 +637,6 @@ function Progress() {
     data: { plan, events, bonusXP },
     g,
     page,
-    previewXP,
   } = useResults()
   const e = events[focus],
     d = plan.decisions[focus]
@@ -477,6 +644,7 @@ function Progress() {
   const select = d.selected
   const long = g.objective === 'long' && Number.isFinite(d.cash)
   const skip = frozen && !d.open
+  const rollXP = plan.ananke?.rollXP ?? plan.xp
   const showHit = select && select.chance > 0
   const showMiss = !select || select.chance < 1
   return (
@@ -486,20 +654,21 @@ function Progress() {
           ? t('How opening would affect your meter', '开启后进度会怎样变化')
           : t('What happens to your XP?', 'XP 会怎样变化？')}
       </h3>
-      <Stat label={previewXP !== undefined ? t('Preview starts at', '预览进度') : t('Starting XP', '当前进度')}>
-        {number(plan.xp)} XP
-      </Stat>
-      {bonusXP > 0 && previewXP === undefined && (
+      <Stat label={t('Starting XP', '当前进度')}>{number(plan.xp)} XP</Stat>
+      {bonusXP > 0 && (
         <p className="note">
           {t('Includes ', '其中已包含额外添加的 ') + number(bonusXP) + t(' XP from top-ups.', ' XP。')}
         </p>
+      )}
+      {!!plan.ananke?.count && (
+        <Stat label={t('After Ananke Feathers', '使用羽毛后')}>{number(rollXP)} XP</Stat>
       )}
       <Stat label={skip ? t('XP if opened', '若开启可得 XP') : t('New RNG Meter XP', '本次新增 RNG Meter XP')}>
         +{number(e.xp)} XP
       </Stat>
       {showHit && (
         <Stat label={t('XP after a target hit', '命中目标后剩余 XP')}>
-          {number(nextXP(plan.xp, e.xp, select.need, true))} XP
+          {number(nextXP(rollXP, e.xp, select.need, true))} XP
         </Stat>
       )}
       {showMiss && (
@@ -508,7 +677,7 @@ function Progress() {
             showHit ? t('XP if you miss the target', '未命中目标后的 XP') : t('Ending XP', '本次结束后的 XP')
           }
         >
-          {number(plan.xp + e.xp)} XP
+          {number(rollXP + e.xp)} XP
         </Stat>
       )}
       {long && (
@@ -661,16 +830,12 @@ function ActivityNotes() {
         <Stat label={chest(dt.top) + t(' base cost', ' 基础费用')}>
           <Money n={dt.fee} full />
         </Stat>
-        {s.rollKismet && (
-          <Stat
-            label={t(
-              'Chance of using a Kismet Feather without a target',
-              '未选目标时使用 Kismet Feather 的概率',
-            )}
-          >
-            {chance(dt.retry)}
-          </Stat>
-        )}
+        <p className="note">
+          {t(
+            'The reroll decision uses the highest chest first. It estimates the other chests from their drop rates and factors in a Dungeon Chest Key if you allow a second purchase.',
+            '重抽时先看最高级宝箱，其他宝箱按掉落概率估值。若允许购买第二个宝箱，也会计入 Dungeon Chest Key 的成本。',
+          )}
+        </p>
       </>
     )
   }
@@ -827,6 +992,8 @@ export function Profit() {
       )}
       <Advice />
       <Earnings />
+      {page === 'catacombs' && <KismetBreakdown />}
+      {page === 'experimentation' && <AnankeBreakdown />}
       <Progress />
       <ActivityNotes />
       <Loot />

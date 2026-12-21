@@ -1,13 +1,13 @@
 import { Group, Num, Switch, PerkField, Inline } from './SettingsControls'
-import { IconRotateClockwise, IconCheck, IconArrowBackUp, IconPlus, IconMinus } from '@tabler/icons-react'
+import { IconRotateClockwise, IconArrowBackUp, IconPlus, IconMinus } from '@tabler/icons-react'
 import { bonusPreset, previousBonuses } from '../domain/boosts'
 import { loot, roman } from '../domain/data'
 import { fairChance } from '../domain/pools'
 import { type Settings } from '../domain/settings'
 import { useUI } from './context'
 import { dyeEffect } from '../market/rotation'
-import { Field, Select, Numeric, Dialog, Sprite } from './components'
-import { chance } from './language'
+import { Field, Select, Numeric, Sprite } from './components'
+import { chance, number } from './language'
 
 function Frozen() {
   const { s, t } = useUI()
@@ -199,6 +199,39 @@ function Slayer() {
           )}
         />
       </Group>
+      <Group open icon="SLAYER" title={t('Quest costs', '任务成本')}>
+        {vamp ? (
+          <Num
+            k="pricePerMote"
+            digits={5}
+            label={t('Coins per Mote', '每个 Mote 估值')}
+            note={t(
+              'Values Rift quest fees and Mote sales. Default keeps Motes separate.',
+              '用于折算 Rift 任务费用和 Motes 收入。默认单独列出 Motes。',
+            )}
+          />
+        ) : (
+          <Field
+            label={t('Quest discount', '任务折扣')}
+            note={t(
+              'Level VII in the first three Slayers or the Brewery project.',
+              '前三类 Slayer 均达 VII 级或完成 Brewery 项目。',
+            )}
+          >
+            <Select
+              label={t('Quest discount', '任务折扣')}
+              value={s.questDiscount}
+              options={[
+                [0, t('None', '无')],
+                [4, 'Slayer VII · 4%'],
+                [5, 'Brewery · 5%'],
+              ]}
+              onChange={(questDiscount) => change({ questDiscount })}
+            />
+          </Field>
+        )}
+        {s.bitsEligible && <Num k="pricePerBit" digits={2} label={t('Coins per Bit', '每个 Bit 估值')} />}
+      </Group>
       <Group icon="AATROX" title={t('Aatrox perks', 'Aatrox 加成')}>
         <PerkField
           k="pathfinder"
@@ -314,16 +347,55 @@ function Experiments() {
   const { s, t } = useUI()
   return (
     <>
-      <Group open icon="PET_GUARDIAN_LEGENDARY" title={t('Superpairs rewards', 'Superpairs 奖励')}>
+      <Group open icon="EXPERIMENTATION" title={t('XP per Superpairs board', '每次 Superpairs 经验')}>
+        <Num
+          k="wisdom"
+          max={10000}
+          digits={1}
+          label="Enchanting Wisdom"
+          note={t(
+            'Boosts Enchanting XP before conversion. Exclude Guardian.',
+            '先加成附魔技能经验，再折算进度。这里请扣除 Guardian 加成。',
+          )}
+        />
         <Num
           k="guardian"
           max={100}
           label={t('Guardian level · Epic or higher', 'Guardian 等级 · Epic 及以上')}
           note={t(
-            'Up to +30 Enchanting Wisdom. Enter 0 without this pet.',
-            '最多增加 30 Enchanting Wisdom，未使用时填 0。',
+            'Adds ' +
+              number(s.guardian * 0.3) +
+              ' Wisdom. Total Wisdom ' +
+              number(s.wisdom + s.guardian * 0.3) +
+              '.',
+            '提供 ' +
+              number(s.guardian * 0.3) +
+              ' 点 Wisdom，合计 ' +
+              number(s.wisdom + s.guardian * 0.3) +
+              ' 点。',
           )}
         />
+        <Num
+          k="skillXP"
+          max={10000}
+          unit="%"
+          digits={2}
+          label={t('Other skill XP boosts', '其他技能经验加成')}
+          note={t(
+            'For temporary bonuses, such as an event that boosts all XP. Leave at 0% otherwise. Derpy is counted separately.',
+            '例如限时活动的全经验加成。无额外加成时填 0%，Derpy 单独计算。',
+          )}
+        />
+        <Num
+          k="pairXP"
+          label={t('Base XP from pairs', '配对额外基础经验')}
+          note={t(
+            'Enter the average Pairs reward before boosts. Exclude Stakes and add-on games.',
+            '填 Pairs 一项的加成前均值。已计入档位奖励（Stakes），请勿加入前置小游戏经验。',
+          )}
+        />
+      </Group>
+      <Group open icon="PET_GUARDIAN_LEGENDARY" title={t('Superpairs rewards', 'Superpairs 奖励')}>
         {s.guardian > 0 && (
           <Switch
             k="guardianMythic"
@@ -347,11 +419,6 @@ function Experiments() {
             '次数耗尽前找齐指定配对的概率。',
           )}
         />
-        <Num
-          k="pairXP"
-          label={t('Extra Enchanting XP', '额外 Enchanting XP')}
-          note={t('Average XP from matched pairs before multipliers.', '配对奖励提供的额外基础经验均值。')}
-        />
         {s.stake <= 1 && (
           <Num
             k="normalBottles"
@@ -370,21 +437,6 @@ function Experiments() {
             note={t('Average number collected per experiment.', '每次实验实际获取的平均个数。')}
           />
         )}
-        <Num
-          k="wisdom"
-          max={10000}
-          digits={1}
-          label="Enchanting Wisdom"
-          note={t('Exclude the Guardian bonus.', '不含上方 Guardian 加成。')}
-        />
-        <Num
-          k="skillXP"
-          max={10000}
-          unit="%"
-          digits={2}
-          label={t('Other skill XP boosts', '其他 Skill XP 加成')}
-          note={t('Derpy is applied separately in Market.', 'Derpy 的加成在行情设置中单独计算。')}
-        />
       </Group>
     </>
   )
@@ -476,8 +528,8 @@ function ModifierFields() {
     </>
   )
 }
-export function Modifiers({ inline = false }: { inline?: boolean }) {
-  const { page, boss, s, t, change, reset, close, presetBackup: backup, rememberPreset } = useUI()
+export function Modifiers() {
+  const { page, boss, s, t, change, reset, presetBackup: backup, rememberPreset } = useUI()
   const on = bonusPreset(page, boss, true)
   const off = bonusPreset(page, boss, false)
   const apply = (patch: Partial<Settings>) => {
@@ -491,7 +543,6 @@ export function Modifiers({ inline = false }: { inline?: boolean }) {
         return s.locks.length === patch.locks.length && patch.locks.every((id) => s.locks.includes(id))
       return s[key as keyof Settings] === v
     })
-  const title = t('Modifiers', '加成设置')
   const shortcuts = (
     <div
       className="presets"
@@ -526,62 +577,30 @@ export function Modifiers({ inline = false }: { inline?: boolean }) {
           <IconArrowBackUp />
           <span className="crisp">{t('Undo', '撤销')}</span>
         </button>
+        <button
+          className="plain-btn reset"
+          type="button"
+          onClick={() => {
+            reset()
+            rememberPreset()
+          }}
+          title={t('Keep stored XP and market settings', '保留已存 XP 和市场设置')}
+          aria-label={t('Reset modifiers', '重置加成')}
+        >
+          <IconRotateClockwise size={17} />
+          {t('Reset', '重置')}
+        </button>
       </div>
     </div>
   )
-  const resetButton = (
-    <button
-      className="text-button reset"
-      type="button"
-      onClick={() => {
-        reset()
-        rememberPreset()
-      }}
-      title={t('Keep stored XP and market settings', '保留已存 XP 和市场设置')}
-      aria-label={t('Reset modifiers', '重置加成')}
-    >
-      <IconRotateClockwise size={17} />
-      {t('Reset', '重置')}
-    </button>
-  )
-  if (inline)
-    return (
-      <section className="frame panel mod-panel" aria-label={title}>
-        <header className="panel-header">
-          <h2>
-            <Sprite id="STAR" size={32} />
-            {title}
-          </h2>
-          {resetButton}
-        </header>
-        {shortcuts}
-        <div
-          className="modifier-scroll"
-          tabIndex={0}
-          role="region"
-          aria-label={t('Activity settings', '玩法设置')}
-        >
-          <Inline.Provider value>
-            <ModifierFields />
-          </Inline.Provider>
-        </div>
-      </section>
-    )
   return (
-    <Dialog
-      title={title}
-      footer={
-        <>
-          {resetButton}
-          <button className="action" type="button" onClick={close}>
-            <IconCheck size={18} />
-            {t('Done', '完成')}
-          </button>
-        </>
-      }
-    >
+    <>
       {shortcuts}
-      <ModifierFields />
-    </Dialog>
+      <div className="modifier-scroll">
+        <Inline.Provider value>
+          <ModifierFields />
+        </Inline.Provider>
+      </div>
+    </>
   )
 }

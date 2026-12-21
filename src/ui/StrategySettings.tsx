@@ -1,18 +1,17 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import {
   IconArrowDownLeft,
   IconArrowUpRight,
   IconCheck,
-  IconChevronDown,
   IconHelpCircle,
   IconDeviceFloppy,
 } from '@tabler/icons-react'
 import { type Mode } from '../domain/settings'
-import { amount } from './language'
+import { amount, number } from './language'
 import { corpses, roman } from '../domain/data'
 import { frozenKeys, frozenCrystals, nucleusCrystals } from '../domain/pools'
 import { useUI } from './context'
 import { Select, Dialog, Sprite, Segments } from './components'
+import { Num, Switch } from './SettingsControls'
 
 function TradeModes() {
   const { t, g, change } = useUI()
@@ -111,61 +110,17 @@ function SapphireMethod() {
 
 function HeldCrystals({ ids }: { ids: string[] }) {
   const { t, s, item, change } = useUI()
-  const [expanded, setExpanded] = useState(false)
-  const ref = useRef<HTMLButtonElement>(null)
-  const listId = useId()
   const held = ids.filter((id) => s.locks.includes(id))
-  const label = t('Crystals you hold', '选择已持有的 Crystal')
-  const names = held.map(item).join(', ')
-  const picker = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    if (expanded) picker.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-  }, [expanded])
-  useEffect(() => {
-    if (!expanded) return
-    // A blur between pointerdown and pointerup would move the presets
-    // underneath the pointer and swallow the very click that dismisses us.
-    const dismiss = (e: MouseEvent) => {
-      if (e.target instanceof Node && !picker.current?.contains(e.target)) setExpanded(false)
-    }
-    document.addEventListener('click', dismiss)
-    return () => document.removeEventListener('click', dismiss)
-  }, [expanded])
+  const label = t('Crystals you hold', '已持有的 Crystal')
   return (
-    <div
-      ref={picker}
-      className="crystal-locks"
-      onKeyDown={(e) => {
-        if (e.key === 'Escape' && expanded) {
-          e.preventDefault()
-          e.stopPropagation()
-          setExpanded(false)
-          ref.current?.focus()
-        }
-      }}
-    >
-      <div className="strategy-row">
-        <span>{label}</span>
-        <button
-          ref={ref}
-          type="button"
-          className="held-picker"
-          aria-label={label}
-          aria-expanded={expanded}
-          aria-controls={listId}
-          title={names || t('None selected', '未选择')}
-          onClick={() => setExpanded((v) => !v)}
-        >
-          <span className="held-icons">
-            {held.length ? held.map((id) => <Sprite id={id} size={16} key={id} />) : t('None', '未持有')}
-          </span>
-          <span className="held-count">
-            {held.length}/{ids.length}
-          </span>
-          <IconChevronDown size={16} />
-        </button>
+    <div className="crystal-locks">
+      <div className="pool-title">
+        {label}
+        <span className="held-count">
+          {held.length}/{ids.length}
+        </span>
       </div>
-      <div className="crystal-options" id={listId} hidden={!expanded} role="group" aria-label={label}>
+      <div className="crystal-options" role="group" aria-label={label}>
         {ids.map((id) => {
           const owned = held.includes(id)
           return (
@@ -280,6 +235,14 @@ export function StrategyHelp() {
               )}
         </p>
       )}
+      <h3>{t('Advanced strategy settings', '高级策略设置')}</h3>
+      <p>
+        {t(
+          'Adjust item costs, XP top-ups and extra income at the bottom of the Strategy settings tab.',
+          '在策略设置底部可调整消耗成本、额外 XP 及其他收入。',
+        )}
+        {page === 'slayer' && t(' Find Quest costs under Modifiers.', 'Slayer 任务成本在加成设置中调整。')}
+      </p>
       <h3>{t('Buy and sell', '买入与卖出')}</h3>
       <p>
         {t(
@@ -290,8 +253,8 @@ export function StrategyHelp() {
       <h3>{t('Meter target', 'RNG Meter 目标')}</h3>
       <p>
         {t(
-          'Auto chooses the best guaranteed return per XP. Until the meter fills, another item can earn more. The earnings panel tells you which item to select now. Pin an item to compare only that item with saving XP.',
-          '自动模式按每 XP 的保底净收益选择满进度目标。中途其他物品可能更划算，收益区会显示当前选择。指定目标后，只比较选择该物品与暂不选择。',
+          'Auto sets the meter scale using the best guaranteed return per XP. The recommendation shows which item earns more at your current XP. Pin an item to compare only that item with saving XP.',
+          '自动模式按每 XP 的保底净收益选择满进度目标。当前建议会按你的实际 XP 比较各物品的收益。指定目标后，只比较选择该物品与暂不选择。',
         )}
       </p>
       <h3>{g.objective === 'long' ? planFor + ' ' + s.planLength + unit : t('Next action', '本次收益')}</h3>
@@ -307,6 +270,27 @@ export function StrategyHelp() {
               'Choose the highest expected net coins on this attempt. Target drops count, and any XP kept for later is valued at zero.',
               '只比较这一次能赚的净金币，包含选中物品的掉落增益，保留给以后的 XP 按零估值。',
             )}
+      </p>
+      {page === 'experimentation' && (
+        <p>
+          {t(
+            'Ananke Feathers are chosen automatically before each experiment. Change the buy price from the meter. In Long term the value of unused XP cannot exceed what it costs to buy with feathers.',
+            '每次实验开始前自动比较 Ananke Feather 用量。点击进度条下方的羽毛可修改买入价。长期模式下，期末 XP 估值不超过羽毛补充等量进度的成本。',
+          )}
+        </p>
+      )}
+      <h3>{t('Discard short intervals', '丢弃短区间')}</h3>
+      <p>
+        {t(
+          'At 1%, a range from 40% to 40.8% switches from the preceding strategy to the following one at 40.4%. Ranges exactly 1% long stay. Consecutive short ranges split together, with any odd XP going to the left. At either end, use the nearest remaining strategy. The 100% action stays independent.',
+          '设为 1% 时，40% 到 40.8% 的短区间会在 40.4% 从前一段策略切换到后一段。长度恰好为 1% 的区间保留。连续短区间合在一起平分，多出的 1 XP 归前一段。开头沿用后一段，末尾沿用前一段。100% 保底不参与。',
+        )}
+      </p>
+      <p>
+        {t(
+          'If every range is short, the longest stays. Ties go to the earliest range. Advice and profit use the resulting strategy at your actual XP. Set 0% to restore all original strategies.',
+          '如果所有区间都过短，保留最长的一段，等长时保留最早的一段。当前建议和收益按调整后的策略与实际 XP 计算。设为 0% 可恢复全部原始策略。',
+        )}
       </p>
       {page === 'frozen-corpses' && (
         <>
@@ -332,7 +316,7 @@ export function StrategyHelp() {
       )}
       {(page === 'frozen-corpses' || page === 'crystal-nucleus') && (
         <>
-          <h3>{t('Crystals you hold', '选择已持有的 Crystal')}</h3>
+          <h3>{t('Crystals you hold', '已持有的 Crystal')}</h3>
           <p>
             {t(
               'Choose every Crystal you currently hold. Each one leaves the drop pool, which changes the chances of the remaining items. Clear it once you use it.',
@@ -350,18 +334,19 @@ export function StrategyHelp() {
   )
 }
 
-export function StrategySettings({ inline = false }: { inline?: boolean }) {
-  const { g, s, data, t, change, show, close, item } = useUI()
-  const title = t('Strategy settings', '策略设置')
+export function StrategySettings() {
+  const { page, g, s, data, t, change, show, item } = useUI()
   const target = t('Meter target', 'RNG Meter 目标')
   const objective = t('Optimize for', '优化目标')
   const { scope, unit, planFor, planNote } = useStrategyLabels()
+  const minimumXP =
+    data?.guide && data.plan.goal ? number((data.guide.limit * s.discardPercent) / 100, 4) : undefined
   const manual = data?.events[0].manualTargets
   const options = [...(data?.plan.ranking ?? []).filter((r) => !manual?.[r.id])].sort(
     (a, b) => a.need - b.need || item(a.id).localeCompare(item(b.id)),
   )
   const value = manual?.[s.meterTarget] || options.some((r) => r.id === s.meterTarget) ? s.meterTarget : ''
-  const controls = (
+  return (
     <div className="strategy-fields">
       <div className="strategy-scope">
         <span title={scope}>
@@ -371,12 +356,10 @@ export function StrategySettings({ inline = false }: { inline?: boolean }) {
             <b>{scope}</b>
           </span>
         </span>
-        <button type="button" className="inline-link" onClick={() => show('strategy-help')}>
-          <IconHelpCircle size={16} />
-          {t('Guide', '说明')}
+        <button type="button" className="inline-link settings-help" onClick={() => show('strategy-help')}>
+          <IconHelpCircle size={16} /> {t('Guide', '说明')}
         </button>
       </div>
-      <TradeModes />
       <label className="strategy-row target-picker">
         <span>{target}</span>
         <Select
@@ -384,16 +367,16 @@ export function StrategySettings({ inline = false }: { inline?: boolean }) {
           value={value}
           disabled={!options.length || !data?.plan.goal}
           options={[
-            ['', t('Auto · Best return', '自动 · 最高收益')],
+            ['', t('Auto · Best return per XP', '自动 · 每 XP 保底收益最高')],
             ...options.map((r) => [r.id, item(r.id)] as const),
             ...Object.keys(manual ?? {}).map((id) => [id, item(id) + t(' · unverified', ' · 待核实')] as const),
           ]}
           onChange={(meterTarget) => change({ meterTarget })}
         />
       </label>
-      <label className="strategy-row">
+      <div className="objective-picker">
         <span>{objective}</span>
-        <Select
+        <Segments
           label={objective}
           value={g.objective}
           options={[
@@ -402,7 +385,7 @@ export function StrategySettings({ inline = false }: { inline?: boolean }) {
           ]}
           onChange={(objective) => change({ objective })}
         />
-      </label>
+      </div>
       {g.objective === 'long' ? (
         <div className="plan-for">
           <label className="strategy-row">
@@ -424,6 +407,30 @@ export function StrategySettings({ inline = false }: { inline?: boolean }) {
           )}
         </p>
       )}
+      <div className="discard-setting">
+        <Num
+          k="discardPercent"
+          label={t('Discard short intervals', '丢弃短区间')}
+          max={100}
+          digits={2}
+          unit="%"
+        />
+        <p className="setting-hint">
+          {s.discardPercent && minimumXP
+            ? t(
+                'Below ' +
+                  minimumXP +
+                  ' XP, split the range between neighboring strategies. Keep 100% separate. Set 0% to turn off.',
+                '不足 ' +
+                  minimumXP +
+                  ' XP 的区间由两侧策略平分，首尾沿用相邻策略。100% 保底不参与。设为 0% 可关闭。',
+              )
+            : t(
+                'Shorter ranges use neighboring strategies. The 100% action stays separate. Set 0% to turn off.',
+                '短于此比例的区间沿用相邻策略。100% 保底不参与。设为 0% 可关闭。',
+              )}
+        </p>
+      </div>
       {value && (
         <p className="note">
           {manual?.[value]
@@ -439,41 +446,23 @@ export function StrategySettings({ inline = false }: { inline?: boolean }) {
           {t('Pinned item unavailable · unpin', '锁定物品不可用 · 解除锁定')}
         </button>
       )}
+      <TradeModes />
+      {page === 'catacombs' && (
+        <div className="pool-settings">
+          <Switch k="secondChest" label="Dungeon Chest Key" />
+          <p className="setting-hint">
+            {t(
+              'Open a second chest only when its profit covers the key.',
+              '仅当第二箱的利润能覆盖钥匙成本时开启。',
+            )}
+          </p>
+        </div>
+      )}
       <PoolSettings />
+      <button type="button" className="soft-btn costs-btn" onClick={() => show('costs')}>
+        <Sprite id="ANVIL" size={16} />
+        {t('Advanced strategy settings', '高级策略设置')}
+      </button>
     </div>
-  )
-  const costs = (
-    <button type="button" className="soft-btn costs-btn" onClick={() => show('costs')}>
-      <Sprite id="ANVIL" size={16} />
-      {t('Costs & rules', '成本与规则')}
-    </button>
-  )
-  if (inline)
-    return (
-      <section className="strategy-panel panel frame" aria-label={title}>
-        <header className="panel-header">
-          <h2>
-            <Sprite id="COMPASS" size={32} />
-            {title}
-          </h2>
-          {costs}
-        </header>
-        {controls}
-      </section>
-    )
-  return (
-    <Dialog
-      title={title}
-      footer={
-        <>
-          {costs}
-          <button type="button" className="action" onClick={close}>
-            {t('Done', '完成')}
-          </button>
-        </>
-      }
-    >
-      {controls}
-    </Dialog>
   )
 }

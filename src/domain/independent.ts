@@ -1,3 +1,4 @@
+import { ANANKE_ID } from './ananke'
 import { loot, type Boss } from './data'
 import {
   clamp,
@@ -103,14 +104,25 @@ function bottleCost(levels: number, s: Settings, p: Pricing) {
     .sort((a, b) => a.amount - b.amount)[0]
 }
 export function experimentXP(s: Settings, derpy: boolean) {
-  const multiplier = (1 + (s.wisdom + s.guardian * 0.3) / 100) * (1 + s.skillXP / 100 + (derpy ? 0.5 : 0))
-  return earn(((completionXP[s.stake] + s.pairXP) * multiplier) / 1000, s)
+  const baseXP = completionXP[s.stake] + s.pairXP
+  const wisdom = s.wisdom + s.guardian * 0.3
+  const skillMultiplier = 1 + s.skillXP / 100 + (derpy ? 0.5 : 0)
+  // Only Superpairs contributes. Apply Wisdom once, to Enchanting XP.
+  // Pity scales the subsequent meter credit, never the skill reward.
+  const enchantingXP = baseXP * (1 + wisdom / 100) * skillMultiplier
+  const meterXP = earn(enchantingXP / 1000, s)
+  return { baseXP, wisdom, skillMultiplier, enchantingXP, meterXP }
 }
 export function experiment(s: Settings, p: Pricing, derpy: boolean): Encounter[] {
   const goals: Goal[] = [],
     parts: Component[] = [],
     expenses: Expense[] = []
+  // Equal base odds and requirements give the same chance and XP branches
+  // at every feather count. Only the most valuable such pair can win Auto.
+  // Keep the entire list for the ranking, odds and pinned strategies.
+  const bestPair = new Map<string, Goal>()
   const stake = s.stake
+  const { meterXP, ...experience } = experimentXP(s, derpy)
   const rare =
     stake < 3
       ? 0
@@ -148,8 +160,15 @@ export function experiment(s: Settings, p: Pricing, derpy: boolean): Encounter[]
     const qty = id === 'TITANIC_EXP_BOTTLE' && stake >= 4 ? 1.5 : 1
     const match = s.match / 100,
       value = p.sell(id, qty)
-    const goal = independent(id, requirement(s, id, needed), clamp(raw), value, 1, match)
-    goals.push({ ...goal, approximate: approximate && rate === undefined })
+    const goal = independent(id, requirement(s, id, needed), clamp(raw), value, 1, match, true)
+    goal.approximate = approximate && rate === undefined
+    const key = goal.need + '/' + clamp(raw)
+    const best = bestPair.get(key)
+    if (!best || goal.value > best.value) {
+      if (best) best.dominatedPair = true
+      bestPair.set(key, goal)
+    } else if (goal.value < best.value) goal.dominatedPair = true
+    goals.push(goal)
     const unknown = ultra && stake < 5 && s.lowerUltra === 0 && rate === undefined
     parts.push({
       id,
@@ -182,15 +201,16 @@ export function experiment(s: Settings, p: Pricing, derpy: boolean): Encounter[]
   return [
     {
       name: 'experiment',
-      xp: experimentXP(s, derpy),
+      anankePrice: p.buy(ANANKE_ID),
+      xp: meterXP,
       weight: 1,
       cost: expenses.reduce((sum, c) => sum + c.amount, 0) + s.extraCost,
       loot: parts.reduce((sum, c) => sum + c.net, 0) + s.extraLoot,
       goals,
       parts,
       expenses,
-      required: [...Object.values(bottles).map(([id]) => id), 'KISMET_FEATHER', 'ANANKE_FEATHER'],
-      details: { rare, poolSize },
+      required: [...Object.values(bottles).map(([id]) => id), 'KISMET_FEATHER', ANANKE_ID],
+      details: { rare, poolSize, ...experience },
     },
   ]
 }

@@ -1,0 +1,55 @@
+import type { Phase } from './strategy'
+
+/** Reassign short ranges without changing the action at the full meter. */
+export function redistributeIntervals(
+  phases: readonly Phase[],
+  limit: number,
+  percent: number,
+): { phases: Phase[]; discarded: number } {
+  const last = phases.at(-1)
+  const count = phases.length - (last?.from === limit ? 1 : 0)
+  if (!last || count < 2 || percent <= 0) return { phases: phases.slice(), discarded: 0 }
+
+  // Measure every original range before redistributing any XP. A tie for
+  // longest goes to the first range, and 100% contributes no extra length.
+  const kept: Phase[] = []
+  let longest = phases[0]
+  let maxLength = 0
+  for (let i = 0; i < count; i++) {
+    const phase = phases[i]
+    const length = (phases[i + 1]?.from ?? limit) - phase.from
+    if ((100 * length) / limit >= percent) kept.push(phase)
+    if (length > maxLength) {
+      longest = phase
+      maxLength = length
+    }
+  }
+  if (!kept.length) kept.push(longest)
+
+  const result: Phase[] = []
+  let from = 0
+  for (const [i, phase] of kept.entries()) {
+    const right = kept[i + 1]
+    // Split each entire gap once, giving the left action the odd XP.
+    const to = right ? Math.ceil((phase.to + 1 + right.from) / 2) - 1 : phase.to === limit ? limit : limit - 1
+    result.push(
+      from === phase.from && to === phase.to
+        ? phase
+        : { ...phase, from, to, sourceFrom: phase.from, sourceTo: phase.to },
+    )
+    from = to + 1
+  }
+
+  if (last.from === limit) result.push(last)
+  else if (last.to === limit && from === limit) {
+    // The final ordinary range was discarded, but its last observation is
+    // still the exact full-meter action, including the final Kismet cutoff.
+    const endpoint = { ...last, from: limit }
+    if (endpoint.endCutoff !== undefined) {
+      endpoint.cutoff = endpoint.endCutoff
+      delete endpoint.endCutoff
+    }
+    result.push(endpoint)
+  }
+  return { phases: result, discarded: count - kept.length }
+}

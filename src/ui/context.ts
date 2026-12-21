@@ -15,6 +15,7 @@ export type Popup =
   | 'profit'
   | 'encounters'
   | 'method'
+  | 'why'
   | 'guide'
   | 'shaft'
   | { id: string }
@@ -34,7 +35,6 @@ export type UI = ReturnType<typeof language> &
     reset: () => void
     presetBackup?: Partial<Settings>
     rememberPreset: (value?: Partial<Settings>) => void
-    preview: (xp?: number) => void
     focus: number
   }
 export const Context = createContext<UI | null>(null)

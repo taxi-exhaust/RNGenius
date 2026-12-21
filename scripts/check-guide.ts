@@ -1,6 +1,6 @@
-// Compare the no-input policy chart against the full ranking calculation.
-// The probes are independent of the chart scan and include every displayed
-// boundary. Both sides use the same frozen prices and future-value model.
+// Compare every original interval against the full ranking calculation.
+// Probe all switch points before any short ranges inherit adjacent actions.
+// Both sides use the same frozen prices and future-value model.
 import assert from 'node:assert/strict'
 import seed from '../src/data/snapshot.json'
 import { routes, loot, type Route } from '../src/domain/data'
@@ -14,7 +14,7 @@ const snapshot = seed as unknown as Market
 let checks = 0,
   profiles = 0
 function check(page: Route, floor = 'F7', boss = 0, g: Global = globalDefaults, extra: Partial<Settings> = {}) {
-  const s = { ...defaults(page, boss, floor), ...extra }
+  const s = { ...defaults(page, boss, floor), ...extra, discardPercent: 0 }
   const { events, plan, guide } = calculate({ page, boss, floor, g, s }, snapshot, true)
   assert.ok(guide)
   const { limit, phases } = guide
@@ -52,7 +52,7 @@ function check(page: Route, floor = 'F7', boss = 0, g: Global = globalDefaults, 
     const mask = live.decisions.reduce((m, d, i) => m | (d.open ? 1 << i : 0), 0)
     const active = live.decisions.some((d) => d.open && d.selected)
     const missing = live.decisions.some((d, i) => !events[i].disabled && !Number.isFinite(d.cash))
-    const hold = live.goal?.ready && !active
+    const hold = live.goal?.ready && !active && (page !== 'experimentation' || live.locked)
     const kind = hold
       ? 'hold'
       : !mask
@@ -67,7 +67,14 @@ function check(page: Route, floor = 'F7', boss = 0, g: Global = globalDefaults, 
     const id = hold ? live.goal?.id : active ? live.selected?.id : undefined
     const band = phases.find((p) => xp >= p.from && xp <= p.to)
     checks++
-    if (!band || band.kind !== kind || band.id !== id || band.open !== mask) {
+    if (
+      !band ||
+      band.kind !== kind ||
+      band.id !== id ||
+      band.open !== mask ||
+      band.feathers !== live.ananke?.count ||
+      band.kismet !== live.phase.kismet
+    ) {
       assert.fail(JSON.stringify({ profile: label, xp, expected: { kind, id, mask }, band }))
     }
     assert.ok(live.decisions.every((d) => !d.selected || d.selected.id === live.selected?.id))
@@ -82,6 +89,37 @@ for (const page of routes) {
   check(page, 'F7', 0, { ...globalDefaults, buyMode: 'orders' }, bonusPreset(page, 0, true))
   check(page, 'F7', 0, { ...globalDefaults, sellMode: 'orders' }, { pity: 3, xp: 12345 })
   check(page, 'F7', 0, { ...globalDefaults, buyMode: 'orders', sellMode: 'orders', objective: 'next' })
+}
+check(
+  'experimentation',
+  'F7',
+  0,
+  { ...globalDefaults, objective: 'next' },
+  { meterTarget: 'ENCHANTMENT_FIRST_STRIKE_5' },
+)
+check(
+  'experimentation',
+  'F7',
+  0,
+  { ...globalDefaults, overrides: { ANANKE_FEATHER: { buy: 20_000_000 } } },
+  { match: 80, pity: 3 },
+)
+check(
+  'experimentation',
+  'F7',
+  0,
+  { ...globalDefaults, objective: 'next', overrides: { ANANKE_FEATHER: { buy: 0 } } },
+  { meterTarget: 'DYE_NADESHIKO' },
+)
+check('catacombs', 'M7', 0, { ...globalDefaults, objective: 'next' }, { meterTarget: 'WITHER_CATALYST' })
+for (const claimOnly of [true, false]) {
+  check(
+    'catacombs',
+    'M4',
+    0,
+    { ...globalDefaults, overrides: { KISMET_FEATHER: { buy: 10000 } } },
+    { meterTarget: 'SPIRIT_MASK', claimOnly },
+  )
 }
 check('frozen-corpses', 'F7', 0, globalDefaults, { meterTarget: 'DYE_FROSTBITTEN', pity: 5 })
 check('frozen-corpses', 'F7', 0, globalDefaults, { meterTarget: 'SKELETON_KEY', excluded: 1 })

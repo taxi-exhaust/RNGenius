@@ -4,12 +4,11 @@ import { Field, Select, Dialog } from './components'
 import { Group, Num, Switch, PerkField } from './SettingsControls'
 
 export function Costs() {
-  const { page, s, t, boss, floor, change, show, close } = useUI()
-  const vamp = boss === 4
+  const { page, s, t, floor, change, show, close } = useUI()
   return (
     <Dialog
       wide
-      title={t('Costs & rules', '成本与规则')}
+      title={t('Advanced strategy settings', '高级策略设置')}
       footer={
         <button className="action" type="button" onClick={close}>
           <IconCheck size={18} />
@@ -137,59 +136,9 @@ export function Costs() {
             )}
           </Group>
         </>
-      ) : page === 'slayer' ? (
-        <Group open icon="SLAYER" title={t('Quest costs', '任务成本')}>
-          {vamp ? (
-            <Num
-              k="pricePerMote"
-              digits={5}
-              label={t('Coins per Mote', '每个 Mote 估值')}
-              note={t(
-                'Values Rift quest fees and Mote sales. Default keeps Motes separate.',
-                '用于折算 Rift 任务费用和 Motes 收入。默认单独列出 Motes。',
-              )}
-            />
-          ) : (
-            <Field
-              label={t('Quest discount', '任务折扣')}
-              note={t(
-                'Level VII in the first three Slayers or the Brewery project.',
-                '前三类 Slayer 均达 VII 级或完成 Brewery 项目。',
-              )}
-            >
-              <Select
-                label={t('Quest discount', '任务折扣')}
-                value={s.questDiscount}
-                options={[
-                  [0, t('None', '无')],
-                  [4, 'Slayer VII · 4%'],
-                  [5, 'Brewery · 5%'],
-                ]}
-                onChange={(questDiscount) => change({ questDiscount })}
-              />
-            </Field>
-          )}
-          {s.bitsEligible && <Num k="pricePerBit" digits={2} label={t('Coins per Bit', '每个 Bit 估值')} />}
-        </Group>
       ) : page === 'catacombs' ? (
         <>
-          <Group open icon="KISMET_FEATHER" title={t('Chests & rerolls', '开箱与重抽')}>
-            <Switch
-              k="secondChest"
-              label="Dungeon Chest Key"
-              note={t(
-                'Buy a second chest only when it covers the cost of the key.',
-                '仅当第二箱的利润能覆盖钥匙成本时开启。',
-              )}
-            />
-            <Switch
-              k="rollKismet"
-              label="Kismet Feather"
-              note={t(
-                'Reroll a nonpositive top chest once if the expected gain covers a feather.',
-                '最高级箱收益不为正且重抽期望足以支付羽毛时，重抽一次。',
-              )}
-            />
+          <Group open icon="DUNGEON_CHEST_KEY" title={t('Chest rules & costs', '开箱规则与成本')}>
             <Switch
               k="claimOnly"
               label={t('Spend meter on claim', '领取后才消耗 RNG Meter XP')}
@@ -247,7 +196,7 @@ export function Costs() {
             />
           </Group>
         </>
-      ) : (
+      ) : page === 'experimentation' ? (
         <>
           <Group open icon="EXP_BOTTLE" title={t('Resets & XP costs', '重置与经验成本')}>
             {s.reset > 0 && (
@@ -306,7 +255,7 @@ export function Costs() {
               </>
             )}
           </Group>
-          <Group icon="ANANKE_FEATHER" title={t('Reward rates & feathers', '奖励概率与 Ananke Feather')}>
+          <Group icon="ANANKE_FEATHER" title={t('Reward rates', '奖励概率')}>
             <Num
               k="ultra"
               max={100}
@@ -337,18 +286,9 @@ export function Costs() {
                 '每种物品的概率。可从目标排行逐个修正。',
               )}
             />
-            <Num
-              k="feathers"
-              max={100}
-              label={t('Ananke Feathers', 'Ananke Feather 数量')}
-              note={t(
-                'Adds 150,000 XP each. Charged once at the buy price.',
-                '每根增加 150,000 XP，按买入价一次性扣费。',
-              )}
-            />
           </Group>
         </>
-      )}
+      ) : null}
       <Group icon="JUICE" title={t('Meter rules & top-ups', 'RNG Meter 规则与额外 XP')} open>
         <Num
           k="juice"

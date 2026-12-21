@@ -1,3 +1,4 @@
+import { calculate } from '../src/domain/calculate'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { loot, type Chest } from '../src/domain/data'
@@ -48,7 +49,12 @@ test('Every eligible floor and top chest exposes all targets with valid probabil
         const v = goal.eval(progress)
         assert.ok(v.chance >= 0 && v.chance <= 1)
         assert.ok(Number.isFinite(v.gain))
-        if (progress === 0) approx(v.gain, 0)
+        // At zero XP, every target and the empty meter share the same
+        // cash-optimal policy, even for an unprofitable first target.
+        if (progress === 0) {
+          approx(v.gain, 0)
+          approx(v.kismet!.retry, e.kismet!.retry)
+        }
       }
     }
   }
@@ -69,7 +75,11 @@ test('M4 Spirit Mask is a 87,900 Dungeon Score target with a separate guarantee'
   const initial = target.eval(0)
   approx(initial.chance, 0.00525785113)
   approx(initial.appearance!, initial.chance)
-  assert.ok(target.eval(87899 / target.need).chance < 0.02)
+  const before = target.eval(87899 / target.need)
+  assert.ok(before.appearance! < 0.02)
+  assert.ok(before.kismet!.retry > 0)
+  approx(before.chance, before.appearance! * (1 + before.kismet!.retry))
+  assert.equal(target.eval(1).kismet!.retry, 0)
   assert.equal(target.eval(1).chance, 1)
   assert.equal(target.eval(1).appearance, 1)
   assert.ok(!catacombs('F4', s, p, market)[0].goals.some((g) => g.id === mask))
@@ -141,18 +151,26 @@ test('Single-slot toy chest respects the added cost, claim choice, reroll and gu
     overrides: { NECRON_HANDLE: { sell: 125 }, RECOMBOBULATOR_3000: { sell: 10 }, KISMET_FEATHER: { buy: 15 } },
   })
   const h = alternatives([], Infinity)
-  const one = buildChest(c, 20, 1, s, prices, h)
+  const costly = pricing(market, {
+    ...globalDefaults,
+    overrides: {
+      NECRON_HANDLE: { sell: 125 },
+      RECOMBOBULATOR_3000: { sell: 10 },
+      KISMET_FEATHER: { buy: 200 },
+    },
+  })
+  const one = buildChest(c, 20, 1, s, costly, h)
   approx(one.base.cash, 25)
   approx(one.curve('NECRON_HANDLE', 100)!.eval(0.5).chance, 0.4)
   approx(one.curve('NECRON_HANDLE', 100)!.eval(1).gain, 75)
   assert.equal(one.curve('RECOMBOBULATOR_3000', 100)!.eval(1).chance, 0)
-  const reroll = buildChest(c, 20, 1, { ...s, rollKismet: true }, prices, h)
-  approx(reroll.base.retry, 0.75)
+  const reroll = buildChest(c, 20, 1, s, prices, h)
+  approx(reroll.base.kismet.retry, 0.75)
   approx(reroll.base.cash, 32.5)
   approx(reroll.curve('NECRON_HANDLE', 100)!.eval(0).chance, 0.4375)
   const noClaim = buildChest(c, 20, 1, { ...s, claimOnly: false }, prices, h)
   assert.equal(noClaim.curve('RECOMBOBULATOR_3000', 100)!.eval(1).chance, 1)
-  approx(buildChest(c, 20, 0.8, s, prices, h).base.cash, 26.25)
+  approx(buildChest(c, 20, 0.8, s, costly, h).base.cash, 26.25)
 })
 test('S threshold, Paul, chest eligibility, M7 exception and player upgrades', () => {
   const run = (score: number) => catacombs('F5', { ...s, score }, p, market)[0]
@@ -174,4 +192,106 @@ test('S threshold, Paul, chest eligibility, M7 exception and player upgrades', (
   assert.equal(equipmentBonus('WITHER_BOOTS', gear, true), 96)
   assert.equal(equipmentBonus('DARK_CLAYMORE', gear, false), 52)
   assert.equal(equipmentBonus('NECRON_HANDLE', gear, true), 0)
+})
+
+test('M4 keeps the same target across a Kismet switch and updates cash and odds at that exact XP', () => {
+  const snapshot = seed as unknown as Market
+  const floor = 'M4'
+  const page = 'catacombs'
+  const run = (xp: number, objective: 'long' | 'next' = 'next') =>
+    calculate(
+      {
+        floor,
+        page,
+        boss: 0,
+        g: { ...globalDefaults, objective },
+        s: { ...defaults(page, 0, floor), xp, meterTarget: 'SPIRIT_MASK' },
+      },
+      snapshot,
+      true,
+    )
+  const { guide, plan } = run(43950)
+  assert.ok(guide)
+  assert.deepEqual(
+    guide.phases.map((p) => [p.from, p.id, p.kismet]),
+    [
+      [0, 'SPIRIT_MASK', false],
+      [39145, 'SPIRIT_MASK', true],
+      [87900, 'SPIRIT_MASK', false],
+    ],
+  )
+  const second = guide.phases[1]
+  assert.equal(run(second.from - 1).plan.decisions[0].kismet!.retry, 0)
+  approx(second.cutoff!, run(second.from).plan.decisions[0].kismet!.threshold)
+  approx(second.endCutoff!, run(second.to).plan.decisions[0].kismet!.threshold)
+  const d = plan.decisions[0],
+    k = d.kismet!
+  assert.ok(k.retry > 0 && k.cashGain > 0)
+  assert.ok(k.threshold > second.cutoff! && k.threshold < second.endCutoff!)
+  approx(d.cash, plan.expected)
+  approx(d.cash, d.value)
+  assert.equal(run(87900).plan.decisions[0].kismet!.retry, 0)
+  const long = run(43950, 'long')
+  assert.equal(long.plan.selected?.id, 'SPIRIT_MASK')
+  assert.equal(long.plan.decisions[0].kismet!.retry, 0)
+  assert.ok(long.plan.selected!.chance < d.selected!.chance)
+})
+
+test('M4 compares guaranteed Spirit Mask offers on price in both modes', () => {
+  const page = 'catacombs',
+    floor = 'M4'
+  for (const objective of ['next', 'long'] as const) {
+    const { plan, guide } = calculate(
+      {
+        page,
+        boss: 0,
+        floor,
+        s: { ...defaults(page, 0, floor), xp: 87900, meterTarget: 'SPIRIT_MASK' },
+        g: { ...globalDefaults, objective, overrides: { KISMET_FEATHER: { buy: 10000 } } },
+      },
+      seed as unknown as Market,
+      true,
+    )
+    const k = plan.decisions[0].kismet!
+    assert.equal(guide!.phases.at(-1)!.kismet, true)
+    assert.equal(plan.phase.kind, 'claim')
+    assert.equal(plan.phase.kismet, true)
+    approx(k.retryTarget, 11 / 18)
+    approx(k.retry, k.retryTarget)
+    approx(k.cashGain, 14178.53325618)
+    approx(k.valueGain, k.cashGain)
+    approx(k.threshold, 66345341.52430555)
+    approx(plan.selected!.chance, 1)
+  }
+})
+
+test('M7 uses one profit rule with and without a target, including actual target drops', () => {
+  const page = 'catacombs',
+    floor = 'M7'
+  const { plan, guide } = calculate(
+    {
+      page,
+      boss: 0,
+      floor,
+      s: { ...defaults(page, 0, floor), xp: 5210, meterTarget: 'WITHER_CATALYST', discardPercent: 0 },
+      g: { ...globalDefaults, objective: 'next' },
+    },
+    seed as unknown as Market,
+    true,
+  )
+  const k = plan.decisions[0].kismet!
+  assert.equal(plan.selected?.id, 'WITHER_CATALYST')
+  assert.deepEqual(
+    guide!.phases.slice(0, 2).map((p) => [p.kind, p.kismet]),
+    [
+      ['save', true],
+      ['target', true],
+    ],
+  )
+  assert.equal(k.targetRule, undefined)
+  approx(k.threshold, 652644.1112829362)
+  approx(k.retryTarget, 0.002095197458139483)
+  approx(k.retry, 0.7270987572190837)
+  approx(k.cashGain, 215461.48618973538)
+  approx(plan.selected.chance, 0.2590783506170557)
 })

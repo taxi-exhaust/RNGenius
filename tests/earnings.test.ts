@@ -53,7 +53,7 @@ test('Every profit uses the target once and the same XP delta as the decision, f
 })
 
 test('A key with negative cash and positive XP-adjusted profit is shown as a gain. Skips keep their weights.', () => {
-  const { plan, events } = run('frozen-corpses', 2486200)
+  const { plan, events } = run('frozen-corpses', 2486200, { discardPercent: 0 })
   const tungsten = actionEarnings(plan.decisions[2])
   assert.ok(tungsten.cash < 0 && tungsten.total > 0)
   assert.deepEqual(
@@ -113,15 +113,56 @@ test('A missing required price produces no numerical total, and an unavailable k
   close(result.cash, plan.decisions[1].cash / 2)
 })
 
-test('Ananke Feather affects expected cash and projected profit once at the matching bank', () => {
-  const paid = run('experimentation', 0, { feathers: 1 })
-  const free = run('experimentation', 150000)
-  assert.ok(paid.charge > 0)
+test('Automatic Ananke purchases reduce target income once, leaving fixed costs and gross loot unchanged', () => {
+  const ready = run('experimentation', 500000, {}, 'next')
+  const full = planEarnings(ready.events, ready.plan)
+  assert.equal(ready.charge, 0)
+  assert.equal(ready.plan.ananke?.cashGain, 0)
+  assert.equal(ready.plan.ananke?.valueGain, 0)
+  for (const [xp, count] of [
+    [200000, 2],
+    [350000, 1],
+  ]) {
+    const { plan, events, charge } = run('experimentation', xp, {}, 'next')
+    const [e] = events
+    const [d] = plan.decisions
+    const a = planEarnings(events, plan)
+    assert.equal(charge, count * 32900000)
+    assert.equal(e.cost, ready.events[0].cost)
+    assert.deepEqual(e.expenses, ready.events[0].expenses)
+    close(d.loot, ready.plan.decisions[0].loot)
+    close(d.cash, d.loot - e.cost - charge)
+    close(a.base, e.loot - e.cost)
+    close(a.target, d.selected!.gain)
+    close(a.target + charge, full.target)
+    close(a.base + a.target, plan.expected)
+    close(a.cash + charge, full.cash)
+    close(a.total, a.cash)
+    close(a.progress, 0)
+  }
+})
+
+test('Ananke gains compare against the best choice at the same starting XP without the purchase', () => {
+  const paid = run('experimentation', 350000, {}, 'next')
+  const noQuote = structuredClone(market)
+  delete noQuote.auctions.bins.ANANKE_FEATHER
+  const unassisted = calculate(
+    {
+      page: 'experimentation',
+      boss: 0,
+      floor: 'M3',
+      g: { ...globalDefaults, objective: 'next' },
+      s: { ...defaults('experimentation'), xp: 350000 },
+    },
+    noQuote,
+  )
   const a = planEarnings(paid.events, paid.plan)
-  const b = planEarnings(free.events, free.plan)
-  close(a.cash + paid.charge, b.cash)
-  close(a.total + paid.charge, b.total)
-  close(a.progress, b.progress)
+  const b = planEarnings(unassisted.events, unassisted.plan)
+  assert.ok(b.target > 0)
+  assert.notEqual(paid.plan.selected?.id, unassisted.plan.selected?.id)
+  assert.ok(paid.plan.ananke)
+  close(paid.plan.ananke.cashGain, a.cash - b.cash)
+  close(paid.plan.ananke.valueGain, a.total - b.total)
 })
 
 test('Mineshaft steps add up to the whole plan across hit and miss branches', () => {

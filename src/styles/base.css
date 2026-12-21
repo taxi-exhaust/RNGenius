@@ -12,28 +12,34 @@
   font-weight: 400;
   font-display: swap;
   src: url('../fonts/grid.woff2') format('woff2');
+  unicode-range: U+0020-036F, U+2000-206F, U+20AC, U+2122, U+2212;
 }
+/* Grid's capital letters are only 10 dots tall on its 16-dot grid.
+   Scale the local Chinese face in large mixed headings to match. */
 @font-face {
-  font-family: Han;
-  font-weight: 400;
-  font-display: swap;
-  src: url('../fonts/han.woff2') format('woff2');
+  font-family: 'Chinese Display';
+  src:
+    local('PingFangSC-Semibold'), local('Microsoft YaHei Bold'), local('Noto Sans CJK SC Bold'),
+    local('Noto Sans SC Bold'), local('Source Han Sans SC Bold');
+  font-weight: 700;
+  size-adjust: 75%;
+  unicode-range: U+3000-303F, U+3400-9FFF, U+F900-FAFF, U+FF00-FFEF;
 }
 :root {
   --body: Inter, system-ui, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
-  --pixel: Grid, Han, var(--body);
+  --pixel: Grid, var(--body);
   font: 14px/1.45 var(--body);
   color-scheme: dark;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
-  --pad: clamp(16px, 1.56vw, 40px);
+  --pad: max(2vw, (100vw - 1600px) / 2);
   --gap: clamp(12px, 1.5svh, 22px);
   --bar-height: 64px;
   --tab-height: 42px;
   --header: calc(var(--bar-height) + var(--gap));
   --pinned: var(--header);
   --stage: calc(100svh - var(--header) - var(--gap));
-  --rail: clamp(332px, 26vw, 480px);
+  --rail: clamp(330px, 26vw, 415px);
   --control-height: 32px;
   --text: #f2f7ff;
   --muted: #adc0d6;
@@ -261,6 +267,31 @@ h2.pixel {
   text-transform: uppercase;
   text-shadow: 0 2px #050b18;
 }
+/* Keep the English glyphs on their original grid in both languages.
+   Smaller labels use the regular system stack at the full text size. */
+:lang(zh-CN):is(h2.pixel, .dialog-content > header h2, .settings-tabs [role='tab']) {
+  font-weight: 700;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+.current-choice h2:lang(zh-CN) {
+  --pixel: Grid, 'Chinese Display', var(--body);
+}
+@media (min-width: 601px) {
+  .dialog-content > header h2:lang(zh-CN) {
+    --pixel: Grid, 'Chinese Display', var(--body);
+  }
+}
+@media (min-width: 681px) {
+  .market-board .panel-header h2:lang(zh-CN) {
+    font-size: 20px;
+  }
+}
+@container (min-width: 506px) {
+  .opening-heading h2:lang(zh-CN) {
+    font-size: 20px;
+  }
+}
 .app {
   width: 100%;
   min-height: 100svh;
@@ -280,7 +311,6 @@ main {
 .dashboard {
   display: flex;
   flex-direction: column;
-  min-height: var(--stage);
   gap: var(--gap);
 }
 
@@ -336,6 +366,7 @@ main {
     inset 0 -2px #0002;
 }
 .panel {
+  min-width: 0;
   padding: 3px;
 }
 .panel-header,
@@ -381,6 +412,7 @@ main {
   justify-content: center;
   min-height: var(--control-height);
   gap: 6px;
+  font-size: 13px;
   line-height: 18px;
   padding: 5px 10px;
   font-weight: 700;
@@ -434,7 +466,7 @@ main {
   position: sticky;
   z-index: 8;
   top: 0;
-  padding-bottom: var(--gap);
+  margin-bottom: var(--gap);
   background: var(--night);
 }
 .toolbar {
@@ -446,7 +478,7 @@ main {
   padding-inline: var(--pad);
   border-bottom: 2px solid var(--soft-line);
   background: #101622;
-  gap: 6px clamp(14px, 1.65vw, 36px);
+  gap: 6px clamp(12px, 1.4vw, 28px);
 }
 .identity {
   grid-area: identity;
@@ -517,7 +549,8 @@ main {
 .toolbar-group {
   grid-area: tools;
   justify-self: end;
-  font-weight: 700;
+  font-weight: 650;
+  font-size: 13px;
   white-space: nowrap;
   gap: 0;
 }
@@ -532,7 +565,7 @@ main {
 .toolbar-btn {
   justify-content: center;
   min-height: 32px;
-  padding: 4px 16px;
+  padding: 4px 10px;
   gap: 7px;
 }
 .toolbar-btn svg {
@@ -542,6 +575,10 @@ main {
 .refresh {
   border-inline: 1px solid #39445a;
 }
+.refresh span {
+  display: none;
+}
+.market-link .tabler-icon-cloud-off,
 .refresh:disabled {
   color: var(--muted);
 }
@@ -554,8 +591,7 @@ main {
 }
 .short-status,
 .tab-short,
-.mobile-settings,
-.shaft-short {
+.mobile-settings {
   display: none;
 }
 .language-menu {

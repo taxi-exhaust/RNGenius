@@ -368,8 +368,14 @@ export function ItemDetail({ id }: { id: string }) {
       {r && (
         <>
           <h3>{t('If selected', '选中该物品时')}</h3>
-          <Stat label={t('Stored / required XP', '已存 / 所需 XP')}>
-            {number(data.plan.xp)} / {number(r.need)}
+          <Stat
+            label={
+              data.plan.ananke?.count
+                ? t('After feathers / required XP', '用羽毛后 / 所需 XP')
+                : t('Stored / required XP', '已存 / 所需 XP')
+            }
+          >
+            {number(data.plan.ananke?.rollXP ?? data.plan.xp)} / {number(r.need)}
           </Stat>
           <Stat label={hitLabel}>{meterHit(r, true)}</Stat>
           <p className="note">{hit}</p>

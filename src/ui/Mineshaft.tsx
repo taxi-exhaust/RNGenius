@@ -105,7 +105,7 @@ export function Mineshaft() {
     change({ shaft: counts })
   }
   return (
-    <Dialog wide title={t('Plan a mineshaft', 'Mineshaft 开启规划')}>
+    <Dialog wide title={t('Plan a single Mineshaft', '单次 Mineshaft 开启规划')}>
       <p className="intro">
         {t(
           'Enter the corpses still available. A normal mineshaft holds up to four. A Fairy mineshaft has just one Vanguard.',

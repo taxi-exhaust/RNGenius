@@ -27,7 +27,15 @@ export function strategyKey(page: Route, meter: string, s: Difficulty) {
 
 // A boss's tiers use one game meter, as do the Superpairs stakes. Store the
 // decisions and purchase assumptions independently of XP and player stats.
-const common = ['meterTarget', 'planLength', 'extraCost', 'extraLoot', 'juice', 'juiceXP'] as const
+const common = [
+  'meterTarget',
+  'planLength',
+  'discardPercent',
+  'extraCost',
+  'extraLoot',
+  'juice',
+  'juiceXP',
+] as const
 const tierCosts = ['questDiscount', 'pricePerBit', 'pricePerMote'] as const
 const stakeCosts = [
   'reset',
@@ -40,7 +48,6 @@ const stakeCosts = [
   'ultra',
   'lowerUltra',
   'ordinary',
-  'feathers',
 ] as const
 function splitProfile(page: Route, s: Profile) {
   const { modes, settings } = splitModes(s)

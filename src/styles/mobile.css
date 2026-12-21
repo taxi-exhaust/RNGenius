@@ -4,7 +4,7 @@
   }
   .dialog-content {
     max-height: 95dvh;
-    padding: 5px;
+    padding: 4px;
   }
   .dialog-content > header,
   .dialog-content > footer {
@@ -66,134 +66,59 @@
     gap: 0.47em;
   }
 }
-/* Activities share the title bar on desktop. Keep the labels available on
-   smaller screens by letting the same grid wrap onto a second row. */
-@media (min-width: 1680px) and (min-height: 980px) {
+@media (max-width: 1375px) {
   :root {
-    --bar-height: 74px;
-    --tab-height: 48px;
+    --pad: 22px;
+    --gap: 12px;
   }
-  .brand {
-    font-size: 48px;
-    line-height: 48px;
+  .tabs {
+    gap: 8px;
+  }
+  .toolbar {
+    column-gap: 16px;
   }
   .tab {
-    font-size: 15px;
-    gap: 9px;
-  }
-  .tab .sprite {
-    --icon-size: 30px !important;
-  }
-}
-@media (min-width: 1024px) and (max-height: 879px) {
-  :root {
-    --bar-height: 56px;
-    --tab-height: 38px;
-  }
-}
-@media (max-width: 1519px) {
-  .toolbar-btn {
-    padding-inline: 10px;
-  }
-  .toolbar-btn.refresh span {
-    display: none;
-  }
-  .tab {
-    font-size: 13px;
     gap: 5px;
+    font-size: 13px;
   }
-  .tab .sprite {
-    --icon-size: 24px !important;
+  .toolbar-btn {
+    padding-inline: 7px;
   }
 }
-@media (max-width: 1349px) {
+@media (max-width: 1220px) {
+  :root {
+    --pad: 18px;
+  }
   .toolbar {
     column-gap: 12px;
-    font-size: 13px;
   }
-  .toolbar-btn {
-    gap: 5px;
-    padding-inline: 8px;
+  .tabs {
+    gap: 4px;
+  }
+  .tab {
+    font-size: 12.5px;
+    padding-inline: 3px;
+  }
+  .tab .sprite {
+    --icon-size: 22px !important;
+  }
+  .brand {
+    gap: 6px;
   }
   .market-link > span:not(.short-status) {
     display: none;
   }
   .short-status {
     display: block;
-    color: var(--mint);
   }
-  .brand {
-    gap: 6px;
+  .refresh {
+    margin-right: 2px;
   }
-}
-@media (min-width: 1024px) and (max-width: 1159px), (max-width: 775px) {
-  .tab {
-    font-size: 12.5px;
-    line-height: 15px;
-    white-space: normal;
-    padding-inline: 5px;
-  }
-  .tab .sprite {
-    --icon-size: 21px !important;
-  }
-}
-@media (max-width: 1023px) {
-  :root {
-    --tab-height: 40px;
-    --bar-height: calc(56px + var(--tab-height));
-  }
-  .toolbar {
-    grid-template-areas: 'identity settings tools' 'tabs tabs tabs';
-    grid-template-rows: 34px var(--tab-height);
-    padding-block: 7px;
-  }
-  .mobile-settings {
-    display: flex;
-    grid-area: settings;
-    gap: 6px;
-    justify-self: center;
-  }
-  .mobile-settings .soft-btn {
-    min-height: 32px;
-    font-size: 12px;
-    padding: 4px 8px;
-    gap: 5px;
-    white-space: nowrap;
-  }
-  .mobile-settings .sprite {
-    --icon-size: 19px !important;
-  }
-}
-@media (max-width: 679px) {
-  :root {
-    --bar-height: calc(92px + var(--tab-height));
-    --tab-height: 48px;
-  }
-  .toolbar {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas: 'identity tools' 'tabs tabs' 'settings settings';
-    grid-template-rows: 34px var(--tab-height) 32px;
-    gap: 5px 0;
-  }
-  .mobile-settings {
-    justify-self: stretch;
-  }
-  .mobile-settings .soft-btn {
-    flex: 1;
-  }
-  .tab {
-    flex-direction: column;
-    gap: 1px;
-    font-size: 12px;
-    line-height: 14px;
-    padding: 2px;
-  }
-  .tab .sprite {
-    --icon-size: 23px !important;
-  }
-  .tabs {
+  .toolbar-btn {
     gap: 4px;
   }
+}
+@media (min-width: 1024px) and (max-width: 1140px), (max-width: 720px) {
   .tab-label {
     display: none;
   }
@@ -201,49 +126,143 @@
     display: block;
   }
 }
-@media (max-width: 480px) {
+@media (max-width: 1023px) {
+  :root {
+    --bar-height: 101px;
+    --tab-height: 40px;
+    --pad: 16px;
+    --gap: 10px;
+  }
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .toolbar {
+    grid-template-areas: 'identity settings tools' 'tabs tabs tabs';
+    grid-template-rows: 1fr var(--tab-height);
+    padding-bottom: 7px;
+    row-gap: 0;
+  }
+  .tabs {
+    justify-content: space-between;
+  }
+  .mobile-settings {
+    display: flex;
+    grid-area: settings;
+    justify-content: center;
+  }
+  .mobile-settings .soft-btn {
     font-size: 12px;
+    min-height: 34px;
   }
-  .brand,
-  .identity {
-    gap: 3px;
-  }
-  .tab {
-    font-size: 11px;
-  }
-  .toolbar-btn {
-    gap: 4px;
-    padding-inline: 6px;
-  }
-  .market-link svg {
-    display: none;
+  .site-footer {
+    font-size: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
   }
 }
-@media (max-width: 380px) {
-  .tab {
-    font-size: 10px;
+@media (max-width: 760px) {
+  :root {
+    --pinned: 0px;
   }
-  .xp-caption > span {
-    font-size: 10.5px;
+  .site-header {
+    position: relative;
+  }
+  .site-footer > div {
+    gap: 8px 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+@media (max-width: 680px) {
+  :root {
+    --bar-height: 108px;
+    --pad: 12px;
+    --tab-height: 50px;
+  }
+  .toolbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'identity tools settings' 'tabs tabs tabs';
+    grid-template-rows: 50px var(--tab-height);
+    padding-bottom: 6px;
+    column-gap: 8px;
+  }
+  .tab {
+    flex-direction: column;
+    gap: 1px;
+    padding: 2px 1px;
+    font-size: 11.5px;
+  }
+  .toolbar-btn {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .toolbar-btn svg {
+    width: 16px;
+    height: 16px;
   }
   .brand img {
+    width: 26px;
+    height: 26px;
+  }
+  .mobile-settings .open-settings {
+    padding: 4px 7px;
+  }
+  .site-footer {
+    text-align: center;
+    padding: 18px 16px;
+  }
+  .market-board .panel-header {
+    padding: 12px;
+    gap: 6px;
+  }
+  .market-board .panel-header h2 {
+    font-size: 16px;
+  }
+  .market-board .board-actions {
+    font-size: 12px;
+  }
+}
+@media (max-width: 515px) {
+  .mobile-settings .open-settings span {
+    display: none;
+  }
+  .mobile-settings .open-settings {
+    width: 34px;
+    padding: 0;
+  }
+  .toolbar-btn {
+    padding-inline: 4px;
+  }
+  .about button {
     width: 25px;
-    height: 25px;
+  }
+}
+@media (max-width: 440px) {
+  .brand {
+    font-size: 16px;
+    line-height: 20px;
+  }
+  .market-board .panel-header .sprite,
+  .language-menu .chev {
+    display: none;
+  }
+  .market-board .board-actions .soft-btn {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+  .toolbar {
+    column-gap: 4px;
   }
   .toolbar-btn {
     padding-inline: 5px;
   }
-  .language-menu .chev {
-    display: none;
-  }
-  .mobile-settings .soft-btn {
-    padding-inline: 4px;
+  .brand {
+    gap: 5px;
   }
 }
-@media (max-width: 355px) {
-  .market-link svg {
-    display: block;
+@media (max-width: 374px) {
+  :root {
+    --pad: 9px;
   }
   .market-link .short-status {
     display: none;
@@ -251,1308 +270,25 @@
   .toolbar-btn {
     min-width: 32px;
   }
-}
-@media (max-width: 319px) {
-  .brand img {
-    display: none;
+  .mobile-settings .soft-btn {
+    padding-inline: 3px;
+  }
+  .identity {
+    gap: 0;
+  }
+  .tabs {
+    gap: 2px;
+  }
+  .tab {
+    font-size: 10px;
   }
 }
-@media (min-width: 1024px) and (max-height: 650px) {
+@media (min-width: 1024px) and (max-height: 620px) {
   :root {
     --pinned: 0px;
+    --stage: calc(100svh - var(--gap));
   }
   .site-header {
     position: relative;
-  }
-  .settings-rail {
-    height: calc(100svh - var(--gap));
-    min-height: 0;
-  }
-}
-@media (min-width: 1024px) and (max-height: 490px) {
-  .settings-rail {
-    display: flex;
-    overflow-y: auto;
-  }
-}
-@media (min-height: 980px) and (min-width: 1320px) {
-  .encounter {
-    min-height: clamp(282px, 29svh, 400px);
-  }
-  .type-chip,
-  .type-options .plain-btn {
-    font-size: 14px;
-  }
-  .timeline {
-    --inset: 23px;
-  }
-  .switch-point {
-    padding: 12px;
-  }
-  .switch-text strong {
-    font-size: 14px;
-  }
-  .switch-position {
-    font-size: 13px;
-  }
-  .switch-position b {
-    font-size: 16px;
-  }
-  .lane-name {
-    font-size: 14px;
-  }
-  .lane-name img {
-    width: 28px;
-    height: 32px;
-  }
-  .frozen .phase-label {
-    font-size: 13px;
-  }
-  .meter-detail {
-    padding: 17px 23px;
-  }
-  .target-image .sprite {
-    --icon-size: 60px !important;
-  }
-  .timeline-tools {
-    min-height: 42px;
-  }
-  .progress-value .pixel {
-    font-size: 48px;
-    line-height: 46px;
-  }
-  .progress {
-    height: 14px;
-  }
-  .mod-panel .field {
-    padding-block: 12px;
-  }
-}
-@media (min-width: 1201px) {
-  .timeline.single:not(.dense) .switch-point {
-    padding-block: 13px;
-    gap: 7px;
-  }
-  .timeline.single:not(.dense) .switch-text strong {
-    font-size: 14px;
-  }
-  .timeline.single:not(.dense) .switch-text .sprite {
-    --icon-size: 30px !important;
-  }
-  .timeline.single:not(.dense) .leaders {
-    height: 32px;
-  }
-  .timeline.single:not(.dense) .switch-position b {
-    font-size: 17px;
-  }
-}
-@media (min-width: 1024px) and (max-height: 879px) {
-  :root {
-    --gap: 10px;
-  }
-  .encounter {
-    min-height: clamp(195px, 26.5svh, 235px);
-  }
-  .arena {
-    padding: 5px 8px 7px;
-  }
-  .control-bar {
-    min-height: 31px;
-  }
-  .name-tag {
-    padding-block: 0;
-    font-size: 12px;
-  }
-  .body-card {
-    gap: 3px;
-    padding-top: 3px;
-  }
-  .model {
-    min-height: 54px;
-  }
-  .open-btn {
-    min-height: 24px;
-    font-size: 12px;
-    padding: 2px 9px;
-  }
-  .type-header {
-    min-height: 35px;
-    padding: 5px 9px;
-  }
-  .type-options {
-    padding: 6px 8px 8px;
-    gap: 5px;
-  }
-  .type-chip {
-    min-height: 29px;
-    padding-block: 2px;
-  }
-  .type-chips {
-    gap: 4px;
-  }
-  .meter-panel {
-    --inset: 13px;
-  }
-  .meter-panel .panel-header,
-  .settings-rail .panel-header {
-    min-height: 42px;
-    padding-block: 4px;
-  }
-  .switch-point {
-    padding-block: 5px;
-    gap: 2px;
-  }
-  .switch-text .sprite {
-    --icon-size: 21px !important;
-  }
-  .lane-name img {
-    min-height: 24px;
-    height: 24px;
-  }
-  .frozen .track-field {
-    --band: clamp(12px, 2.1svh, 18px);
-    --caption: 18px;
-  }
-  .xp-control {
-    margin-top: 8px;
-  }
-  .timeline {
-    gap: 5px;
-    padding-block: 12px 7px;
-  }
-  .timeline-tools {
-    min-height: 30px;
-  }
-  .ticks {
-    font-size: 11px;
-  }
-  .meter-detail {
-    padding-block: 8px;
-    min-height: 66px;
-  }
-  .target-image .sprite {
-    --icon-size: 40px !important;
-  }
-  .strategy-fields {
-    padding: 8px 10px;
-    gap: 6px;
-  }
-  .presets {
-    padding-block: 8px;
-  }
-  .single.dense .track-field {
-    --band: 19px;
-  }
-  .single.dense .leaders {
-    height: 16px;
-  }
-}
-@media (max-width: 1200px) {
-  :root {
-    --pad: 14px;
-    --rail: 316px;
-    --gap: 10px;
-  }
-  .settings-rail .panel-header h2 {
-    gap: 5px;
-    letter-spacing: 0;
-  }
-  .settings-rail .panel-header {
-    padding-inline: 7px;
-    gap: 6px;
-  }
-  .settings-rail .panel-header .sprite {
-    --icon-size: 22px !important;
-  }
-  .costs-btn {
-    padding-inline: 5px;
-    font-size: 12px;
-  }
-  .strategy-row {
-    font-size: 13px;
-  }
-  .encounter {
-    grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
-  }
-  .type-header h2 {
-    font-size: 12px;
-  }
-  .type-options {
-    padding-inline: 7px;
-  }
-  .type-chip {
-    padding-inline: 7px;
-    font-size: 12px;
-  }
-  .tier-row .plain-btn {
-    font-size: 12px;
-  }
-  .arena {
-    padding-inline: 6px;
-  }
-  .control-bar {
-    gap: 5px;
-  }
-  .control-bar h1 {
-    gap: 5px;
-  }
-  .control-bar h1 .sprite {
-    --icon-size: 21px !important;
-  }
-  .plan-shaft {
-    font-size: 12px;
-    padding-inline: 6px;
-  }
-  .plan-shaft span:not(.shaft-short) {
-    display: none;
-  }
-  .plan-shaft .shaft-short {
-    display: block;
-  }
-  .preview-badge {
-    font-size: 11px;
-    padding: 4px 6px;
-  }
-  .control-bar:has(.preview-badge) {
-    flex-wrap: wrap;
-  }
-  .name-tag {
-    font-size: 12px;
-    padding-inline: 7px;
-  }
-  .meter-panel {
-    --inset: 13px;
-  }
-  .all-ranges {
-    font-size: 12px;
-  }
-  .meter-detail {
-    gap: 12px;
-  }
-  .target-image .sprite {
-    --icon-size: 42px !important;
-  }
-  .goal {
-    gap: 8px;
-  }
-  .target-name.long-name {
-    font: 650 16px/1.26 var(--body);
-  }
-  .progress-summary {
-    width: 43%;
-  }
-  .progress-value {
-    font-size: 12px;
-  }
-  .market-board {
-    --board-pad: 12px;
-  }
-  .timeline-actions button span {
-    display: none;
-  }
-  .costs-btn .sprite {
-    display: none;
-  }
-  .offer .item-label {
-    gap: 4px;
-  }
-}
-@media (max-width: 1023px) {
-  :root {
-    --pad: 12px;
-  }
-  main {
-    grid-template-columns: 100%;
-  }
-  .short-status {
-    display: block;
-    color: var(--mint);
-  }
-  .site-footer {
-    font-size: 12px;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-  .type-header {
-    flex-wrap: wrap;
-    gap: 5px;
-    padding: 7px 8px;
-  }
-}
-@media (max-width: 760px) {
-  :root {
-    --pad: 10px;
-    --pinned: 0px;
-  }
-  .site-header {
-    position: relative;
-  }
-  .encounter {
-    grid-template-columns: 1fr;
-    min-height: 0;
-  }
-  .type-header {
-    min-height: 40px;
-    padding-block: 5px;
-  }
-  .type-options {
-    padding: 8px;
-    gap: 7px;
-  }
-  .type-chips {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 5px;
-  }
-  .type-chip {
-    min-height: 35px;
-    justify-content: center;
-    padding: 5px;
-    gap: 5px;
-  }
-  .type-chip .check-box {
-    margin-left: 2px;
-  }
-  .type-chip .sprite {
-    --icon-size: 18px !important;
-    width: 18px;
-    height: 18px;
-  }
-  .boss-choices,
-  .stake-choices {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .boss-choices .type-chip,
-  .stake-choices .type-chip {
-    min-height: 36px;
-    padding: 5px;
-  }
-  .type-options .plain-btn {
-    min-height: 34px;
-  }
-  .sapphire-choices {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .type-options:has(.floor-row) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .floor-row {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    grid-column: 1/-1;
-    grid-row: 2;
-  }
-  .floor-row .plain-btn:nth-child(7) {
-    grid-column: auto;
-  }
-  .quick-field {
-    font-size: 12px;
-    gap: 6px;
-    margin: 0;
-  }
-  .quick-field input {
-    width: 60px;
-    padding: 4px 3px;
-  }
-  .quick-field .sprite {
-    display: none;
-  }
-  .owned .check-box {
-    margin-left: 2px;
-  }
-  .arena {
-    min-height: 220px;
-  }
-  .body-card {
-    gap: 4px;
-  }
-  .control-bar {
-    min-height: 32px;
-    padding-inline: 4px;
-  }
-  .open-btn {
-    min-width: 80px;
-    padding-inline: 6px;
-  }
-  .meter-panel .panel-header {
-    gap: 8px;
-    padding: 6px 9px;
-    min-height: 44px;
-  }
-  .input-bar {
-    gap: 6px;
-    font-size: 12px;
-  }
-  .xp-input {
-    width: 120px;
-    padding: 5px;
-  }
-  .xp-input.many-digits {
-    width: 140px;
-  }
-  .timeline {
-    --inset: 10px;
-    gap: 6px;
-  }
-  .meter-detail {
-    padding: 10px 12px;
-  }
-  .progress-value {
-    font-size: 12px;
-    line-height: 1.2;
-  }
-  .timeline-tools {
-    gap: 7px;
-  }
-  .readout {
-    font-size: 12px;
-    gap: 2px 8px;
-  }
-  .readout > span {
-    font-size: 11px;
-  }
-  .board-caption span:first-of-type {
-    flex: 1 0 80%;
-  }
-  .board-caption svg {
-    flex: none;
-  }
-  .site-footer > div {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
-  }
-}
-@media (max-width: 600px) {
-  :root {
-    --pad: 8px;
-    --gap: 8px;
-  }
-  .type-options {
-    gap: 6px;
-  }
-  .type-header h2 .sprite {
-    display: none;
-  }
-  .type-header {
-    padding: 5px 7px;
-    gap: 4px;
-  }
-  .type-chip {
-    font-size: 12px;
-    gap: 3px;
-  }
-  .type-chip .check-box {
-    width: 13px;
-    height: 13px;
-    flex-shrink: 0;
-    margin: 0;
-  }
-  .type-chip .check-box svg {
-    width: 12px;
-    height: 12px;
-  }
-  .boss-choices {
-    grid-template-columns: 1fr 1fr;
-  }
-  .stake-choices .type-chip {
-    gap: 3px;
-    font-size: 11.5px;
-  }
-  .stake-choices .type-chip .sprite {
-    display: none;
-  }
-  .feature {
-    max-height: 110px;
-  }
-  .name-tag {
-    font-size: 11px;
-    line-height: 16px;
-    padding: 2px 5px;
-  }
-  .body-card {
-    padding: 3px 1px 0;
-  }
-  .open-btn {
-    font-size: 11.5px;
-    gap: 3px;
-    min-height: 24px;
-    padding: 2px 5px;
-    min-width: 66px;
-  }
-  .open-btn svg {
-    height: 13px;
-    width: 13px;
-  }
-  .profit {
-    font-size: 18px;
-  }
-  .control-bar h1 {
-    font-size: 32px;
-    line-height: 32px;
-  }
-  .control-bar h1 .sprite {
-    --icon-size: 19px !important;
-  }
-  .preview-badge {
-    order: 3;
-    margin: 1px auto;
-    max-width: 100%;
-  }
-  .control-bar:has(.preview-badge) {
-    display: grid;
-    grid-template-columns: 1fr auto;
-  }
-  .control-bar:has(.preview-badge) .preview-badge {
-    grid-column: 1/-1;
-  }
-  .arena {
-    min-height: 202px;
-    padding: 6px;
-  }
-  .plan-shaft {
-    font-size: 11.5px;
-    gap: 4px;
-  }
-  .meter-panel {
-    --inset: 10px;
-  }
-  .meter-panel h2.pixel {
-    font-size: 32px;
-    gap: 6px;
-    line-height: 32px;
-  }
-  .meter-panel h2 .sprite {
-    --icon-size: 20px !important;
-  }
-  .all-ranges {
-    padding: 5px;
-    min-width: 32px;
-  }
-  .all-ranges span,
-  .xp-input svg,
-  .meter-panel .spin {
-    display: none;
-  }
-  .xp-input {
-    width: 92px;
-    padding-inline: 5px;
-  }
-  .xp-input.many-digits {
-    width: 116px;
-  }
-  .meter-panel .panel-header {
-    padding: 5px 7px;
-    gap: 6px;
-  }
-  .meter-detail {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-  }
-  .target-name {
-    font-size: 32px;
-  }
-  .target-image .sprite {
-    --icon-size: 39px !important;
-  }
-  .target-note {
-    font-size: 12px;
-  }
-  .progress-summary {
-    width: 100%;
-    gap: 5px;
-  }
-  .progress-value {
-    font-size: 13px;
-  }
-  .progress-value .pixel {
-    line-height: 24px;
-  }
-  .progress {
-    height: 10px;
-  }
-  .phase-nav,
-  .timeline-actions {
-    gap: 3px;
-  }
-  .phase-nav button,
-  .timeline-actions button {
-    min-width: 28px;
-    min-height: 32px;
-  }
-  .timeline-tools {
-    gap: 5px;
-  }
-  .timeline-actions button {
-    width: 28px;
-  }
-  .ticks {
-    font-size: 11px;
-  }
-  .ticks.zoomed span:nth-child(even) {
-    visibility: hidden;
-  }
-  .single .track-field {
-    --band: 20px;
-    --caption: 24px;
-  }
-  .frozen .track-field {
-    --band: 14px;
-  }
-  .xp-rail {
-    height: 42px;
-  }
-  .xp-caption label {
-    font-size: 12px;
-  }
-  .xp-caption {
-    font-size: 11px;
-  }
-  .phase-label {
-    font-size: 11.5px;
-    gap: 4px;
-    line-height: 1.15;
-    padding-inline: 3px;
-  }
-  .phase-label .sprite {
-    --icon-size: 20px !important;
-  }
-  .lane-name {
-    font-size: 11.5px;
-    gap: 3px;
-  }
-  .lane-name img {
-    width: 18px;
-    height: 22px;
-  }
-  .switch-point.narrow {
-    padding: 6px 7px;
-  }
-  .switch-point.narrow .switch-position {
-    font-size: 10.5px;
-    line-height: 1.35;
-  }
-  .switch-point.narrow .switch-text strong {
-    font-size: 11.5px;
-  }
-  .leaders {
-    height: 18px;
-  }
-  .market-board .panel-header h2.pixel {
-    font: 700 15px/1.26 var(--body);
-    text-transform: none;
-    text-shadow: none;
-    -webkit-font-smoothing: antialiased;
-  }
-  .market-board .panel-header {
-    padding: 7px 8px;
-  }
-  .market-board .board-actions {
-    font-size: 12px;
-  }
-  .site-footer {
-    font-size: 12px;
-    text-align: center;
-    padding: 17px 10px 22px;
-  }
-  .site-footer > div {
-    gap: 6px 12px;
-  }
-  .input-bar {
-    font-size: 11px;
-  }
-}
-@media (max-width: 480px) {
-  .type-chips {
-    gap: 4px;
-  }
-  .type-options {
-    padding: 6px;
-  }
-  .type-header h2 {
-    letter-spacing: 0;
-    font-size: 11.5px;
-  }
-  .type-options .boss-choices .type-chip {
-    justify-content: flex-start;
-    font-size: 11px;
-    gap: 4px;
-  }
-  .type-options .boss-choices .type-chip img {
-    height: 17px;
-    width: 17px;
-  }
-  .quick-field {
-    gap: 4px;
-  }
-  .quick-field input {
-    width: 44px;
-  }
-  .type-options .tier-row .sprite {
-    --icon-size: 16px !important;
-    width: 16px;
-    height: 16px;
-  }
-  .quick-field,
-  .type-options .plain-btn {
-    font-size: 11.5px;
-  }
-
-  .market-board .panel-header .sprite {
-    display: none;
-  }
-  .market-board .board-actions .soft-btn {
-    padding: 4px 6px;
-  }
-  .switch-point.narrow {
-    padding: 6px 5px;
-  }
-  .market-board {
-    --board-pad: 10px;
-  }
-}
-@media (max-width: 380px) {
-  .type-header h2 {
-    font-size: 11px;
-  }
-  .type-header {
-    padding-inline: 5px;
-  }
-  .page-0 .type-chips {
-    grid-template-columns: 1fr 1fr;
-  }
-  .stake-choices .type-chip {
-    font-size: 11px;
-    padding-inline: 2px;
-  }
-  .type-options .tier-row .sprite {
-    display: none;
-  }
-  .control-bar h1.pixel {
-    font: 720 16px/1.25 var(--body);
-    -webkit-font-smoothing: antialiased;
-  }
-  .control-bar h1 .sprite {
-    display: none;
-  }
-  .body-card .name-tag {
-    font-size: 10.5px;
-    padding-inline: 4px;
-  }
-  .name-tag {
-    padding-inline: 3px;
-  }
-  .open-btn {
-    min-width: 58px;
-    font-size: 11px;
-    padding-inline: 3px;
-  }
-  .profit {
-    font-size: 16px;
-  }
-  .notice {
-    font-size: 11px;
-  }
-  .meter-panel h2 .sprite {
-    display: none;
-  }
-  .meter-panel h2.pixel {
-    font: 750 15px/1.3 var(--body);
-    -webkit-font-smoothing: antialiased;
-    text-shadow: none;
-  }
-  .meter-panel .panel-header {
-    flex-wrap: wrap;
-    gap: 4px;
-    padding-inline: 5px;
-  }
-  .xp-input {
-    width: 80px;
-  }
-  .input-bar {
-    gap: 4px;
-  }
-  .meter-panel .panel-header .input-bar:has(.many-digits) {
-    order: 3;
-    width: 100%;
-    justify-content: space-between;
-  }
-  .all-ranges {
-    margin-left: auto;
-  }
-  .lane-name img {
-    display: none;
-  }
-  .lane-name {
-    font-size: 11px;
-  }
-  .readout {
-    font-size: 11px;
-  }
-  .readout > span {
-    font-size: 10.5px;
-  }
-
-  .market-board .board-actions .soft-btn {
-    font-size: 11px;
-  }
-  .dialog-content > header h2 {
-    font: 700 18px/1.22 var(--body);
-  }
-}
-/* Give busy charts the space otherwise used as padding in the scene. */
-@media (min-width: 1024px) {
-  .dashboard:has(.timeline.dense) .encounter {
-    min-height: clamp(197px, 23svh, 300px);
-  }
-  .dashboard:has(.timeline.dense) .type-header {
-    min-height: 36px;
-    padding: 5px 9px;
-  }
-  .dashboard:has(.timeline.dense) .type-options {
-    padding: 7px;
-    gap: 4px;
-  }
-  .dashboard:has(.timeline.dense) .type-chips {
-    gap: 3px;
-  }
-  .dashboard:has(.timeline.dense) .type-chip {
-    min-height: 26px;
-    padding-block: 2px;
-  }
-  .dashboard:has(.timeline.dense) .model {
-    min-height: 57px;
-  }
-  .dashboard:has(.timeline.dense) .body-card {
-    gap: 2px;
-  }
-  /* The measured plot width determines the number of rows. Keep horizontal
-     padding constant when the second row appears so breakpoints stay stable. */
-  .timeline.dense {
-    padding-block: 10px 6px;
-    gap: 5px;
-  }
-  .timeline.dense .switch-point {
-    padding-block: 5px;
-    gap: 2px;
-  }
-  .timeline.dense .switch-text .sprite {
-    --icon-size: 20px !important;
-  }
-  .timeline.dense .lane-name img {
-    min-height: 24px;
-  }
-  .timeline.dense .lane-name img {
-    height: 24px;
-  }
-  .timeline.dense .track-field {
-    gap: 5px;
-  }
-  .timeline.single.dense .phase-label .sprite {
-    --icon-size: 20px !important;
-  }
-  .meter-detail:has(+ .timeline.dense) {
-    padding-block: 8px;
-    min-height: 68px;
-  }
-  .meter-detail:has(+ .timeline.dense) .target-image .sprite {
-    --icon-size: 44px !important;
-  }
-  .meter-detail:has(+ .timeline.dense) .progress-summary {
-    gap: 4px;
-  }
-  .meter-detail:has(+ .timeline.dense) .progress-value .pixel {
-    line-height: 24px;
-  }
-  .timeline.dense .leaders {
-    height: 21px;
-  }
-  .page-4 .dashboard .type-options,
-  .page-3 .dashboard .type-options {
-    gap: 5px;
-  }
-  .page-4 .dashboard .type-chips,
-  .page-3 .dashboard .type-chips {
-    gap: 3px;
-  }
-}
-@media (min-width: 1024px) and (max-height: 850px) {
-  .page-0 .dashboard:has(.timeline.dense) .encounter {
-    min-height: 181px;
-  }
-  .page-0 .dashboard:has(.timeline.dense) .model {
-    min-height: 48px;
-  }
-  .timeline.frozen.dense .switch-point {
-    padding-block: 3px;
-  }
-  .timeline.frozen.dense .switch-point.narrow {
-    padding-inline: 5px;
-  }
-  .timeline.frozen.dense .switch-position {
-    column-gap: 3px;
-  }
-  /* Use the corpse name column for the slider label on short displays. */
-  .frozen .xp-control {
-    display: grid;
-    grid-template-columns: var(--gutter) minmax(0, 1fr);
-    align-items: center;
-    margin-top: 5px;
-  }
-  .frozen .xp-caption {
-    grid-row: span 2;
-    padding-right: 12px;
-  }
-  .frozen .xp-caption label {
-    flex-wrap: wrap;
-    column-gap: 4px;
-    row-gap: 0;
-    font-size: 12px;
-  }
-  .frozen .xp-caption b {
-    flex-basis: 100%;
-    font-size: 12px;
-    overflow-wrap: anywhere;
-  }
-  .frozen .xp-caption > span {
-    display: none;
-  }
-  .frozen .xp-rail,
-  .frozen .ticks {
-    margin-left: 0;
-  }
-  .frozen .xp-rail {
-    height: 30px;
-  }
-  .timeline.frozen.dense .track-field {
-    --band: clamp(12px, 1.8svh, 15px);
-    --caption: 17px;
-    gap: 4px;
-  }
-  .timeline.frozen.dense {
-    gap: 3px;
-    padding-block: 8px 5px;
-  }
-  .timeline.frozen.dense .leaders {
-    height: 16px;
-  }
-  .meter-detail:has(+ .timeline.frozen.dense) {
-    padding-block: 4px;
-    min-height: 60px;
-  }
-  .meter-detail:has(+ .timeline.frozen.dense) .target-image .sprite {
-    --icon-size: 38px !important;
-  }
-  .type-options .stake-choices .type-chip,
-  .type-options .boss-choices .type-chip {
-    min-height: 24px;
-    padding-block: 1px;
-  }
-  .type-options .stake-choices .type-chip .sprite,
-  .type-options .boss-choices .type-chip img {
-    height: 18px;
-    width: 18px;
-    --icon-size: 18px !important;
-  }
-  .page-4 .timeline.single:not(.dense) .switch-point {
-    padding-block: 7px;
-  }
-  .page-4 .timeline.single:not(.dense) .leaders {
-    height: 20px;
-  }
-  .page-4 .timeline.single .track-field {
-    --band: 20px;
-  }
-}
-
-@media (min-width: 1024px) and (max-height: 749px) {
-  .timeline.frozen.dense .track-field {
-    --band: 12px;
-    --caption: 16px;
-    gap: 3px;
-  }
-  .timeline.frozen.dense .switch-position {
-    line-height: 16px;
-  }
-  .timeline.frozen.dense .switch-text strong {
-    font-size: 12px;
-  }
-  .timeline.frozen.dense .switch-text .sprite {
-    --icon-size: 18px !important;
-  }
-  .timeline.frozen.dense .switch-point {
-    padding-block: 2px;
-  }
-}
-@media (max-width: 425px) {
-  .meter-panel h2 .sprite {
-    display: none;
-  }
-  .meter-panel .panel-header {
-    flex-wrap: wrap;
-  }
-  .meter-panel .panel-header .input-bar:has(.many-digits) {
-    order: 3;
-    max-width: 100%;
-    width: 100%;
-    justify-content: space-between;
-  }
-  .meter-panel .panel-header:has(.many-digits) .all-ranges {
-    margin-left: auto;
-  }
-}
-@media (min-width: 381px) and (max-width: 400px) {
-  .xp-input {
-    width: 85px;
-  }
-  .meter-panel .panel-header {
-    gap: 5px;
-  }
-  .input-bar {
-    gap: 4px;
-  }
-}
-
-@media (min-width: 1024px) and (max-height: 879px) {
-  .run-stats {
-    padding: 4px 9px 5px;
-    gap: 2px;
-    font-size: 12.5px;
-  }
-  .current-choice {
-    padding: 1px 0 4px;
-    gap: 7px;
-  }
-  .current-choice > .sprite {
-    --icon-size: 32px !important;
-  }
-  .current-choice strong {
-    font-size: 14px;
-  }
-  .run-summary .open-btn {
-    padding-block: 3px;
-    min-height: 30px;
-  }
-  .run-summary .profit {
-    font-size: 18px;
-  }
-  .run-summary {
-    margin-top: 1px;
-  }
-  .xp-stat strong {
-    font-size: 14px;
-  }
-  .body-cash {
-    font-size: 11.5px;
-    line-height: 14px;
-  }
-  .strategy-fields .held-picker {
-    min-height: 29px;
-  }
-  .strategy-fields .setting-hint {
-    margin-top: 2px;
-    font-size: 11.5px;
-  }
-  .strategy-scope {
-    font-size: 11.5px;
-  }
-  .trade-modes {
-    padding-bottom: 6px;
-  }
-  .pool-settings {
-    padding-top: 5px;
-    gap: 4px;
-  }
-  .pool-settings .type-chip {
-    min-height: 27px;
-  }
-  .crystal-locks {
-    padding-top: 4px;
-  }
-  .strategy-row select {
-    height: 29px;
-  }
-  .strategy-row {
-    font-size: 13px;
-  }
-  .crystal-options {
-    margin-top: 4px;
-  }
-  .crystal-chip {
-    padding-block: 2px;
-  }
-}
-@media (min-width: 1024px) and (max-height: 730px) {
-  .settings-rail {
-    overflow-y: auto;
-    scrollbar-width: thin;
-  }
-  .settings-rail .strategy-panel {
-    min-height: min(260px, 55svh);
-  }
-  .settings-rail .mod-panel {
-    min-height: 170px;
-  }
-}
-@media (min-width: 1024px) and (max-width: 1220px), (max-width: 380px) {
-  .run-stats {
-    padding-inline: 6px;
-  }
-  .crystal-chip {
-    font-size: 10.5px;
-    padding-inline: 2px;
-  }
-  .pool-settings .type-chip {
-    padding-inline: 5px;
-    font-size: 12px;
-  }
-  .segments button {
-    font-size: 12px;
-  }
-}
-@media (max-width: 760px) {
-  .arena {
-    column-gap: 5px;
-  }
-  .run-stats {
-    padding-inline: 5px;
-  }
-  .run-stats {
-    gap: 3px;
-    font-size: 12px;
-  }
-  .current-choice strong {
-    font-size: 14px;
-  }
-  .type-panel + .arena {
-    grid-template-columns: minmax(0, 1fr) minmax(190px, 42%);
-  }
-  .body-cash {
-    font-size: 11px;
-  }
-  .control-bar:has(.preview-badge) {
-    flex-wrap: wrap;
-  }
-}
-@media (max-width: 600px) {
-  .arena,
-  .type-panel + .arena {
-    grid-template-columns: minmax(0, 1fr) clamp(123px, 37%, 190px);
-  }
-  .control-bar {
-    grid-column: 1/-1;
-  }
-  .run-stats {
-    grid-row: 2/4;
-  }
-  .run-stats {
-    gap: 4px;
-  }
-  .run-summary {
-    margin-top: 0;
-  }
-  .current-choice strong {
-    font-size: 13px;
-  }
-  .body-cash {
-    line-height: 13px;
-  }
-  .notice {
-    grid-column: 1/-1;
-    grid-row: 4;
-  }
-  .corpse {
-    max-height: 96px;
-    margin: auto;
-  }
-  .run-image {
-    min-height: 140px;
-  }
-}
-@media (max-width: 505px) {
-  .corpses {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 6px;
-  }
-  .model {
-    min-height: 50px;
-  }
-  .corpse {
-    max-height: 64px;
-  }
-  .body-card {
-    gap: 2px;
-  }
-  .body-card .profit {
-    font-size: 16px;
-  }
-  .body-card .open-btn {
-    min-height: 21px;
-    padding-block: 1px;
-  }
-  .body-card .name-tag {
-    line-height: 14px;
-    padding-block: 1px;
-  }
-  .run-stats {
-    padding-inline: 4px;
-  }
-}
-@media (max-width: 380px) {
-  .arena,
-  .type-panel + .arena {
-    grid-template-columns: minmax(0, 1fr) 37%;
-  }
-  .trade-modes {
-    gap: 5px;
-  }
-  .dialog .strategy-row {
-    font-size: 12px;
-  }
-  .dialog .strategy-row select {
-    font-size: 12px;
-  }
-  .dialog .strategy-row > span:first-child {
-    flex-basis: 34%;
-  }
-  .crystal-options {
-    gap: 3px;
-  }
-}
-
-@media (max-width: 505px) {
-  .arena:not(.scene-mine),
-  .type-panel + .arena {
-    grid-template-columns: minmax(0, 1fr) clamp(130px, 45%, 190px);
-  }
-}
-@media (max-width: 1120px) and (min-width: 761px) {
-  .type-panel + .arena .control-bar h1 {
-    font-size: 32px;
-  }
-  .type-panel + .arena .control-bar h1 .sprite {
-    display: none;
-  }
-  .type-panel + .arena .notice {
-    white-space: normal;
-  }
-}
-@media (min-width: 761px) and (max-width: 1310px) {
-  .control-bar:has(.preview-badge) {
-    flex-wrap: wrap;
-  }
-}
-@media (min-width: 1024px) and (max-height: 879px) {
-  .strategy-fields {
-    gap: 5px;
-  }
-}
-@media (max-width: 380px), (min-width: 1024px) and (max-width: 1210px) {
-  .held-picker .held-icons .sprite {
-    --icon-size: 16px !important;
-  }
-  .strategy-fields .held-picker {
-    gap: 4px;
-    padding-inline: 5px;
   }
 }

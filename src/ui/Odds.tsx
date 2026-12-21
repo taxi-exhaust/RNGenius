@@ -39,22 +39,27 @@ export function useOdds() {
     page === 'catacombs'
       ? s.claimOnly
         ? t(
-            'Meter hit counts a target in the top chest only if you buy it. It includes enabled rerolls.',
-            '目标命中只计实际购买的最高级宝箱，包含已启用的重抽。',
+            'A meter hit requires buying the highest chest with the target inside. After a Kismet reroll only the final offer can count.',
+            '买下含目标的最高级可用宝箱才算命中。使用 Kismet 重抽后，只按最终结果计算。',
           )
         : t(
-            'Meter hit counts a target appearing in the top chest, including enabled rerolls.',
-            '目标命中按最高级宝箱出现该物品计算，包含已启用的重抽。',
+            'A target appearing in the highest chest on either roll counts as a meter hit. Replacing it with Kismet cannot undo the hit or spend XP twice.',
+            '最高级可用宝箱在任一次抽取中出现目标就算命中。使用 Kismet 不会撤销命中或重复扣除 XP。',
           )
       : page === 'frozen-corpses'
         ? t(
             'Meter hit includes skips and exclusions at your current XP.',
             '目标命中按当前 XP 计算，已考虑跳过和排除的尸体。',
           )
-        : t(
-            'Meter hit is the chance after targeting the item at your current XP.',
-            '目标命中是按当前 XP 选中该物品后的获取概率。',
-          )
+        : page === 'experimentation'
+          ? t(
+              'Meter hit includes recommended Ananke Feathers and your chance of matching the pair.',
+              '目标命中按建议用量增加进度，并计入配对成功率。',
+            )
+          : t(
+              'Meter hit is the chance after targeting the item at your current XP.',
+              '目标命中是按当前 XP 选中该物品后的获取概率。',
+            )
   function format(drop: Pick<DropSource, 'chance' | 'approximate'>, detailed = false) {
     return drop.chance === undefined ? unknown : (drop.approximate ? '≈' : '') + chance(drop.chance, detailed)
   }

@@ -19,11 +19,10 @@ import { Context, type MarketScope, type Popup } from './ui/context'
 import { root, currentPage, href } from './ui/paths'
 import { useCalculator } from './ui/useCalculator'
 import { Header, Footer } from './ui/Navigation'
-import { Arena, TypeSelection } from './ui/Arena'
+import { Arena, TypeSelection, ActivityHeading, Corpses, RunSummary } from './ui/Arena'
 import { Panels } from './ui/Panels'
 import { MarketBoard } from './ui/MarketBoard'
-import { Modifiers } from './ui/Modifiers'
-import { StrategySettings } from './ui/StrategySettings'
+import { SettingsPanel } from './ui/SettingsPanel'
 import { Overlays } from './ui/Overlays'
 import './styles/base.css'
 import './styles/arena.css'
@@ -34,9 +33,14 @@ import './styles/market.css'
 import './styles/mobile.css'
 
 const wideScreen = matchMedia('(min-width: 1024px)')
+const phoneScreen = matchMedia('(max-width: 760px)')
+const viewport = () => (wideScreen.matches ? 'desktop' : phoneScreen.matches ? 'phone' : 'tablet')
 function onResize(notify: () => void) {
-  wideScreen.addEventListener('change', notify)
-  return () => wideScreen.removeEventListener('change', notify)
+  const queries = [wideScreen, phoneScreen]
+  for (const q of queries) q.addEventListener('change', notify)
+  return () => {
+    for (const q of queries) q.removeEventListener('change', notify)
+  }
 }
 
 function linkedFloor(fallback: string) {
@@ -54,7 +58,6 @@ function loadLocation() {
 }
 function App() {
   const [{ page, boss, floor }, setWhere] = useState(loadLocation)
-  const [previewXP, preview] = useState<number>()
   const [{ initial, preferences }] = useState(readPreferences)
   const [shared, setShared] = useState(preferences)
   const [profileData, setProfile] = useState(() => readProfile(page, boss, floor, initial))
@@ -66,7 +69,8 @@ function App() {
   const profile = strategyKey(page, profileKey(page, boss, floor), s)
   const [popups, setPopups] = useState<Popup[]>([])
   const [jump, setJump] = useState<{ scope: MarketScope }>()
-  const wide = useSyncExternalStore(onResize, () => wideScreen.matches)
+  const layout = useSyncExternalStore(onResize, viewport)
+  const wide = layout === 'desktop'
   function viewMarket(scope: MarketScope = 'all') {
     setPopups([])
     setJump({ scope })
@@ -76,11 +80,7 @@ function App() {
   }, [wide])
   const strings = useMemo(() => language(g.lang), [g.lang])
   const feeds = useMarket(g.autoAuction)
-  // A new price set can change the goal and its entire XP range.
-  useEffect(() => {
-    preview(undefined)
-  }, [feeds.market])
-  const config = useMemo(() => ({ page, boss, floor, g, s, previewXP }), [page, boss, floor, g, s, previewXP])
+  const config = useMemo(() => ({ page, boss, floor, g, s }), [page, boss, floor, g, s])
   const result = useCalculator(config, feeds.market, true, popups.includes('shaft'))
   const focus = page === 'frozen-corpses' ? s.focus : 0
   useEffect(() => {
@@ -96,7 +96,6 @@ function App() {
   }, [profileData, page, boss, floor])
 
   function navigate(next: Route, who = boss, where = floor, push = true) {
-    preview(undefined)
     if (push && page !== next) history.pushState(null, '', href(next))
     if (push && page === next && next === 'catacombs' && where !== floor) {
       // Share a floor without embedding a player's XP, prices or chosen target.
@@ -120,11 +119,9 @@ function App() {
     return () => window.removeEventListener('popstate', back)
   })
   const change = (v: Partial<Profile>) => {
-    if (Object.keys(v).some((k) => k !== 'focus' && k !== 'shaft')) preview(undefined)
     setProfile((prev) => updateProfile(page, boss, floor, initial, prev, v))
   }
   const global = (v: Partial<Preferences>) => {
-    if (!v.lang) preview(undefined)
     setShared((prev) => ({ ...prev, ...v }))
   }
   const reset = () => change(modifierDefaults(page, boss, floor, s.tier))
@@ -144,7 +141,6 @@ function App() {
         rememberPreset: (value) => setBackups((before) => ({ ...before, [profile]: value })),
         feeds,
         focus,
-        preview,
         show,
         viewMarket,
         close,
@@ -160,18 +156,27 @@ function App() {
         <main>
           <div className="calculator">
             <section className="dashboard">
+              <ActivityHeading />
               <div className="encounter">
                 <TypeSelection />
-                <Arena />
+                <Arena showSummary={layout !== 'phone'} />
               </div>
               <Panels />
+              {layout === 'phone' && result.data && (
+                <section
+                  className="mobile-summary frame"
+                  aria-label={strings.t('Profit estimates', '收益估算')}
+                >
+                  <RunSummary />
+                </section>
+              )}
+              {page === 'frozen-corpses' && result.data && <Corpses />}
             </section>
             <MarketBoard key={page} jump={jump} />
           </div>
           {wide && (
             <aside className="settings-rail" key={profile}>
-              <StrategySettings inline />
-              <Modifiers inline />
+              <SettingsPanel />
             </aside>
           )}
         </main>

@@ -1,10 +1,11 @@
+import { Explanation } from './Recommendation'
 import { wiki, github } from '../domain/data'
 import { type Popup, useUI } from './context'
 import { Stat, Dialog, External, Loading } from './components'
 import { Market, ItemDetail } from './Market'
-import { Modifiers } from './Modifiers'
+import { SettingsDialog } from './SettingsPanel'
 import { Costs } from './Costs'
-import { StrategySettings, StrategyHelp } from './StrategySettings'
+import { StrategyHelp } from './StrategySettings'
 import { number, routeNames } from './language'
 import { Guide } from './Guide'
 import { Mineshaft } from './Mineshaft'
@@ -24,8 +25,8 @@ function Method() {
       </p>
       <p>
         {t(
-          'Drag the gold slider to set your current XP. To preview another strategy without changing your save, click a card or drag across a colored band. The white marker shows the preview.',
-          '拖动下方金色滑块可设置并保存当前 XP。点击策略卡或拖动上方色带可临时预览，白线表示预览位置，已存 XP 保持不变。',
+          'Enter your exact Stored XP in the RNG Meter or drag the gold line on the track. The strategy cards and arrows jump to the start of an interval. Each change saves your XP automatically.',
+          '在 RNG Meter 中输入准确的已存 XP，或在色带上拖动金线。点选策略卡片或左右箭头可跳到区间起点。每次调整都会自动保存 XP。',
         )}
       </p>
       <p>
@@ -34,6 +35,46 @@ function Method() {
           '选中目标后，基础概率或权重乘以 1 + 2 × 进度比例。达到 100% 后，在符合条件的抽取中保底出现。命中时最多扣除所需 XP，本次新增经验在抽取后计入。',
         )}
       </p>
+      {page === 'experimentation' && (
+        <>
+          <h3>Ananke Feather</h3>
+          <p>
+            {t(
+              'The chart starts from your XP before buying feathers. Each feather adds 150,000 XP before Superpairs, without Pity. We assume consecutive uses are possible. Auto compares zero feathers with every quantity up to the highest available XP requirement. Pin an item to stop at its requirement. The search caps at 100 feathers per experiment.',
+              '分段按使用羽毛前的进度划分。每根在实验开始前增加 150,000 XP，不受 Pity 加成。模型假设可连续使用。自动模式从不用羽毛开始，逐根比较到满足所有可选物品中最高的 XP 要求。锁定物品时，只算到补满该物品为止。每次最多比较 100 根。',
+            )}
+          </p>
+          <p>
+            {t(
+              'The plan deducts the purchase cost and favors fewer feathers on a tie. A guarantee still requires a successful match. A match spends up to the required XP, leaving the excess. Otherwise you keep the full balance. The experiment then adds XP once.',
+              '计算按买入价扣费，收益相同时优先少用。保底仍需配对成功，配对成功时扣至多目标所需 XP，超出部分保留。未配对则保留全部进度，最后再加一次实验 XP。',
+            )}
+          </p>
+        </>
+      )}
+      {page === 'catacombs' && (
+        <>
+          <h3>Kismet Feather</h3>
+          <p>
+            {t(
+              'Check the highest available chest first. Net profit is sale proceeds after fees minus the opening cost. Reroll only when the expected return after paying for one feather exceeds the value of keeping the offer. This applies even to a target drop or a guarantee. Ties keep the first offer.',
+              '先看最高级可用宝箱。净利润为卖出实收减去开箱费。只有扣除羽毛费用后的重抽期望收益高于保留首抽的收益时才重抽。已出目标和保底时也按此判断，相等时保留首抽。',
+            )}
+          </p>
+          <p>
+            {t(
+              'The cutoff accounts for unseen alternatives and the second chest key. Long term also values XP. Spending XP on claim counts only the final purchase. Spending it on appearance counts either roll, once. If this changes the decision, the meter also shows the rule for an offer containing the target.',
+              '门槛已考虑其他未查看的宝箱和第二箱钥匙。长期收益还考虑 XP 价值。领取时扣除只看最终购买结果，出现时扣除则任一抽出现都算，最多扣一次。若这会改变操作，进度条下方会另列首抽已出目标时的条件。',
+            )}
+          </p>
+          <p>
+            {t(
+              'Both rolls use the same XP and guarantee. The second offer permanently replaces the first. A feather is spent even if you buy nothing. Each run grants XP once.',
+              '模型假设两抽使用相同的进度和保底。重抽会永久替换首抽结果，放弃购买也消耗羽毛。每次通关只结算一次 XP。',
+            )}
+          </p>
+        </>
+      )}
       <h3>
         {g.objective === 'long' ? t('Long-term profit', '长期利润') : t('Next action only', '仅本次行动')}
       </h3>
@@ -45,6 +86,14 @@ function Method() {
               '含 XP 收益等于本次净收益加上 XP 增减对后续收益的影响。本次净收益已经包含所选目标的掉落增益。计算使用当前价格和策略设置中选择的次数，期末剩余 XP 按满进度目标每 XP 的保底净收益估值。',
             )}
           </p>
+          {page === 'experimentation' && (
+            <p>
+              {t(
+                'Future experiments can also use feathers. The value of leftover XP is capped at the cost of buying that XP with feathers.',
+                '后续每次实验都会重新判断羽毛用量。期末 XP 估值不超过用羽毛购买同等进度的成本。',
+              )}
+            </p>
+          )}
           {plan && (
             <>
               <Stat label={t('Opportunities incl. this one', '规划次数，含本次')}>{plan.horizon}</Stat>
@@ -73,8 +122,8 @@ function Method() {
       <p>
         {page === 'frozen-corpses'
           ? t(
-              'All four types share one target. Each figure shows the profit from opening that type after key costs. In Long term it includes the effect of XP, with net coins shown underneath. The summary on the right averages all encounters, counting each skip as zero. Choose a corpse to check its break-even key price.',
-              '四种尸体共用一个目标。每具尸体下方显示扣除钥匙费用后的开启收益。长期模式下，大字计入 XP 价值变化，小字显示本次净金币。右侧按出现概率计算每遇到一具的平均值，跳过的计零。点击尸体可查看钥匙保本价。',
+              'All four types share one target. Each figure shows the profit from opening that type after key costs. In Long term it includes the effect of XP, with net coins shown underneath. The profit summary averages all encounters, counting each skip as zero. Choose a corpse to check its break-even key price.',
+              '四种尸体共用一个目标。每具尸体下方显示扣除钥匙费用后的开启收益。长期模式下，大字计入 XP 价值变化，小字显示本次净金币。汇总收益按出现概率计算每遇到一具的平均值，跳过的计零。点击尸体可查看钥匙保本价。',
             )
           : page === 'catacombs'
             ? t(
@@ -83,8 +132,8 @@ function Method() {
               )
             : page === 'slayer'
               ? t(
-                  'Eligible independent drops use your tier, unlock level and Magic Find. Enter a Mote value to include Rift costs. Use the highest defeated tier to set the XP thresholds.',
-                  '各掉落独立判定，计入阶级、解锁等级和 Magic Find。可填写 Motes 估值计入 Rift 成本。所需 XP 取决于已击败的最高阶级。',
+                  'Eligible independent drops use your tier, unlock level and Magic Find. Set the Mote value in Modifiers under Quest costs to include Rift costs. Use the highest defeated tier to set the XP thresholds.',
+                  '各掉落独立判定，计入阶级、解锁等级和 Magic Find。在加成设置的任务成本中填写 Mote 估值，即可计入 Rift 成本。所需 XP 取决于已击败的最高阶级。',
                 )
               : page === 'experimentation'
                 ? t(
@@ -109,9 +158,8 @@ function Method() {
 export function Overlays({ popup }: { popup: Popup }) {
   const { data, t } = useUI()
   if (popup === 'strategy-help') return <StrategyHelp />
-  if (popup === 'strategy') return <StrategySettings />
+  if (popup === 'strategy' || popup === 'modifiers') return <SettingsDialog initial={popup} />
   if (popup === 'costs') return <Costs />
-  if (popup === 'modifiers') return <Modifiers />
   if (popup === 'market') return <Market />
   if (popup === 'method') return <Method />
   if (!data)
@@ -120,6 +168,7 @@ export function Overlays({ popup }: { popup: Popup }) {
         <Loading />
       </Dialog>
     )
+  if (popup === 'why') return <Explanation />
   if (popup === 'profit') return <Profit />
   if (popup === 'encounters') return <EncounterBreakdown />
   if (popup === 'guide') return <Guide />

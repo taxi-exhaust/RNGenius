@@ -1,10 +1,11 @@
 import { planEarnings } from '../domain/earnings'
+import { ANANKE_XP } from '../domain/ananke'
 import { encounterXP } from '../domain/strategy'
 import { IconInfoCircle } from '@tabler/icons-react'
 import { useResults } from './context'
 import { Money, Sprite, Dialog, Loading, Stat } from './components'
 import { number } from './language'
-import { phaseText, range } from './Timeline'
+import { AnankeNote, KismetNote, claimHint, phaseText, range } from './Timeline'
 import { percentXP } from './timelineLayout'
 
 export function Guide() {
@@ -14,9 +15,9 @@ export function Guide() {
     t,
     show,
     item,
-    preview,
+    change,
     close,
-    data: { guide, plan, events },
+    data: { guide, plan, events, bonusXP },
     calculating,
   } = ui
   const frozen = page === 'frozen-corpses'
@@ -62,24 +63,55 @@ export function Guide() {
       ) : (
         <>
           <h3>{t('Switching points', '策略切换点')}</h3>
+          {!!guide.discarded && (
+            <p className="note inheritance-note">
+              {t(
+                guide.discarded +
+                  (guide.discarded === 1 ? ' short range uses' : ' short ranges use') +
+                  ' neighboring strategies. Where two strategies meet, the switch falls halfway through the short ranges. The 100% point stays separate. Set the threshold to 0% to restore all switches.',
+                guide.discarded +
+                  ' 个短区间沿用相邻策略。两侧都有策略时，在短区间的中点切换。100% 保底点始终独立。将阈值设为 0% 可恢复全部切换点。',
+              )}
+            </p>
+          )}
           <p className="note">
-            {t(
-              'Choose an interval to preview it. Saved XP stays unchanged.',
-              '点击区间预览，已存 XP 保持不变。',
-            )}
+            {t('Choose a range to set and save XP at its start.', '点选区间，将 XP 设为该段起点并自动保存。')}
           </p>
+          {page === 'catacombs' && (plan.phase.kismet || guide.phases.some((p) => p.kismet)) && (
+            <p className="note">
+              {t(
+                'Cutoffs are net chest profit at the first and last XP of each range. The amount can change within a range. Enter your exact XP in the meter before rerolling.',
+                '重抽门槛按首抽净利润计算。下方列出区间起点与终点的门槛，区间内也会变化。重抽前请在 RNG Meter 输入实际 XP。',
+              )}
+            </p>
+          )}
+          {page === 'experimentation' && (
+            <p className="note">
+              {t(
+                'Find your XP after RNG Juice, before using any feathers. Use the listed Ananke Feathers before starting Superpairs. Each adds ',
+                '先按使用 RNG Juice 后、使用羽毛前的 XP 查找区间。在开始 Superpairs 前使用建议数量的 Ananke Feather。每根增加 ',
+              )}
+              {number(ANANKE_XP)}
+              {t(
+                ' XP, unaffected by Pity. A full meter guarantees the pair appears. You still need to match it.',
+                ' XP，不受 Pity 加成。补满只保证目标牌出现，仍需成功配对才能领取。',
+              )}
+            </p>
+          )}
           <section className="bands">
             {guide.phases.map((p) => {
               const x = Math.min(Math.floor(plan.xp), guide.limit)
               const active = x >= p.from && x <= p.to
               const a = phaseText(p, ui)
+              const decision = active ? plan.phase : p
               return (
                 <button
                   type="button"
                   className={'band ' + p.kind + (active ? ' active' : '')}
                   key={p.from}
+                  disabled={p.to < Math.min(guide.limit, Math.floor(bonusXP))}
                   onClick={() => {
-                    preview(p.from)
+                    change({ xp: Math.max(0, p.from - bonusXP) })
                     close()
                   }}
                 >
@@ -89,17 +121,15 @@ export function Guide() {
                       {percentXP(p.from, guide.limit)}
                       {p.to !== p.from ? ' – ' + percentXP(p.to, guide.limit) : ''}
                     </span>
-                    {active && (
-                      <small>
-                        {ui.previewXP !== undefined ? t('Preview', '预览') : t('Your XP', '当前进度')}
-                      </small>
-                    )}
+                    {active && <small>{t('Your XP', '当前进度')}</small>}
                   </span>
                   <span>
+                    <AnankeNote phase={decision} ui={ui} />
                     <strong>
                       <Sprite id={p.id ?? (p.kind === 'save' ? 'EXP_BOTTLE' : 'CLOCK')} size={32} />
                       {p.kind === 'hold' ? a.title : a.target}
                     </strong>
+                    {p.claimAt !== undefined && <span className="claim-at">{claimHint(p, ui)}</span>}
                     {p.kind === 'hold' && (
                       <span>
                         {t('Edit the item value or cost to recalculate.', '可修改物品估值或成本重新计算。')}
@@ -109,6 +139,28 @@ export function Guide() {
                       <span>
                         {a.open}
                         {a.via && !a.allOpen ? ' · ' + t('From ', '来自 ') + a.via : ''}
+                      </span>
+                    )}
+                    <KismetNote phase={decision} ui={ui} compact />
+                    {decision.kismet && (
+                      <span className="kismet-cutoffs">
+                        {p.variedCutoff || decision.variedCutoff || p.cutoff === undefined ? (
+                          t(
+                            'Check the meter at your XP for the applicable profit cutoffs.',
+                            '请在 RNG Meter 输入实际 XP，查看对应的首抽净利润条件。',
+                          )
+                        ) : (
+                          <>
+                            {t('Cutoff at start ', '起点门槛 ')}
+                            {number(p.cutoff)}
+                            {p.endCutoff !== undefined && (
+                              <>
+                                {t(' · End ', ' · 终点门槛 ')}
+                                {number(p.endCutoff)}
+                              </>
+                            )}
+                          </>
+                        )}
                       </span>
                     )}
                   </span>

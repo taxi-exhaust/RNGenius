@@ -27,6 +27,8 @@ export const baseSettings = {
   autoDye: true,
   extraCost: 0,
   extraLoot: 0,
+  planLength: 32,
+  discardPercent: 1,
   // XP or odds reported by the player's in-game meter can supersede wiki estimates.
   requirements: {} as Record<string, number>,
   rates: {} as Record<string, number>,
@@ -41,7 +43,6 @@ export const baseSettings = {
   forgeReduction: 0,
   moltenForge: 'auto' as Perk,
   kinetic: 0,
-  planLength: 32,
   bonusGuarantee: false,
   seeker: 0,
   matchingBlock: true,
@@ -104,7 +105,6 @@ export const baseSettings = {
   buyXP: true,
   xpBottle: 'auto' as 'auto' | 'grand' | 'titanic' | 'colossal' | 'normal',
   bottleMultiplier: 4,
-  feathers: 0,
   juice: 0,
   juiceXP: 10000,
   // Catacombs
@@ -113,8 +113,7 @@ export const baseSettings = {
   bossLuck: 0,
   catBox: 0,
   doubleQuality: true,
-  rollKismet: false,
-  secondChest: false,
+  secondChest: true,
   claimOnly: true,
   marauder: 'auto' as Perk,
   ezpz: 'auto' as Perk,
@@ -130,7 +129,7 @@ export const baseSettings = {
   salvageEssence: 0,
 }
 export type Settings = typeof baseSettings
-export type RunConfig = { previewXP?: number; page: Route; floor: string; boss: number; g: Global; s: Settings }
+export type RunConfig = { page: Route; floor: string; boss: number; g: Global; s: Settings }
 export const profileKey = (page: Route, boss: number, floor: string) =>
   page === 'slayer' ? 'boss' + boss : page === 'catacombs' ? floor : page
 
@@ -176,6 +175,7 @@ const choices: Record<string, string[]> = {
 const bounds: Record<string, number> = {
   flipper: 2,
   binDiscount: 100,
+  discardPercent: 100,
   excluded: 14,
   pity: 10,
   resourceful: 5,
@@ -213,6 +213,11 @@ export function restore<T extends object>(key: string, initial: T): T {
       data.buyMode ??= data.mode
       data.sellMode ??= data.mode
     }
+    // Older profiles saved the old second-chest default even if never edited.
+    // The retired reroll flag disappears on save, so later opt-outs survive.
+    if (Object.hasOwn(data, 'rollKismet')) delete data.secondChest
+    // Keep the player's threshold when upgrading from the old grouping option.
+    if (!Object.hasOwn(data, 'discardPercent')) data.discardPercent = data.mergePercent
     const base = { ...initial }
     for (const k of Object.keys(initial) as (keyof T)[]) {
       const value = data[k]
@@ -224,6 +229,7 @@ export function restore<T extends object>(key: string, initial: T): T {
         continue
       if (k === 'excluded' && !Number.isInteger(value)) continue
       if (k === 'planLength' && ![8, 32, 64, 128].includes(value)) continue
+      if (k === 'discardPercent' && value !== Number(value.toFixed(2))) continue
       if (k === 'reset' && ![0, 1, 2, 3].includes(value)) continue
       if (k === 'bottleMultiplier' && value === 0) continue
       if (k === 'meterTarget' && value && !Object.hasOwn(items, value)) continue

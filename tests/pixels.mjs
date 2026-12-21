@@ -5,9 +5,14 @@ import assert from 'node:assert/strict'
 import sharp from 'sharp'
 import { readFile } from 'node:fs/promises'
 
-const labels = ['.brand', '.target-name', '.control-bar h1', '.progress-value>.pixel', '.panel-header h2'].join(
-  ',',
-)
+const labels = [
+  '.brand',
+  '.current-choice h2',
+  '.target-name',
+  '.control-bar h1',
+  '.progress-value>.pixel',
+  '.panel-header h2',
+].join(',')
 const copy = [
   '.tab-label',
   '.type-chip',
@@ -85,6 +90,8 @@ export async function checkPixels(browser, root) {
       const errors = await p.evaluate((copy) => {
         const issues = []
         if (!document.fonts.check('14px Inter')) issues.push('missing Inter font')
+        if (![...document.fonts].some((font) => font.family === 'Grid' && font.status === 'loaded'))
+          issues.push('pixel display font did not load')
         for (const el of document.querySelectorAll('.corpse,.feature,.sprite,.lane-name img')) {
           if (getComputedStyle(el).imageRendering === 'pixelated')
             issues.push('forced pixelation ' + el.className)
@@ -98,6 +105,30 @@ export async function checkPixels(browser, root) {
         return issues
       }, copy)
       assert.deepEqual(errors, [])
+      if (lang === 'zh') {
+        // Check rendered glyphs, since a mixed heading uses two faces in one text node.
+        const heading = await p.locator('.current-choice h2').innerText()
+        assert.match(heading, /\p{Script=Han}/u)
+        assert.match(heading, /Lapis/)
+        const session = await p.context().newCDPSession(p)
+        await session.send('DOM.enable')
+        await session.send('CSS.enable')
+        const { root: doc } = await session.send('DOM.getDocument')
+        const { nodeId } = await session.send('DOM.querySelector', {
+          nodeId: doc.nodeId,
+          selector: '.current-choice h2',
+        })
+        const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId })
+        await session.detach()
+        assert.ok(
+          fonts.some((f) => f.isCustomFont && f.familyName.includes('Grid') && f.glyphCount >= 5),
+          JSON.stringify(fonts),
+        )
+        assert.ok(
+          fonts.some((f) => !f.isCustomFont && f.glyphCount > 0),
+          JSON.stringify(fonts),
+        )
+      }
       await p.addStyleTag({
         content: `
         *,*::before,*::after{color:white!important;background:#000!important;text-shadow:none!important;border-color:transparent!important;box-shadow:none!important;opacity:1!important;filter:none!important}
@@ -107,7 +138,11 @@ export async function checkPixels(browser, root) {
       const boxes = await p.evaluate(
         (sel) =>
           [...document.querySelectorAll(sel)]
-            .filter((el) => getComputedStyle(el).fontFamily.startsWith('Grid'))
+            .filter(
+              (el) =>
+                getComputedStyle(el).fontFamily.startsWith('Grid') &&
+                /^[\x20-\x7e]+$/.test(el.textContent.trim()),
+            )
             .map((el) => {
               const { x, y, width, height } = el.getBoundingClientRect()
               return [el.textContent.slice(0, 24), x, y, width, height]
@@ -115,7 +150,7 @@ export async function checkPixels(browser, root) {
             .filter(([, x, y, w, h]) => x >= 0 && y >= 0 && w > 0 && y + h < innerHeight),
         labels,
       )
-      assert.ok(boxes.length >= 3)
+      assert.ok(boxes.length >= 3, JSON.stringify(boxes))
       const png = await p.screenshot()
       const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true })
       let white = 0
@@ -138,7 +173,7 @@ export async function checkPixels(browser, root) {
   console.log(
     '✓',
     total,
-    'pixel heading checks at 1× and 2×, normal text, original soft edges in',
+    'Latin pixel heading checks at 1× and 2×, Chinese system fonts, original soft edges in',
     artwork.length,
     'foreground assets checked',
   )
