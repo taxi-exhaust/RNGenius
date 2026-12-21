@@ -1,0 +1,148 @@
+/* One fixed world behind the entire calculator, including the header. */
+.scenery,
+.panorama,
+.panorama img,
+.atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.scenery {
+  position: fixed;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--night);
+}
+.panorama {
+  inset: -18px;
+}
+.panorama img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 55% 40%;
+}
+.landscape {
+  opacity: 0;
+}
+.landscape.visible {
+  opacity: 1;
+}
+.atmosphere {
+  background:
+    linear-gradient(90deg, #040b18eb, #060e1dc2 23%, #060e1d26 52%, #060e1da1 89%),
+    linear-gradient(180deg, #060c19c2, #060d1914 24%, #08112599 56%, #070e1bea 100%),
+    color-mix(in srgb, var(--hue) 22%, transparent);
+}
+.panorama [data-scene='mine'] {
+  /* Bring the first row of ice into view above the meter. */
+  width: 146%;
+  max-width: none;
+  left: -45%;
+  object-position: 60% 100%;
+  filter: saturate(1.45) brightness(1.15);
+}
+.scenery::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, #c0e7ff40 1px, transparent 1px);
+  background-size: 15px 15px;
+  mask-image: linear-gradient(110deg, #0008, transparent 33%, transparent 68%, #0008);
+}
+
+/* The model, floating fragments and base share a 400 × 240 coordinate space. */
+.run-image {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 42%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  flex: none;
+  color: var(--accent);
+  text-align: center;
+}
+.showcase {
+  display: grid;
+  width: min(100%, 400px);
+  aspect-ratio: 5/3;
+  position: relative;
+  place-items: center;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--hue) 60%, transparent), transparent 68%);
+}
+.showcase svg {
+  width: 100%;
+  position: absolute;
+  overflow: visible;
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--accent) 45%, transparent));
+}
+.feature {
+  position: absolute;
+  bottom: 23%;
+  height: 73%;
+  max-width: 62%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 6px #000b) drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 35%, transparent));
+}
+.feature.fragment {
+  height: 59%;
+  bottom: 30%;
+}
+.feature.table {
+  height: 62%;
+  bottom: 24%;
+}
+.feature:is(.lapis, .tungsten, .umber, .vanguard) {
+  height: 78%;
+  bottom: 18%;
+}
+.activity-caption {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  padding: 3px 8px;
+  background: #070f1dcc;
+  font-size: 12px;
+}
+.run-image .name-tag {
+  font-size: inherit;
+  color: white;
+}
+.activity-note {
+  font-weight: 580;
+}
+@container (max-width: 660px) {
+  .showcase {
+    width: 116%;
+  }
+  .activity-caption {
+    font-size: 11px;
+  }
+}
+@container (max-width: 510px) {
+  .run-image {
+    width: 36%;
+    margin-right: 1%;
+  }
+  .showcase {
+    width: 140%;
+  }
+  .activity-caption {
+    margin-top: 6px;
+    padding: 3px 4px;
+  }
+}
+@media (max-width: 760px) {
+  .panorama [data-scene='mine'] {
+    width: 100%;
+    left: 0;
+  }
+  .atmosphere {
+    background:
+      linear-gradient(90deg, #040c1bea, #060e1d66 67%, #060e1d33),
+      linear-gradient(180deg, #060c19aa, #060d1938 26%, #070e1be6 87%),
+      color-mix(in srgb, var(--hue) 19%, transparent);
+  }
+}

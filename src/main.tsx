@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore, useRef, type ReactNode } from 'react'
 import { routes, loot, type Route } from './domain/data'
 import { persist, profileKey, restore, type Settings } from './domain/settings'
 import {
@@ -19,7 +19,9 @@ import { Context, type MarketScope, type Popup } from './ui/context'
 import { root, currentPage, href } from './ui/paths'
 import { useCalculator } from './ui/useCalculator'
 import { Header, Footer } from './ui/Navigation'
-import { Arena, TypeSelection, ActivityHeading, Corpses, RunSummary } from './ui/Arena'
+import { useAppearance } from './ui/Appearance'
+import { Scenery } from './ui/Scenery'
+import { Arena, TypeSelection, Corpses, RunSummary } from './ui/Arena'
 import { Panels } from './ui/Panels'
 import { MarketBoard } from './ui/MarketBoard'
 import { SettingsPanel } from './ui/SettingsPanel'
@@ -31,6 +33,8 @@ import './styles/dialogs.css'
 import './styles/modifiers.css'
 import './styles/market.css'
 import './styles/mobile.css'
+import './styles/scenery.css'
+import './styles/motion.css'
 
 const wideScreen = matchMedia('(min-width: 1024px)')
 const phoneScreen = matchMedia('(max-width: 760px)')
@@ -56,6 +60,24 @@ function loadLocation() {
     floor: linkedFloor(Object.hasOwn(loot.floors, floor) ? floor : 'F7'),
   }
 }
+// Changing scene brightness should not rerender every row of the market.
+function PageFrame({ page, children }: { page: Route; children: ReactNode }) {
+  const container = useRef<HTMLDivElement>(null)
+  const appearance = useAppearance(container)
+  return (
+    <div
+      ref={container}
+      className={'app page-' + routes.indexOf(page)}
+      data-animations={appearance.values.animations && !appearance.reduced}
+      data-parallax={appearance.values.parallax && !appearance.reduced}
+    >
+      <Scenery brightness={appearance.values.brightness} />
+      <Header appearance={appearance} />
+      {children}
+    </div>
+  )
+}
+
 function App() {
   const [{ page, boss, floor }, setWhere] = useState(loadLocation)
   const [{ initial, preferences }] = useState(readPreferences)
@@ -151,22 +173,17 @@ function App() {
       <a className="skip-link" href="#meter">
         {strings.t('Skip to RNG Meter', '跳到 RNG Meter')}
       </a>
-      <div className={'app page-' + routes.indexOf(page)}>
-        <Header />
+      <PageFrame page={page}>
         <main>
           <div className="calculator">
             <section className="dashboard">
-              <ActivityHeading />
               <div className="encounter">
                 <TypeSelection />
                 <Arena showSummary={layout !== 'phone'} />
               </div>
               <Panels />
               {layout === 'phone' && result.data && (
-                <section
-                  className="mobile-summary frame"
-                  aria-label={strings.t('Profit estimates', '收益估算')}
-                >
+                <section className="mobile-summary" aria-label={strings.t('Profit estimates', '收益估算')}>
                   <RunSummary />
                 </section>
               )}
@@ -184,7 +201,7 @@ function App() {
         {popups.map((p, i) => (
           <Overlays key={i} popup={p} />
         ))}
-      </div>
+      </PageFrame>
     </Context.Provider>
   )
 }

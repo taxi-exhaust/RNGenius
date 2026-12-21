@@ -261,11 +261,11 @@
   box-shadow: 0 1px 3px #16071ccc;
 }
 .switch[aria-checked='true'] {
-  justify-content: flex-end;
   background-color: var(--accent);
   border-color: var(--accent);
 }
 .switch[aria-checked='true'] span {
+  transform: translateX(24px);
   background-color: var(--input);
 }
 .switch:hover {

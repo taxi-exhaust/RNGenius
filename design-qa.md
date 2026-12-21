@@ -45,9 +45,13 @@ Use the interval arrows and select a row in [**All ranges**](docs/qa/guide.webp)
 
 ## Navigation and settings
 
+Switch activities and Slayer bosses. Check that the selected block moves to the correct tab, the full-screen scene changes, and the foreground model opens the corresponding loot details. Move the mouse from edge to edge. The scenery should move in the opposite direction from the panels. The XP tracks should remain stationary.
+
+Open **Display settings** with the gear. Turn off **Mouse parallax** while keeping **Animations** on. Switch activities again and check that only the transitions play. Adjust brightness, press Escape, and reload to check persistence. Enable reduced motion at the system level to pause both effects, then disable it to restore your saved choices.
+
 Check that the five activity tabs have equal widths, including on phones. On desktop they share the title bar with the site name, help, prices and language controls. Hover over the question mark, focus it or tap it to see the introduction. Verify that **Stored XP** stays accessible in the **RNG Meter** header and that the narrow layout stacks the floor, boss and Superpairs controls above the recommendation.
 
-At 1024 CSS pixels and above, the right panel opens on **Modifiers**. On smaller screens the single **Settings** button opens a dialog with the same two tabs. Check the following in both layouts.
+At 1024 CSS pixels and above, the right panel opens on **Modifiers**. On smaller screens the **Settings** button with the sliders icon opens a dialog with the same two tabs. Check the following in both layouts.
 
 1. Select **Strategy settings** at the top. With keyboard focus on a tab, press the left or right arrow to switch tabs. Home selects **Modifiers** and End selects **Strategy settings**.
 2. On Frozen Corpses, toggle each Crystal directly. The count should update immediately. Open **Advanced strategy settings** at the bottom of the strategy tab to change the key source. Close the dialog and check that the selected tab and Crystal choices are intact.
@@ -113,7 +117,7 @@ The [community Wiki](https://hypixelskyblock.minecraft.wiki/w/RNG_Meters#RNG_Met
 新配置的**丢弃短区间**默认为 1%。复现原始收益与开启示例时，除非另有标注，请设为 0%。
 
 1. 在 [Frozen Corpses 桌面示例](docs/qa/desktop.webp)中，确认顶栏五个玩法标签等宽，场景使用游戏内矿井截图。切换语言后，检查标题中的英文字母是否保留 Grid 像素字体，中文是否使用系统无衬线字体，长物品名能否完整显示。
-2. 桌面右侧面板默认显示**加成设置**。手机点顶栏的**设置**后也先显示这一页。切到**策略设置**，对照[桌面](docs/qa/strategy.webp)和[手机](docs/qa/settings.webp)示例，确认五个 Crystal 可直接点选，选中 Onyx 后显示 1/5。打开底部的**高级策略设置**调整钥匙来源。切换到 Slayer 后，在**加成设置**中检查**任务成本**。
+2. 桌面右侧面板默认显示**加成设置**。手机点顶栏滑杆图标打开**设置**，也先显示这一页。点齿轮单独调整**显示设置**，检查切换玩法或刷新后亮度和动效偏好能否保留。切到**策略设置**，对照[桌面](docs/qa/strategy.webp)和[手机](docs/qa/settings.webp)示例，确认五个 Crystal 可直接点选，选中 Onyx 后显示 1/5。打开底部的**高级策略设置**调整钥匙来源。切换到 Slayer 后，在**加成设置**中检查**任务成本**。
 3. 按桌面示例设置，买入选挂单、卖出选即时，Pity 设为 3，**丢弃短区间**设为 0%。在 **RNG Meter** 标题栏的**已存 XP**中输入 1,125,000.5，确认小数保留。点 2,475,766 XP 的策略卡，确认建议从仅开启 Lapis 变为开启 Lapis 和 Tungsten。
 4. 点按任意色带，或拖动顶端带倒三角的金色竖线。检查一条金线是否贯穿四轨，上下两端都伸出色带。局部放大后以及切到单轨玩法时，检查标记是否仍与 XP 对齐。点击区间箭头或**全部区间**中的一行，核对输入框、金线位置、建议、收益和排行是否同步更新。刷新后进度应保留，底部没有单独的预览区或第二个滑块。
 5. 在 Experiments 中手动添加一瓶 10,000 XP 的 RNG Juice。将金线拖到最左端，确认进度为 10,000 XP，已存 XP 为 0。输入 190,000 后刷新，确认进度为 200,000 XP。检查后将 RNG Juice 用量改回 0。

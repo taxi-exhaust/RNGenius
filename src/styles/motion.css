@@ -1,0 +1,188 @@
+/* Translate at different depths without scaling the pixel type or XP axis. */
+.panorama {
+  --depth: -14px;
+}
+.briefing,
+.settings-rail {
+  --depth: 4px;
+}
+.type-panel,
+.corpses {
+  --depth: 2px;
+}
+.run-stats,
+.shards {
+  --depth: 6px;
+}
+.showcase {
+  --depth: 10px;
+}
+@keyframes reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes spawn {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.9);
+  }
+}
+@keyframes expand {
+  from {
+    opacity: 0.3;
+    clip-path: inset(0 0 95% 0);
+  }
+}
+@keyframes pulse {
+  to {
+    opacity: 0.48;
+  }
+}
+@keyframes select {
+  from {
+    scale: 0.94;
+  }
+}
+.site-header,
+.frame,
+.panel-header,
+.settings-tabs,
+.group summary,
+.stepper button,
+.switch,
+.run-summary,
+.switch-point,
+.soft-btn,
+.plain-btn,
+.type-chip,
+.crystal-chip,
+.tab,
+.explain,
+.display-menu > button {
+  transition:
+    background-color 200ms,
+    color 180ms,
+    box-shadow 220ms,
+    border-color 200ms;
+}
+.tab-indicator,
+.settings-tabs::before,
+.segments::before {
+  transition:
+    transform 380ms var(--ease),
+    background-color 260ms;
+}
+.landscape {
+  transition: opacity 460ms ease;
+}
+.feature,
+.type-chip img,
+.tab .sprite,
+.display-menu button svg,
+.group summary svg,
+.corpse,
+.switch span,
+.explain svg:last-child,
+.run-summary .profit svg {
+  transition:
+    transform 250ms var(--ease),
+    background-color 180ms;
+}
+.app[data-animations='true'] .tab:hover .sprite,
+.app[data-animations='true'] .type-chip:hover img {
+  transform: translateY(-2px);
+}
+.display-menu > button[aria-expanded='true'] svg {
+  transform: rotate(60deg);
+}
+.app[data-animations='true'] .explain:hover svg:last-child,
+.app[data-animations='true'] .run-summary:hover .profit svg {
+  transform: translateX(3px);
+}
+.run-summary::before {
+  transform-origin: bottom right;
+  transition: transform 280ms var(--ease);
+}
+.app[data-animations='true'] .run-summary:hover::before {
+  transform: scale(1.25, 1.18);
+}
+.app[data-animations='true'] .run-image:hover .feature,
+.app[data-animations='true'] .body-card:hover .corpse {
+  transform: translateY(-4px);
+}
+.feature {
+  animation: spawn 400ms var(--ease);
+}
+.glints {
+  animation: pulse 2.4s ease-in-out infinite alternate;
+}
+.briefing,
+.settings-panel [role='tabpanel']:not([hidden]),
+.dialog-content,
+.meter-detail {
+  animation: enter 290ms var(--ease);
+}
+.run-stats,
+.meter-panel .panel-header,
+.tab[aria-current] .sprite {
+  animation: reveal 340ms var(--ease);
+}
+.display-options,
+.lang-options,
+.group[open] > div {
+  animation: expand 230ms var(--ease);
+}
+:is(.plain-btn, .type-chip, .switch-point)[aria-pressed='true'],
+.crystal-chip[aria-checked='true'] {
+  animation: select 210ms var(--ease);
+}
+
+@supports (interpolate-size: allow-keywords) {
+  .app[data-animations='true'] .group::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    block-size: 0;
+    transition:
+      block-size 240ms var(--ease),
+      content-visibility 240ms allow-discrete;
+  }
+  .app[data-animations='true'] .group[open]::details-content {
+    block-size: auto;
+  }
+}
+
+/* CSS animation and pointer depth can be controlled independently. */
+.app[data-animations='false'] *,
+.app[data-animations='false'] *::before,
+.app[data-animations='false'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+/* The XP slider and market inputs stay anchored even during a drag. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .app[data-parallax='true']
+    :is(.panorama, .briefing, .settings-rail, .type-panel, .corpses, .run-stats, .showcase, .shards) {
+    translate: round(nearest, calc(var(--pointer-x, 0) * var(--depth)), 1px)
+      round(nearest, calc(var(--pointer-y, 0) * var(--depth) * 0.7), 1px);
+    transition: translate 420ms ease-out !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
