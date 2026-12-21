@@ -148,15 +148,10 @@ function KismetAdvice() {
             ? t('Missing buy price. Enter a feather price to compare.', '缺少羽毛买入价，补全报价后即可比较。')
             : reroll
               ? t('Check ' + top + ' first. Reroll at most once.', '先看 ' + top + '，最多重抽一次。')
-              : data.plan.inherited
-                ? t(
-                    'Keep the first ' + top + ' offer under this strategy.',
-                    '按当前分段策略，保留 ' + top + ' 首抽结果。',
-                  )
-                : t(
-                    'Keeping the first ' + top + ' offer pays at least as much.',
-                    '按当前 XP 和价格，重抽 ' + top + ' 没有额外收益。',
-                  )}
+              : t(
+                  'Keeping the first ' + top + ' offer pays at least as much.',
+                  '按当前 XP 和价格，重抽 ' + top + ' 没有额外收益。',
+                )}
         </span>
       </div>
       {reroll && (
@@ -220,7 +215,9 @@ function Meter() {
   const advice =
     plan.phase.kind === 'hold'
       ? t('Ready · Cost exceeds value', '已满 · 成本高于当前估值')
-      : t('100% goal', '满进度目标')
+      : page === 'frozen-corpses' && !plan.locked
+        ? t('Meter scale', '进度条基准')
+        : t('100% goal', '满进度目标')
   return (
     <>
       <div className="meter-detail">

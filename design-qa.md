@@ -2,7 +2,7 @@
 
 These screenshots show the production build in Chromium. The browser suite also checks the GitHub Pages project path. Disabling external requests keeps the market snapshot the same across examples. **Saved prices** identifies that snapshot. Current prices and personal settings can change the recommendations. [中文界面检查](#中文界面检查)
 
-Use **Discard short intervals** at 0% to reproduce the original profit and opening examples unless a different threshold is specified. New profiles start at 1%.
+The screenshots predate the whole-shaft solver. Use them for layout checks and the expectations below for current calculations. **Discard short intervals** starts at 1% and only simplifies the chart.
 
 ## Activity selection and navigation
 
@@ -22,26 +22,26 @@ The remaining screenshots document specific calculation examples from the previo
 
 ![The Frozen Corpses recommendation, four tracks sharing one gold XP marker, opening estimates, and the Modifiers tab](docs/qa/desktop.webp)
 
-The 1536 px desktop example opens on **Modifiers**. It uses **Buy → Order**, **Sell → Instant**, Pity 3, 1,125,000 stored XP, **Discard short intervals** at 0% and no held Crystals. The automatic target is Shattered Locket. Its meter is 45% full. Each track represents a different corpse type, and all four share one target and the same 2,500,000 XP scale.
+The 1536 px desktop example opens on **Modifiers**. It uses **Buy → Order**, **Sell → Instant**, Pity 3, 1,125,000 stored XP, **Discard short intervals** at 0% and no held Crystals. The automatic target is Shattered Locket. Its meter is 45% full. Each track represents a different corpse type, and all four share the same 2,500,000 XP scale.
 
-- Through 2,475,765 XP, open Lapis and save XP.
-- Starting at 2,475,766 XP (99.03%), open Lapis and Tungsten. Extra progress can justify paying for a key even when the immediate cash estimate is negative.
-- At 100%, claim Shattered Locket from Vanguard. Lapis can still earn coins without spending this target.
+- With bundled Instant quotes, no bonuses and Auto, check that only Lapis opens at 2,486,200 XP in **Long term**.
+- Switch to **Next action** at 2,500,000 XP. Check the separate Umber Key, Caged Wisp and Shattered Locket claims for the four types.
+- Switch back to **Long term**. At 100%, claim Shattered Locket from Vanguard. Lapis can still earn coins without spending this target.
 
 In **RNG Meter**, check that each strategy card shows its starting XP and percentage. Follow each connector to the corresponding position on the tracks. Crowded cards use staggered rows to keep the connectors clear. Each band has its own caption underneath.
 
-Enter **1,125,000.5** in **Stored XP** in the **RNG Meter** header. Check that the input keeps the decimal. Select the 2,475,766 XP card and verify the recommendation now includes Tungsten. Click any track or drag the gold line to change XP. A single line should extend above and below the tracks, with a downward triangle at the top. Check the same alignment after **Zoom here** and in a single-track activity.
+Enter **1,125,000.5** in **Stored XP** in the **RNG Meter** header. Check that the input keeps the decimal. Select the 100% card and check the claim. Click any track or drag the gold line to change XP. A single line should extend above and below the tracks, with a downward triangle at the top. Check the same alignment after **Zoom here** and in a single-track activity.
 
 Use the interval arrows and select a row in [**All ranges**](docs/qa/guide.webp). Check that the input, gold line, recommendation, profits and ranking follow the new XP. Reload to verify the balance persists. There should be no separate preview panel or second slider. The four **Profit if opened** cards below the meter show the return from opening each type, including those marked **Skip**. Check that switching between **Hit** and **Miss** in **Plan a single Mineshaft** leaves stored XP unchanged.
 
 | View                                                          | What to check                                                                                                                                                                             |
 | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [Chinese phone view at 390 px](docs/qa/mobile.webp)           | Both trade modes are Instant. At 1%, the cards and **All ranges** show only 0% and 100%. At 100%, Vanguard carries the claim label. Game names stay in English.                           |
-| [Desktop strategy settings in Chinese](docs/qa/strategy.webp) | With 1,125,000 XP, Pity 0 and both trades set to Instant, Onyx is selected in **Crystals you hold**. All five choices are visible. A plan for 32 includes this encounter and the next 31. |
+| [Desktop strategy settings in Chinese](docs/qa/strategy.webp) | With 1,125,000 XP, Pity 0 and both trades set to Instant, Onyx is selected in **Crystals you hold**. All five choices are visible. Long term describes the average per generated shaft. |
 | [Phone strategy settings in Chinese](docs/qa/settings.webp)   | Tap **Settings** and switch to **Strategy settings**. Check the same Onyx selection and the 1/5 count. Tap Onyx again and check that the count becomes 0/5.                               |
-| [Seven switching points](docs/qa/dense.webp)                  | Seven decisions at 1078 px with the threshold at 0%, a balance above 100%, Pity 10 and 400,000 additional cost. Each card points to its XP even at the far right.                         |
-| [Average per encounter](docs/qa/overview.webp)                | At 0% and 2,486,200 XP the average is 859.72 new XP. The cash estimate is −46.3k. Including XP brings the estimate to +237k per encounter. Skips count as zero.                           |
-| [Tungsten breakdown in Chinese](docs/qa/profit.webp)          | At 0% and 2,486,200 XP the key creates an immediate loss of about 653k coins. The extra 2,500 XP improves later earnings by an estimated 824k. The displayed profit is +172k.             |
+| [Dense chart](docs/qa/dense.webp) | Choose Next action at 1078 px with the threshold at 0% and a balance above 100%. Each card points to its XP even at the far right. |
+| [Average per encounter](docs/qa/overview.webp) | With default settings and 2,486,200 XP, only Lapis contributes. Skips count as zero. Check the separate estimate per shaft. |
+| [Tungsten breakdown in Chinese](docs/qa/profit.webp) | At 2,486,200 XP the key costs about 653k coins more than its loot. The extra 2,500 XP improves later earnings by about 534k. Skip. |
 | [All ranges](docs/qa/guide.webp)                              | At 2,486,200 XP and the default 1% threshold, the first row covers 0–2,499,999 XP and is highlighted. Open Lapis and skip Tungsten.                                                       |
 | [Plan a single Mineshaft](docs/qa/mineshaft.webp)             | One Lapis, one Umber and one Tungsten are available at 2,499,500 XP. The first opening can finish the meter. Each step separates coins from XP value.                                     |
 | [Target ranking and market](docs/qa/market.webp)              | The Shattered Locket row shows a custom 560M net sale value. The buy quote remains automatic. Enter or Tab applies a number, Esc cancels and clearing the cell restores the feed.         |
@@ -79,11 +79,11 @@ The Frozen Corpses scene uses the original [mine screenshot](public/art/mine.web
 
 ## Discard short intervals
 
-1. Start a fresh Frozen Corpses profile with bundled Instant prices. **Discard short intervals** below **Plan for** should default to 1%. Check that cards, [**All ranges**](docs/qa/guide.webp) and arrows use only 0 and 2,500,000 XP. The first strategy covers the entire meter up to the Vanguard claim. At 2,486,200 XP, check that the first row is highlighted and only Lapis is recommended. Set 0% to restore the switches at 2,479,224 and 2,499,427 XP. At the same XP, open both Lapis and Tungsten and check that average profit updates.
-2. In Crystal Nucleus, select **Next action**. With the bundled prices and a 1,000,000 XP goal, 0% gives starts at 0, 1, 8,000, 20,000, 35,000, 450,000 and 1,000,000 XP. At 1% and 1.2%, select Divan Fragment from 0 XP. Check the actual drop chance at 7,999 XP and claim only from 8,000 XP. At 1.21%, the original 12,000 XP interval is too short, so the strategy from 20,000 XP extends back to zero.
-3. Return to Frozen Corpses and reload to check its 0% setting persists. Choose **Next action**, enter 80,000 XP, set 2% and [zoom in](docs/qa/short-intervals.webp). The 60,000–99,999 XP interval (1.6%) splits evenly between 1–59,999 XP and 100,000–149,999 XP (exactly 2%). At 79,999 XP, select Refined Umber and open only Lapis. At 80,000 XP, select Umber Key and open Lapis, Umber and Tungsten. Check for a guarantee only from 100,000 XP.
+1. Start a fresh Frozen Corpses profile with bundled Instant prices. **Discard short intervals** should default to 1%. At 2,486,200 XP only Lapis opens. Switch to 0% and verify the same actions and profit.
+2. In Crystal Nucleus, select **Next action**. With the bundled prices, **All ranges** gives starts at 0, 1, 8,000, 20,000, 35,000, 450,000 and 1,000,000 XP. Try thresholds of 1%, 1.2% and 1.21%. The first card changes but the readout keeps Divan’s Alloy at zero, Divan Fragment at 7,999 XP and its claim at 8,000 XP.
+3. Return to Frozen Corpses. Choose **Next action** and enable **Preselect one target for the chart**. Enter 80,000 XP and set 2%. Check the chart switch at 80,000 and the exact claim of Refined Umber in the readout. **All ranges** still shows 60,000–99,999 XP. Compare profit with 0%.
 4. Verify that every original interval is measured independently. Split each continuous gap once, giving the left strategy the extra XP for odd lengths. Extend the nearest remaining strategy across either end, keeping the 100% action separate. If all earlier intervals are too short, keep the longest, choosing the earliest in a tie. The tracks should have no gaps or stripes.
-5. Check the current target, corpse choices, Ananke count and permission to use Kismet against the extended strategy. Verify drop odds, reroll conditions and profit at the actual XP. The model for future XP value should stay the same.
+5. Verify the current target, opening choices, Ananke count, Kismet decision, drop odds and profits are identical at 0% and 100% for the same XP.
 
 ## Catacombs chests
 
@@ -127,18 +127,18 @@ The [community Wiki](https://hypixelskyblock.minecraft.wiki/w/RNG_Meters#RNG_Met
 
 1. **Recommended now** gives the action at the displayed XP. The hit chance belongs to the current selection. The meter always uses the goal’s full XP requirement. In Experiments, set one RNG Juice at 10,000 XP. Drag to the left edge and check that the marker stops at 10,000 XP and **Stored XP** reads zero. Enter 190,000 and verify a total of 200,000 XP after reloading. Reset the Juice count to zero.
 2. **Long term** shows the net coins for this attempt with any target bonus underneath. That bonus is already included. The total adds the estimated effect of earning or spending XP. Select **Next action** to see base net plus the target bonus with no continuation value.
-3. [Why this plan?](docs/qa/reason.webp) explains a cash loss on Tungsten at 2,486,200 XP with **Discard short intervals** at 0%. Check the decision against the individual breakdown and the total against the average per encounter.
-4. Changing the activity, floor, boss tier or Superpairs stakes restores the saved strategy and cost inputs for that profile. **Guide** describes the scope and the selected number of attempts. Boss tiers and Superpairs stakes with a common meter keep their shared XP. Manual quotes, fees and language apply across activities.
+3. At 2,486,200 XP, check the per-shaft average in **Why this plan?** against **All ranges**. The per-encounter profit should match the summary.
+4. Changing the activity, floor, boss tier or Superpairs stakes restores the saved strategy and cost inputs for that profile. **Guide** describes the scope and the long-term objective. Boss tiers and Superpairs stakes with a common meter keep their shared XP. Manual quotes, fees and language apply across activities.
 
 ## 中文界面检查
 
 首次打开首页时，检查[桌面](docs/qa/start.webp)和[手机](docs/qa/start-mobile.webp)的玩法选择条。进入 Catacombs，选 M4，点击标题或问号返回，再打开首页应恢复 M4。通过 F7 链接进入时应打开 F7。悬停在玩法上时，选项应轻微上移，底色保持原样。问号悬停时无提示，点击后返回开始界面。切换玩法时，检查背景渐变和图标移位。从 Catacombs 切换到 Frozen Corpses 时，楼层选项先被金色色块覆盖，再从一侧收起。RNG Meter 向上收至标题，标题移动到新位置后，新策略向下展开。手机上标题和已存 XP 输入框应同时保留。滚动到行情表底部再切换，确认只有切换前后可见的面板参与动画。加成切换到策略时，主题色蒙版向右滑，盖住旧内容再揭开新内容。切回加成时向左滑。滑块行程过半时蒙版应铺满面板，320 毫秒后滑块和蒙版同时停下。打开高级策略设置，蒙版向上滑至顶部色线，关闭时从色线向下滑出。背景同步变暗和恢复，开关各用 210 毫秒。按 Esc 后，焦点应回到打开弹窗的按钮。页面滚动后，先打开**推荐依据**，再点弹窗里的**计算方式**。依次关闭两个弹窗，确认标签栏、两侧面板、背景及滚动位置均保持不变。在开始页和详情页分别打开显示设置和语言菜单，确认菜单从按钮下方向下展开、向上收回，开合各用 160 毫秒。点击分段策略，确认左侧色线向右铺满卡片。打开[宽屏布局](docs/qa/workspace.webp)滚动到行情表，确认两侧面板保持原位，正文在接触标签前淡出，顶栏背景保持透明。
 
-新配置的**丢弃短区间**默认为 1%。复现原始收益与开启示例时，除非另有标注，请设为 0%。
+以下截图仅供核对布局。新配置的**丢弃短区间**默认为 1%，只影响图表显示。
 
 1. 在 [Frozen Corpses 桌面示例](docs/qa/desktop.webp)中，确认顶栏五个玩法标签等宽，场景使用游戏内矿井截图。切换语言后，检查标题中的英文字母是否保留 Grid 像素字体，中文是否使用系统无衬线字体，长物品名能否完整显示。
 2. 桌面右侧面板默认显示**加成设置**。手机点顶栏滑杆图标打开**设置**，也先显示这一页。点齿轮单独调整**显示设置**，检查切换玩法或刷新后亮度和动效偏好能否保留。切到**策略设置**，对照[桌面](docs/qa/strategy.webp)和[手机](docs/qa/settings.webp)示例，确认五个 Crystal 可直接点选，选中 Onyx 后显示 1/5。打开底部的**高级策略设置**调整钥匙来源。切换到 Slayer 后，在**加成设置**中检查**任务成本**。
-3. 按桌面示例设置，买入选挂单、卖出选即时，Pity 设为 3，**丢弃短区间**设为 0%。在 **RNG Meter** 标题栏的**已存 XP**中输入 1,125,000.5，确认小数保留。点 2,475,766 XP 的策略卡，确认建议从仅开启 Lapis 变为开启 Lapis 和 Tungsten。
+3. 按桌面示例设置，买入选挂单、卖出选即时，Pity 设为 3，**丢弃短区间**设为 0%。在 **RNG Meter** 标题栏的**已存 XP**中输入 1,125,000.5，确认小数保留。点 100% 卡片，确认显示在 Vanguard 领取 Shattered Locket。
 4. 点按任意色带，或拖动顶端带倒三角的金色竖线。检查一条金线是否贯穿四轨，上下两端都伸出色带。局部放大后以及切到单轨玩法时，检查标记是否仍与 XP 对齐。点击区间箭头或**全部区间**中的一行，核对输入框、金线位置、建议、收益和排行是否同步更新。刷新后进度应保留，底部没有单独的预览区或第二个滑块。
 5. 在 Experiments 中手动添加一瓶 10,000 XP 的 RNG Juice。将金线拖到最左端，确认进度为 10,000 XP，已存 XP 为 0。输入 190,000 后刷新，确认进度为 200,000 XP。检查后将 RNG Juice 用量改回 0。
 6. 在整个 **RNG Meter** 面板下方查看四种尸体的**开启收益**。用[单次 Mineshaft 开启规划](docs/qa/mineshaft.webp)比较开启顺序，切换命中和未命中分支后核对已存 XP 保持不变。
@@ -146,11 +146,11 @@ The [community Wiki](https://hypixelskyblock.minecraft.wiki/w/RNG_Meters#RNG_Met
 
 ### 丢弃短区间检查
 
-1. 使用内置即时行情和新的 Frozen Corpses 配置。**考虑次数**下方的**丢弃短区间**应默认为 1%。策略卡、[**全部区间**](docs/qa/guide.webp)和箭头只保留 0 和 2,500,000 XP 两个起点。首段延伸到 Vanguard 保底前。输入 2,486,200 XP，确认列表首行高亮且只开 Lapis。改为 0% 后，检查 2,479,224 和 2,499,427 XP 两个切换点恢复，同一进度下建议开启 Lapis 和 Tungsten，每具平均收益同步更新。
-2. 切到 Crystal Nucleus，选择**本次收益**。内置行情下满进度为 1,000,000 XP。设为 0% 时，起点依次为 0、1、8,000、20,000、35,000、450,000 和 1,000,000 XP。阈值为 1% 或 1.2% 时，从 0 XP 就选择 Divan Fragment。检查 7,999 XP 时的实际掉率，到 8,000 XP 才能领取保底。改为 1.21% 后，原长 12,000 XP 的区间被丢弃，原先 20,000 XP 的策略延伸到 0 XP。
-3. 切回 Frozen Corpses 刷新，确认保留 0%。选择**本次收益**，输入 80,000 XP，阈值设为 2%，点击[局部放大](docs/qa/short-intervals.webp)。60,000–99,999 XP 只占 1.6%，应平分给 1–59,999 XP 和 100,000–149,999 XP 两段。右段恰好占 2%，应保留。79,999 XP 时选择 Refined Umber，只开 Lapis。80,000 XP 时改选 Umber Key，开启 Lapis、Umber 和 Tungsten。到 100,000 XP 才能领取保底。
+1. 使用内置即时行情和新的 Frozen Corpses 配置。**丢弃短区间**应默认为 1%。输入 2,486,200 XP，确认只开 Lapis。改为 0% 后建议和收益应保持不变。
+2. 切到 Crystal Nucleus，选择**本次收益**。分别设为 0%、1%、1.2% 和 1.21%，确认完整分段表始终保留全部七段。0 XP 选 Divan’s Alloy，7,999 XP 选 Divan Fragment，8,000 XP 领取 Divan Fragment。
+3. 切回 Frozen Corpses，选择**本次收益**，启用**主图预选同一目标**，输入 80,000 XP，阈值设为 2%。图表在 80,000 XP 切换，实际建议仍为领取 Refined Umber。完整分段表保留 60,000–99,999 XP，收益与 0% 时相同。
 4. 核对各段按原始长度独立判断。连续丢弃的区间按整个空档平分，奇数时左侧多分 1 XP。开头沿用右侧策略，末尾沿用左侧策略，100% 操作独立保留。若其余区间全部过短，只保留最长的一段，同长取最早的一段。色带应连续且无斜纹。
-5. 核对当前目标、尸体开启组合、Ananke 用量和是否允许使用 Kismet 与延伸后的策略一致。确认掉率、重抽条件和收益按实际 XP 重算，未来 XP 的估值方法不变。
+5. 在相同 XP 下切换 0% 和 100%，确认当前目标、尸体开启组合、Ananke 用量、Kismet 条件、掉率和收益均保持不变。
 
 ### Catacombs 检查
 
@@ -193,5 +193,5 @@ npm run test:ui
 - [Earnings tests](tests/earnings.test.ts) reconcile the profit panel, key choices, XP resets, one-off expenses, missing prices and mineshaft branches. [Profile tests](tests/profiles.test.ts) cover legacy settings, separate floors, tiers and stakes.
 - Controlled Hypixel responses cover all four trade combinations, interrupted auction scans, cancellation, missing costs and manual repair. A cached visit updates each enabled feed once. Advancing 90 minutes, switching activities, returning to the tab and reconnecting trigger no further requests.
 - The [rendering checks](tests/pixels.mjs) sample English and Chinese headings at 1× and 2× and verify body fonts, asset dimensions and transparency.
-- The guide check compares unfiltered strategy intervals with full rankings across 52 profiles. The [Frozen Corpses check](scripts/check-corpses.ts) holds future XP values fixed and enumerates 1,491,088 choices at 8,367 XP positions across 41 profiles. Both checks use the bundled snapshot. See the [model notes](README.md#model) for sampling limits and uncertain rates.
+- The guide check compares unfiltered strategy intervals with full rankings across 52 profiles. The [Frozen Corpses check](scripts/check-corpses.ts) holds future XP values fixed and checks the choices at sampled balances and every boundary across 41 profiles for each target mode. Both checks use the bundled snapshot. See the [model notes](README.md#model) for sampling limits and uncertain rates.
 - The chest check compares 2,828 rows across 152 Wiki columns. It separately reports 48 residual Undead Essence quantities that disagree with the published quality budget. The model conserves that budget.

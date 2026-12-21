@@ -1,0 +1,158 @@
+{
+  "BEJEWELED_HANDLE": {
+    "sell": 237773.710125,
+    "buy": 247790
+  },
+  "GLACITE_AMALGAMATION": {
+    "sell": 1827977.764375,
+    "buy": 1936701.8
+  },
+  "REFINED_TUNGSTEN": {
+    "sell": 2555677.198375,
+    "buy": 2738286.4
+  },
+  "REFINED_UMBER": {
+    "sell": 2867375.296625,
+    "buy": 2990536.2
+  },
+  "TUNGSTEN_KEY": {
+    "sell": 3030519.639875,
+    "buy": 3214926.5
+  },
+  "UMBER_KEY": {
+    "sell": 3306894.0511249998,
+    "buy": 3473140
+  },
+  "SKELETON_KEY": {
+    "sell": 42623462.238875,
+    "buy": 44384289.4
+  },
+  "MITHRIL_PLATE": {
+    "sell": 10002629.753375,
+    "buy": 10508753.3
+  },
+  "TUNGSTEN_PLATE": {
+    "sell": 14801458.072625,
+    "buy": 15194185.9
+  },
+  "UMBER_PLATE": {
+    "sell": 14650016.772125,
+    "buy": 15351404.7
+  },
+  "FROZEN_SCUTE": {
+    "sell": 5000000,
+    "buy": 4999999.4
+  },
+  "CAGED_WISP": {
+    "sell": 45396000,
+    "buy": 46800000
+  },
+  "SHATTERED_PENDANT": {
+    "sell": 552900000,
+    "buy": 570000000
+  },
+  "DYE_FROSTBITTEN": {
+    "sell": 223100000,
+    "buy": 230000000
+  },
+  "DEAD_MANS_CHESTPLATE": {
+    "sell": 48499.03,
+    "buy": 49999
+  },
+  "ENCHANTMENT_ICE_COLD_1": {
+    "sell": 4344788.3867500005,
+    "buy": 4553131.8
+  },
+  "DWARVEN_OS_METALLIC_MINIS": {
+    "sell": 38045.32025,
+    "buy": 134239.3
+  },
+  "GOBLIN_EGG_BLUE": {
+    "sell": 2104017.187125,
+    "buy": 2197575.5
+  },
+  "SUSPICIOUS_SCRAP": {
+    "sell": 122112.99799999999,
+    "buy": 126823.8
+  },
+  "GLACITE_JEWEL": {
+    "sell": 65942.30825,
+    "buy": 71805.8
+  },
+  "GOBLIN_EGG": {
+    "sell": 993.990375,
+    "buy": 1236
+  },
+  "ENCHANTED_GLACITE": {
+    "sell": 1920,
+    "buy": 1925.4
+  },
+  "ENCHANTED_TUNGSTEN": {
+    "sell": 12558.212625,
+    "buy": 14286.5
+  },
+  "ENCHANTED_UMBER": {
+    "sell": 14878.017875,
+    "buy": 16100.2
+  },
+  "GOBLIN_EGG_GREEN": {
+    "sell": 1000,
+    "buy": 1218.1
+  },
+  "GOBLIN_EGG_RED": {
+    "sell": 25000,
+    "buy": 24899.7
+  },
+  "GOBLIN_EGG_YELLOW": {
+    "sell": 10000,
+    "buy": 9910.8
+  },
+  "FINE_AQUAMARINE_GEM": {
+    "sell": 38400,
+    "buy": 38495.9
+  },
+  "FINE_CITRINE_GEM": {
+    "sell": 38400,
+    "buy": 38181.1
+  },
+  "FINE_ONYX_GEM": {
+    "sell": 38400,
+    "buy": 38795.4
+  },
+  "FINE_PERIDOT_GEM": {
+    "sell": 38400,
+    "buy": 38381.2
+  },
+  "FLAWED_AQUAMARINE_GEM": {
+    "sell": 480,
+    "buy": 575.2
+  },
+  "FLAWED_CITRINE_GEM": {
+    "sell": 480,
+    "buy": 474.1
+  },
+  "FLAWED_ONYX_GEM": {
+    "sell": 480,
+    "buy": 534.9
+  },
+  "FLAWED_PERIDOT_GEM": {
+    "sell": 480,
+    "buy": 483.2
+  },
+  "FLAWLESS_AQUAMARINE_GEM": {
+    "sell": 3072000,
+    "buy": 3049983.9
+  },
+  "FLAWLESS_CITRINE_GEM": {
+    "sell": 3072000,
+    "buy": 3031435.6
+  },
+  "FLAWLESS_ONYX_GEM": {
+    "sell": 3072000,
+    "buy": 3049986.8
+  },
+  "FLAWLESS_PERIDOT_GEM": {
+    "sell": 3072000,
+    "buy": 3036977.7
+  }
+}

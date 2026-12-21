@@ -53,7 +53,7 @@ test('Every profit uses the target once and the same XP delta as the decision, f
 })
 
 test('A key with negative cash and positive XP-adjusted profit is shown as a gain. Skips keep their weights.', () => {
-  const { plan, events } = run('frozen-corpses', 2486200, { discardPercent: 0 })
+  const { plan, events } = run('frozen-corpses', 2486200, { extraLoot: 160000 })
   const tungsten = actionEarnings(plan.decisions[2])
   assert.ok(tungsten.cash < 0 && tungsten.total > 0)
   assert.deepEqual(
@@ -63,7 +63,7 @@ test('A key with negative cash and positive XP-adjusted profit is shown as a gai
   const result = planEarnings(events, plan)
   const weight = events.reduce((sum, e) => sum + e.weight, 0)
   close(result.total, (plan.decisions[0].value * events[0].weight + tungsten.total * events[2].weight) / weight)
-  assert.ok(result.cash < 0 && result.total > 0)
+  assert.ok(result.total > result.cash && result.total > 0)
   const all = run('frozen-corpses', 0, { extraLoot: 50000000 })
   const skips = run('frozen-corpses', 0, { extraCost: 1000000000 })
   assert.ok(all.plan.decisions.every((d) => d.open))
@@ -84,7 +84,7 @@ test('Temporary choices and guarantees use the active item, including the cost o
   close(planEarnings(m3.events, m3.plan).target, m3.plan.selected!.gain)
   const claim = run('frozen-corpses', 2500000)
   const one = actionEarnings(claim.plan.decisions[3])
-  assert.ok(one.target > 0 && one.progress < 0 && one.total > 0 && one.total < one.cash)
+  assert.ok(one.target > 0 && one.progress < 0 && Math.abs(one.total) < 1e-4 && one.total < one.cash)
   const aggregate = planEarnings(claim.events, claim.plan)
   assert.ok(aggregate.target > 0 && aggregate.progress < 0)
   close(aggregate.total, aggregate.base + aggregate.target + aggregate.progress)

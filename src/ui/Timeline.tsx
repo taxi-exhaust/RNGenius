@@ -1,4 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type CSSProperties } from 'react'
+import { redistributeIntervals } from '../domain/intervals'
+import {
+  useMemo,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type CSSProperties,
+} from 'react'
 import {
   IconCheck,
   IconMinus,
@@ -27,7 +36,7 @@ import {
 type Interval = Pick<Phase, 'from' | 'to'>
 export const range = ({ from, to }: Interval) => number(from) + (from === to ? '' : ' – ' + number(to)) + ' XP'
 
-// An inherited target can be selected before its own guarantee. The threshold
+// A chart band may extend across the original guarantee. The threshold
 // is already in axis XP, before any recommended Ananke Feathers.
 function atXP(phase: Phase, xp: number): Phase {
   return phase.kind === 'target' && phase.claimAt !== undefined && xp >= phase.claimAt
@@ -114,7 +123,20 @@ export function phaseText(p: Phase, { t, item, page }: UI) {
         : t('Claim', '领取'),
     hold: t('Ready', '已满'),
   }[p.kind]
-  const target = p.id ? action + ' ' + item(p.id) : action
+  function choices(byType: string[]) {
+    const groups = new Map<string, number>()
+    for (const [i, id] of byType.entries()) {
+      if (!(p.open & (1 << i))) continue
+      groups.set(id, (groups.get(id) ?? 0) | (1 << i))
+    }
+    return [...groups]
+      .map(([id, bits]) => {
+        const verb = (p.claims ?? 0) & bits ? t('Claim ', '领取 ') : t('Select ', '选择 ')
+        return names(bits) + ' · ' + (id ? verb + item(id) : t('Save XP', '保留 XP'))
+      })
+      .join(' / ')
+  }
+  const target = p.byType ? choices(p.byType) : p.id ? action + ' ' + item(p.id) : action
   const all = (1 << corpses.length) - 1
   const open =
     !frozen || !p.open
@@ -132,14 +154,17 @@ export function phaseText(p: Phase, { t, item, page }: UI) {
         : frozen && open && p.kind === 'save'
           ? open
           : target
-  const label =
-    frozen && p.kind === 'save' && p.open === all
+  const label = p.byType
+    ? target
+    : frozen && p.kind === 'save' && p.open === all
       ? open
       : [p.kind === 'hold' ? title : target, open].filter(Boolean).join(' · ')
   return { title, target, open, label, via, allOpen: frozen && p.open === all }
 }
 const typeIcon = (p: Phase) =>
-  p.id ?? (p.kind === 'save' ? 'EXP_BOTTLE' : p.kind === 'missing' ? 'COINS' : 'CLOCK')
+  p.id ??
+  p.byType?.find(Boolean) ??
+  (p.kind === 'save' ? 'EXP_BOTTLE' : p.kind === 'missing' ? 'COINS' : 'CLOCK')
 function containsXP(p: Interval, x: number) {
   return x >= p.from && x < p.to + 1
 }
@@ -220,7 +245,11 @@ function Callouts({
                 <Sprite id={typeIcon(p)} size={32} />
                 <strong>
                   {active && hint && p.kind === 'claim' && t('Now · ', '当前 · ')}
-                  {a.open && (p.kind === 'save' || p.kind === 'target' || hint) ? a.label : a.title}
+                  {p.byType
+                    ? t('Choose by type', '按类型选择')
+                    : a.open && (p.kind === 'save' || p.kind === 'target' || hint)
+                      ? a.label
+                      : a.title}
                 </strong>
               </span>
               {hint && <small className="claim-at">{hint}</small>}
@@ -285,7 +314,19 @@ export function Timeline({ guide }: { guide: Guide }) {
   const frozen = page === 'frozen-corpses'
   const [zoom, setZoom] = useState<[number, number]>()
   const [hover, setHover] = useState<number>()
-  const { limit, phases } = guide
+  const { limit } = guide
+  const { phases, discarded } = useMemo(() => {
+    const chart = redistributeIntervals(guide.phases, limit, s.discardPercent)
+    for (const p of chart.phases) {
+      if (p.sourceFrom === undefined || !p.id || (p.kind !== 'target' && p.kind !== 'claim')) continue
+      const goal = data.drops[p.id]
+      if (!goal?.need) continue
+      const at = Math.ceil(goal.need - (p.feathers ?? 0) * ANANKE_XP)
+      p.kind = p.from >= at ? 'claim' : 'target'
+      if (p.from < at && at <= p.to) p.claimAt = at
+    }
+    return chart
+  }, [guide, limit, s.discardPercent, data.drops])
   const saved = s.xp + data.bonusXP
   const position = clamp(saved, 0, limit)
   const [origin, end] = zoom ?? [0, limit]
@@ -304,23 +345,23 @@ export function Timeline({ guide }: { guide: Guide }) {
   const current = phases[index]
   const previous = phases[index - 1]
   const next = phases[index + 1]
-  const exact = atXP(current, position)
+  // The readout, hover and accessible value use the original intervals.
+  // Never paint a whole simplified band with the action at the cursor.
+  const mapped = atXP(current, position)
+  const original = guide.phases.find((p) => containsXP(p, position))!
   const actual = data.plan.phase
-  const readout = actual.from === saved ? actual : exact
-  const hint = claimHint(current, ui)
+  const readout = actual.from === saved ? actual : original
   const matches =
-    readout.kind === exact.kind &&
-    readout.id === exact.id &&
-    readout.open === exact.open &&
-    readout.kismet === exact.kismet &&
-    readout.feathers === exact.feathers
-  const tip =
-    hover === undefined
-      ? undefined
-      : atXP(
-          phases.find((p) => containsXP(p, hover))!,
-          hover,
-        )
+    saved <= limit &&
+    readout.kind === original.kind &&
+    readout.id === original.id &&
+    readout.open === original.open &&
+    readout.eligible === original.eligible &&
+    readout.byType?.join() === original.byType?.join() &&
+    readout.claims === original.claims &&
+    readout.kismet === original.kismet &&
+    readout.feathers === original.feathers
+  const tip = hover === undefined ? undefined : guide.phases.find((p) => containsXP(p, hover))
   function setPosition(x: number) {
     setHover(undefined)
     if (x < origin || x > end) setZoom(undefined)
@@ -330,7 +371,7 @@ export function Timeline({ guide }: { guide: Guide }) {
     if (e.pointerType === 'touch' || e.buttons) return
     const box = e.currentTarget.parentElement!.getBoundingClientRect()
     const x = Math.max(minimum, origin + Math.round(clamp((e.clientX - box.left) / box.width) * span))
-    const same = containsXP(current, x) && atXP(current, x).kind === readout.kind
+    const same = containsXP(original, x)
     setHover(same && Math.abs(xPixel(x) - xPixel(position)) < 14 ? undefined : x)
   }
   function toggleZoom() {
@@ -422,7 +463,7 @@ export function Timeline({ guide }: { guide: Guide }) {
             width={width}
             parts={parts}
             current={current}
-            readout={readout}
+            readout={mapped}
             percentages={captions}
             setPosition={setPosition}
             limit={limit}
@@ -490,8 +531,8 @@ export function Timeline({ guide }: { guide: Guide }) {
                     {bands.map((band, i) => {
                       const caption = captions[i]
                       if (!caption) return null
-                      const p = i === active ? readout : band
-                      const action = i === active ? actionNow : band.action
+                      const p = i === active ? mapped : band
+                      const action = band.action
                       if (
                         i !== active &&
                         captions[active]?.short &&
@@ -560,9 +601,7 @@ export function Timeline({ guide }: { guide: Guide }) {
               value={Math.round(sliderXP)}
               aria-label={xpLabel}
               aria-describedby={sliderNote ? 'slider-note' : undefined}
-              aria-valuetext={[xpAndPercent(sliderXP), description(readout, ui), hint]
-                .filter(Boolean)
-                .join(' · ')}
+              aria-valuetext={[xpAndPercent(sliderXP), description(readout, ui)].filter(Boolean).join(' · ')}
               onPointerMove={move}
               onPointerLeave={() => setHover(undefined)}
               onPointerDown={() => setHover(undefined)}
@@ -608,16 +647,15 @@ export function Timeline({ guide }: { guide: Guide }) {
           </button>
         </div>
         <div className="readout" aria-live="polite">
-          <span>{matches ? range(current) : xpAndPercent(saved)}</span>
+          <span>{matches ? range(original) : xpAndPercent(saved)}</span>
           <AnankeNote phase={readout} ui={ui} />
           <b className="interval-action">{phaseText(readout, ui).label}</b>
-          {hint && <span className="claim-at">{hint}</span>}
           <KismetNote phase={readout} ui={ui} compact />
-          {data.plan.inherited && (
-            <span className="inherited-note">
+          {!!discarded && (
+            <span className="chart-note">
               {t(
-                'Using a neighboring strategy. Profit recalculated at your XP.',
-                '沿用相邻区间的策略，收益已按当前 XP 重算。',
+                'Chart simplified. Advice and profit use your actual XP.',
+                '仅简化图表，建议和收益均按实际 XP 计算。',
               )}
             </span>
           )}

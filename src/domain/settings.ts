@@ -53,6 +53,7 @@ export const baseSettings = {
   vanguardWeight: 0,
   focus: 3,
   excluded: 0,
+  sharedTarget: false,
   meterTarget: '',
   locks: [] as string[],
   shaft: [1, 1, 0, 0],

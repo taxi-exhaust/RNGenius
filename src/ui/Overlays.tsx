@@ -19,8 +19,8 @@ function Method() {
       <h3>{t('One decision at a time', '每次行动前重新判断')}</h3>
       <p>
         {t(
-          'The bar ends at the target’s required XP. Auto picks the best net full-meter return per XP, allowing temporary selections along the way. Choose a specific target to compare only that item and saving XP. For Frozen Corpses, all four opening tracks share one meter target. Each floor and Slayer boss has its own save.',
-          '进度条终点是目标的必得 XP。自动模式按满进度时每 XP 净价值选定目标，中途可临时切换。锁定目标时只比较该物品与保留 XP。Frozen Corpses 的四条开启轨道共用同一个目标。每个 Catacombs 楼层和 Slayer Boss 分别保存进度。',
+          'The bar ends at the target’s required XP. Auto picks the best net full-meter return per XP, allowing temporary selections along the way. Choose a specific target to compare only that item and saving XP. Frozen Corpses share XP. Auto can switch targets even at the end of the bar. Each floor and Slayer boss has its own save.',
+          '进度条终点是目标的必得 XP。自动模式按满进度时每 XP 净价值选定目标，中途可临时切换。锁定目标时只比较该物品与保留 XP。四种尸体共用进度，自动模式在满进度时仍可切换目标。每个 Catacombs 楼层和 Slayer Boss 分别保存进度。',
         )}
       </p>
       <p>
@@ -81,10 +81,15 @@ function Method() {
       {g.objective === 'long' ? (
         <>
           <p>
-            {t(
-              'Profit including XP is the net from this attempt plus the change in later rewards caused by earning or spending XP. Net now already includes the extra drops from your selection. The calculation considers as many attempts as you choose in Strategy settings, at today’s prices. Unspent XP is valued at the goal’s net guaranteed return per XP.',
-              '含 XP 收益等于本次净收益加上 XP 增减对后续收益的影响。本次净收益已经包含所选目标的掉落增益。计算使用当前价格和策略设置中选择的次数，期末剩余 XP 按满进度目标每 XP 的保底净收益估值。',
-            )}
+            {page === 'frozen-corpses'
+              ? t(
+                  'The solver compares the order, target and stopping point for every possible shaft. An opening earns its net loot plus the change in future rewards from the XP balance. Prices and modifiers stay fixed.',
+                  '对每种可能的矿井组合比较开启顺序、目标和停止时机。开启收益等于本次净金币加上 XP 余额变化带来的后续收益。假设行情和加成不变。',
+                )
+              : t(
+                  'Profit including XP is the net from this attempt plus the change in later rewards caused by earning or spending XP. Net now already includes the extra drops from your selection. The calculation considers as many attempts as you choose in Strategy settings, at today’s prices. Unspent XP is valued at the goal’s net guaranteed return per XP.',
+                  '含 XP 收益等于本次净收益加上 XP 增减对后续收益的影响。本次净收益已经包含所选目标的掉落增益。计算使用当前价格和策略设置中选择的次数，期末剩余 XP 按满进度目标每 XP 的保底净收益估值。',
+                )}
           </p>
           {page === 'experimentation' && (
             <p>
@@ -96,10 +101,20 @@ function Method() {
           )}
           {plan && (
             <>
-              <Stat label={t('Opportunities incl. this one', '规划次数，含本次')}>{plan.horizon}</Stat>
-              <Stat label={t('Value of each unused XP at the end', '期末单位 XP 价值')}>
-                {number(plan.xpValue, 4)}
-              </Stat>
+              {plan.average ? (
+                <Stat
+                  label={t('Long-run net coins per shaft, grid bounds', '每座矿井长期净金币的网格估计范围')}
+                >
+                  {number(plan.average.low, 1)} – {number(plan.average.high, 1)}
+                </Stat>
+              ) : (
+                <>
+                  <Stat label={t('Opportunities incl. this one', '规划次数，含本次')}>{plan.horizon}</Stat>
+                  <Stat label={t('Value of each unused XP at the end', '期末单位 XP 价值')}>
+                    {number(plan.xpValue, 4)}
+                  </Stat>
+                </>
+              )}
               <Stat label={t('Largest XP grid step', '未来 XP 最大网格步长')}>{number(plan.grid, 4)} XP</Stat>
             </>
           )}
@@ -122,8 +137,8 @@ function Method() {
       <p>
         {page === 'frozen-corpses'
           ? t(
-              'All four types share one target. Each figure shows the profit from opening that type after key costs. In Long term it includes the effect of XP, with net coins shown underneath. The profit summary averages all encounters, counting each skip as zero. Choose a corpse to check its break-even key price.',
-              '四种尸体共用一个目标。每具尸体下方显示扣除钥匙费用后的开启收益。长期模式下，大字计入 XP 价值变化，小字显示本次净金币。汇总收益按出现概率计算每遇到一具的平均值，跳过的计零。点击尸体可查看钥匙保本价。',
+              'Each type can use a different target unless you preselect one for the chart. The model assumes the boost ends at the first target hit within a corpse. Each figure shows the profit from opening that type after key costs. In Long term it includes the effect of XP, with net coins shown underneath. The profit summary averages all encounters, counting each skip as zero. Choose a corpse to check its break-even key price.',
+              '默认按类型选择目标，也可以为主图预选同一目标。模型假设单具内首次命中目标后，剩余抽取恢复基础权重。每具尸体下方显示扣除钥匙费用后的开启收益。长期模式下，大字计入 XP 价值变化，小字显示本次净金币。汇总收益按出现概率计算每遇到一具的平均值，跳过的计零。点击尸体可查看钥匙保本价。',
             )
           : page === 'catacombs'
             ? t(

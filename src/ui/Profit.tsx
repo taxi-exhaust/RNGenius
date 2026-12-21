@@ -1,3 +1,4 @@
+import type { ShaftAverage } from '../domain/shaftPolicy'
 import { AnankeBreakdown } from './Ananke'
 import { ANANKE_ID } from '../domain/ananke'
 import { IconChevronRight, IconChevronDown, IconSettings } from '@tabler/icons-react'
@@ -124,6 +125,7 @@ export function EncounterBreakdown() {
       >
         <Money n={result.total} signed full />
       </Stat>
+      {plan.average && <ShaftReturn average={plan.average} />}
       {plan.phase.missing !== 0 && (
         <p className="note warning">
           {t(
@@ -249,16 +251,6 @@ function Advice() {
         'A required item has no buy price. Enter its cost to calculate net profit.',
         '有必需物品缺少买入价。填入价格后即可计算净收益。',
       )
-    if (plan.inherited)
-      return frozen && !d.open
-        ? t(
-            'The neighboring strategy skips this type. Skipping adds no coins or XP. The opening figures below are for comparison.',
-            '相邻策略跳过此类型，收益和新增 XP 都为零。下方列出开启时的收益供比较。',
-          )
-        : t(
-            'This short range follows the neighboring strategy. The figures below use its actions at your current XP.',
-            '当前短区间沿用相邻策略。下方收益按这套策略和实际 XP 重新计算。',
-          )
     if (frozen && !d.open) {
       if (long && d.cash >= 0)
         return t(
@@ -567,20 +559,15 @@ function KismetBreakdown() {
               'No feather price is available. Enter a buy price to check whether a reroll pays off.',
               '缺少羽毛报价，当前按不重抽计算。填入买入价后即可判断是否值得重抽。',
             )
-          : !k.retry && data.plan.inherited
+          : !k.retry
             ? t(
-                'Keep the first ' + top + ' offer under the current strategy.',
-                '按当前分段策略，保留 ' + top + ' 首抽结果。',
+                'Keeping the first ' + top + ' offer is worth at least as much as rerolling at this price.',
+                '按当前价格，保留 ' + top + ' 首抽的收益不低于重抽。',
               )
-            : !k.retry
-              ? t(
-                  'Keeping the first ' + top + ' offer is worth at least as much as rerolling at this price.',
-                  '按当前价格，保留 ' + top + ' 首抽的收益不低于重抽。',
-                )
-              : t(
-                  'Check ' + top + ' first. Compare net profit even if the target drops. Reroll at most once.',
-                  '先看 ' + top + '。即使已出目标，也按首抽净利润判断，最多重抽一次。',
-                )}
+            : t(
+                'Check ' + top + ' first. Compare net profit even if the target drops. Reroll at most once.',
+                '先看 ' + top + '。即使已出目标，也按首抽净利润判断，最多重抽一次。',
+              )}
       </p>
       {k.retry > 0 &&
         (k.targetRule === undefined ? (
@@ -1002,5 +989,28 @@ export function Profit() {
         {t('Prices and fees', '价格与费用')}
       </button>
     </Dialog>
+  )
+}
+
+export function ShaftReturn({ average }: { average: ShaftAverage }) {
+  const { t } = useResults()
+  return (
+    <>
+      <Stat label={t('Long-run net coins per generated shaft', '长期平均净金币 / 生成矿井')}>
+        {average.converged ? (
+          <Money n={(average.low + average.high) / 2} full />
+        ) : (
+          number(average.low, 0) + ' – ' + number(average.high, 0)
+        )}
+      </Stat>
+      {!average.converged && (
+        <p className="note warning">
+          {t(
+            'The solver reached its iteration limit. The range bounds the grid average. Close decisions may change.',
+            '迭代达到上限。区间表示网格模型的平均收益范围，接近分界的建议可能变化。',
+          )}
+        </p>
+      )}
+    </>
   )
 }

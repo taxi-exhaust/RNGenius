@@ -717,7 +717,7 @@
   color: var(--muted);
   font-size: 12px;
 }
-.readout > .inherited-note {
+.readout > .chart-note {
   flex-basis: 100%;
 }
 .claim-at,

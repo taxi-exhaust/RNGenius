@@ -5,7 +5,7 @@ import { Dialog, Money, Sprite, Stat } from './components'
 import { useResults, useUI } from './context'
 import { number, routeNames } from './language'
 import { useOdds } from './Odds'
-import { ProfitEquation } from './Profit'
+import { ProfitEquation, ShaftReturn } from './Profit'
 import { phaseText } from './Timeline'
 
 type Results = ReturnType<typeof useResults>
@@ -32,6 +32,7 @@ function advice(ui: Results) {
       title: t('No target available', '暂无可选目标'),
       detail: t('Check your activity settings and unlocks.', '请检查玩法设置及解锁条件。'),
     }
+  if (p.byType) return { title: t('Choose by corpse type', '按尸体类型选择'), detail: phaseText(p, ui).target }
   const name = p.id ? item(p.id) : ''
   if (p.feathers && p.id) {
     return {
@@ -88,9 +89,7 @@ function advice(ui: Results) {
     case 'skip':
       return {
         title: t('Skip all corpses', '跳过全部尸体'),
-        detail: plan.inherited
-          ? t('Keep your XP and save your keys.', '保留 XP，本次不消耗钥匙。')
-          : t('Keep your XP. No available opening pays off.', '保留 XP。当前可开启的尸体都不划算。'),
+        detail: t('Keep your XP. No available opening pays off.', '保留 XP。当前可开启的尸体都不划算。'),
       }
     case 'save': {
       const single = frozen && open && !(p.open & (p.open - 1))
@@ -134,7 +133,7 @@ export function CurrentChoice() {
   const { title, detail, mention } = advice(ui)
   const p = plan.phase
   const extras =
-    p.kind === 'claim' && page === 'frozen-corpses'
+    !p.byType && p.kind === 'claim' && page === 'frozen-corpses'
       ? corpses.filter((_, i) => p.open & ~p.eligible & (1 << i)).join(' + ')
       : ''
   const id = (p.kind === 'target' || p.kind === 'claim') && p.id
@@ -189,12 +188,10 @@ function Reason() {
   } = useResults()
   const { phase, goal, selected, xp } = plan
   if (phase.kind === 'missing' || !goal) return null
-  if (plan.inherited)
+  if (phase.byType)
     return t(
-      'This short range uses a neighboring strategy. Profit is calculated at ' +
-        number(xp) +
-        ' XP. Set Discard short intervals to 0% to compare with the original choice.',
-      '当前短区间沿用相邻策略，收益按 ' + number(xp) + ' XP 重新计算。将「丢弃短区间」设为 0% 可对比原策略。',
+      'Choose after seeing the type. Recheck after each drop because a hit can spend XP.',
+      '看到类型后再选目标。命中会消耗进度，每次开启后请重新判断。',
     )
   if (phase.kind === 'hold')
     return t(
@@ -336,7 +333,8 @@ export function Explanation() {
         </p>
       )}
       <ProfitEquation result={planEarnings(events, plan)} />
-      {g.objective === 'long' && (
+      {plan.average && <ShaftReturn average={plan.average} />}
+      {g.objective === 'long' && !frozen && (
         <p className="note">
           {t(
             'The plan considers ' +
