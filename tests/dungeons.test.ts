@@ -49,6 +49,9 @@ test('Every eligible floor and top chest exposes all targets with valid probabil
         const v = goal.eval(progress)
         assert.ok(v.chance >= 0 && v.chance <= 1)
         assert.ok(Number.isFinite(v.gain))
+        const k = v.kismet!
+        approx(v.chance, k.appearance * (1 + k.retry - k.retryTarget), 1e-10)
+        if (progress === 1) assert.equal(v.chance, 1)
         // At zero XP, every target and the empty meter share the same
         // cash-optimal policy, even for an unprofitable first target.
         if (progress === 0) {
@@ -69,7 +72,7 @@ test('M4 Spirit Mask is a 87,900 Dungeon Score target with a separate guarantee'
     293,
   )
   assert.equal(top.loot.find((r) => r[0] === mask)![4], 1)
-  const [e] = catacombs('M4', { ...s, claimOnly: false }, p, market)
+  const [e] = catacombs('M4', s, p, market)
   const target = e.goals.find((g) => g.id === mask)!
   assert.equal(target.need, 87900)
   const initial = target.eval(0)
@@ -132,11 +135,11 @@ test('Buying the best chest and optionally a second one matches enumeration', ()
             const sorted = [x.profit, y.profit, z.profit, target].sort((a, b) => b - a)
             ev += (sorted[0] + Math.max(0, sorted[1] - key)) * x.prob * y.prob * z.prob
           }
-      approx(h.baseline + h.evaluate(target).value, ev)
+      approx(h.baseline + h.evaluate(target), ev)
     }
   }
 })
-test('Single-slot toy chest respects the added cost, claim choice, reroll and guaranteed item', () => {
+test('Single-slot toy chest respects the added cost, purchase choice, reroll and guaranteed item', () => {
   const c: Chest = {
     price: 20,
     quality: 20,
@@ -163,13 +166,12 @@ test('Single-slot toy chest respects the added cost, claim choice, reroll and gu
   approx(one.base.cash, 25)
   approx(one.curve('NECRON_HANDLE', 100)!.eval(0.5).chance, 0.4)
   approx(one.curve('NECRON_HANDLE', 100)!.eval(1).gain, 75)
-  assert.equal(one.curve('RECOMBOBULATOR_3000', 100)!.eval(1).chance, 0)
+  assert.equal(one.curve('RECOMBOBULATOR_3000', 100)!.eval(1).chance, 1)
   const reroll = buildChest(c, 20, 1, s, prices, h)
   approx(reroll.base.kismet.retry, 0.75)
   approx(reroll.base.cash, 32.5)
   approx(reroll.curve('NECRON_HANDLE', 100)!.eval(0).chance, 0.4375)
-  const noClaim = buildChest(c, 20, 1, { ...s, claimOnly: false }, prices, h)
-  assert.equal(noClaim.curve('RECOMBOBULATOR_3000', 100)!.eval(1).chance, 1)
+  assert.equal(reroll.curve('RECOMBOBULATOR_3000', 100)!.eval(1).chance, 1)
   approx(buildChest(c, 20, 0.8, s, costly, h).base.cash, 26.25)
 })
 test('S threshold, Paul, chest eligibility, M7 exception and player upgrades', () => {
@@ -293,5 +295,5 @@ test('M7 uses one profit rule with and without a target, including actual target
   approx(k.retryTarget, 0.002095197458139483)
   approx(k.retry, 0.7270987572190837)
   approx(k.cashGain, 215461.48618973538)
-  approx(plan.selected.chance, 0.2590783506170557)
+  approx(plan.selected.chance, 0.26417943751403783)
 })

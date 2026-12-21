@@ -27,7 +27,7 @@ export const baseSettings = {
   autoDye: true,
   extraCost: 0,
   extraLoot: 0,
-  planLength: 32,
+  planLength: 32, // 0 selects the per-attempt average over repeated play.
   discardPercent: 1,
   // XP or odds reported by the player's in-game meter can supersede wiki estimates.
   requirements: {} as Record<string, number>,
@@ -53,6 +53,7 @@ export const baseSettings = {
   vanguardWeight: 0,
   focus: 3,
   excluded: 0,
+  sharedTarget: false,
   meterTarget: '',
   locks: [] as string[],
   shaft: [1, 1, 0, 0],
@@ -76,6 +77,7 @@ export const baseSettings = {
   highest: 4,
   level: 9,
   magicFind: 0,
+  slayerOverflow: false,
   huntingFortune: 0,
   questDiscount: 0,
   pricePerMote: 0,
@@ -86,6 +88,7 @@ export const baseSettings = {
   slayerXP: 'auto' as Perk,
   pathfinder: 'auto' as Perk,
   // Superpairs
+  allowAnankeLoss: true,
   stake: 5,
   pairXP: 0,
   wisdom: 0,
@@ -99,6 +102,7 @@ export const baseSettings = {
   wholeBottles: false,
   ultra: 1,
   lowerUltra: 0,
+  assumeZeroUltra: false,
   ordinary: 5.618,
   reset: 0,
   bitsMarket: true,
@@ -114,7 +118,6 @@ export const baseSettings = {
   catBox: 0,
   doubleQuality: true,
   secondChest: true,
-  claimOnly: true,
   marauder: 'auto' as Perk,
   ezpz: 'auto' as Perk,
   extraDiscount: 0,
@@ -228,7 +231,7 @@ export function restore<T extends object>(key: string, initial: T): T {
       )
         continue
       if (k === 'excluded' && !Number.isInteger(value)) continue
-      if (k === 'planLength' && ![8, 32, 64, 128].includes(value)) continue
+      if (k === 'planLength' && ![0, 8, 32, 64, 128].includes(value)) continue
       if (k === 'discardPercent' && value !== Number(value.toFixed(2))) continue
       if (k === 'reset' && ![0, 1, 2, 3].includes(value)) continue
       if (k === 'bottleMultiplier' && value === 0) continue

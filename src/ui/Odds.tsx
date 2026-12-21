@@ -5,7 +5,7 @@ import { chance } from './language'
 import { Stat } from './components'
 
 export function useOdds() {
-  const { page, s, t, data } = useResults()
+  const { page, t, data } = useResults()
   const dropLabel = t('Drop chance', '自然掉率')
   const hitLabel = t('Meter hit', '目标命中')
   const unknown = t('Unknown', '未公布')
@@ -37,15 +37,10 @@ export function useOdds() {
               )
   const hit =
     page === 'catacombs'
-      ? s.claimOnly
-        ? t(
-            'A meter hit requires buying the highest chest with the target inside. After a Kismet reroll only the final offer can count.',
-            '买下含目标的最高级可用宝箱才算命中。使用 Kismet 重抽后，只按最终结果计算。',
-          )
-        : t(
-            'A target appearing in the highest chest on either roll counts as a meter hit. Replacing it with Kismet cannot undo the hit or spend XP twice.',
-            '最高级可用宝箱在任一次抽取中出现目标就算命中。使用 Kismet 不会撤销命中或重复扣除 XP。',
-          )
+      ? t(
+          'A target in the highest available chest on either roll counts as one meter hit, even if you reroll it or skip the purchase.',
+          '最高级可用宝箱在首抽或重抽时出现目标就算命中。重抽替换目标或放弃购买仍算命中，两次都出现也只扣一次 XP。',
+        )
       : page === 'frozen-corpses'
         ? t(
             'Meter hit includes skips and exclusions at your current XP.',
@@ -53,8 +48,8 @@ export function useOdds() {
           )
         : page === 'experimentation'
           ? t(
-              'Meter hit includes recommended Ananke Feathers and your chance of matching the pair.',
-              '目标命中按建议用量增加进度，并计入配对成功率。',
+              'Meter hit uses each item’s own Ananke quantity and your chance of matching the pair.',
+              '目标命中率按每件物品各自的最优羽毛用量计算，已计入配对成功率。',
             )
           : t(
               'Meter hit is the chance after targeting the item at your current XP.',

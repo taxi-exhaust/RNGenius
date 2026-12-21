@@ -102,7 +102,7 @@ export function packMarkers(fractions: number[], size: number, gutter: number): 
 
 export type Opening = 'open' | 'skip' | 'claim' | 'excluded' | 'absent' | 'missing'
 export function openingAt(
-  p: { kind: string; missing: number; open: number; eligible: number },
+  p: { kind: string; missing: number; open: number; eligible: number; claims?: number },
   index: number,
   event: { disabled?: boolean; weight: number },
 ): Opening {
@@ -111,7 +111,7 @@ export function openingAt(
   if (!event.weight) return 'absent'
   if (p.missing & bit) return 'missing'
   if (!(p.open & bit)) return 'skip'
-  return p.kind === 'claim' && p.eligible & bit ? 'claim' : 'open'
+  return (p.claims ?? (p.kind === 'claim' ? p.eligible : 0)) & bit ? 'claim' : 'open'
 }
 
 // Keep captions below their own bands. A switch may cover just one XP, so

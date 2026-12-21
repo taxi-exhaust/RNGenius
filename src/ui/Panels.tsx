@@ -40,17 +40,18 @@ export function useRanking() {
       ? t('Added profit', '额外收益')
       : t('Plan gain', '策略增益')
   const value = (r: Ranked) => (zero ? 1000 * r.valuePerXP : r.advantage)
-  const info = d.ananke?.count
-    ? t(
-        'Ranked at ' + number(d.ananke.rollXP) + ' XP after feathers. Gains include their cost.',
-        '按用羽毛后的 ' + number(d.ananke.rollXP) + ' XP 排名，增益已扣羽毛成本。',
-      )
-    : zero
+  const info =
+    d.ananke && !zero
       ? t(
-          'At 0 XP, targets are ranked by net value at full progress per 1,000 XP.',
-          '0 XP 时按满进度每千 XP 的净价值排序。',
+          'Each item uses its own best Ananke quantity. Gains include its cost.',
+          '每件物品分别计算最优 Ananke Feather 用量，增益已扣除对应成本。',
         )
-      : t('Gain compares selecting the item with saving XP.', '增益以保留 XP 为基准。')
+      : zero
+        ? t(
+            'At 0 XP, targets are ranked by net value at full progress per 1,000 XP.',
+            '0 XP 时按满进度每千 XP 的净价值排序。',
+          )
+        : t('Gain compares selecting the item with saving XP.', '增益以保留 XP 为基准。')
   return {
     label,
     value,
@@ -85,10 +86,7 @@ export function KismetConditions({ rule }: { rule: Kismet }) {
       )}
       <div>
         {t('With target · ', '已出目标 · ')}
-        {typeof target === 'number'
-          ? condition(target)
-          : t('Reroll at these profits ', '仅在以下净利润重抽 ') +
-            target.map(([lo, hi]) => (lo === hi ? number(lo) : number(lo) + '–' + number(hi))).join(' / ')}
+        {condition(target)}
       </div>
     </>
   )
@@ -148,15 +146,10 @@ function KismetAdvice() {
             ? t('Missing buy price. Enter a feather price to compare.', '缺少羽毛买入价，补全报价后即可比较。')
             : reroll
               ? t('Check ' + top + ' first. Reroll at most once.', '先看 ' + top + '，最多重抽一次。')
-              : data.plan.inherited
-                ? t(
-                    'Keep the first ' + top + ' offer under this strategy.',
-                    '按当前分段策略，保留 ' + top + ' 首抽结果。',
-                  )
-                : t(
-                    'Keeping the first ' + top + ' offer pays at least as much.',
-                    '按当前 XP 和价格，重抽 ' + top + ' 没有额外收益。',
-                  )}
+              : t(
+                  'Keeping the first ' + top + ' offer pays at least as much.',
+                  '按当前 XP 和价格，重抽 ' + top + ' 没有额外收益。',
+                )}
         </span>
       </div>
       {reroll && (
@@ -220,7 +213,9 @@ function Meter() {
   const advice =
     plan.phase.kind === 'hold'
       ? t('Ready · Cost exceeds value', '已满 · 成本高于当前估值')
-      : t('100% goal', '满进度目标')
+      : !plan.locked && (page === 'frozen-corpses' || (guide && guide.phases.at(-1)?.id !== target.id))
+        ? t('Meter scale', '进度条基准')
+        : t('100% goal', '满进度目标')
   return (
     <>
       <div className="meter-detail">
@@ -261,7 +256,8 @@ function Meter() {
           )}
           {x > target.need && (
             <small>
-              +{number(x - target.need)} XP {t('carried over', '结余')}
+              +{number(x - target.need)} XP{' '}
+              {plan.locked ? t('carried over', '结余') : t('above scale', '超出刻度')}
             </small>
           )}
         </div>
@@ -314,6 +310,14 @@ export function Panels() {
       {data ? <Meter /> : <Loading />}
       {data?.events[0]?.kismet && <KismetAdvice />}
       {data?.plan.ananke && <AnankeAdvice />}
+      {data?.events[0]?.details?.unknownUltra === 1 && (
+        <p className="note warning">
+          {t(
+            'Ultra-rare odds are unknown. This estimate excludes natural appearances with unknown rates and includes guarantees. Set the pool rate in Advanced strategy settings → Reward rates.',
+            'Ultra-Rare 概率未知，当前建议暂不计入未填写概率的自然出现，仍计算保底。可在高级策略设置 → 奖励概率中填写假设值。',
+          )}
+        </p>
+      )}
     </section>
   )
 }

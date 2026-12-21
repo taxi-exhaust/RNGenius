@@ -38,7 +38,7 @@ type Row = {
 }
 
 function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
-  const { t, item, data, show, g, s } = useResults()
+  const { t, item, data, show, g, s, page } = useResults()
   const { d, label, value, info } = useRanking()
   const { dropLabel, hitLabel, meterHit, costOnly, natural, hit, format, tooltip } = useOdds()
   const manual = data.events[0].manualTargets
@@ -169,6 +169,11 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
                     'Positive values favor selecting the item. Negative values favor saving XP. Both include the effect on future rewards.',
                     '正值表示选它更划算，负值表示留空更划算。两者都计入了 XP 对后续收益的影响。',
                   )}
+            {d.decisions.length > 1 &&
+              t(
+                ' Each row compares one preset across all types. Current advice can choose separately by type.',
+                ' 各行按四种尸体预选同一目标计算。当前建议可按类型分别选择。',
+              )}
             {d.locked &&
               t(
                 ' Your plan only compares the pinned item with saving XP. Other rows are for comparison.',
@@ -242,7 +247,7 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
             const { id, rank, target: r, buy, sell } = row
             const drop = data.drops[id]
             const unverified = !!manual?.[id]
-            const current = id === activeId
+            const current = id === activeId || d.phase.byType?.includes(id)
             const goal = id === d.goal?.id
             const pinned = goal && d.locked
             const market = source(row)
@@ -278,11 +283,12 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
                     <span>
                       {row.item}
                       {market && <small>{market}</small>}
+                      {!!r?.feathers && <small>Ananke × {r.feathers}</small>}
                       {(current || goal || unverified) && (
                         <span className="item-status" id={'status-' + id}>
                           {current && (
                             <span className="use-now">
-                              {d.phase.kind === 'claim'
+                              {r?.ready && page !== 'catacombs'
                                 ? t('Claim now', '现在领取')
                                 : t('Select now', '现在选择')}
                             </span>

@@ -19,8 +19,8 @@ function Method() {
       <h3>{t('One decision at a time', '每次行动前重新判断')}</h3>
       <p>
         {t(
-          'The bar ends at the target’s required XP. Auto picks the best net full-meter return per XP, allowing temporary selections along the way. Choose a specific target to compare only that item and saving XP. For Frozen Corpses, all four opening tracks share one meter target. Each floor and Slayer boss has its own save.',
-          '进度条终点是目标的必得 XP。自动模式按满进度时每 XP 净价值选定目标，中途可临时切换。锁定目标时只比较该物品与保留 XP。Frozen Corpses 的四条开启轨道共用同一个目标。每个 Catacombs 楼层和 Slayer Boss 分别保存进度。',
+          'The bar ends at the target’s required XP. Auto uses the highest net guarantee value per XP as the scale. All eligible targets and saving remain available beyond it. Choose a specific target to compare only that item and saving XP. Frozen Corpses share XP. Each floor and Slayer boss has its own save.',
+          '进度条终点是目标的必得 XP。自动模式按满进度时每 XP 净价值选择基准，满进度后仍比较全部合法目标与留空。锁定目标时只比较该物品与保留 XP。四种尸体共用进度。每个 Catacombs 楼层和 Slayer Boss 分别保存进度。',
         )}
       </p>
       <p>
@@ -46,8 +46,14 @@ function Method() {
           </p>
           <p>
             {t(
-              'The plan deducts the purchase cost and favors fewer feathers on a tie. A guarantee still requires a successful match. A match spends up to the required XP, leaving the excess. Otherwise you keep the full balance. The experiment then adds XP once.',
-              '计算按买入价扣费，收益相同时优先少用。保底仍需配对成功，配对成功时扣至多目标所需 XP，超出部分保留。未配对则保留全部进度，最后再加一次实验 XP。',
+              'Long term allows payback on later boards by default. To require a higher expected net return on this board than the best choice without feathers, turn off “Allow Ananke payback on later boards” in Strategy settings. Next action always compares this board alone.',
+              '长期收益默认允许跨局回本。在策略设置中关闭「允许 Ananke 跨局回本」后，只有用羽毛能让本局预期净收益超过不用羽毛的最佳方案，才会推荐购买。本次收益始终只比较当前一局。',
+            )}
+          </p>
+          <p>
+            {t(
+              'A guarantee still requires a successful match. A match spends up to the required XP, leaving the excess. Otherwise you keep the full balance. The experiment then adds XP once.',
+              '保底仍需配对成功。配对成功时最多扣除目标所需 XP，超出部分保留。未配对则保留全部进度，最后再加一次实验 XP。',
             )}
           </p>
         </>
@@ -63,14 +69,14 @@ function Method() {
           </p>
           <p>
             {t(
-              'The cutoff accounts for unseen alternatives and the second chest key. Long term also values XP. Spending XP on claim counts only the final purchase. Spending it on appearance counts either roll, once. If this changes the decision, the meter also shows the rule for an offer containing the target.',
-              '门槛已考虑其他未查看的宝箱和第二箱钥匙。长期收益还考虑 XP 价值。领取时扣除只看最终购买结果，出现时扣除则任一抽出现都算，最多扣一次。若这会改变操作，进度条下方会另列首抽已出目标时的条件。',
+              'The first appearance of your target spends XP once, even if you skip the chest. In Long term, a reroll after a miss can still cost XP. Once the target appears, only the coin return and feather cost affect the reroll decision.',
+              '选中物品首次出现就消耗 XP，即使不买箱也只扣这一次。首抽未出目标时，长期收益会考虑重抽命中可能消耗的 XP。首抽已出目标时，重抽只比较金币收益与羽毛成本。',
             )}
           </p>
           <p>
             {t(
-              'Both rolls use the same XP and guarantee. The second offer permanently replaces the first. A feather is spent even if you buy nothing. Each run grants XP once.',
-              '模型假设两抽使用相同的进度和保底。重抽会永久替换首抽结果，放弃购买也消耗羽毛。每次通关只结算一次 XP。',
+              'The model uses the same odds and guarantee for both rolls. The cutoff accounts for unseen chests and the cost of a second chest key. The second offer permanently replaces the first. A feather is spent even if you buy nothing. Each run grants XP once.',
+              '模型假设两抽使用相同的掉率和保底。门槛已考虑其他未查看的宝箱和第二箱钥匙成本。重抽会永久替换首抽结果，放弃购买也消耗羽毛。每次通关只结算一次 XP。',
             )}
           </p>
         </>
@@ -81,12 +87,22 @@ function Method() {
       {g.objective === 'long' ? (
         <>
           <p>
-            {t(
-              'Profit including XP is the net from this attempt plus the change in later rewards caused by earning or spending XP. Net now already includes the extra drops from your selection. The calculation considers as many attempts as you choose in Strategy settings, at today’s prices. Unspent XP is valued at the goal’s net guaranteed return per XP.',
-              '含 XP 收益等于本次净收益加上 XP 增减对后续收益的影响。本次净收益已经包含所选目标的掉落增益。计算使用当前价格和策略设置中选择的次数，期末剩余 XP 按满进度目标每 XP 的保底净收益估值。',
-            )}
+            {page === 'frozen-corpses'
+              ? t(
+                  'The solver compares the order, target and stopping point for every possible shaft. An opening earns its net loot plus the change in future rewards from the XP balance. Prices and modifiers stay fixed.',
+                  '对每种可能的矿井组合比较开启顺序、目标和停止时机。开启收益等于本次净金币加上 XP 余额变化带来的后续收益。假设行情和加成不变。',
+                )
+              : plan?.average
+                ? t(
+                    'Repeated play optimizes average net coins per attempt at fixed prices. Each attempt starts with the XP left by the last one. The solver compares saving, selecting a target and any available purchases at each XP level.',
+                    '持续刷取按固定价格下每次的长期平均净金币优化。上一次结余的 XP 带入下一次，每个进度分别比较留空、选择目标及可用的购买方案。',
+                  )
+                : t(
+                    'Profit including XP is the net from this attempt plus the change in later rewards caused by earning or spending XP. Net now already includes the extra drops from your selection. The calculation considers as many attempts as you choose in Strategy settings, at today’s prices. Unspent XP is valued at the goal’s net guaranteed return per XP.',
+                    '含 XP 收益等于本次净收益加上 XP 增减对后续收益的影响。本次净收益已经包含所选目标的掉落增益。计算使用当前价格和策略设置中选择的次数，期末剩余 XP 按满进度目标每 XP 的保底净收益估值。',
+                  )}
           </p>
-          {page === 'experimentation' && (
+          {page === 'experimentation' && !plan?.average && (
             <p>
               {t(
                 'Future experiments can also use feathers. The value of leftover XP is capped at the cost of buying that XP with feathers.',
@@ -96,10 +112,24 @@ function Method() {
           )}
           {plan && (
             <>
-              <Stat label={t('Opportunities incl. this one', '规划次数，含本次')}>{plan.horizon}</Stat>
-              <Stat label={t('Value of each unused XP at the end', '期末单位 XP 价值')}>
-                {number(plan.xpValue, 4)}
-              </Stat>
+              {plan.average ? (
+                <Stat
+                  label={
+                    page === 'frozen-corpses'
+                      ? t('Long-run net coins per shaft, grid bounds', '每座矿井长期净金币的网格估计范围')
+                      : t('Long-run net coins per attempt, grid bounds', '每次长期平均净金币的网格估计范围')
+                  }
+                >
+                  {number(plan.average.low, 1)} – {number(plan.average.high, 1)}
+                </Stat>
+              ) : (
+                <>
+                  <Stat label={t('Opportunities incl. this one', '规划次数，含本次')}>{plan.horizon}</Stat>
+                  <Stat label={t('Value of each unused XP at the end', '期末单位 XP 价值')}>
+                    {number(plan.xpValue, 4)}
+                  </Stat>
+                </>
+              )}
               <Stat label={t('Largest XP grid step', '未来 XP 最大网格步长')}>{number(plan.grid, 4)} XP</Stat>
             </>
           )}
@@ -122,8 +152,8 @@ function Method() {
       <p>
         {page === 'frozen-corpses'
           ? t(
-              'All four types share one target. Each figure shows the profit from opening that type after key costs. In Long term it includes the effect of XP, with net coins shown underneath. The profit summary averages all encounters, counting each skip as zero. Choose a corpse to check its break-even key price.',
-              '四种尸体共用一个目标。每具尸体下方显示扣除钥匙费用后的开启收益。长期模式下，大字计入 XP 价值变化，小字显示本次净金币。汇总收益按出现概率计算每遇到一具的平均值，跳过的计零。点击尸体可查看钥匙保本价。',
+              'Each type can use a different target unless you preselect one for the chart. The model assumes the boost ends at the first target hit within a corpse. Each figure shows the profit from opening that type after key costs. In Long term it includes the effect of XP, with net coins shown underneath. The profit summary averages all encounters, counting each skip as zero. Choose a corpse to check its break-even key price.',
+              '默认按类型选择目标，也可以为主图预选同一目标。模型假设单具内首次命中目标后，剩余抽取恢复基础权重。每具尸体下方显示扣除钥匙费用后的开启收益。长期模式下，大字计入 XP 价值变化，小字显示本次净金币。汇总收益按出现概率计算每遇到一具的平均值，跳过的计零。点击尸体可查看钥匙保本价。',
             )
           : page === 'catacombs'
             ? t(

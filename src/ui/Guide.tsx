@@ -4,6 +4,7 @@ import { encounterXP } from '../domain/strategy'
 import { IconInfoCircle } from '@tabler/icons-react'
 import { useResults } from './context'
 import { Money, Sprite, Dialog, Loading, Stat } from './components'
+import { AverageReturn } from './Profit'
 import { number } from './language'
 import { AnankeNote, KismetNote, claimHint, phaseText, range } from './Timeline'
 import { percentXP } from './timelineLayout'
@@ -25,7 +26,7 @@ export function Guide() {
     <Dialog wide title={t('Strategy by XP', 'XP 分段策略')}>
       {plan.goal && (
         <>
-          <Stat label={t('Target at 100%', '满进度目标')}>
+          <Stat label={!plan.locked ? t('Meter scale', '进度条基准') : t('Target at 100%', '满进度目标')}>
             <span className="item-label">
               <Sprite id={plan.goal.id} size={32} />
               {item(plan.goal.id)}
@@ -37,10 +38,15 @@ export function Guide() {
       {frozen && (
         <>
           <p className="intro">
-            {t(
-              'One shared target applies to all four types. Open only the types listed for each interval. Recheck after each drop.',
-              '四种尸体共用同一个目标。每段只开启列出的类型，其他跳过。获得掉落后按新进度重新判断。',
-            )}
+            {ui.s.sharedTarget
+              ? t(
+                  'The chart uses one preset across all types. The shaft planner can switch after seeing each body.',
+                  '图表为各类型预选同一目标。矿井规划可按实际类型切换目标。',
+                )
+              : t(
+                  'Choose a target after seeing the type. For several bodies, use the shaft planner to choose the order.',
+                  '根据遇到的类型选择目标。矿井里有多具时，可用矿井规划确定顺序。',
+                )}
           </p>
           <Stat
             label={
@@ -56,6 +62,7 @@ export function Guide() {
           </Stat>
         </>
       )}
+      {plan.average && <AverageReturn average={plan.average} />}
       {!guide || calculating ? (
         <Loading />
       ) : !plan.goal ? (
@@ -63,19 +70,11 @@ export function Guide() {
       ) : (
         <>
           <h3>{t('Switching points', '策略切换点')}</h3>
-          {!!guide.discarded && (
-            <p className="note inheritance-note">
-              {t(
-                guide.discarded +
-                  (guide.discarded === 1 ? ' short range uses' : ' short ranges use') +
-                  ' neighboring strategies. Where two strategies meet, the switch falls halfway through the short ranges. The 100% point stays separate. Set the threshold to 0% to restore all switches.',
-                guide.discarded +
-                  ' 个短区间沿用相邻策略。两侧都有策略时，在短区间的中点切换。100% 保底点始终独立。将阈值设为 0% 可恢复全部切换点。',
-              )}
-            </p>
-          )}
           <p className="note">
-            {t('Choose a range to set and save XP at its start.', '点选区间，将 XP 设为该段起点并自动保存。')}
+            {t(
+              'All ranges are shown here. Choose one to set and save XP at its start.',
+              '这里保留所有分段。点选区间可将 XP 设为起点并保存。',
+            )}
           </p>
           {page === 'catacombs' && (plan.phase.kismet || guide.phases.some((p) => p.kismet)) && (
             <p className="note">

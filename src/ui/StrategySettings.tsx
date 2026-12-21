@@ -158,6 +158,13 @@ function PoolSettings() {
         <>
           <div className="pool-title">{t('Corpses to consider', '可开启的尸体类型')}</div>
           <CorpseTypes />
+          <Switch k="sharedTarget" label={t('Preselect one target for the chart', '主图预选同一目标')} />
+          <p className="setting-hint">
+            {t(
+              'Off by default. Choose after seeing the type. The shaft planner always adapts to the bodies you enter.',
+              '默认按遇到的类型选择目标。单次矿井规划始终按输入的组合计算。',
+            )}
+          </p>
         </>
       ) : (
         <SapphireMethod />
@@ -190,23 +197,28 @@ function useStrategyLabels() {
   const planNote =
     page === 'frozen-corpses'
       ? t(
-          'Choose based on this corpse and the next ' + count + '. Skips count.',
-          '按当前和之后 ' + count + ' 具的收益选目标，跳过也算一次。',
+          'Maximize long-run net coins per generated mineshaft. Each shaft can end early. Skipped shafts count.',
+          '按每座生成矿井的长期平均净金币优化。可提前离开，整座跳过也计入平均值。',
         )
-      : page === 'slayer'
+      : !s.planLength
         ? t(
-            'Compare rewards from this boss and the next ' + count + ' at this tier.',
-            '根据当前和之后 ' + count + ' 个同 Tier 的 Boss 收益选目标。',
+            'Maximize average net coins per attempt at fixed prices. XP carries over between attempts.',
+            '按固定行情下每次的长期平均净金币优化，结余 XP 带入下一次。',
           )
-        : page === 'experimentation'
+        : page === 'slayer'
           ? t(
-              'Compare rewards from this game and the next ' + count + ' at these stakes.',
-              '根据当前和之后 ' + count + ' 次同档实验的收益选目标。',
+              'Compare rewards from this boss and the next ' + count + ' at this tier.',
+              '根据当前和之后 ' + count + ' 个同 Tier 的 Boss 收益选目标。',
             )
-          : t(
-              'Compare rewards from this run and the next ' + count + ' at current prices.',
-              '按当前价格，结合本次和之后 ' + count + ' 次的收益选目标。',
-            )
+          : page === 'experimentation'
+            ? t(
+                'Compare rewards from this game and the next ' + count + ' at these stakes.',
+                '根据当前和之后 ' + count + ' 次同档实验的收益选目标。',
+              )
+            : t(
+                'Compare rewards from this run and the next ' + count + ' at current prices.',
+                '按当前价格，结合本次和之后 ' + count + ' 次的收益选目标。',
+              )
   return { scope, unit, planFor, planNote }
 }
 
@@ -253,19 +265,29 @@ export function StrategyHelp() {
       <h3>{t('Meter target', 'RNG Meter 目标')}</h3>
       <p>
         {t(
-          'Auto sets the meter scale using the best guaranteed return per XP. The recommendation shows which item earns more at your current XP. Pin an item to compare only that item with saving XP.',
-          '自动模式按每 XP 的保底净收益选择满进度目标。当前建议会按你的实际 XP 比较各物品的收益。指定目标后，只比较选择该物品与暂不选择。',
+          'Auto sets the meter scale using the best guaranteed return per XP. At any XP, including 100% and above, Auto compares every eligible item with leaving the meter empty. Pin an item to compare only that item with saving XP.',
+          '自动模式按每 XP 的保底净收益确定图表刻度。达到或超过 100% 时，仍按实际 XP 比较所有可选物品与留空。指定目标后，只比较选择该物品与暂不选择。',
         )}
       </p>
-      <h3>{g.objective === 'long' ? planFor + ' ' + s.planLength + unit : t('Next action', '本次收益')}</h3>
+      <h3>
+        {g.objective === 'long'
+          ? page === 'frozen-corpses'
+            ? t('Long term per shaft', '长期每座矿井')
+            : !s.planLength
+              ? t('Repeated play', '持续刷取')
+              : planFor + ' ' + s.planLength + unit
+          : t('Next action', '本次收益')}
+      </h3>
       <p>
         {g.objective === 'long'
-          ? planNote +
-            ' ' +
-            t(
-              'A larger number looks further ahead when valuing XP. The panel still shows profit for one attempt. Unspent XP at the end uses the goal’s net guaranteed return per XP.',
-              '次数越大，越会考虑未来使用 XP 的机会。面板显示的仍是单次收益。最后剩余的 XP 按目标保底净收益除以所需 XP 估值。',
-            )
+          ? page === 'frozen-corpses' || !s.planLength
+            ? planNote
+            : planNote +
+              ' ' +
+              t(
+                'A larger number looks further ahead when valuing XP. The panel still shows profit for one attempt. Unspent XP at the end uses the goal’s net guaranteed return per XP.',
+                '次数越大，越会考虑未来使用 XP 的机会。面板显示的仍是单次收益。最后剩余的 XP 按目标保底净收益除以所需 XP 估值。',
+              )
           : t(
               'Choose the highest expected net coins on this attempt. Target drops count, and any XP kept for later is valued at zero.',
               '只比较这一次能赚的净金币，包含选中物品的掉落增益，保留给以后的 XP 按零估值。',
@@ -274,8 +296,8 @@ export function StrategyHelp() {
       {page === 'experimentation' && (
         <p>
           {t(
-            'Ananke Feathers are chosen automatically before each experiment. Change the buy price from the meter. In Long term the value of unused XP cannot exceed what it costs to buy with feathers.',
-            '每次实验开始前自动比较 Ananke Feather 用量。点击进度条下方的羽毛可修改买入价。长期模式下，期末 XP 估值不超过羽毛补充等量进度的成本。',
+            'Each ranked item uses its own best Ananke quantity. Edit the price from the meter. Long term allows payback on later boards by default. Turn it off to require higher expected net coins on the current board.',
+            '排行中的每件物品分别计算最优 Ananke Feather 用量。点击进度条下方的羽毛可修改买入价。长期收益默认允许跨局回本。关闭后，只有能提高本局预期净收益才会用羽毛。',
           )}
         </p>
       )}
@@ -288,8 +310,8 @@ export function StrategyHelp() {
       </p>
       <p>
         {t(
-          'If every range is short, the longest stays. Ties go to the earliest range. Advice and profit use the resulting strategy at your actual XP. Set 0% to restore all original strategies.',
-          '如果所有区间都过短，保留最长的一段，等长时保留最早的一段。当前建议和收益按调整后的策略与实际 XP 计算。设为 0% 可恢复全部原始策略。',
+          'Only the chart is simplified. If all ranges are short, the longest stays. Advice, profit and All ranges use the original decisions. Set 0% to show every switch.',
+          '只简化图表。若所有区间都过短，保留最长的一段。当前建议、收益和完整分段表始终使用原始结果。设为 0% 可显示所有切换点。',
         )}
       </p>
       {page === 'frozen-corpses' && (
@@ -297,8 +319,8 @@ export function StrategyHelp() {
           <h3>{t('Corpses to consider', '可开启的尸体类型')}</h3>
           <p>
             {t(
-              'A check lets the strategy consider opening that type. It may still recommend skipping if the key costs too much. All four types share one selection. Each skip contributes zero coins and zero XP to the average.',
-              '勾选表示允许计算器考虑这种尸体，钥匙太贵时仍会建议跳过。四种尸体共用同一个物品选择，跳过的尸体按零金币、零新增 XP 计入平均值。',
+              'A check lets the strategy consider opening that type. It may still recommend skipping if the key costs too much. All types share XP. Auto compares targets even at full progress. Each skip contributes zero coins and zero XP to the average.',
+              '勾选表示允许计算器考虑这种尸体，钥匙太贵时仍会建议跳过。四类共用进度。满进度时自动模式仍会比较其他目标。跳过的尸体按零金币、零新增 XP 计入平均值。',
             )}
           </p>
         </>
@@ -387,18 +409,25 @@ export function StrategySettings() {
         />
       </div>
       {g.objective === 'long' ? (
-        <div className="plan-for">
-          <label className="strategy-row">
-            <span>{planFor}</span>
-            <Select
-              label={planFor}
-              options={[8, 32, 64, 128].map((v) => [v, v + unit])}
-              value={s.planLength}
-              onChange={(planLength) => change({ planLength })}
-            />
-          </label>
+        page === 'frozen-corpses' ? (
           <p className="setting-hint">{planNote}</p>
-        </div>
+        ) : (
+          <div className="plan-for">
+            <label className="strategy-row">
+              <span>{planFor}</span>
+              <Select
+                label={planFor}
+                options={[
+                  ...[8, 32, 64, 128].map((v) => [v, v + unit] as const),
+                  [0, t('Repeated play', '持续刷取')],
+                ]}
+                value={s.planLength}
+                onChange={(planLength) => change({ planLength })}
+              />
+            </label>
+            <p className="setting-hint">{planNote}</p>
+          </div>
+        )
       ) : (
         <p className="setting-hint">
           {t(
@@ -418,16 +447,14 @@ export function StrategySettings() {
         <p className="setting-hint">
           {s.discardPercent && minimumXP
             ? t(
-                'Below ' +
+                'Chart only. Merge ranges shorter than ' +
                   minimumXP +
-                  ' XP, split the range between neighboring strategies. Keep 100% separate. Set 0% to turn off.',
-                '不足 ' +
-                  minimumXP +
-                  ' XP 的区间由两侧策略平分，首尾沿用相邻策略。100% 保底不参与。设为 0% 可关闭。',
+                  ' XP. Advice, profit and All ranges stay unchanged.',
+                '仅在图表中合并不足 ' + minimumXP + ' XP 的区间。当前建议、收益和完整分段表保持不变。',
               )
             : t(
-                'Shorter ranges use neighboring strategies. The 100% action stays separate. Set 0% to turn off.',
-                '短于此比例的区间沿用相邻策略。100% 保底不参与。设为 0% 可关闭。',
+                'Simplify the chart only. Set 0% to show all switches.',
+                '仅简化图表，设为 0% 可显示所有切换点。',
               )}
         </p>
       </div>
@@ -447,6 +474,25 @@ export function StrategySettings() {
         </button>
       )}
       <TradeModes />
+      {page === 'experimentation' && g.objective === 'long' && (
+        <div className="pool-settings">
+          <Switch
+            k="allowAnankeLoss"
+            label={t('Allow Ananke payback on later boards', '允许 Ananke 跨局回本')}
+          />
+          <p className="setting-hint">
+            {s.allowAnankeLoss
+              ? t(
+                  'Surplus XP can offset a loss now by saving feathers later.',
+                  '允许用结余 XP 在后续实验中节省的羽毛费用抵消本局亏损。',
+                )
+              : t(
+                  'Only use feathers if they increase this board’s expected net coins.',
+                  '仅在羽毛能提高本局预期净收益时使用。',
+                )}
+          </p>
+        </div>
+      )}
       {page === 'catacombs' && (
         <div className="pool-settings">
           <Switch k="secondChest" label="Dungeon Chest Key" />

@@ -22,12 +22,14 @@ export function AnankeAdvice() {
     t,
     show,
     data: { plan },
+    s,
     g,
   } = ui
   const a = plan.ananke
   if (!a) return null
   const quoted = Number.isFinite(a.price)
   const other = a.alternative
+  const requirePayback = g.objective === 'next' || !s.allowAnankeLoss
   return (
     <div className="feather-advice ananke-advice" data-count={a.count}>
       <button className="feather-price" type="button" onClick={() => show({ id: ANANKE_ID })}>
@@ -54,10 +56,12 @@ export function AnankeAdvice() {
               {number(plan.xp)} → {number(a.rollXP)} XP · {t('Cost ', '花费 ')}
               <Money n={a.cost} />
             </>
-          ) : quoted ? (
-            t('+150,000 XP each before starting Superpairs.', '每根在实验前增加 150,000 XP。')
-          ) : (
+          ) : !quoted ? (
             t('Enter the buy price to compare.', '填写买入价后即可比较。')
+          ) : requirePayback && !other && plan.goal && plan.xp < plan.goal.need ? (
+            t('Feathers would not improve this board’s expected net coins.', '买羽毛无法提高本局预期净收益。')
+          ) : (
+            t('+150,000 XP each before starting Superpairs.', '每根在实验前增加 150,000 XP。')
           )}
         </span>
       </div>
@@ -65,13 +69,11 @@ export function AnankeAdvice() {
         {other ? (
           <>
             <strong>
-              <Money n={other.valueGain} signed />
+              <Money n={a.count ? other.cashGain : other.valueGain} signed />
             </strong>
             <small>
               {a.count
-                ? g.objective === 'long'
-                  ? t('Gain incl. XP', '增益（含 XP）')
-                  : t('Net gain', '本次净增益')
+                ? t('Net change now', '本局净收益变化')
                 : t('If using ' + other.count + ' instead', '若用 ' + other.count + ' 根的收益变化')}
             </small>
           </>
@@ -103,6 +105,12 @@ export function AnankeBreakdown() {
           '. Each adds 150,000 XP before the board appears. Only a successful match spends meter XP.',
           '。每根在翻牌前增加 150,000 XP。只有配对成功才消耗进度。',
         )}
+        {g.objective === 'long' && ui.s.allowAnankeLoss
+          ? t(' Future XP savings may offset a loss now.', '已允许用后续实验节省的费用抵消本局亏损。')
+          : t(
+              ' Added proceeds this board must exceed the feather cost after fees, natural drops and match odds.',
+              '扣除交易费用并计入自然掉落和配对成功率后，本局新增的预期实收须高于羽毛成本。',
+            )}
       </p>
       <Stat
         label={

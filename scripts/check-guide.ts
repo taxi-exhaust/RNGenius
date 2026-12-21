@@ -1,5 +1,5 @@
 // Compare every original interval against the full ranking calculation.
-// Probe all switch points before any short ranges inherit adjacent actions.
+// Probe all switch points before display-only chart simplification.
 // Both sides use the same frozen prices and future-value model.
 import assert from 'node:assert/strict'
 import seed from '../src/data/snapshot.json'
@@ -44,6 +44,10 @@ function check(page: Route, floor = 'F7', boss = 0, g: Global = globalDefaults, 
     g.buyMode,
     g.sellMode,
     g.objective,
+    !s.planLength && 'repeated',
+    page === 'experimentation' &&
+      g.objective === 'long' &&
+      (s.allowAnankeLoss ? 'allow payback later' : 'pay now'),
   ]
     .filter(Boolean)
     .join(' ')
@@ -52,7 +56,7 @@ function check(page: Route, floor = 'F7', boss = 0, g: Global = globalDefaults, 
     const mask = live.decisions.reduce((m, d, i) => m | (d.open ? 1 << i : 0), 0)
     const active = live.decisions.some((d) => d.open && d.selected)
     const missing = live.decisions.some((d, i) => !events[i].disabled && !Number.isFinite(d.cash))
-    const hold = live.goal?.ready && !active && (page !== 'experimentation' || live.locked)
+    const hold = page === 'frozen-corpses' && live.locked && live.goal?.ready && !active
     const kind = hold
       ? 'hold'
       : !mask
@@ -61,7 +65,7 @@ function check(page: Route, floor = 'F7', boss = 0, g: Global = globalDefaults, 
           : 'skip'
         : !active
           ? 'save'
-          : live.selected?.ready
+          : live.decisions.every((d) => !d.open || !d.selected || d.selected.ready)
             ? 'claim'
             : 'target'
     const id = hold ? live.goal?.id : active ? live.selected?.id : undefined
@@ -72,12 +76,16 @@ function check(page: Route, floor = 'F7', boss = 0, g: Global = globalDefaults, 
       band.kind !== kind ||
       band.id !== id ||
       band.open !== mask ||
+      band.byType?.join() !== live.phase.byType?.join() ||
+      band.claims !== live.phase.claims ||
       band.feathers !== live.ananke?.count ||
       band.kismet !== live.phase.kismet
     ) {
       assert.fail(JSON.stringify({ profile: label, xp, expected: { kind, id, mask }, band }))
     }
-    assert.ok(live.decisions.every((d) => !d.selected || d.selected.id === live.selected?.id))
+    assert.ok(
+      live.decisions.every((d, i) => !d.selected || d.selected.id === (band.byType?.[i] ?? live.selected?.id)),
+    )
   }
   console.log(label, probes.size)
   profiles++
@@ -89,6 +97,29 @@ for (const page of routes) {
   check(page, 'F7', 0, { ...globalDefaults, buyMode: 'orders' }, bonusPreset(page, 0, true))
   check(page, 'F7', 0, { ...globalDefaults, sellMode: 'orders' }, { pity: 3, xp: 12345 })
   check(page, 'F7', 0, { ...globalDefaults, buyMode: 'orders', sellMode: 'orders', objective: 'next' })
+}
+for (const planLength of [32, 0]) {
+  const g: Global = {
+    ...globalDefaults,
+    buyMode: 'orders',
+    sellMode: 'orders',
+    overrides: { ANANKE_FEATHER: { buy: 30_000_000 }, ENCHANTMENT_FIRST_STRIKE_5: { sell: 110_000_000 } },
+  }
+  check('experimentation', 'F7', 0, g, { planLength })
+  check('experimentation', 'F7', 0, g, { planLength, allowAnankeLoss: false, pity: 3 })
+  check('experimentation', 'F7', 0, g, {
+    planLength,
+    allowAnankeLoss: false,
+    match: 98,
+    pity: 10,
+    pairXP: 1250,
+  })
+  for (const allowAnankeLoss of [false, true])
+    check('experimentation', 'F7', 0, g, {
+      planLength,
+      meterTarget: 'ENCHANTMENT_FIRST_STRIKE_5',
+      allowAnankeLoss,
+    })
 }
 check(
   'experimentation',
@@ -112,13 +143,13 @@ check(
   { meterTarget: 'DYE_NADESHIKO' },
 )
 check('catacombs', 'M7', 0, { ...globalDefaults, objective: 'next' }, { meterTarget: 'WITHER_CATALYST' })
-for (const claimOnly of [true, false]) {
+for (const secondChest of [true, false]) {
   check(
     'catacombs',
     'M4',
     0,
     { ...globalDefaults, overrides: { KISMET_FEATHER: { buy: 10000 } } },
-    { meterTarget: 'SPIRIT_MASK', claimOnly },
+    { meterTarget: 'SPIRIT_MASK', secondChest },
   )
 }
 check('frozen-corpses', 'F7', 0, globalDefaults, { meterTarget: 'DYE_FROSTBITTEN', pity: 5 })
@@ -132,4 +163,9 @@ check('slayer', 'F7', 0, globalDefaults, { meterTarget: 'WARDEN_HEART', xp: 1234
 check('frozen-corpses', 'F7', 0, globalDefaults, { meterTarget: 'ONYX_CRYSTAL' })
 check('frozen-corpses', 'F7', 0, globalDefaults, { excluded: 7, planLength: 8 })
 check('frozen-corpses', 'F7', 0, globalDefaults, { customFairy: true, fairy: 0 })
+for (const page of routes) {
+  if (page !== 'frozen-corpses') check(page, 'F5', 0, globalDefaults, { planLength: 0 })
+}
+check('crystal-nucleus', 'F7', 0, globalDefaults, { meterTarget: 'ENCHANTMENT_FORTUNE_4' })
+check('catacombs', 'M4', 0, globalDefaults, { meterTarget: 'HOT_POTATO_BOOK' })
 console.log('Verified', checks, 'chart decisions across', profiles, 'profiles.')

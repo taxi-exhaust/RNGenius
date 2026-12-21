@@ -45,16 +45,29 @@ test('Old dungeon saves adopt the new key default once and keep later opt-outs p
   const read = (floor: string) => readProfile('catacombs', 0, floor, initial)
   assert.equal(read('M4').secondChest, true)
   for (const rollKismet of [true, false]) {
-    persist('M4', { xp: 12345, rollKismet, secondChest: false, claimOnly: false })
+    persist('M4', { xp: 12345, rollKismet, secondChest: false })
     const migrated = read('M4')
     assert.equal(migrated.xp, 12345)
-    assert.equal(migrated.claimOnly, false)
     assert.equal(migrated.secondChest, true)
     assert.equal('rollKismet' in migrated, false)
     saveProfile('catacombs', 0, 'M4', { ...migrated, secondChest: false })
     assert.equal(read('M4').secondChest, false)
     assert.equal(read('M7').secondChest, true)
     assert.equal('rollKismet' in JSON.parse(localStorage.getItem('rngenius.v1.M4')!), false)
+  }
+})
+
+test('Both old meter rules are ignored without changing stored XP or key settings', (t) => {
+  storage(t)
+  const { initial } = readPreferences()
+  for (const claimOnly of [true, false]) {
+    persist('M4', { xp: 12345, claimOnly, secondChest: false })
+    const profile = readProfile('catacombs', 0, 'M4', initial)
+    assert.equal(profile.xp, 12345)
+    assert.equal(profile.secondChest, false)
+    assert.equal('claimOnly' in profile, false)
+    saveProfile('catacombs', 0, 'M4', profile)
+    assert.equal('claimOnly' in JSON.parse(localStorage.getItem('rngenius.v1.M4')!), false)
   }
 })
 
@@ -200,6 +213,7 @@ test('Superpairs ignores retired manual feather counts without changing XP or ot
   const read = () => readProfile('experimentation', 0, 'F7', initial)
   const s = read()
   assert.equal('feathers' in s, false)
+  assert.equal(s.allowAnankeLoss, true)
   assert.equal(s.xp, 350000.5)
   assert.equal(s.match, 96)
   assert.equal(s.juice, 1)
@@ -220,6 +234,7 @@ test('Superpairs isolates stake-specific strategy and reset expenses while retai
     ...read(),
     xp: 82,
     stake: 5,
+    allowAnankeLoss: false,
     reset: 3,
     juice: 1,
     planLength: 128,
@@ -235,6 +250,7 @@ test('Superpairs isolates stake-specific strategy and reset expenses while retai
   const low = updateProfile('experimentation', 0, 'F7', initial, a, { stake: 0 })
   assert.equal(low.xp, 82)
   assert.equal(low.match, 98)
+  assert.equal(low.allowAnankeLoss, true)
   assert.equal(low.reset, 0)
   assert.equal(low.juice, 0)
   assert.equal(low.buyXP, true)
@@ -266,4 +282,20 @@ test('Invalid saved strategy fields fall back individually, preserving other set
   assert.equal(s.planLength, 32)
   assert.equal(s.reset, 0)
   assert.equal(s.bottleMultiplier, 4)
+})
+
+test('Repeated play and optional rate assumptions persist only in the selected strategy', (t) => {
+  storage(t)
+  const { initial } = readPreferences()
+  for (const page of ['slayer', 'experimentation'] as const) {
+    const initialProfile = readProfile(page, 0, 'F7', initial)
+    const changes = page === 'slayer' ? { slayerOverflow: true } : { assumeZeroUltra: true, stake: 4 }
+    const selected = { ...initialProfile, ...changes, planLength: 0 }
+    saveProfile(page, 0, 'F7', selected)
+    assert.deepEqual(readProfile(page, 0, 'F7', initial), selected)
+    const next = updateProfile(page, 0, 'F7', initial, selected, page === 'slayer' ? { tier: 3 } : { stake: 3 })
+    assert.equal(next.planLength, 32)
+    assert.equal(next.slayerOverflow, false)
+    assert.equal(next.assumeZeroUltra, false)
+  }
 })

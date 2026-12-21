@@ -139,14 +139,6 @@ export function Costs() {
       ) : page === 'catacombs' ? (
         <>
           <Group open icon="DUNGEON_CHEST_KEY" title={t('Chest rules & costs', '开箱规则与成本')}>
-            <Switch
-              k="claimOnly"
-              label={t('Spend meter on claim', '领取后才消耗 RNG Meter XP')}
-              note={t(
-                'Turn off to model losing progress when the target appears.',
-                '关闭后，目标一旦出现就消耗进度。',
-              )}
-            />
             <Num
               k="extraDiscount"
               max={100}
@@ -271,10 +263,20 @@ export function Costs() {
               digits={5}
               label={t('Supreme and Transcendent', 'Supreme 和 Transcendent 的 Ultra-Rare 池')}
               note={t(
-                'No published numeric rate. Zero excludes random appearances.',
-                '未公布准确概率，设为 0 时不计自然出现。',
+                'Enter an assumed rate. At zero, confirm below to model a known 0% chance.',
+                '可填写假设概率。若要明确按 0% 计算，请打开下方开关。',
               )}
             />
+            {!s.lowerUltra && (s.stake === 3 || s.stake === 4) && (
+              <Switch
+                k="assumeZeroUltra"
+                label={t('Assume a 0% pool rate', '假设奖励池概率为 0%')}
+                note={t(
+                  'Off marks the rate as unknown. In both cases the calculation includes guarantees and any individual rates you set.',
+                  '关闭时将概率标为未知。两种情况下都计算保底以及你单独填写的物品概率。',
+                )}
+              />
+            )}
             <Num
               k="ordinary"
               max={100}
@@ -302,6 +304,16 @@ export function Costs() {
           }
         />
         {s.juice > 0 && <Num k="juiceXP" label={t('XP per Juice', '每瓶 RNG Juice 增加的 XP')} />}
+        {page === 'slayer' && (
+          <Switch
+            k="slayerOverflow"
+            label={t('Keep boosted copies at full meter', '满进度时保留倍率溢出')}
+            note={t(
+              'Unconfirmed rule. At full XP the model guarantees at least one pack. By default it uses the natural expected count. Enable to simulate 3× that count, still spending XP only once.',
+              '保底时是否保留倍率尚未证实。默认按自然期望份数计算，至少一份。开启后模拟三倍自然期望，仍至少一份且只扣一次 XP。',
+            )}
+          />
+        )}
         {(page === 'frozen-corpses' || page === 'crystal-nucleus') && (
           <Switch
             k="bonusGuarantee"

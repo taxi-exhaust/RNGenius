@@ -5,7 +5,7 @@ import { Dialog, Money, Sprite, Stat } from './components'
 import { useResults, useUI } from './context'
 import { number, routeNames } from './language'
 import { useOdds } from './Odds'
-import { ProfitEquation } from './Profit'
+import { ProfitEquation, AverageReturn } from './Profit'
 import { phaseText } from './Timeline'
 
 type Results = ReturnType<typeof useResults>
@@ -32,6 +32,7 @@ function advice(ui: Results) {
       title: t('No target available', '暂无可选目标'),
       detail: t('Check your activity settings and unlocks.', '请检查玩法设置及解锁条件。'),
     }
+  if (p.byType) return { title: t('Choose by corpse type', '按尸体类型选择'), detail: phaseText(p, ui).target }
   const name = p.id ? item(p.id) : ''
   if (p.feathers && p.id) {
     return {
@@ -56,7 +57,7 @@ function advice(ui: Results) {
         detail: frozen
           ? open
           : temporary
-            ? t('Temporary selection. Your 100% goal is ', '本次临时选择，保底目标仍是 ')
+            ? t('Your meter scale is based on ', '图表的进度基准是 ')
             : t('Keep this item selected on your RNG Meter.', '在 RNG Meter 中保持选中此物品。'),
         mention: !frozen && temporary ? plan.goal.id : undefined,
       }
@@ -68,17 +69,25 @@ function advice(ui: Results) {
           detail: t('Set your RNG Meter to ', '将 RNG Meter 设为 '),
           mention: p.id,
         }
+      if (page === 'catacombs')
+        return {
+          title: t('Select ', '选择 ') + name,
+          detail: p.kismet
+            ? t(
+                'Guaranteed to appear. Check the first offer against the reroll cutoff.',
+                '目标保底出现。请对照重抽门槛判断是否保留首抽。',
+              )
+            : t(
+                'Guaranteed to appear. Compare net profits before buying a chest.',
+                '目标保底出现。请比较各箱净利润后再决定是否购买。',
+              ),
+        }
       return {
         title: t('Claim ', '领取 ') + name,
         detail:
-          page === 'catacombs' && p.kismet
-            ? t(
-                'The target is guaranteed. Check the reroll cutoff before buying.',
-                '目标已保底。购买前先对照首抽净利润与重抽门槛。',
-              )
-            : page === 'experimentation'
-              ? t('Match the guaranteed pair to collect it.', '这组奖励一定出现，配对成功后即可领取。')
-              : t('Your meter is ready for an eligible roll.', '进度已满，在符合条件的抽取中可获得保底。'),
+          page === 'experimentation'
+            ? t('Match the guaranteed pair to collect it.', '这组奖励一定出现，配对成功后即可领取。')
+            : t('Your meter is ready for an eligible roll.', '进度已满，在符合条件的抽取中可获得保底。'),
       }
     case 'hold':
       return {
@@ -88,11 +97,17 @@ function advice(ui: Results) {
     case 'skip':
       return {
         title: t('Skip all corpses', '跳过全部尸体'),
-        detail: plan.inherited
-          ? t('Keep your XP and save your keys.', '保留 XP，本次不消耗钥匙。')
-          : t('Keep your XP. No available opening pays off.', '保留 XP。当前可开启的尸体都不划算。'),
+        detail: t('Keep your XP. No available opening pays off.', '保留 XP。当前可开启的尸体都不划算。'),
       }
     case 'save': {
+      if (!frozen && plan.xp >= plan.goal.need)
+        return {
+          title: t('Save your XP', '保留 XP'),
+          detail: t(
+            'The meter is full. Leaving it empty is at least as profitable as redeeming now.',
+            '进度已满。按当前设置，留空保留 XP 的收益不低于现在领取。',
+          ),
+        }
       const single = frozen && open && !(p.open & (p.open - 1))
       return {
         title: single ? t(open + ' only', '只' + open) : open || t('Save your XP', '继续积攒 XP'),
@@ -134,7 +149,7 @@ export function CurrentChoice() {
   const { title, detail, mention } = advice(ui)
   const p = plan.phase
   const extras =
-    p.kind === 'claim' && page === 'frozen-corpses'
+    !p.byType && p.kind === 'claim' && page === 'frozen-corpses'
       ? corpses.filter((_, i) => p.open & ~p.eligible & (1 << i)).join(' + ')
       : ''
   const id = (p.kind === 'target' || p.kind === 'claim') && p.id
@@ -189,12 +204,10 @@ function Reason() {
   } = useResults()
   const { phase, goal, selected, xp } = plan
   if (phase.kind === 'missing' || !goal) return null
-  if (plan.inherited)
+  if (phase.byType)
     return t(
-      'This short range uses a neighboring strategy. Profit is calculated at ' +
-        number(xp) +
-        ' XP. Set Discard short intervals to 0% to compare with the original choice.',
-      '当前短区间沿用相邻策略，收益按 ' + number(xp) + ' XP 重新计算。将「丢弃短区间」设为 0% 可对比原策略。',
+      'Choose after seeing the type. Recheck after each drop because a hit can spend XP.',
+      '看到类型后再选目标。命中会消耗进度，每次开启后请重新判断。',
     )
   if (phase.kind === 'hold')
     return t(
@@ -208,23 +221,34 @@ function Reason() {
     )
   if (plan.ananke?.count && selected) {
     const a = plan.ananke
+    const future =
+      g.objective === 'long'
+        ? t(
+            ' Including future XP, the expected change is ' + number(a.valueGain) + ' coins.',
+            '计入后续 XP 后，预计收益变化为 ' + number(a.valueGain) + ' 金币。',
+          )
+        : ''
     return t(
       'Start at ' +
         number(a.rollXP) +
         ' XP after spending ' +
         number(a.cost) +
-        ' coins on feathers. Compared with the best plan without them, expected profit increases by ' +
-        number(a.valueGain) +
-        ' coins. A successful match leaves ' +
+        ' coins on feathers. Compared with using none, the expected change this board is ' +
+        number(a.cashGain) +
+        ' coins.' +
+        future +
+        ' A successful match leaves ' +
         number(Math.max(0, a.rollXP - selected.need)) +
         ' XP plus the new XP from this experiment.',
       '花费 ' +
         number(a.cost) +
         ' 金币购买羽毛后，以 ' +
         number(a.rollXP) +
-        ' XP 开始实验。相比本次不用羽毛的最佳方案，预计多赚 ' +
-        number(a.valueGain) +
-        ' 金币。配对成功后结余 ' +
+        ' XP 开始实验。相比不用羽毛，本局预期净收益变化为 ' +
+        number(a.cashGain) +
+        ' 金币。' +
+        future +
+        '配对成功后结余 ' +
         number(Math.max(0, a.rollXP - selected.need)) +
         ' XP，再加上本次新增进度。',
     )
@@ -336,7 +360,8 @@ export function Explanation() {
         </p>
       )}
       <ProfitEquation result={planEarnings(events, plan)} />
-      {g.objective === 'long' && (
+      {plan.average && <AverageReturn average={plan.average} />}
+      {g.objective === 'long' && !frozen && !plan.average && (
         <p className="note">
           {t(
             'The plan considers ' +
@@ -348,7 +373,7 @@ export function Explanation() {
       )}
       {goal && (
         <>
-          <h3>{t('100% goal', '满进度目标')}</h3>
+          <h3>{plan.locked ? t('100% goal', '满进度目标') : t('Meter scale', '进度条基准')}</h3>
           <p>
             {plan.locked
               ? t(

@@ -58,7 +58,7 @@ export function alternatives(distributions: Distribution[], key: number) {
     previous = x
   }
   function evaluate(profit: number) {
-    if (profit <= 0) return { value: 0, buy: 0 }
+    if (profit <= 0) return 0
     let lo = 0,
       hi = segments.length
     while (lo + 1 < hi) {
@@ -67,7 +67,7 @@ export function alternatives(distributions: Distribution[], key: number) {
       else hi = mid
     }
     const a = segments[lo]
-    return { value: a.value + (profit - a.x) * a.buy, buy: a.buy }
+    return a.value + (profit - a.x) * a.buy
   }
   // Convert the marginal value of a reroll to a cutoff for the chest
   // profit shown in game. Above the last other offer the slope is one.
@@ -95,7 +95,6 @@ type Node = {
   edges: Edge[]
   weight: number
   value: number
-  buy: number
   offset: number
 }
 function node(q: number, mask: number, raw: number): Node {
@@ -107,7 +106,6 @@ function node(q: number, mask: number, raw: number): Node {
     edges: [],
     weight: 0,
     value: 0,
-    buy: 0,
     offset: 0,
   }
 }
@@ -169,7 +167,6 @@ export function buildChest(
   const terminals: Node[] = []
   const offers: Offer[] = []
   let dyeWin = 0,
-    dyeBuy = 0,
     noDyeWin = 0
   let residue = 0,
     pruned = 0
@@ -212,7 +209,7 @@ export function buildChest(
           offers.push({
             index,
             profit: cash,
-            ...plain,
+            value: plain,
             variant: v.prob,
             probability: v.prob * (1 - dyeRate),
             dyed: false,
@@ -221,16 +218,14 @@ export function buildChest(
             offers.push({
               index,
               profit: cash + dyeValue,
-              ...dyed,
+              value: dyed,
               variant: v.prob,
               probability: v.prob * dyeRate,
               dyed: true,
             })
-          noDyeWin += prob * plain.value
-          dyeWin += prob * dyed.value
-          dyeBuy += prob * dyed.buy
-          n.value += v.prob * ((1 - dyeRate) * plain.value + dyeRate * dyed.value)
-          n.buy += v.prob * ((1 - dyeRate) * plain.buy + dyeRate * dyed.buy)
+          noDyeWin += prob * plain
+          dyeWin += prob * dyed
+          n.value += v.prob * ((1 - dyeRate) * plain + dyeRate * dyed)
         }
       }
     }
@@ -261,12 +256,11 @@ export function buildChest(
   graph.forEach((n, i) => (n.offset = i * size))
   const price = hurdle ? p.buy('KISMET_FEATHER') : Infinity
   offers.sort((a, b) => a.profit - b.profit)
-  const decide = kismetPolicy(price, hurdle?.inverse ?? ((x) => x), s.claimOnly)
+  const decide = kismetPolicy(price, hurdle?.inverse ?? ((value) => value))
   const ordinary = offers.filter((o) => o.probability > 0)
   const natural = Float64Array.from(terminals, (n) => n.mass)
   const base = decide({
     value: noDyeWin * (1 - dyeRate) + dyeWin * dyeRate,
-    hit: 0,
     appearance: 0,
     misses: distribution(ordinary, natural),
   })
@@ -296,17 +290,15 @@ export function buildChest(
       const empty = new Float64Array(natural.length)
       const none: Roll = {
         value: noDyeWin,
-        hit: 0,
         appearance: 0,
         misses: distribution(plain, natural),
-        targets: distribution(colored, empty, true),
+        targets: distribution(colored, empty),
       }
       const all: Roll = {
         value: dyeWin,
-        hit: s.claimOnly ? dyeBuy : 1,
         appearance: 1,
         misses: distribution(plain, empty),
-        targets: distribution(colored, natural, true),
+        targets: distribution(colored, natural),
       }
       return {
         id,
@@ -324,8 +316,7 @@ export function buildChest(
     const hasTarget = terminals.map((n) => contains(n.mask, bits[slot]))
     const targets = ordinary.filter((o) => hasTarget[o.index])
     const misses = ordinary.filter((o) => !hasTarget[o.index])
-    // Continue through every child after a target. Its complete terminal
-    // profit and purchase probability determine whether to keep that roll.
+    // Loot rolled after the target can still affect the reroll decision.
     const extra = Float64Array.from({ length: size }, (_, j) => (2 * first.weight * j) / resolution)
     weights.fill(0)
     weights.fill(1, root.offset, root.offset + guarantee)
@@ -350,38 +341,29 @@ export function buildChest(
     const samples = Array.from({ length: size }, (_, j): Roll => {
       const mass = new Float64Array(terminals.length)
       let value = 0,
-        hit = 0,
         appearance = 0
       for (let i = 0; i < terminals.length; i++) {
         const n = terminals[i]
         mass[i] = weights[n.offset + j]
         value += mass[i] * n.value
-        if (hasTarget[i]) {
-          hit += mass[i] * (s.claimOnly ? n.buy : 1)
-          appearance += mass[i]
-        }
+        if (hasTarget[i]) appearance += mass[i]
       }
       return {
         value,
-        hit,
         appearance: j === guarantee ? 1 : appearance,
         ...(j !== guarantee && { misses: distribution(misses, mass) }),
-        targets: distribution(targets, mass, true),
+        targets: distribution(targets, mass),
       }
     })
     const full = samples[guarantee]
-    // When every guaranteed offer has the same reset probability, a
-    // reroll cannot change the continuation and the cash comparison suffices.
-    const fixed = !s.claimOnly || targets[0]?.buy === targets.at(-1)?.buy ? outcome(decide(full)) : undefined
+    // At a guarantee, the first draw always spends XP.
+    const fixed = outcome(decide(full))
     return {
       id,
       need,
       value: each[slot] - c.price * discount,
       eval: (progress, delta, allowKismet = true) => {
-        if (progress >= 1) {
-          if (allowKismet && fixed) return fixed
-          return outcome(decide(full, full, 0, delta, allowKismet))
-        }
+        if (progress >= 1) return allowKismet ? fixed : outcome(decide(full, full, 0, 0, false))
         const scaled = progress * resolution
         const i = Math.min(resolution - 1, Math.floor(scaled))
         return outcome(decide(samples[i], samples[i + 1], scaled - i, delta, allowKismet))

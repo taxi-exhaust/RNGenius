@@ -4,7 +4,7 @@ import { IconChevronRight, IconChevronDown, IconSettings } from '@tabler/icons-r
 import { corpses, items } from '../domain/data'
 import { forgeCost } from '../domain/pools'
 import { actionEarnings, planEarnings, type Earnings as Estimate } from '../domain/earnings'
-import { encounterXP, nextXP, type Decision, type Expense } from '../domain/strategy'
+import { encounterXP, nextXP, type AverageBounds, type Decision, type Expense } from '../domain/strategy'
 import { phaseText } from './Timeline'
 import { useResults } from './context'
 import { Money, Stat, Dialog, Sprite } from './components'
@@ -124,6 +124,7 @@ export function EncounterBreakdown() {
       >
         <Money n={result.total} signed full />
       </Stat>
+      {plan.average && <AverageReturn average={plan.average} />}
       {plan.phase.missing !== 0 && (
         <p className="note warning">
           {t(
@@ -205,7 +206,6 @@ function Advice() {
     viewMarket,
     show,
     corpse,
-    s,
   } = ui
   const e = events[focus],
     d = plan.decisions[focus]
@@ -230,8 +230,11 @@ function Advice() {
             : select
               ? page === 'experimentation'
                 ? phaseText(plan.phase, ui).title
-                : (select.ready ? t('Claim ', '领取 ') : t('Select ', '选择 ')) + item(select.id)
-              : t('Save XP for ', '积攒 XP，等待 ') + goal
+                : (select.ready && page !== 'catacombs' ? t('Claim ', '领取 ') : t('Select ', '选择 ')) +
+                  item(select.id)
+              : !frozen && plan.xp >= plan.goal.need
+                ? t('Save your XP', '保留 XP')
+                : t('Save XP for ', '积攒 XP，等待 ') + goal
 
   function reason() {
     if (e.disabled)
@@ -249,16 +252,6 @@ function Advice() {
         'A required item has no buy price. Enter its cost to calculate net profit.',
         '有必需物品缺少买入价。填入价格后即可计算净收益。',
       )
-    if (plan.inherited)
-      return frozen && !d.open
-        ? t(
-            'The neighboring strategy skips this type. Skipping adds no coins or XP. The opening figures below are for comparison.',
-            '相邻策略跳过此类型，收益和新增 XP 都为零。下方列出开启时的收益供比较。',
-          )
-        : t(
-            'This short range follows the neighboring strategy. The figures below use its actions at your current XP.',
-            '当前短区间沿用相邻策略。下方收益按这套策略和实际 XP 重新计算。',
-          )
     if (frozen && !d.open) {
       if (long && d.cash >= 0)
         return t(
@@ -318,6 +311,11 @@ function Advice() {
             ' now so your next attempts benefit as you earn XP.',
           '0 XP 时掉率不变。现在选好 ' + target + '，积累进度后就能提高掉率。',
         )
+      if (page === 'catacombs' && select.ready)
+        return t(
+          'The target is guaranteed to appear. Compare chest profits after fees and any key cost before buying.',
+          '目标保底出现。买箱时比较各方案扣除开箱费和钥匙成本后的净利润。',
+        )
       if (select.chance >= 1 && select.ready)
         return t(
           target + ' is guaranteed on this attempt. Any XP above ' + number(select.need) + ' carries over.',
@@ -327,11 +325,6 @@ function Advice() {
         return t(
           'Your meter guarantees that the reward appears. You still need to match the pair to collect it.',
           '进度已满，奖励一定会出现。配对成功后才能领取。',
-        )
-      if (page === 'catacombs' && s.claimOnly && select.ready)
-        return t(
-          'The target will be offered. You only spend XP if you buy the chest containing it.',
-          '目标一定会出现在宝箱里。只有买下这个宝箱才会消耗 XP。',
         )
       return t(
         'Selecting ' +
@@ -567,20 +560,15 @@ function KismetBreakdown() {
               'No feather price is available. Enter a buy price to check whether a reroll pays off.',
               '缺少羽毛报价，当前按不重抽计算。填入买入价后即可判断是否值得重抽。',
             )
-          : !k.retry && data.plan.inherited
+          : !k.retry
             ? t(
-                'Keep the first ' + top + ' offer under the current strategy.',
-                '按当前分段策略，保留 ' + top + ' 首抽结果。',
+                'Keeping the first ' + top + ' offer is worth at least as much as rerolling at this price.',
+                '按当前价格，保留 ' + top + ' 首抽的收益不低于重抽。',
               )
-            : !k.retry
-              ? t(
-                  'Keeping the first ' + top + ' offer is worth at least as much as rerolling at this price.',
-                  '按当前价格，保留 ' + top + ' 首抽的收益不低于重抽。',
-                )
-              : t(
-                  'Check ' + top + ' first. Compare net profit even if the target drops. Reroll at most once.',
-                  '先看 ' + top + '。即使已出目标，也按首抽净利润判断，最多重抽一次。',
-                )}
+            : t(
+                'Check ' + top + ' first. Compare net profit even if the target drops. Reroll at most once.',
+                '先看 ' + top + '。即使已出目标，也按首抽净利润判断，最多重抽一次。',
+              )}
       </p>
       {k.retry > 0 &&
         (k.targetRule === undefined ? (
@@ -666,6 +654,14 @@ function Progress() {
       <Stat label={skip ? t('XP if opened', '若开启可得 XP') : t('New RNG Meter XP', '本次新增 RNG Meter XP')}>
         +{number(e.xp)} XP
       </Stat>
+      {page === 'catacombs' && select && (
+        <p className="note">
+          {t(
+            'The first appearance of the selected item spends meter XP. Rerolling or skipping the chest cannot restore it.',
+            '选中物品首次出现时就会消耗 XP。重抽或放弃购买都不会返还 XP。',
+          )}
+        </p>
+      )}
       {showHit && (
         <Stat label={t('XP after a target hit', '命中目标后剩余 XP')}>
           {number(nextXP(rollXP, e.xp, select.need, true))} XP
@@ -904,7 +900,7 @@ function ActivityNotes() {
       <h3>{t('Finding a reward in Superpairs', 'Superpairs 奖励出现概率')}</h3>
       {s.stake >= 3 && (
         <Stat label={t('Base chance of an ultra-rare reward', '超稀有奖励的基础出现概率')}>
-          {s.stake < 5 && s.lowerUltra === 0 ? t('Unknown', '未公布') : chance(dt.rare)}
+          {dt.unknownUltra ? t('Unknown', '未公布') : chance(dt.rare)}
         </Stat>
       )}
       <Stat label={t('Chance you match a pair after seeing it', '奖励出现后配对成功的概率')}>
@@ -979,7 +975,7 @@ function Loot() {
 }
 
 export function Profit() {
-  const { focus, t, page, corpse, bossName, boss, show, route } = useResults()
+  const { focus, t, page, corpse, bossName, boss, show, route, data } = useResults()
   const frozen = page === 'frozen-corpses'
   const title = frozen ? corpse(focus) : page === 'slayer' ? bossName(boss) : route(page)
   return (
@@ -992,6 +988,7 @@ export function Profit() {
       )}
       <Advice />
       <Earnings />
+      {!frozen && data.plan.average && <AverageReturn average={data.plan.average} />}
       {page === 'catacombs' && <KismetBreakdown />}
       {page === 'experimentation' && <AnankeBreakdown />}
       <Progress />
@@ -1002,5 +999,34 @@ export function Profit() {
         {t('Prices and fees', '价格与费用')}
       </button>
     </Dialog>
+  )
+}
+
+export function AverageReturn({ average }: { average: AverageBounds }) {
+  const { t, page } = useResults()
+  return (
+    <>
+      <Stat
+        label={
+          page === 'frozen-corpses'
+            ? t('Long-run net coins per generated shaft', '长期平均净金币 / 生成矿井')
+            : t('Long-run net coins per attempt', '每次长期平均净金币')
+        }
+      >
+        {average.converged ? (
+          <Money n={(average.low + average.high) / 2} full />
+        ) : (
+          number(average.low, 0) + ' – ' + number(average.high, 0)
+        )}
+      </Stat>
+      {!average.converged && (
+        <p className="note warning">
+          {t(
+            'The solver reached its iteration limit. The range bounds the grid average. Close decisions may change.',
+            '迭代达到上限。区间表示网格模型的平均收益范围，接近分界的建议可能变化。',
+          )}
+        </p>
+      )}
+    </>
   )
 }

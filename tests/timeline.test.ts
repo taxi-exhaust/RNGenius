@@ -148,6 +148,31 @@ test('A one-XP gap keeps matching Kismet decisions separate and preserves both o
   assert.deepEqual(redistributeIntervals(phases, 10000, 0), { phases: before, discarded: 0 })
 })
 
+test('A discarded Superpairs detour leaves one card for the same target and quantity', () => {
+  const phases = intervals([0, 1000, 1040, 2500, 5000, 10000]).map((phase, i) => ({
+    ...phase,
+    open: 1,
+    eligible: 1,
+    kind: 'claim' as const,
+    id: i === 1 ? 'B' : 'A',
+    feathers: i < 3 ? 2 : i === 3 ? 1 : 0,
+  }))
+  const before = structuredClone(phases)
+  const { phases: chart, discarded } = redistributeIntervals(phases, 10_000, 1)
+  assert.equal(discarded, 1)
+  assert.deepEqual(
+    chart.map((p) => [p.from, p.to, p.feathers]),
+    [
+      [0, 2499, 2],
+      [2500, 4999, 1],
+      [5000, 9999, 0],
+      [10000, 10000, 0],
+    ],
+  )
+  assert.deepEqual(redistributeIntervals(phases, 10_000, 0).phases, before)
+  assert.deepEqual(phases, before)
+})
+
 test('Ananke keeps distinct quantities for the same target and never extends a full-meter claim backwards', () => {
   const phases = intervals([0, 200000, 350000, 500000])
   for (const i of [1, 2, 3]) {

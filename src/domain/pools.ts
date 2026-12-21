@@ -107,9 +107,19 @@ type WeightedPool = {
   rolls: Rolls
   dye: string
   dyeRate: number
+  stopAtHit?: boolean
 }
-export function weighted({ pool, targets, rolls, dye, dyeRate }: WeightedPool, s: Settings, p: Pricing) {
+export function weighted(
+  { pool, targets, rolls, dye, dyeRate, stopAtHit }: WeightedPool,
+  s: Settings,
+  p: Pricing,
+) {
   const model = rollModel(rolls)
+  // For a corpse, assume the first target hit ends the boost. The expected
+  // number of boosted draws is E[1 - (1 - p)^N] / p. Later draws pay base EV.
+  function boostedRolls(p: number, chance: number) {
+    return stopAtHit && p > 0 ? chance / p : model.count
+  }
   const groups = new Map<string, { weight: number; quantity: number; value: number }>()
   let total = 0,
     gross = 0
@@ -153,9 +163,13 @@ export function weighted({ pool, targets, rolls, dye, dyeRate }: WeightedPool, s
         const mult = boost(progress)
         // Every matching stack size is boosted, so the denominator changes too.
         const newShare = ((1 - dp) * w * mult) / (total + w * (mult - 1))
+        const chance = model.any(newShare)
         return {
-          chance: model.any(newShare),
-          gain: (model.count * (newShare - per) * (value - ordinary)) / (1 - w / total),
+          chance,
+          gain:
+            w === total
+              ? 0
+              : (boostedRolls(newShare, chance) * (newShare - per) * (value - ordinary)) / (1 - w / total),
         }
       },
     })
@@ -168,7 +182,8 @@ export function weighted({ pool, targets, rolls, dye, dyeRate }: WeightedPool, s
     eval: (progress) => {
       if (progress >= 1) return { chance: 1, gain: dyeValue - (s.bonusGuarantee ? 0 : average) }
       const boosted = clamp(dp * boost(progress))
-      return { chance: model.any(boosted), gain: model.count * (boosted - dp) * (dyeValue - ordinary) }
+      const chance = model.any(boosted)
+      return { chance, gain: boostedRolls(boosted, chance) * (boosted - dp) * (dyeValue - ordinary) }
     },
   })
   return { goals, parts, total, base: average * model.count, rolls: model.count }
@@ -199,6 +214,7 @@ export function frozen(s: Settings, p: Pricing): Encounter[] {
         targets: loot.corpses.targets,
         rolls: { from: 3 + type, to: 6 + type, extra: [bonus] },
         dye: 'DYE_FROSTBITTEN',
+        stopAtHit: true,
         dyeRate: [1 / 250000, 1 / 25000, 1 / 10000][type],
       },
       s,
@@ -222,11 +238,12 @@ export function frozen(s: Settings, p: Pricing): Encounter[] {
       cost: spend + s.extraCost,
       canSkip: true,
       disabled: !!(s.excluded & (1 << i)),
-      xp: earn([500, 2500, 25000][type], s),
+      xp: ([500, 2500, 25000][type] * (100 + s.pity)) / 100,
       // Normalize by all potential openings, including negative-EV opportunities.
       weight: i === 3 ? fairy : (1 - fairy) * (2.5 + extra) * (i === 0 ? 0.5 : 0.25),
       details: {
         fairy,
+        sharedTarget: Number(s.sharedTarget),
         bonus,
         extra,
         totalWeight: entry.total,

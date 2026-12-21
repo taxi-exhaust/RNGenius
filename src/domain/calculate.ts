@@ -7,7 +7,7 @@ import { dropOdds } from './drops'
 import { experiment, slayer } from './independent'
 import { frozen, nucleus } from './pools'
 import { enabled, type RunConfig } from './settings'
-import { adjustedGuide, forecast, optimize, planningRange, policy, requirement, type Guide } from './strategy'
+import { forecast, optimize, planningRange, policy, requirement, type Guide } from './strategy'
 import { planMineshaft } from './mineshaft'
 // Chest distributions are expensive and independent of the stored progress.
 // The worker keeps just one floor in memory while the user changes XP or Pity.
@@ -41,8 +41,7 @@ let lastPolicy:
       key: string
       limit: number
       compiled: ReturnType<typeof policy>
-      guide: Guide
-      adjusted?: { percent: number; guide: Guide }
+      guide?: Guide
     }
   | undefined
 export function calculate(
@@ -67,47 +66,32 @@ export function calculate(
   // this balance and must not move the saved slider or its minimum.
   const bonusXP = s.juice * s.juiceXP
   const xp = s.xp + bonusXP
-  const needsGuide = includeGuide || s.discardPercent > 0
-  const key = needsGuide
-    ? JSON.stringify([
-        page,
-        boss,
-        floor,
-        { ...s, xp: 0, discardPercent: 0, focus: 0, shaft: null, juice: 0, juiceXP: 0 },
-        { ...g, lang: null, autoAuction: null },
-        market,
-      ])
-    : ''
-  const limit = Math.max(planningRange(events, s.meterTarget), xp)
-  let cached = needsGuide && lastPolicy?.key === key && lastPolicy.limit === limit ? lastPolicy : undefined
-  const compiled = cached?.compiled ?? policy(events, limit, g, s.planLength, s.meterTarget)
-  const initial = cached ? undefined : optimize(events, xp, g, s.planLength, compiled)
-  if (needsGuide && initial) {
-    cached = { key, limit, compiled, guide: forecast(events, initial, compiled.v) }
-    lastPolicy = cached
-  }
-  let strategy = cached?.guide
-  if (cached && s.discardPercent > 0) {
-    const percent = s.discardPercent
-    if (cached.adjusted?.percent !== percent)
-      cached.adjusted = { percent, guide: adjustedGuide(events, cached.guide, percent, compiled.v) }
-    strategy = cached.adjusted.guide
-  }
-  // Only constrain a choice in the absorbed portion. Keep the exact full
-  // meter and any overflow untouched, including when a guide isn't requested.
-  const inherited =
-    strategy?.discarded && xp < strategy.limit
-      ? strategy.phases.find(
-          (p) =>
-            p.sourceFrom !== undefined &&
-            xp >= p.from &&
-            xp < p.to + 1 &&
-            (xp < p.sourceFrom || xp >= p.sourceTo! + 1),
-        )
-      : undefined
-  const plan = initial && !inherited ? initial : optimize(events, xp, g, s.planLength, compiled, inherited)
-  const guide = includeGuide ? strategy : undefined
-  const shaft = page === 'frozen-corpses' && includeShaft ? planMineshaft(events, plan, s.shaft) : undefined
+  const corpses = page === 'frozen-corpses'
+  const key = JSON.stringify([
+    page,
+    boss,
+    floor,
+    {
+      ...s,
+      xp: 0,
+      discardPercent: 0,
+      focus: 0,
+      shaft: null,
+      juice: 0,
+      juiceXP: 0,
+      planLength: corpses ? 0 : s.planLength,
+    },
+    { ...g, lang: null, autoAuction: null },
+    market,
+  ])
+  const limit = Math.max(planningRange(events, s.meterTarget), corpses ? 0 : xp)
+  if (lastPolicy?.key !== key || lastPolicy.limit !== limit)
+    lastPolicy = { key, limit, compiled: policy(events, limit, g, s.planLength, s.meterTarget) }
+  const { compiled } = lastPolicy
+  const plan = optimize(events, xp, g, s.planLength, compiled)
+  if (includeGuide && !lastPolicy.guide) lastPolicy.guide = forecast(events, plan, compiled.v)
+  const guide = includeGuide ? lastPolicy.guide : undefined
+  const shaft = corpses && includeShaft ? planMineshaft(events, plan, s.shaft, compiled.v) : undefined
   const charge = plan.ananke?.cost ?? 0
   const ids = new Set<string>()
   for (const event of events) {
@@ -118,6 +102,11 @@ export function calculate(
     for (const id of event.required ?? []) ids.add(id)
   }
   const drops = dropOdds(events, plan.ananke?.rollXP ?? xp)
+  if (plan.ananke)
+    for (const row of plan.ranking) {
+      const source = drops[row.id]?.sources[0]
+      if (source) source.selected = source.chance !== undefined || row.ready ? row.chance : undefined
+    }
   // A lower-rank run may show a reward that is a valid floor target, but
   // cannot use the meter now. Keep its known threshold out of the optimizer.
   if (page === 'catacombs') {
