@@ -10,13 +10,14 @@ import {
   IconInfoCircle,
   IconHelpCircle,
   IconCloudOff,
-  IconSettings,
+  IconAdjustmentsHorizontal,
 } from '@tabler/icons-react'
 import { routes, github, wiki } from '../domain/data'
 import { useUI } from './context'
 import { href, root } from './paths'
 import { routeNames } from './language'
 import { Sprite } from './components'
+import { AppearanceMenu, type Appearance } from './Appearance'
 
 function About() {
   const { t } = useUI()
@@ -185,10 +186,17 @@ function MarketStatus() {
     </>
   )
 }
-export function Header() {
+export function Header({ appearance }: { appearance: Appearance }) {
   const { route, t, page, navigate, show } = useUI()
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const update = () => setScrolled(scrollY > 8)
+    update()
+    window.addEventListener('scroll', update)
+    return () => window.removeEventListener('scroll', update)
+  }, [])
   return (
-    <header className="site-header">
+    <header className="site-header" data-scrolled={scrolled}>
       <div className="toolbar">
         <div className="identity">
           <a
@@ -208,13 +216,18 @@ export function Header() {
           <About />
         </div>
         <nav className="tabs" aria-label={t('Activities', '玩法')}>
+          <span
+            className="tab-indicator"
+            aria-hidden="true"
+            style={{ transform: 'translateX(' + routes.indexOf(page) * 100 + '%)' }}
+          />
           {routes.map((r, i) => (
             <a
               href={href(r)}
               key={r}
               aria-label={route(r)}
               title={route(r)}
-              className={'tab frame theme-' + i}
+              className={'tab theme-' + i}
               aria-current={page === r ? 'page' : undefined}
               onClick={(e) => {
                 if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
@@ -238,13 +251,14 @@ export function Header() {
             aria-haspopup="dialog"
             onClick={() => show('modifiers')}
           >
-            <IconSettings />
+            <IconAdjustmentsHorizontal />
             <span>{t('Settings', '设置')}</span>
           </button>
         </div>
         <div className="toolbar-group">
           <MarketStatus />
           <LanguageMenu />
+          <AppearanceMenu {...appearance} />
         </div>
       </div>
     </header>

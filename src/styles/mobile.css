@@ -68,32 +68,34 @@
 }
 @media (max-width: 1375px) {
   :root {
-    --pad: 22px;
+    --pad: 3vw;
     --gap: 12px;
-  }
-  .tabs {
-    gap: 8px;
   }
   .toolbar {
     column-gap: 16px;
   }
   .tab {
-    gap: 5px;
+    gap: 4px;
     font-size: 13px;
   }
   .toolbar-btn {
     padding-inline: 7px;
   }
 }
+@media (max-width: 1460px) {
+  .market-link > span:not(.short-status) {
+    display: none;
+  }
+  .short-status {
+    display: block;
+  }
+}
 @media (max-width: 1220px) {
   :root {
-    --pad: 18px;
+    --pad: 2vw;
   }
   .toolbar {
     column-gap: 12px;
-  }
-  .tabs {
-    gap: 4px;
   }
   .tab {
     font-size: 12.5px;
@@ -105,20 +107,11 @@
   .brand {
     gap: 6px;
   }
-  .market-link > span:not(.short-status) {
-    display: none;
-  }
-  .short-status {
-    display: block;
-  }
-  .refresh {
-    margin-right: 2px;
-  }
   .toolbar-btn {
     gap: 4px;
   }
 }
-@media (min-width: 1024px) and (max-width: 1140px), (max-width: 720px) {
+@media (min-width: 1024px) and (max-width: 1180px), (max-width: 720px) {
   .tab-label {
     display: none;
   }
@@ -131,7 +124,7 @@
     --bar-height: 101px;
     --tab-height: 40px;
     --pad: 16px;
-    --gap: 10px;
+    --gap: 14px;
   }
   main {
     grid-template-columns: minmax(0, 1fr);
@@ -143,7 +136,7 @@
     row-gap: 0;
   }
   .tabs {
-    justify-content: space-between;
+    margin-inline: 4px;
   }
   .mobile-settings {
     display: flex;
@@ -164,7 +157,10 @@
   :root {
     --pinned: 0px;
   }
-  .site-header {
+  .site-header,
+  .site-header[data-scrolled] {
+    background: transparent;
+    box-shadow: none;
     position: relative;
   }
   .site-footer > div {
@@ -221,8 +217,21 @@
   .market-board .board-actions {
     font-size: 12px;
   }
+  .display-menu {
+    position: static;
+  }
+  .display-options {
+    top: 48px;
+    right: var(--pad);
+  }
+  .display-menu > button {
+    width: 30px;
+  }
+  .display-menu > button svg {
+    width: 19px;
+  }
 }
-@media (max-width: 515px) {
+@media (max-width: 560px) {
   .mobile-settings .open-settings span {
     display: none;
   }
@@ -237,7 +246,7 @@
     width: 25px;
   }
 }
-@media (max-width: 440px) {
+@media (max-width: 487px) {
   .brand {
     font-size: 16px;
     line-height: 20px;
@@ -260,7 +269,7 @@
     gap: 5px;
   }
 }
-@media (max-width: 374px) {
+@media (max-width: 408px) {
   :root {
     --pad: 9px;
   }
@@ -268,7 +277,7 @@
     display: none;
   }
   .toolbar-btn {
-    min-width: 32px;
+    min-width: 28px;
   }
   .mobile-settings .soft-btn {
     padding-inline: 3px;
@@ -276,11 +285,8 @@
   .identity {
     gap: 0;
   }
-  .tabs {
-    gap: 2px;
-  }
   .tab {
-    font-size: 10px;
+    font-size: 11px;
   }
 }
 @media (min-width: 1024px) and (max-height: 620px) {
@@ -288,7 +294,29 @@
     --pinned: 0px;
     --stage: calc(100svh - var(--gap));
   }
-  .site-header {
+  .site-header,
+  .site-header[data-scrolled] {
+    background: transparent;
+    box-shadow: none;
     position: relative;
+  }
+}
+@media (max-width: 360px) {
+  .language-menu .toolbar-btn svg {
+    display: none;
+  }
+  .toolbar-btn {
+    padding-inline: 2px;
+  }
+  .brand img {
+    width: 22px;
+    height: 22px;
+  }
+}
+@media (min-width: 1024px) and (max-height: 815px) {
+  :root {
+    --bar-height: 70px;
+    --tab-height: 42px;
+    --gap: 14px;
   }
 }

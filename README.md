@@ -8,8 +8,10 @@ A bilingual [Hypixel SkyBlock RNG Meter](https://hypixelskyblock.minecraft.wiki/
 
 ## How to use it
 
+Use the gear in the header to open **Display settings**. Set **Scene brightness** or turn **Animations** and **Mouse parallax** on and off separately. The browser remembers these choices across activities. A system preference for reduced motion pauses both effects. The XP slider stays fixed while the scenery moves.
+
 1. Use the five equal-width tabs at the top to choose an activity. For Catacombs, choose **F · Normal** or **M · Master**, a floor and a pre-Paul score. For Slayer, choose a boss and tier. For Experiments, select your Superpairs stakes. Enter your **Stored XP** in the **RNG Meter** header, including any fractional XP. Each Catacombs floor and Slayer boss has its own balance.
-2. Start with **Modifiers** in the right panel. On a phone, tap [**Settings**](docs/qa/settings.webp) in the header to open the same two tabs. Set your stats and perks here. For Slayer, adjust quest discounts or the value of Motes under **Quest costs** on this tab.
+2. Start with **Modifiers** in the right panel. On a phone, tap the sliders icon for [**Settings**](docs/qa/settings.webp) in the header to open the same two tabs. Set your stats and perks here. For Slayer, adjust quest discounts or the value of Motes under **Quest costs** on this tab.
 3. Switch to [**Strategy settings**](docs/qa/strategy.webp). Leave **Meter target** on **Auto** for the highest estimated net guarantee value per XP, or pin an item. Choose **Long term** or **Next action**. Set **Buy** and **Sell** independently to **Instant** or **Order**. Open **Advanced strategy settings** at the bottom for corpse key costs, chest discounts, consumables, top-ups and extra income.
 4. Follow **Recommended now** for your next attempt. You may need to leave the meter empty, select an item or claim a guarantee. For example, with one chest, no reroll and **Discard short intervals** at 0%, [M3 at 1 XP](docs/qa/catacombs.webp) can recommend Recombobulator 3000 while First Master Star remains the **100% goal**. Select the item name for its odds and prices.
 5. Open [**Why this plan?**](docs/qa/reason.webp) on the scene to see how your XP, prices and costs affect the choice. On phones the profit summary follows the meter. Click the profit total for a [breakdown](docs/qa/overview.webp). **Net now** includes the selected target’s expected extra drops, minus costs. **Profit incl. XP** adds the expected change in later rewards when you gain XP or spend it on a hit.
@@ -204,7 +206,7 @@ npx playwright install chromium
 npm run test:ui
 ```
 
-The browser suite serves the build at `/RNGenius/` and uses controlled API fixtures. It checks the five deep links, both languages, nine viewport widths, title help by hover, keyboard and touch, all four trading combinations, XP entry and saved track changes, ranking expansion, marker positions and connector clearance above the tracks, XP-adjusted profit, Ananke Feather recommendations, independent strategy profiles and legacy migration, Sapphire source costs, zoom, bonus presets, editable prices, missing costs, auction refresh failures and mineshaft planning. It checks that a visit triggers no background refreshes, samples display fonts at 1× and 2× and verifies the body font and artwork. `check:guide` compares the displayed intervals with full rankings across 52 configurations. Both calculations use the same model and snapshot, so this check establishes internal agreement. `check:corpses` separately tries all 16 opening subsets for each permitted target at sampled XP values and every displayed boundary. Actual in-game outcomes remain probabilistic.
+The browser suite serves the build at `/RNGenius/` and uses controlled API fixtures. It checks the five deep links, both languages, nine viewport widths, display preferences, reduced motion, title help by hover, keyboard and touch, all four trading combinations, XP entry and saved track changes, ranking expansion, marker positions and connector clearance above the tracks, XP-adjusted profit, Ananke Feather recommendations, independent strategy profiles and legacy migration, Sapphire source costs, zoom, bonus presets, editable prices, missing costs, auction refresh failures and mineshaft planning. It checks that a visit triggers no background refreshes, samples display fonts at 1× and 2× and verifies the body font and artwork. `check:guide` compares the displayed intervals with full rankings across 52 configurations. Both calculations use the same model and snapshot, so this check establishes internal agreement. `check:corpses` separately tries all 16 opening subsets for each permitted target at sampled XP values and every displayed boundary. Actual in-game outcomes remain probabilistic.
 
 To refresh data, run these maintenance commands from the repository root with Python 3.10+, lxml and curl. They are separate from everyday builds. Source pages are cached in `.cache/`. Move the relevant cached files aside before re-importing changed pages.
 
@@ -222,11 +224,13 @@ Check item IDs, English names, Wiki aliases and icon mappings when items change.
 
 ## 中文使用说明
 
+点击顶栏齿轮打开**显示设置**，可调节**场景亮度**，分别开关**切换动画**和**鼠标视差**。浏览器会为所有玩法保存这些偏好。系统启用“减少动态效果”时，两项动效均会暂停。场景随鼠标移动时，XP 轨道保持固定。
+
 ### 选择玩法和策略
 
 1. 从顶栏五个等宽标签中选择玩法，点按 RNGenius 旁的 **?** 或将鼠标悬停其上可查看简介。默认英文，右上角 **EN → 简体中文** 切换界面。玩法、物品、Boss、技能等专有名词保留英文，方便在游戏中查找。无需登录、玩家 UUID 或 API 密钥。设置和估价保存在本机浏览器。
 2. Catacombs 先选 **F · Normal** 或 **M · Master**，再选楼层并填写不含 Paul 加分的评分。Slayer 选择 Boss 和 Tier，Superpairs 选择档位。在 **RNG Meter** 标题栏输入**已存 XP**，支持小数。
-3. 桌面右侧是设置面板，手机点顶栏的[**设置齿轮**](docs/qa/settings.webp)打开。默认显示**加成设置**，可调整属性和加成。Slayer 的任务折扣或 Mote 估值在此页的**任务成本**中调整。
+3. 桌面右侧是设置面板，手机点顶栏的滑杆图标打开[**设置**](docs/qa/settings.webp)。默认显示**加成设置**，可调整属性和加成。Slayer 的任务折扣或 Mote 估值在此页的**任务成本**中调整。
 4. 切到面板顶部的[**策略设置**](docs/qa/strategy.webp)，选择目标、优化方式、考虑次数和买卖方式。底部的**高级策略设置**可调整尸体钥匙成本、宝箱折扣、消耗品、额外 XP 和收入。
 5. 按**当前建议**操作。现在选的物品和**满进度目标**可能不同。例如 [M3 的 1 XP 示例](docs/qa/catacombs.webp)只开一箱且不重抽，**丢弃短区间**设为 0%，建议本次选择 Recombobulator 3000，保底目标仍是 First Master Star。点击场景中的[推荐依据](docs/qa/reason.webp)，可以看到当前选择如何影响净金币、后续收益和保底进度。
 

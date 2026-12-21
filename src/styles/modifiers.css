@@ -4,7 +4,7 @@
   min-width: 0;
 }
 .settings-panel {
-  --inset: 14px;
+  --inset: 16px;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -13,13 +13,29 @@
 .settings-rail .settings-panel {
   max-height: var(--stage);
 }
+.settings-tabs,
+.segments {
+  position: relative;
+  isolation: isolate;
+}
 .settings-tabs {
   flex: none;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-bottom: 1px solid var(--line);
   background: var(--head);
-  margin: 1px 2px 0;
+}
+.settings-tabs::before,
+.segments::before {
+  content: '';
+  position: absolute;
+  inset: 0 50% 0 0;
+  background: var(--selected);
+  box-shadow: inset 0 -3px var(--accent);
+  z-index: -1;
+}
+.settings-tabs:has([aria-selected='true']:last-child)::before,
+.segments:has([aria-pressed='true']:last-child)::before {
+  transform: translateX(100%);
 }
 .settings-tabs [role='tab'] {
   display: flex;
@@ -27,25 +43,20 @@
   justify-content: center;
   gap: 6px;
   padding: 6px 4px;
-  min-height: 46px;
+  min-height: 52px;
   color: var(--muted);
   font: 400 16px/20px var(--pixel);
   font-synthesis: none;
   text-transform: uppercase;
   text-align: center;
 }
-.settings-tabs [role='tab'] + [role='tab'] {
-  border-left: 1px solid var(--line);
-}
 .settings-tabs .sprite {
   --icon-size: 22px !important;
 }
 .settings-tabs [aria-selected='true'] {
   color: var(--accent);
-  background: var(--selected);
-  box-shadow: inset 0 -3px var(--accent);
 }
-.settings-tabs [role='tab']:hover {
+.settings-tabs [aria-selected='false']:hover {
   color: var(--text);
   background: var(--selected);
 }
@@ -63,9 +74,6 @@
   display: flex;
   flex-direction: column;
   padding: 0;
-}
-.dialog .settings-tabs {
-  margin: 0;
 }
 .dialog .settings-panel [role='tabpanel'] {
   overscroll-behavior: contain;
@@ -109,7 +117,7 @@
   color: var(--accent);
 }
 .presets {
-  padding: 12px var(--inset);
+  padding: 14px var(--inset);
   border-bottom: 1px solid var(--soft-line);
 }
 .presets > div {
@@ -130,7 +138,7 @@
 }
 .mod-panel .field {
   gap: 10px;
-  padding: 10px 0;
+  padding: 12px 0;
 }
 .strategy-fields .field {
   gap: 10px;
@@ -174,7 +182,7 @@
 .mod-panel .group summary {
   padding: 5px var(--inset);
   font-weight: 580;
-  min-height: 42px;
+  min-height: 46px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -265,7 +273,19 @@
   min-width: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 5px;
+  background: var(--input);
+}
+.segments::before {
+  background: var(--accent);
+  box-shadow: inset 0 -3px #071a3045;
+}
+.segments .plain-btn[aria-pressed] {
+  border: none;
+  background: transparent;
+}
+.segments .plain-btn[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 720;
 }
 .pool-settings {
   display: grid;

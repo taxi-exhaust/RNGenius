@@ -6,7 +6,6 @@ import {
   IconChevronRight,
   IconInfoCircle,
   IconMinus,
-  IconSnowflake,
   IconTargetArrow,
   IconChartBar,
   IconTrendingUp,
@@ -18,7 +17,8 @@ import { levelCost } from '../domain/independent'
 import { useUI, useResults } from './context'
 import { Sprite, Money, Numeric, Loading } from './components'
 import { art } from './paths'
-import { routeNames, number } from './language'
+import { number } from './language'
+import { Showcase } from './Scenery'
 
 function TypeOptions() {
   const { page, boss, floor, choose, s, t, bossName, stake, change } = useUI()
@@ -238,6 +238,35 @@ export function Corpses() {
     </section>
   )
 }
+function FrozenDisplay() {
+  const { data, t, change, show } = useResults()
+  const { open, eligible } = data.plan.phase
+  const choices = open & eligible || open
+  // Prefer a corpse that can fulfil the current target. When no opening
+  // is worthwhile the illustration links to the overall comparison.
+  const index = corpses.findIndex((_, i) => choices & (1 << i))
+  return (
+    <button
+      type="button"
+      className="run-image frozen-display"
+      aria-label={
+        index < 0
+          ? t('Compare corpses', '对比尸体收益')
+          : t('View loot details', '查看掉落详情') + ' · ' + corpses[index]
+      }
+      onClick={() => {
+        if (index < 0) show('encounters')
+        else {
+          change({ focus: index })
+          show('profit')
+        }
+      }}
+    >
+      <Showcase model={corpses[Math.max(0, index)].toLowerCase()} />
+    </button>
+  )
+}
+
 function Activity() {
   const { data, page, boss, t, chest, show, bossName, stake, s, floor } = useResults()
   const event = data.events[0]
@@ -278,9 +307,11 @@ function Activity() {
       onClick={() => show('profit')}
       aria-label={t('View loot details', '查看掉落详情')}
     >
-      <span className="name-tag">{center}</span>
-      <img src={art(scene)} alt="" className={'feature ' + scene} />
-      {note && <span className="activity-note">{note}</span>}
+      <Showcase model={scene} />
+      <span className="activity-caption">
+        <span className="name-tag">{center}</span>
+        {note && <span className="activity-note">{note}</span>}
+      </span>
     </button>
   )
 }
@@ -302,7 +333,7 @@ export function RunSummary() {
   const available = Number.isFinite(result.cash)
   return (
     <div className="run-stats">
-      <div className="run-summary">
+      <div className={'run-summary' + (!available ? ' unavailable' : result.total < 0 ? ' loss' : '')}>
         <button
           className="open-btn"
           type="button"
@@ -381,56 +412,29 @@ export function RunSummary() {
   )
 }
 
-export function ActivityHeading() {
-  const { page, route } = useUI()
-  const frozen = page === 'frozen-corpses'
-  return (
-    <header className="control-bar">
-      <h1 className="pixel">
-        {frozen ? <IconSnowflake size={29} /> : <Sprite id={routeNames[page].icon} size={32} />}
-        {route(page)}
-      </h1>
-    </header>
-  )
-}
-
-const bossLocations = ['crypts', 'burrow', 'cave', 'end', 'oubliette', 'tomb']
 export function Arena({ showSummary }: { showSummary: boolean }) {
-  const { page, t, data, viewMarket, boss, show, calculating } = useUI()
+  const { page, t, data, viewMarket, show, calculating } = useUI()
   const frozen = page === 'frozen-corpses'
-  const scene = frozen
-    ? 'mine'
-    : page === 'catacombs'
-      ? 'dungeon'
-      : page === 'crystal-nucleus'
-        ? 'nucleus'
-        : page === 'slayer'
-          ? bossLocations[boss]
-          : 'library'
   const missing =
     data?.ids.filter((id) => items[id]?.source !== 'manual' && data.prices.quote(id).missing) ?? []
   const unavailable = data?.events.some((e) => !e.disabled && !Number.isFinite(e.cost))
   return (
-    <section
-      className={'arena scene-' + scene}
-      aria-busy={calculating}
-      aria-label={t('Recommendation', '策略建议')}
-    >
-      <div className="outlook frame" id="recommendation" tabIndex={-1}>
-        <div className="scene-back">
-          <img className="landscape" src={art(scene)} alt="" fetchPriority="high" draggable="false" />
-        </div>
+    <section className="arena" aria-busy={calculating} aria-label={t('Recommendation', '策略建议')}>
+      <div className="outlook" id="recommendation" tabIndex={-1}>
         {data ? (
           <>
             <div className="advice">
-              <CurrentChoice />
-              {!frozen && <Activity />}
+              <div className="briefing">
+                <CurrentChoice />
+                <button type="button" className="explain" onClick={() => show('why')}>
+                  <IconInfoCircle size={16} />
+                  {t('Why this plan?', '推荐依据')}
+                  <IconChevronRight size={15} />
+                </button>
+              </div>
+              {frozen ? <FrozenDisplay /> : <Activity />}
             </div>
             {showSummary && <RunSummary />}
-            <button type="button" className="explain" onClick={() => show('why')}>
-              <IconInfoCircle size={16} />
-              {t('Why this plan?', '推荐依据')}
-            </button>
           </>
         ) : (
           <Loading />

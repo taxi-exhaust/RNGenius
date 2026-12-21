@@ -1,7 +1,12 @@
 .meter-panel {
   --inset: 18px;
   container-type: inline-size;
-  --edge: var(--highlight);
+}
+.meter-panel > .loading {
+  min-height: 245px;
+}
+.page-0 .meter-panel > .loading {
+  min-height: 352px;
 }
 .meter-panel .panel-header {
   justify-content: flex-start;
@@ -14,7 +19,6 @@
   align-items: center;
   gap: 12px 20px;
   padding: 10px var(--inset);
-  margin: 0 2px 2px;
   border-top: 1px solid var(--line);
   background: var(--head);
   font-size: 13px;
@@ -808,6 +812,12 @@
   .lane-name img {
     width: 18px;
     height: 24px;
+  }
+}
+@container (min-width: 344px) and (max-width: 560px) {
+  .target-name:not(.long-name) {
+    font-size: 32px;
+    line-height: 1;
   }
 }
 @container (max-width:560px) {
