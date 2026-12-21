@@ -1,17 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">
   <title>RNGenius</title>
-  <!-- Stepped silhouette and two bevelled faces, one unit per pixel. -->
+  <!-- Stepped silhouette and bevelled sides, one unit per pixel. -->
   <path fill="#391825" d="M6 0H10V1H12V2H14V3H16V12H15V13H13V14H11V15H9V16H7V15H5V14H3V13H1V12H0V3H2V2H4V1H6Z"/>
   <path fill="#ffca33" d="M1 4H8V15H7V14H5V13H3V12H1Z"/>
-  <path fill="#ffab1b" d="M3 5H8V12H2V6H3Z"/>
-  <path fill="#ffcf41" d="M7 7H8V15H7V13H5V12H7Z M2 8H4V9H2Z"/>
+  <path fill="#ffab1b" d="M2 5H7V13H5V12H3V11H2Z"/>
   <path fill="#a64013" d="M8 4H15V12H13V13H11V14H9V15H8Z"/>
-  <path fill="#e7780b" d="M8 5H14V11H12V12H11V13H10V14H8Z"/>
-  <path fill="#fc9d22" d="M8 7H9V12H10V13H9V14H8Z M9 9H11V10H9Z M12 8H14V9H12Z M13 5H14V6H13Z M14 4H15V5H14Z"/>
-  <!-- Top face and specular glint. -->
-  <path fill="#fff598" d="M6 1H10V2H12V3H14V5H13V6H10V7H6V6H3V5H1V4H2V3H4V2H6Z"/>
-  <path fill="#ffdc57" d="M6 2H10V3H12V5H10V6H6V5H3V3H6Z"/>
+  <path fill="#e7780b" d="M8 4H14V11H13V12H11V13H9V14H8Z"/>
+  <path fill="#ffcf41" d="M7 7H8V15H7Z M2 8H4V9H2Z M5 13H7V14H5Z"/>
+  <path fill="#fc9d22" d="M8 7H9V14H8Z M9 10H11V11H9Z M12 8H14V9H12Z M9 13H11V14H9Z M12 11H14V12H12Z"/>
+  <!-- Symmetric top face with a foreshortened pip centered at (8, 4). -->
+  <path fill="#fff598" d="M6 1H10V2H12V3H14V5H12V6H10V7H6V6H4V5H2V3H4V2H6Z"/>
+  <path fill="#ffdc57" d="M6 2H10V3H12V5H10V6H6V5H4V3H6Z"/>
   <path fill="#fff" d="M4 2H5V3H6V4H5V5H4V4H3V3H4Z"/>
-  <!-- One, two and four. -->
-  <path fill="#411923" d="M7 3h2v2H7Z M2 6h2v2H2Z M5 10h2v2H5Z M9 7h2v2H9Z M12 6h2v2H12Z M9 10h2v2H9Z M12 9h2v2H12Z"/>
+  <path fill="#e88825" d="M6 3H10V5H6Z"/>
+  <path fill="#411923" d="M7 3H9V5H7Z"/>
+  <!-- Both sides share the same pip grid, mirrored about the vertical edge. -->
+  <path fill="#411923" d="M2 6H4V8H2Z M5 11H7V13H5Z M9 8H11V10H9Z M12 6H14V8H12Z M9 11H11V13H9Z M12 9H14V11H12Z"/>
+  <path fill="#87351b" d="M2 7H3V8H2Z M5 12H6V13H5Z M10 9H11V10H10Z M13 7H14V8H13Z M10 12H11V13H10Z M13 10H14V11H13Z"/>
 </svg>
