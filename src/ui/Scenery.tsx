@@ -59,13 +59,8 @@ export function Scenery({ brightness, parallax }: { brightness: number; parallax
   // Keep the last scene underneath until its replacement has finished fading in.
   const [previous, setPrevious] = useState(scene)
   return (
-    <div className="scenery" aria-hidden="true">
-      <div
-        ref={panorama}
-        className="panorama"
-        data-parallax={parallax}
-        style={{ filter: `brightness(${brightness}%)` }}
-      >
+    <div className="scenery" aria-hidden="true" style={{ filter: `brightness(${brightness}%)` }}>
+      <div ref={panorama} className="panorama" data-parallax={parallax}>
         {previous !== scene && <img data-scene={previous} src={art(previous)} alt="" />}
         <img
           className="landscape"

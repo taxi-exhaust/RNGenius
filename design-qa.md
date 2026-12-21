@@ -45,9 +45,9 @@ Use the interval arrows and select a row in [**All ranges**](docs/qa/guide.webp)
 
 ## Navigation and settings
 
-Switch activities and Slayer bosses. Check that the selected block moves to the correct tab and the full-screen scene changes. In Frozen Corpses, use the loot button beside **Why this plan?** to see the recommended corpse's drops. In the other activities, the original game model opens the loot details. Move the mouse from edge to edge. Only the background should move. Check that the panels, text, models and XP tracks stay in place.
+Switch activities and Slayer bosses. Check that the selected block moves to the correct tab and the full-screen scene changes. Click the game model to see loot details. In Frozen Corpses, verify that the Lapis model at 0 XP changes to Vanguard at the guarantee in the example above. Each model should open the corresponding drops. Move the mouse from edge to edge. Only the background should move. Check that the panels, text, models and XP tracks stay in place.
 
-Open **Display settings** with the gear. Turn off **Background parallax** while keeping **Animations** on. Switch activities again and check that only the transitions play. Adjust brightness and check that each background dims evenly across the screen, including on mobile. Press Escape and reload to check persistence. Enable reduced motion at the system level to pause both effects, then disable it to restore your saved choices.
+Open **Display settings** with the gear. Turn off **Background parallax** while keeping **Animations** on. Switch activities again and check that only the transitions play. Move **Scene brightness** from 60% to 200% and check that each background brightens evenly across the screen, including on mobile. Press Escape and reload to check persistence. Enable reduced motion at the system level to pause both effects, then disable it to restore your saved choices.
 
 Check that the five activity tabs have equal widths, including on phones. On desktop they share the title bar with the site name, help, prices and language controls. Hover over the question mark, focus it or tap it to see the introduction. Verify that **Stored XP** stays accessible in the **RNG Meter** header and that the narrow layout stacks the floor, boss and Superpairs controls above the recommendation.
 

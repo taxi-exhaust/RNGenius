@@ -245,10 +245,11 @@ function FrozenLoot() {
   // Prefer a corpse that can fulfil the current target. When no opening
   // is worthwhile the shortcut links to the overall comparison.
   const index = corpses.findIndex((_, i) => choices & (1 << i))
+  const model = corpses[Math.max(0, index)].toLowerCase()
   return (
     <button
       type="button"
-      className="explain"
+      className="run-image frozen-display"
       aria-label={
         index < 0
           ? t('Compare corpses', '对比尸体收益')
@@ -262,9 +263,10 @@ function FrozenLoot() {
         }
       }}
     >
-      <IconChartBar size={16} />
-      {index < 0 ? t('Compare corpses', '对比尸体收益') : t('Loot', '掉落') + ' · ' + corpses[index]}
-      <IconChevronRight size={15} />
+      <img className="feature" key={model} src={art(model)} alt="" draggable="false" />
+      <span className="activity-caption">
+        {index < 0 ? t('Compare corpses', '对比尸体收益') : t('Loot', '掉落') + ' · ' + corpses[index]}
+      </span>
     </button>
   )
 }
@@ -428,16 +430,13 @@ export function Arena({ showSummary }: { showSummary: boolean }) {
             <div className="advice">
               <div className="briefing">
                 <CurrentChoice />
-                <div className="advice-actions">
-                  <button type="button" className="explain" onClick={() => show('why')}>
-                    <IconInfoCircle size={16} />
-                    {t('Why this plan?', '推荐依据')}
-                    <IconChevronRight size={15} />
-                  </button>
-                  {frozen && <FrozenLoot />}
-                </div>
+                <button type="button" className="explain" onClick={() => show('why')}>
+                  <IconInfoCircle size={16} />
+                  {t('Why this plan?', '推荐依据')}
+                  <IconChevronRight size={15} />
+                </button>
               </div>
-              {!frozen && <Activity />}
+              {frozen ? <FrozenLoot /> : <Activity />}
             </div>
             {showSummary && <RunSummary />}
           </>

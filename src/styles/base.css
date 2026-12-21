@@ -530,6 +530,10 @@ main {
   width: 18px;
   height: 18px;
 }
+.toolbar-btn:not([aria-expanded='true']) svg,
+.about button svg {
+  filter: drop-shadow(0 1px 2px #030816);
+}
 .refresh span {
   display: none;
 }
@@ -739,6 +743,9 @@ main {
   flex-wrap: wrap;
   justify-content: space-between;
   color: var(--muted);
+  text-shadow:
+    0 1px 3px #030816,
+    0 2px 6px #030816;
   padding: 22px var(--pad) 30px;
 }
 .site-footer > div {

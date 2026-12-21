@@ -236,6 +236,7 @@
   min-width: 0;
   max-width: 44rem;
   text-shadow:
+    0 1px 1px #030816,
     0 1px 3px #030816,
     0 2px 6px #030816;
 }
@@ -297,13 +298,8 @@
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
-.advice-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
-}
 .explain {
+  margin-top: 16px;
   color: var(--text);
   background: #11253fbd;
   border: 1px solid #c8ecff40;
@@ -350,6 +346,9 @@
   max-width: 100%;
   object-fit: contain;
   filter: drop-shadow(0 6px 6px #030817a0);
+}
+.frozen-display .feature {
+  height: clamp(96px, min(21cqw, 20svh), 180px);
 }
 .activity-caption {
   display: flex;
@@ -628,7 +627,7 @@
   font-size: 13px;
   margin: 0;
   padding: 8px;
-  background: #47321485;
+  background: #36230ecf;
 }
 @container (max-width: 825px) {
   .advice {
@@ -730,11 +729,8 @@
   .current-choice p {
     font-size: 13px;
   }
-  .advice-actions {
-    margin-top: 10px;
-    gap: 6px;
-  }
   .explain {
+    margin-top: 10px;
     padding: 5px 7px;
     font-size: 12px;
   }

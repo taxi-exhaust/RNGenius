@@ -13,10 +13,10 @@
   background: var(--night);
 }
 .panorama {
-  /* Leave room for ±14px horizontal and ±10px vertical travel. Apply
-     the same dimming to the entire scene, including during crossfades. */
+  /* Leave room for ±14px horizontal and ±10px vertical travel. Blend
+     before adjusting brightness so highlights keep their detail past 100%. */
   inset: -18px;
-  opacity: 0.44;
+  opacity: 0.7;
 }
 .panorama img {
   width: 100%;

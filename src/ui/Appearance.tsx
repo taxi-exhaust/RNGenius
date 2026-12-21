@@ -5,6 +5,7 @@ import { Toggle } from './components'
 import { useUI } from './context'
 
 const defaults = { animations: true, parallax: true, brightness: 100 }
+const brightnessRange = { min: 60, max: 200, step: 5 }
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 const subscribe = (notify: () => void) => {
   reducedMotion.addEventListener('change', notify)
@@ -14,7 +15,8 @@ const subscribe = (notify: () => void) => {
 export function useAppearance() {
   const [values, set] = useState(() => {
     const saved = restore('appearance', defaults)
-    return { ...saved, brightness: Math.min(140, Math.max(40, saved.brightness)) }
+    const { min, max } = brightnessRange
+    return { ...saved, brightness: Math.min(max, Math.max(min, saved.brightness)) }
   })
   const reduced = useSyncExternalStore(subscribe, () => reducedMotion.matches)
   useEffect(() => persist('appearance', values), [values])
@@ -96,9 +98,7 @@ export function AppearanceMenu({ values, set, reduced }: Appearance) {
           <input
             aria-label={t('Scene brightness', '场景亮度')}
             type="range"
-            min={40}
-            max={140}
-            step={5}
+            {...brightnessRange}
             value={values.brightness}
             onChange={(e) => set({ ...values, brightness: e.target.valueAsNumber })}
           />
