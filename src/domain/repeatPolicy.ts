@@ -1,4 +1,4 @@
-import { ANANKE_XP, featherLimit } from './ananke'
+import { ANANKE_XP, featherLimit, featherTransitions } from './ananke'
 import type { Encounter, Goal, Cycle } from './strategy'
 
 // One attempt per transition. For fixed prices and modifiers solve
@@ -109,6 +109,7 @@ export function repeatPolicy(e: Encounter, cycle: Cycle, balance: number) {
   const h = points.map((x) => Math.min(x, 2 * cycle.need) * rate * 0.999999)
   const base = e.loot - e.cost
   const reset = locate(e.xp)
+  const purchases = canBuy ? featherTransitions(points, locate, e, goals) : undefined
   let low = -Infinity,
     high = Infinity
   for (let iter = 0; iter <= 28; iter++) {
@@ -116,31 +117,32 @@ export function repeatPolicy(e: Encounter, cycle: Cycle, balance: number) {
       max = -Infinity
     for (let i = 0; i < n; i++) {
       const x = points[i]
-      const limit = canBuy ? featherLimit(x, cycle.featherNeed ?? cycle.need) : 0
-      let value = -Infinity
-      for (let k = 0; k <= limit; k++) {
-        const y = x + k * ANANKE_XP
-        const carry = locate(y + e.xp)
-        const bank = interpolate(h, carry)
-        const start = bank - h[i] - (k ? k * price : 0)
-        if (!k) {
-          value = start
-          miss[i] = carry
-          prob[i] = 0
+      const carry = locate(x + e.xp)
+      const bank = interpolate(h, carry)
+      const start = bank - h[i]
+      let value = start
+      miss[i] = carry
+      prob[i] = 0
+      for (const t of goals) {
+        const after = x < t.need ? reset : locate(x - t.need + e.xp)
+        const delta = interpolate(h, after) - bank
+        const roll = t.eval(x / t.need, delta)
+        const v = start + roll.gain + roll.chance * delta
+        if (v > value) {
+          value = v
+          hit[i] = after
+          prob[i] = roll.chance
         }
-        for (const t of goals) {
-          // Extra purchases beyond this item's guarantee can wait until
-          // the next attempt, including after a missed match.
-          if (k && y - ANANKE_XP >= t.need) continue
-          const after = y < t.need ? reset : locate(y - t.need + e.xp)
-          const delta = interpolate(h, after) - bank
-          const roll = t.eval(y / t.need, delta)
-          const v = start + roll.gain + roll.chance * delta
+      }
+      if (purchases) {
+        for (const move of purchases[i]) {
+          const keep = interpolate(h, move.miss)
+          const v = move.reward + (keep - h[i]) + move.chance * (interpolate(h, move.hit) - keep)
           if (v > value) {
             value = v
-            miss[i] = carry
-            hit[i] = after
-            prob[i] = roll.chance
+            miss[i] = move.miss
+            hit[i] = move.hit
+            prob[i] = move.chance
           }
         }
       }

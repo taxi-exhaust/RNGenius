@@ -38,6 +38,7 @@ const common = [
 ] as const
 const tierCosts = ['slayerOverflow', 'questDiscount', 'pricePerBit', 'pricePerMote'] as const
 const stakeCosts = [
+  'allowAnankeLoss',
   'reset',
   'bitsMarket',
   'pricePerBit',

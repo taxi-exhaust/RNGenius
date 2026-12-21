@@ -45,6 +45,7 @@ function check(page: Route, floor = 'F7', boss = 0, g: Global = globalDefaults, 
     g.sellMode,
     g.objective,
     !s.planLength && 'repeated',
+    s.allowAnankeLoss && 'allow payback later',
   ]
     .filter(Boolean)
     .join(' ')
@@ -94,6 +95,21 @@ for (const page of routes) {
   check(page, 'F7', 0, { ...globalDefaults, buyMode: 'orders' }, bonusPreset(page, 0, true))
   check(page, 'F7', 0, { ...globalDefaults, sellMode: 'orders' }, { pity: 3, xp: 12345 })
   check(page, 'F7', 0, { ...globalDefaults, buyMode: 'orders', sellMode: 'orders', objective: 'next' })
+}
+for (const planLength of [32, 0]) {
+  const g: Global = {
+    ...globalDefaults,
+    buyMode: 'orders',
+    sellMode: 'orders',
+    overrides: { ANANKE_FEATHER: { buy: 30_000_000 }, ENCHANTMENT_FIRST_STRIKE_5: { sell: 110_000_000 } },
+  }
+  check('experimentation', 'F7', 0, g, { planLength })
+  for (const allowAnankeLoss of [false, true])
+    check('experimentation', 'F7', 0, g, {
+      planLength,
+      meterTarget: 'ENCHANTMENT_FIRST_STRIKE_5',
+      allowAnankeLoss,
+    })
 }
 check(
   'experimentation',

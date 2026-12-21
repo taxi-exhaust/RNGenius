@@ -221,23 +221,34 @@ function Reason() {
     )
   if (plan.ananke?.count && selected) {
     const a = plan.ananke
+    const future =
+      g.objective === 'long'
+        ? t(
+            ' Including future XP, the expected change is ' + number(a.valueGain) + ' coins.',
+            '计入后续 XP 后，预计收益变化为 ' + number(a.valueGain) + ' 金币。',
+          )
+        : ''
     return t(
       'Start at ' +
         number(a.rollXP) +
         ' XP after spending ' +
         number(a.cost) +
-        ' coins on feathers. Compared with the best plan without them, expected profit increases by ' +
-        number(a.valueGain) +
-        ' coins. A successful match leaves ' +
+        ' coins on feathers. Compared with using none, the expected change this board is ' +
+        number(a.cashGain) +
+        ' coins.' +
+        future +
+        ' A successful match leaves ' +
         number(Math.max(0, a.rollXP - selected.need)) +
         ' XP plus the new XP from this experiment.',
       '花费 ' +
         number(a.cost) +
         ' 金币购买羽毛后，以 ' +
         number(a.rollXP) +
-        ' XP 开始实验。相比本次不用羽毛的最佳方案，预计多赚 ' +
-        number(a.valueGain) +
-        ' 金币。配对成功后结余 ' +
+        ' XP 开始实验。相比不用羽毛，本局预期净收益变化为 ' +
+        number(a.cashGain) +
+        ' 金币。' +
+        future +
+        '配对成功后结余 ' +
         number(Math.max(0, a.rollXP - selected.need)) +
         ' XP，再加上本次新增进度。',
     )

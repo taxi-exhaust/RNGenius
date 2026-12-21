@@ -204,6 +204,7 @@ export function experiment(s: Settings, p: Pricing, derpy: boolean): Encounter[]
     {
       name: 'experiment',
       anankePrice: p.buy(ANANKE_ID),
+      allowAnankeLoss: s.allowAnankeLoss,
       xp: meterXP,
       weight: 1,
       cost: expenses.reduce((sum, c) => sum + c.amount, 0) + s.extraCost,

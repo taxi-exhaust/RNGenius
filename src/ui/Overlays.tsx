@@ -46,8 +46,14 @@ function Method() {
           </p>
           <p>
             {t(
-              'The plan deducts the purchase cost and favors fewer feathers on a tie. A guarantee still requires a successful match. A match spends up to the required XP, leaving the excess. Otherwise you keep the full balance. The experiment then adds XP once.',
-              '计算按买入价扣费，收益相同时优先少用。保底仍需配对成功，配对成功时扣至多目标所需 XP，超出部分保留。未配对则保留全部进度，最后再加一次实验 XP。',
+              'By default, buying feathers must earn more net coins this board than the best choice without them. Ties favor fewer feathers. In Long term, turn on “Allow Ananke payback on later boards” in Advanced strategy settings to count future savings toward this cost.',
+              '默认要求买羽毛后本局预期净收益高于不用羽毛的最佳方案，收益相同时优先少用。选择长期收益时，可在高级策略设置中开启「允许 Ananke 跨局回本」，让后续实验节省的费用抵消本局亏损。',
+            )}
+          </p>
+          <p>
+            {t(
+              'A guarantee still requires a successful match. A match spends up to the required XP, leaving the excess. Otherwise you keep the full balance. The experiment then adds XP once.',
+              '保底仍需配对成功。配对成功时最多扣除目标所需 XP，超出部分保留。未配对则保留全部进度，最后再加一次实验 XP。',
             )}
           </p>
         </>

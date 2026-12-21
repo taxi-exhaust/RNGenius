@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { featherLimit } from '../src/domain/ananke'
-import { globalDefaults } from '../src/domain/settings'
+import snapshot from '../src/data/snapshot.json'
+import type { Market } from '../src/market/api'
+import { ANANKE_ID, featherLimit } from '../src/domain/ananke'
+import { calculate } from '../src/domain/calculate'
+import { defaults, globalDefaults } from '../src/domain/settings'
 import { forecast, independent, optimize, policy, type Encounter } from '../src/domain/strategy'
 
 function board(price: number, match = 1, base = 0.01): Encounter {
@@ -24,49 +27,53 @@ function close(a: number, b: number) {
 test('Pre-board purchases agree with exact multi-turn match and miss branches, including overflow', () => {
   // All states in this example are multiples of 50k. Enumerate the decision
   // tree directly, without using the optimizer's grid or transition helpers.
-  for (const price of [0, 20, 40])
-    for (const match of [0.8, 1]) {
-      const e = board(price, match)
-      const rate = Math.min(99 / 500_000, price / 150_000)
-      function solve(
-        x: number,
-        turns: number,
-      ): { value: number; count: number; cash: number; without: number } {
-        if (!turns) return { value: x * rate, count: 0, cash: 0, without: x * rate }
-        let value = x < 500_000 ? solve(x + 50_000, turns - 1).value : -Infinity
-        let count = 0,
-          cash = 0,
-          without = value
-        for (let n = 0; n === 0 || x + (n - 1) * 150_000 < 500_000; n++) {
-          const y = x + n * 150_000
-          const appearance = y >= 500_000 ? 1 : 0.01 * (1 + (2 * y) / 500_000)
-          const chance = appearance * match
-          const now = 100 * (appearance - 0.01) * match - n * price
-          const hit = solve(Math.max(0, y - 500_000) + 50_000, turns - 1).value
-          const miss = solve(y + 50_000, turns - 1).value
-          const total = now + chance * hit + (1 - chance) * miss
-          if (!n) without = Math.max(without, total)
-          if (total > value + 1e-6 || (!n && Math.abs(total - value) < 1e-6)) {
-            value = total
-            cash = now
-            count = n
+  for (const allowAnankeLoss of [false, true])
+    for (const price of [0, 20, 27, 40])
+      for (const match of [0.8, 1]) {
+        const e = { ...board(price, match), allowAnankeLoss }
+        const rate = Math.min(99 / 500_000, price / 150_000)
+        function solve(
+          x: number,
+          turns: number,
+        ): { value: number; count: number; cash: number; without: number } {
+          if (!turns) return { value: x * rate, count: 0, cash: 0, without: x * rate }
+          let value = x < 500_000 ? solve(x + 50_000, turns - 1).value : -Infinity
+          let count = 0,
+            cash = 0,
+            without = value
+          const initialAppearance = x >= 500_000 ? 1 : 0.01 * (1 + (2 * x) / 500_000)
+          for (let n = 0; n === 0 || x + (n - 1) * 150_000 < 500_000; n++) {
+            const y = x + n * 150_000
+            const appearance = y >= 500_000 ? 1 : 0.01 * (1 + (2 * y) / 500_000)
+            if (n && !allowAnankeLoss && (appearance - initialAppearance) * 100 * match <= n * price + 1e-6)
+              continue
+            const chance = appearance * match
+            const now = 100 * (appearance - 0.01) * match - n * price
+            const hit = solve(Math.max(0, y - 500_000) + 50_000, turns - 1).value
+            const miss = solve(y + 50_000, turns - 1).value
+            const total = now + chance * hit + (1 - chance) * miss
+            if (!n) without = Math.max(without, total)
+            if (total > value + 1e-6 || (!n && Math.abs(total - value) < 1e-6)) {
+              value = total
+              cash = now
+              count = n
+            }
           }
+          return { value, count, cash, without }
         }
-        return { value, count, cash, without }
+        const model = policy([e], 600_000, globalDefaults, 4, 'A')
+        close(model.xpValue, rate)
+        for (let x = 0; x <= 600_000; x += 50_000) {
+          const expected = solve(x, 4)
+          const prev = solve(x, 3).value
+          const plan = optimize([e], x, globalDefaults, 4, model)
+          close(model.v.at(x), prev)
+          close(plan.decisions[0].value, expected.value - prev)
+          close(plan.expected, expected.cash)
+          assert.equal(plan.ananke?.count, expected.count)
+          close(plan.ananke!.valueGain, expected.value - expected.without)
+        }
       }
-      const model = policy([e], 600_000, globalDefaults, 4, 'A')
-      close(model.xpValue, rate)
-      for (let x = 0; x <= 600_000; x += 50_000) {
-        const expected = solve(x, 4)
-        const prev = solve(x, 3).value
-        const plan = optimize([e], x, globalDefaults, 4, model)
-        close(model.v.at(x), prev)
-        close(plan.decisions[0].value, expected.value - prev)
-        close(plan.expected, expected.cash)
-        assert.equal(plan.ananke?.count, expected.count)
-        close(plan.ananke!.valueGain, expected.value - expected.without)
-      }
-    }
 })
 
 test('A partial top-up can win before the guarantee and never awards more than one pair', () => {
@@ -106,4 +113,87 @@ test('Auto compares every eligible goal when a feather crosses the scale endpoin
   assert.equal(pinned.selected?.id, 'B')
   assert.equal(pinned.ananke?.count, 1)
   assert.equal(pinned.expected, 10)
+})
+
+test('Order prices: four 30M feathers cannot pay for First Strike V at 110M net on this board', () => {
+  const first = 'ENCHANTMENT_FIRST_STRIKE_5'
+  const market = structuredClone(snapshot) as unknown as Market
+  market.auctions.bins[ANANKE_ID].price = 30_000_000
+  market.bazaar.books[first].asks = [[110_000_000 / 0.9875, 10]]
+  const run = (xp: number, planLength: number, meterTarget = first, allowAnankeLoss = false, guide = false) =>
+    calculate(
+      {
+        page: 'experimentation',
+        floor: 'F7',
+        boss: 0,
+        g: {
+          ...globalDefaults,
+          buyMode: 'orders',
+          sellMode: 'orders',
+          objective: planLength === 1 ? 'next' : 'long',
+        },
+        s: { ...defaults('experimentation'), xp, planLength, meterTarget, allowAnankeLoss },
+      },
+      market,
+      guide,
+    )
+  for (const turns of [1, 32, 0]) {
+    const auto = run(0, turns, '')
+    assert.equal(auto.charge, 0)
+    assert.equal(auto.plan.ranking.find((t) => t.id === first)?.feathers, 0)
+    const { plan, prices, charge, guide } = run(0, turns, first, false, true)
+    close(prices.sell(first), 110_000_000)
+    assert.equal(prices.buy(ANANKE_ID), 30_000_000)
+    assert.equal(plan.ananke?.count, 0)
+    assert.equal(plan.phase.feathers, 0)
+    assert.equal(charge, 0)
+    assert.ok(guide!.phases.every((p) => p.feathers! <= 3))
+    assert.equal(run(49_999, turns).charge, 0)
+    const affordable = run(50_000, turns)
+    assert.equal(affordable.plan.ananke?.count, 3)
+    assert.equal(affordable.charge, 90_000_000)
+    assert.equal(affordable.plan.ananke?.rollXP, 500_000)
+    assert.ok(affordable.plan.ananke!.cashGain > 19_900_000)
+    const carry = run(0, turns, first, true)
+    if (turns === 1) assert.equal(carry.charge, 0)
+    else {
+      assert.equal(carry.plan.ananke?.count, 4)
+      assert.equal(carry.charge, 120_000_000)
+      assert.ok(carry.plan.ananke!.cashGain < -10_000_000)
+      assert.ok(carry.plan.ananke!.valueGain > 0)
+      close(carry.plan.expected - plan.expected, carry.plan.ananke!.cashGain)
+    }
+  }
+})
+
+test('Feathers must beat the best available no-purchase option after match odds and natural drops', () => {
+  // At 50k, three feathers guarantee 99 in extra loot at a cost of 90.
+  // An already full alternative earns 10. Pinning A excludes that option.
+  const e = board(30)
+  e.goals.push(independent('B', 50_000, 0, 10, 1, 1, true))
+  const auto = optimize([e], 50_000, globalDefaults, 1)
+  assert.equal(auto.selected?.id, 'B')
+  assert.equal(auto.ranking.find((t) => t.id === 'A')?.feathers, 0)
+  const pinned = optimize([e], 50_000, globalDefaults, 1, policy([e], 50_000, globalDefaults, 1, 'A'))
+  assert.equal(pinned.ananke?.count, 3)
+  close(pinned.ananke!.cashGain, 8.8)
+  for (const trial of [board(30, 0.9), board(32.95), board(98.8 / 3)]) {
+    // At 90% match odds or when the gain over natural drops is at most the cost, keep the coins.
+    assert.equal(optimize([trial], 50_000, globalDefaults, 4).ananke?.count, 0)
+  }
+})
+
+test('A later three-feather guarantee cannot be borrowed one XP early', () => {
+  const e = board(30, 1, 0)
+  e.xp = 400
+  e.goals = [
+    independent('A', 500_000, 0, 110, 1, 1, true),
+    independent('B', 15_000, 0, 0, 1, 1, true),
+    independent('Dye', 2_500_000, 0, 1, 1, 1, true),
+  ]
+  const { v, xpValue } = policy([e], 500_000, globalDefaults, 4)
+  // V covers three future boards. After saving twice, only the upper
+  // balance can afford the 90-coin guarantee. The last board earns 400 XP.
+  close(v.at(49_199), 50_399 * xpValue)
+  close(v.at(49_200), 110 - 90 + 400 * xpValue)
 })

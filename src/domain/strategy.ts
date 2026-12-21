@@ -1,6 +1,13 @@
 import { repeatPolicy } from './repeatPolicy'
 import { shaftPolicy, SHAFT_TIE } from './shaftPolicy'
-import { ANANKE_XP, chooseFeathers, featherLimit, featherTransitions, type Ananke } from './ananke'
+import {
+  ANANKE_XP,
+  chooseFeathers,
+  featherCashFloor,
+  featherLimit,
+  featherTransitions,
+  type Ananke,
+} from './ananke'
 import type { Settings, Global } from './settings'
 import type { Kismet } from './kismet'
 
@@ -36,6 +43,7 @@ export type Encounter = {
   chestDrops?: Record<string, number>[]
   kismet?: Kismet
   anankePrice?: number
+  allowAnankeLoss?: boolean
   manualTargets?: Record<string, number>
   expenses: Expense[]
   rolls?: number
@@ -168,54 +176,53 @@ export function continuation(
   // A failed pairing retains the entire topped-up balance, even above the goal.
   const ceiling = (canBuy ? Math.max(x, featherNeed + ANANKE_XP) : x) + reach
   const limit = events.length > 1 ? 8192 : 6144
-  // Align save and redeem on the same lattice when affordable. Otherwise
-  // interpolation can spuriously favor waiting at an overfilled balance.
-  if (
-    cycle &&
-    events.length === 1 &&
-    !events[0].kismet &&
-    Number.isInteger(dx) &&
-    Number.isInteger(cycle.need)
-  ) {
-    let a = dx,
-      b = cycle.need
-    while (b) [a, b] = [b, a % b]
-    if (ceiling / a <= 2048) dx = a
+  const eligible = (t: Goal) => (cycle?.locked ? cycle.id === t.id : !t.dominatedPair)
+  const pairs = canBuy ? events[0].goals.filter(eligible) : undefined
+  // The feather price can cap the terminal rate below the best guarantee
+  // rate. Keep a fine grid on the main meter even when a dye costs more XP.
+  const best = canBuy
+    ? cycle.need + reach
+    : Math.min(
+        ceiling,
+        ...available.flatMap((e) =>
+          e.goals.filter((t) => rate > 0 && fullRate(e, t) === rate).map((t) => t.need + reach),
+        ),
+      )
+  // Align save, top-up and redemption on one lattice when affordable.
+  // Ananke can move directly between different targets' thresholds.
+  let alignPairs = false
+  if (cycle && events.length === 1 && !events[0].kismet && Number.isInteger(dx)) {
+    const steps = pairs ? [ANANKE_XP, ...pairs.map((t) => t.need)] : [cycle.need]
+    if (steps.every(Number.isInteger)) {
+      let spacing = dx
+      for (let b of steps) while (b) [spacing, b] = [b, spacing % b]
+      const extent = pairs && best < ceiling / 3 ? best : ceiling
+      if (extent / spacing <= (pairs ? limit / 2 : 2048)) {
+        dx = spacing
+        alignPairs = !!pairs && dx > 1
+      }
+    }
   }
-  const best = Math.min(
-    ceiling,
-    ...available.flatMap((e) =>
-      e.goals.filter((t) => rate > 0 && fullRate(e, t) === rate).map((t) => t.need + reach),
-    ),
-  )
-  const split = best < ceiling / 3 && ceiling / dx > limit ? best : ceiling
+  const split = best < ceiling / 3 && (canBuy || ceiling / dx > limit) ? best : ceiling
   const nearStep = Math.max(dx, split / (split < ceiling ? limit / 2 : limit))
   const count = Math.ceil(split / nearStep)
   const step = Math.max(nearStep, (ceiling - split) / Math.max(1, limit - count))
   const grid = new Set<number>([0, ceiling])
-  for (let i = 1; i < count; ++i) grid.add(i * nearStep)
-  for (let i = 0; i * step + split < ceiling; ++i) grid.add(split + i * step)
-  for (const e of available) {
-    for (const { need } of e.goals) {
-      if (need <= ceiling) {
-        grid.add(need)
-        grid.add(Math.max(0, need - 1))
-      }
-    }
+  for (let i = 1; i < count; ++i) {
+    grid.add(i * nearStep)
+    // Keep the two sides of a price jump separate as it propagates
+    // backwards through future saves, purchases and matches.
+    if (alignPairs) grid.add(i * nearStep - 1)
   }
-  if (canBuy) {
-    const requirements = new Set(
-      available[0].goals.filter((t) => !cycle.locked || t.id === cycle.id).map((t) => t.need),
-    )
-    // Keep distinct values immediately below and at every guarantee that
-    // can be reached with an integer number of feathers.
-    for (const need of requirements) {
-      for (let k = 0; k <= featherLimit(0, featherNeed); k++) {
-        const threshold = need - k * ANANKE_XP
-        if (threshold < 0) break
-        grid.add(threshold)
-        grid.add(Math.max(0, threshold - 1))
-      }
+  for (let i = 0; i * step + split < ceiling; ++i) grid.add(split + i * step)
+  const requirements = new Set((pairs ?? available.flatMap((e) => e.goals)).map((t) => t.need))
+  for (const need of requirements) {
+    const max = pairs ? featherLimit(0, need) : 0
+    for (let k = 0; k <= max; k++) {
+      const threshold = need - k * ANANKE_XP
+      if (threshold < 0 || threshold > ceiling) continue
+      grid.add(threshold)
+      grid.add(Math.max(0, threshold - 1))
     }
   }
   const points = Float64Array.from(grid).sort()
@@ -239,41 +246,39 @@ export function continuation(
   const stages = available.map((e) => {
     const jumps = points.map((n) => locate(n + e.xp))
     const after = new Map<number, Float64Array>()
-    const movements = e.goals
-      .filter((t) => (cycle?.locked ? cycle.id === t.id : !t.dominatedPair))
-      .map((t) => {
-        if (!group.has(t.id)) group.set(t.id, group.size)
-        const slot = group.get(t.id)!
-        const ends = t.eval(1)
-        const count = t.need > ceiling ? size : Math.round(locate(t.need))
-        // The reroll cutoff depends on the turn-specific reset value.
-        // Only fixed-odds choices can reuse a precomputed partial-XP table.
-        const p = new Float64Array(e.kismet ? 0 : count),
-          gain = new Float64Array(p.length)
-        for (let j = 0; j < p.length; j++) {
-          const chance = t.eval(points[j] / t.need)
-          p[j] = chance.chance
-          gain[j] = chance.gain - chance.chance * points[j] * rate
-        }
-        if (!after.has(t.need)) {
-          const indices = new Float64Array(size - count)
-          for (let i = count; i < size; ++i) indices[i - count] = locate(points[i] - t.need + e.xp)
-          after.set(t.need, indices)
-        }
-        return {
-          slot,
-          count,
-          p,
-          gain,
-          hit: after.get(t.need)!,
-          dungeon: e.kismet ? { goal: t, rejectedAt: new Float64Array(count).fill(-Infinity) } : undefined,
-          full: ends.gain - ends.chance * t.need * rate,
-          prob: ends.chance,
-        }
-      })
+    const movements = (pairs ?? e.goals.filter(eligible)).map((t) => {
+      if (!group.has(t.id)) group.set(t.id, group.size)
+      const slot = group.get(t.id)!
+      const ends = t.eval(1)
+      const count = t.need > ceiling ? size : Math.round(locate(t.need))
+      // The reroll cutoff depends on the turn-specific reset value.
+      // Only fixed-odds choices can reuse a precomputed partial-XP table.
+      const p = new Float64Array(e.kismet ? 0 : count),
+        gain = new Float64Array(p.length)
+      for (let j = 0; j < p.length; j++) {
+        const chance = t.eval(points[j] / t.need)
+        p[j] = chance.chance
+        gain[j] = chance.gain - chance.chance * points[j] * rate
+      }
+      if (!after.has(t.need)) {
+        const indices = new Float64Array(size - count)
+        for (let i = count; i < size; ++i) indices[i - count] = locate(points[i] - t.need + e.xp)
+        after.set(t.need, indices)
+      }
+      return {
+        slot,
+        count,
+        p,
+        gain,
+        hit: after.get(t.need)!,
+        dungeon: e.kismet ? { goal: t, rejectedAt: new Float64Array(count).fill(-Infinity) } : undefined,
+        full: ends.gain - ends.chance * t.need * rate,
+        prob: ends.chance,
+      }
+    })
     return { e, jumps, movements, base: net(e) + e.xp * rate, weight: e.weight / allWeight, reset: 0 }
   })
-  const topUp = canBuy ? featherTransitions(points, locate, featherNeed, price, rate) : undefined
+  const purchases = pairs ? featherTransitions(points, locate, events[0], pairs, rate) : undefined
   const combined = new Float64Array(group.size)
   let span = 0
   for (let turn = 1; turn < horizon; turn++) {
@@ -323,11 +328,18 @@ export function continuation(
       }
       let bonus = 0
       for (let k = 0; k < combined.length; ++k) if (combined[k] > bonus) bonus = combined[k]
+      if (purchases) {
+        const bank = interpolate(prev, stages[0].jumps[i])
+        for (const move of purchases[i]) {
+          const miss = interpolate(prev, move.miss)
+          const value = move.reward + (miss - bank) + move.chance * (interpolate(prev, move.hit) - miss)
+          if (value > bonus) bonus = value
+        }
+      }
       next[i] = off + bonus
       low = Math.min(low, next[i])
       high = Math.max(high, next[i])
     }
-    topUp?.(next)
     span = Math.max(span, high - low)
     const tmp = prev
     prev = next
@@ -495,7 +507,7 @@ function evaluator(events: Encounter[], v: Future) {
     if (chosen) return stage.choices.find((m) => m.t.id === chosen?.id)?.kismet ?? base
     return base
   }
-  function evaluateRoll(x: number, trial = false, added = false): Phase {
+  function evaluateRoll(x: number, trial = false, purchaseFloor?: number): Phase {
     const prev = v.at(x)
     let off = 0
     for (const stage of stages) {
@@ -533,7 +545,8 @@ function evaluator(events: Encounter[], v: Future) {
         if (open) item.chance += weight * m.chance
         // At fixed XP compare cash under each target's best opening set
         // to the optimal opening set with no target active.
-        item.gain += weight * ((open ? stage.cash + m.gain : 0) - (off & bit ? stage.cash : 0))
+        item.gain +=
+          weight * (e.canSkip ? (open ? stage.cash + m.gain : 0) - (off & bit ? stage.cash : 0) : m.gain)
       }
     }
     chosen = undefined
@@ -583,17 +596,16 @@ function evaluator(events: Encounter[], v: Future) {
     } else {
       for (const t of all) {
         if (cycle?.locked && t !== goal) continue
-        if (added && x - ANANKE_XP >= t.need) continue
-        if (
-          !(t.eligible & t.open) ||
-          !(
-            t.advantage > tolerance ||
-            (t.advantage >= -tolerance &&
-              t.guaranteed > 0 &&
-              t.unit > 0 &&
-              (x === 0 || x >= t.need || t.gain > 0))
-          )
-        )
+        if (!(t.eligible & t.open)) continue
+        if (purchaseFloor !== undefined) {
+          if (x - ANANKE_XP >= t.need || t.gain <= purchaseFloor) continue
+        } else if (!(
+          t.advantage > tolerance ||
+          (t.advantage >= -tolerance &&
+            t.guaranteed > 0 &&
+            t.unit > 0 &&
+            (x === 0 || x >= t.need || t.gain > 0))
+        ))
           continue
         if (!chosen || order(t, chosen) < 0) chosen = t
       }
@@ -637,13 +649,19 @@ function evaluator(events: Encounter[], v: Future) {
     } satisfies Phase
   }
   const experiment = events[0]
+  const pairs = stages[0]?.trials.map(({ t }) => t)
+  // Next action has no continuation, even if a long-term preference is saved.
+  const payLater = experiment?.allowAnankeLoss && v.points.length > 0
   function decide(x: number) {
     if (experiment?.anankePrice === undefined || !cycle?.featherNeed || !Number.isFinite(experiment.cost))
-      return { phase: evaluateRoll(x), ananke: undefined }
+      return { phase: evaluateRoll(x), ananke: undefined, floor: 0 }
     // Evaluate the same optimized choice of target at every reachable XP.
     // The common run costs and V(x) cancel in the comparison.
-    const ananke = chooseFeathers(x, cycle.featherNeed, experiment.anankePrice, (y) => {
-      evaluateRoll(y, true, y > x)
+    const floor = featherCashFloor(x, pairs, payLater)
+    const price = experiment.anankePrice
+    const required = (count: number) => (count ? floor + count * price : undefined)
+    const ananke = chooseFeathers(x, cycle.featherNeed, price, (y, count) => {
+      evaluateRoll(y, true, required(count))
       return {
         active: !!chosen,
         cash: chosen?.gain ?? 0,
@@ -653,18 +671,18 @@ function evaluator(events: Encounter[], v: Future) {
     // Restore the chosen offer in the shared ranking buffers. The phase
     // boundaries refer to XP before using any recommended feathers.
     const phase: Phase = {
-      ...evaluateRoll(ananke.rollXP, false, !!ananke.count),
+      ...evaluateRoll(ananke.rollXP, false, required(ananke.count)),
       from: x,
       to: x,
       feathers: ananke.count,
     }
-    return { phase, ananke }
+    return { phase, ananke, floor }
   }
   function evaluate(x: number) {
     return decide(x).phase
   }
   function rank(x: number) {
-    const { phase, ananke } = decide(x)
+    const { phase, ananke, floor } = decide(x)
     const rollXP = ananke?.rollXP ?? x
     const cost = ananke?.cost ?? 0
     const benefit = ananke?.count ? v.at(rollXP + experiment.xp) - v.at(x + experiment.xp) - cost : 0
@@ -682,6 +700,7 @@ function evaluator(events: Encounter[], v: Future) {
             const price = ananke.price
             const limit = Number.isFinite(price) ? featherLimit(x, t.need) : 0
             const baseline = v.at(x + e.xp)
+            const minimum = cycle?.locked && t.id !== cycle.id ? featherCashFloor(x, [t], payLater) : floor
             advantage = -Infinity
             for (let k = 0; k <= limit; k++) {
               const roll = x + k * ANANKE_XP
@@ -689,6 +708,7 @@ function evaluator(events: Encounter[], v: Future) {
               const miss = v.at(roll + e.xp)
               const hit = v.at(nextXP(roll, e.xp, t.need, true))
               const cash = trial.gain - (k ? k * price : 0)
+              if (k && cash <= minimum) continue
               const value = cash + (miss - baseline) + trial.chance * (hit - miss)
               if (value > advantage + EPS) {
                 advantage = value

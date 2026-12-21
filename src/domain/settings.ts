@@ -88,6 +88,7 @@ export const baseSettings = {
   slayerXP: 'auto' as Perk,
   pathfinder: 'auto' as Perk,
   // Superpairs
+  allowAnankeLoss: false,
   stake: 5,
   pairXP: 0,
   wisdom: 0,
