@@ -216,7 +216,6 @@
   transition: transform 200ms var(--ease);
 }
 .tab-indicator,
-.settings-tabs::before,
 .segments::before {
   transition: transform 320ms var(--ease);
 }
@@ -268,31 +267,55 @@
   --closed: 0 0 0 100%;
   animation: reveal 260ms ease-in-out;
 }
-/* The dialog itself is the color layer. Its content covers the solid
-   surface only once the surface has opened all the way. */
-.dialog[open] {
-  background: var(--accent);
-  animation: reveal 140ms ease-in-out;
+/* Open from the bottom toward the accent line at the top. On close the
+   same timeline runs back down, including the native modal backdrop. */
+@property --menu-progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
 }
-.dialog-content {
-  animation: reveal 210ms ease-in-out 140ms backwards;
-}
-
-/* Retain hidden menus for the exit only. Inert keeps them out of the
-   tab order as soon as the trigger closes. */
+.dialog[open],
 .display-options,
 .lang-options {
-  clip-path: inset(0);
-  transition:
-    clip-path 220ms ease-in-out,
-    display 220ms allow-discrete;
+  --menu-progress: 1;
+  transition: --menu-progress var(--menu-time, 210ms) ease-in-out;
+  clip-path: inset(max(0%, 100% - var(--menu-progress) * 200%) 0 0);
 }
+.dialog[open] {
+  background: var(--accent);
+}
+.dialog[open] > .dialog-content {
+  clip-path: inset(clamp(0%, 200% - var(--menu-progress) * 200%, 100%) 0 0);
+}
+.dialog[open]::backdrop {
+  opacity: var(--menu-progress);
+}
+
+/* Toolbar menus have no dialog wrapper. Sweep a solid layer off their
+   contents and retain the hidden menu just long enough for the exit. */
+.display-options,
+.lang-options {
+  --menu-time: 160ms;
+  transition:
+    --menu-progress var(--menu-time) ease-in-out,
+    display var(--menu-time) allow-discrete;
+}
+:is(.display-options, .lang-options)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--accent);
+  clip-path: inset(0 0 max(0%, var(--menu-progress) * 200% - 100%) 0);
+}
+.dialog[open][inert],
 :is(.display-options, .lang-options)[hidden] {
-  clip-path: inset(0 0 100% 0);
+  --menu-progress: 0;
 }
 @starting-style {
+  .dialog[open],
   :is(.display-options, .lang-options):not([hidden]) {
-    clip-path: inset(0 0 100% 0);
+    --menu-progress: 0;
   }
 }
 

@@ -25,34 +25,74 @@ async function navigate(tab) {
   })
 }
 
-async function settingsMask(page, tab, from, to) {
+async function settingsMask(page, tab, forward) {
   const panel = page.locator('.settings-panel')
   const height = (await panel.boundingBox()).height
-  await panel.evaluate((el) => {
-    window.wipes = []
-    function record(event) {
-      if (event.target !== el || event.pseudoElement !== '::after') return
-      const mask = el.getAnimations({ subtree: true }).find((a) => a.transitionProperty === 'clip-path')
-      window.wipes.push(mask.effect.getKeyframes().map((k) => k.clipPath))
-      if (window.wipes.length === 2) el.removeEventListener('transitionrun', record)
-    }
-    el.addEventListener('transitionrun', record)
+  const samples = await page.getByRole('tab', { name: tab }).evaluate(async (button) => {
+    const box = button.closest('.settings-panel')
+    button.click()
+    await Promise.resolve()
+    const slide = box.getAnimations().find((a) => a.transitionProperty === '--settings-slide')
+    const slider = getComputedStyle(box.querySelector('.settings-tabs'), '::before')
+    const clip = (selector) => getComputedStyle(box.querySelector(selector)).clipPath
+    const frames = [0, 80, 160, 240, 320].map((time) => {
+      slide.currentTime = time
+      return {
+        position: new DOMMatrixReadOnly(slider.transform).m41 / parseFloat(slider.width),
+        modifiers: clip('.mod-panel'),
+        strategy: clip('.strategy-panel'),
+      }
+    })
+    await slide.finished
+    return frames
   })
-  await page.getByRole('tab', { name: tab }).click()
-  await page.waitForFunction(() => window.wipes.length === 2)
   assert.equal((await panel.boundingBox()).height, height)
-  assert.deepEqual(await page.evaluate(() => window.wipes), [
-    [from, 'inset(0px)'],
-    ['inset(0px)', to],
-  ])
-  await panel.evaluate((el) =>
-    Promise.all(
-      el
-        .getAnimations({ subtree: true })
-        .filter((a) => a.transitionProperty === 'clip-path')
-        .map((a) => a.finished),
-    ),
-  )
+  if (!forward) samples.reverse()
+  assert.equal(samples[0].position, 0)
+  assert.equal(samples.at(-1).position, 1)
+  assert.equal(samples[2].modifiers, 'inset(0px 0px 0px 100%)')
+  assert.equal(samples[2].strategy, 'inset(0px 100% 0px 0px)')
+  for (const { position, modifiers, strategy } of samples) {
+    // Each pane sweeps the entire width during half of the slider's travel.
+    const left = parseFloat(modifiers.match(/([\d.]+)%/)[1])
+    const right = parseFloat(strategy.match(/([\d.]+)%/)[1])
+    assert.ok(Math.abs(left - Math.min(100, position * 200)) < 0.01)
+    assert.ok(Math.abs(right - Math.min(100, (1 - position) * 200)) < 0.01)
+  }
+}
+
+async function dialogMask(page) {
+  const trigger = page.locator('.explain')
+  await trigger.focus()
+  const sample = (button) =>
+    button.evaluate(async (el) => {
+      el.click()
+      await Promise.resolve()
+      const dialog = document.querySelector('dialog:modal')
+      const move = dialog.getAnimations().find((a) => a.transitionProperty === '--menu-progress')
+      const frames = [0, 52.5, 105, 157.5, 210].map((time) => {
+        move.currentTime = time
+        return {
+          dim: Number(getComputedStyle(dialog, '::backdrop').opacity),
+          mask: getComputedStyle(dialog).clipPath,
+          body: getComputedStyle(dialog.querySelector('.dialog-content')).clipPath,
+        }
+      })
+      await move.finished
+      return frames
+    })
+  const opening = await sample(trigger)
+  const closing = await sample(page.locator('dialog header .icon-btn'))
+  assert.deepEqual(opening, closing.reverse())
+  const hidden = 'inset(100% 0px 0px)'
+  const shown = 'inset(0% 0px 0px)'
+  assert.deepEqual(opening[0], { dim: 0, mask: hidden, body: hidden })
+  assert.deepEqual(opening[2], { dim: 0.5, mask: shown, body: hidden })
+  assert.deepEqual(opening[4], { dim: 1, mask: shown, body: shown })
+  assert.ok(opening[1].dim > 0 && opening[1].dim < 0.5)
+  assert.ok(opening[3].dim > 0.5 && opening[3].dim < 1)
+  await page.locator('dialog').waitFor({ state: 'detached' })
+  assert.ok(await trigger.evaluate((el) => document.activeElement === el))
 }
 
 export async function checkMotion(browser, root) {
@@ -91,10 +131,9 @@ export async function checkMotion(browser, root) {
     assert.equal(entry.frames.at(-1), 'inset(0px)')
   }
   await page.locator('.panels[aria-busy=false]').waitFor()
-  const left = 'inset(0px 100% 0px 0px)'
-  const right = 'inset(0px 0px 0px 100%)'
-  await settingsMask(page, 'Strategy settings', left, right)
-  await settingsMask(page, 'Modifiers', right, left)
+  await settingsMask(page, 'Strategy settings', true)
+  await settingsMask(page, 'Modifiers', false)
+  await dialogMask(page)
 
   const card = page.locator('.switch-point').nth(1)
   await card.hover()
@@ -125,6 +164,6 @@ export async function checkMotion(browser, root) {
   assert.ok(!switchToIce.some((a) => a.target.includes('market') || a.target.includes('corpses')))
   await page.close()
   console.log(
-    '✓ Hover lift, scene fade, one-sided panel masks, retained headers and bidirectional settings wipes',
+    '✓ Hover lift, scene fade, one-sided panel masks, retained headers and synchronized settings and dialog wipes',
   )
 }
