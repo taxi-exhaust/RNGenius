@@ -1,15 +1,20 @@
 import { flushSync } from 'react-dom'
 
 // Only take snapshots on navigation. Edits and price updates always stay live.
-export function switchScreen(picker: boolean, update: () => void) {
+export function switchScreen(kind: 'picker' | 'activity' | 'profile', update: () => void) {
   if (!document.querySelector('.app[data-animations="true"]')) return update()
   if (document.startViewTransition) {
     const transition = document.startViewTransition(() => flushSync(update))
-    transition.types?.add(picker ? 'picker' : 'activity')
+    transition.types?.add(kind)
+    // An immediate second navigation cancels the first snapshot, even
+    // though its DOM update still completes. Keep other failures visible.
+    void transition.ready.catch((error: unknown) => {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) throw error
+    })
     return
   }
   // With no snapshot API, move the live header from its old position.
-  if (!picker) return update()
+  if (kind !== 'picker') return update()
   const selectors = ['.brand', '.tabs']
   const before = selectors.map((s) => document.querySelector(s)!.getBoundingClientRect())
   flushSync(update)

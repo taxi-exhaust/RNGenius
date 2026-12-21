@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   IconChartBarPopular,
   IconChevronDown,
@@ -18,62 +18,6 @@ import { href, root } from './paths'
 import { routeNames } from './language'
 import { Sprite } from './components'
 import { AppearanceMenu, type Appearance } from './Appearance'
-
-function About() {
-  const { t, navigate } = useUI()
-  const description = useId()
-  const root = useRef<HTMLDivElement>(null)
-  const [open, setOpen] = useState(false)
-  useEffect(() => {
-    if (!open) return
-    const hide = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false)
-    }
-    const escape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('pointerdown', hide)
-    document.addEventListener('keydown', escape)
-    return () => {
-      document.removeEventListener('pointerdown', hide)
-      document.removeEventListener('keydown', escape)
-    }
-  }, [open])
-  return (
-    <div
-      className="about"
-      ref={root}
-      onPointerEnter={(e) => {
-        if (e.pointerType === 'mouse') setOpen(true)
-      }}
-      onPointerLeave={(e) => {
-        if (e.pointerType === 'mouse') setOpen(false)
-      }}
-      onBlur={() => setOpen(false)}
-    >
-      <button
-        type="button"
-        aria-label={t('Back to activity selection', '返回玩法选择')}
-        aria-describedby={description}
-        aria-expanded={open}
-        onFocus={(e) => {
-          if (e.currentTarget.matches(':focus-visible')) setOpen(true)
-        }}
-        onClick={() => navigate('home')}
-      >
-        <IconHelpCircle size={21} aria-hidden="true" />
-      </button>
-      <div role="tooltip" id={description} className="about-tip" hidden={!open}>
-        <span>
-          {t(
-            'Choose another Hypixel SkyBlock activity to compare RNG Meter targets. Your progress is saved.',
-            '返回玩法选择，比较其他 Hypixel SkyBlock 玩法的 RNG Meter 目标。当前进度已保存。',
-          )}
-        </span>
-      </div>
-    </div>
-  )
-}
 
 function LanguageMenu() {
   const { g, t, global } = useUI()
@@ -229,7 +173,14 @@ export function Header({ appearance }: { appearance: Appearance }) {
               >
                 {logo}
               </a>
-              <About />
+              <button
+                type="button"
+                className="back-to-picker"
+                aria-label={t('Back to activity selection', '返回玩法选择')}
+                onClick={() => navigate('home')}
+              >
+                <IconHelpCircle size={21} aria-hidden="true" />
+              </button>
             </>
           )}
         </div>

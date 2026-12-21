@@ -163,7 +163,9 @@ export function TypeSelection() {
 }
 
 export function Corpses() {
-  const { t, corpse, corpseAction, data, show, change, g } = useResults()
+  const { t, corpse, corpseAction, data, show, change, g } = useUI()
+  // Keep the panel in the transition while the worker calculates its contents.
+  if (!data) return <section className="openings" aria-busy="true" />
   const long = g.objective === 'long'
   return (
     <section className="openings">

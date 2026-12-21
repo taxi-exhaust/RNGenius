@@ -251,6 +251,10 @@ main > .type-panel .tier-row .plain-btn {
   justify-content: space-between;
   min-height: 290px;
 }
+.mobile-summary:empty,
+.openings:empty {
+  min-height: 96px;
+}
 .mobile-summary {
   container-type: inline-size;
 }

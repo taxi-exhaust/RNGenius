@@ -10,7 +10,8 @@ type Tab = 'modifiers' | 'strategy'
 export function SettingsPanel({ initial = 'modifiers', dialog = false }: { initial?: Tab; dialog?: boolean }) {
   const { t } = useUI()
   const id = useId()
-  const [active, setActive] = useState(initial)
+  const [selection, setActive] = useState<Tab>()
+  const active = selection ?? initial
   const buttons = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
   const tabs = [
     { key: 'modifiers', label: t('Modifiers', '加成设置'), icon: 'STAR', content: <Modifiers /> },
@@ -44,7 +45,10 @@ export function SettingsPanel({ initial = 'modifiers', dialog = false }: { initi
   }
 
   return (
-    <div className={dialog ? 'settings-panel' : 'settings-panel frame panel'}>
+    <div
+      className={dialog ? 'settings-panel' : 'settings-panel frame panel'}
+      data-switched={selection !== undefined}
+    >
       <div className="settings-tabs" role="tablist" aria-label={t('Settings', '设置')} onKeyDown={handleKeys}>
         {tabs.map(({ key, label, icon }) => (
           <button

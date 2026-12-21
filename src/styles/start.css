@@ -13,7 +13,7 @@
   display: grid;
   align-items: center;
   flex: 1;
-  padding: 72px 0 11svh;
+  padding: 72px 0 8svh;
 }
 .start .toolbar {
   display: flex;
@@ -59,17 +59,19 @@
     0 calc(2.5 * var(--unit)) #0d0b28;
 }
 .start .brand img {
-  width: calc(14 * var(--unit));
+  width: min(96px, calc(16 * var(--unit)));
   height: auto;
   filter: drop-shadow(0 6px #0e0a2e);
 }
 .start-intro {
   margin-top: 21px;
   text-align: center;
-  text-shadow: 0 2px #090e31;
+  text-shadow:
+    0 2px #090e31,
+    0 2px 6px #05081d;
   font-size: clamp(16px, 1.17vw, 20px);
   line-height: 1.6;
-  color: #d7ddff;
+  color: #eef1ff;
   font-weight: 500;
 }
 .start-intro strong {
@@ -179,9 +181,6 @@
 .start .tab-short {
   display: none;
 }
-.start .tab:is(:hover, :focus-visible) {
-  color: var(--ink);
-}
 .start .site-footer {
   justify-content: center;
   font-size: 13px;
@@ -210,7 +209,7 @@
 }
 @media (max-width: 700px) {
   .start .site-header {
-    padding: 68px 0 18svh;
+    padding: 68px 0 8svh;
   }
   .start .brand {
     --unit: 4px;

@@ -4,7 +4,7 @@ A bilingual [Hypixel SkyBlock RNG Meter](https://hypixelskyblock.minecraft.wiki/
 
 [Open RNGenius](https://taxi-exhaust.github.io/RNGenius/) · [Jump to M4](https://taxi-exhaust.github.io/RNGenius/catacombs/?floor=M4) · [Drop chances](#reading-drop-chances) · [Calculation notes](#model) · [Data and sources](#references) · [Development](#development) · [Design QA](design-qa.md)
 
-![RNGenius activity selection with five game icons between two floating islands](docs/qa/start.webp)
+![RNGenius activity picker above the SkyBlock Village square](docs/qa/start.webp)
 
 ## How to use it
 
@@ -302,6 +302,6 @@ Check item IDs, English names, Wiki aliases and icon mappings when items change.
 
 ## Attribution
 
-Source code is licensed under [AGPL-3.0](LICENSE). The [asset manifest](public/art/sources.txt) links the individual Wiki file histories, credits and applicable license terms. Wiki contributions are CC BY-NC-SA 3.0 unless separately noted. Game assets remain the property of their respective owners. The [die logo](public/art/die.svg) uses a 32 × 32 SVG grid. The Frozen Corpses scene uses the [in-game mine screenshot](public/art/mine.webp). The start screen uses [Canvas drawing code](src/ui/sky.ts) for the sky, floating islands and portal. The activity scenes, models and item icons come from the game images listed in the manifest.
+Source code is licensed under [AGPL-3.0](LICENSE). The [asset manifest](public/art/sources.txt) links the individual Wiki file histories, credits and applicable license terms. Wiki contributions are CC BY-NC-SA 3.0 unless separately noted. Game assets remain the property of their respective owners. The [die logo](public/art/die.svg) uses a 16 × 16 SVG grid. The Frozen Corpses scene uses the [in-game mine screenshot](public/art/mine.webp). The start screen uses an [in-game view of the Village](public/art/start.webp) from the [SkyBlock Wiki](https://hypixelskyblock.minecraft.wiki/w/File:Village_%280.24.2%29.png). The activity scenes, models and item icons come from the game images listed in the manifest.
 
 English body text uses [Inter](public/licenses/inter.txt). Grid, the pixel font for English headings, is a renamed and grid-aligned derivative of [Jersey 10](public/licenses/jersey-10.txt). The repository retains Han, a renamed subset of [GNU Unifont 16.0.04](public/licenses/unifont.txt). The page uses system fonts for Chinese. Inter, Grid and Han use the SIL Open Font License. [Third-party code notices](public/licenses/vendor.txt) cover React, Tabler Icons and fflate.

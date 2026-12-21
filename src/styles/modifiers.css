@@ -12,6 +12,8 @@
 }
 .settings-rail .settings-panel {
   max-height: var(--stage);
+  background: none;
+  box-shadow: none;
 }
 .settings-tabs,
 .segments {
@@ -54,20 +56,24 @@
 .settings-tabs [aria-selected='true'] {
   color: var(--ink);
 }
-.settings-tabs [aria-selected='false']:hover {
-  color: var(--text);
-  background: var(--selected);
-}
 .settings-tabs [role='tab']:focus-visible {
   outline-offset: -3px;
 }
 .settings-panel [role='tabpanel'] {
   grid-area: 2 / 1;
+  background: var(--bg);
   min-height: 0;
   min-width: 0;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
+}
+.dialog-content:has(.settings-panel) {
+  height: min(95dvh, 850px);
+}
+.dialog-body:has(> .settings-panel),
+.dialog .settings-panel {
+  flex: 1;
 }
 .dialog-body:has(> .settings-panel) {
   display: flex;

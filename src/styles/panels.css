@@ -181,6 +181,7 @@
   min-width: 0;
   position: relative;
   background: var(--head);
+  isolation: isolate;
   border-left: 4px solid var(--mark, var(--accent));
   color: var(--text);
   padding: 5px 9px;
@@ -203,11 +204,20 @@
 .leaders .skip {
   --mark: var(--muted);
 }
-.switch-point {
-  --fill: color-mix(in srgb, var(--mark, var(--accent)) 21%, var(--input));
+/* Keep the line solid under the leader. Its fill is driven by selection only. */
+.switch-point::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--mark, var(--accent));
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.switch-point[aria-pressed='true']::before {
+  transform: scaleX(1);
 }
 .switch-point[aria-pressed='true'] {
-  --fill: var(--mark, var(--accent));
   color: var(--ink);
 }
 .switch-point[aria-pressed='true'] :is(.switch-position, b, .kismet-note, .ananke-note) {

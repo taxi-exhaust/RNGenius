@@ -418,8 +418,6 @@ main:has(> .type-panel) {
   .type-chip,
   .crystal-chip,
   .explain,
-  .tab,
-  .switch-point,
   .group summary,
   .lang-options button,
   .icon-btn,
@@ -438,7 +436,8 @@ main:has(> .type-panel) {
     z-index: -1;
     pointer-events: none;
   }
-  &:is(:hover:not(:disabled), :focus-visible, [aria-pressed='true'], [aria-checked='true'])::after {
+  &:is([aria-pressed='true'], [aria-checked='true'])::after,
+  &:not([aria-pressed], [aria-checked], :disabled):is(:hover, :focus-visible)::after {
     transform: scaleX(1);
   }
 }
@@ -481,48 +480,15 @@ main:has(> .type-panel) {
   justify-self: start;
   z-index: 4;
 }
-.about {
-  display: grid;
-  align-self: stretch;
-  align-items: center;
-}
-.about button {
+.back-to-picker {
   display: grid;
   place-items: center;
   width: 32px;
   height: 34px;
   color: var(--muted);
 }
-.about button[aria-expanded='true'],
-.about button:hover {
+.back-to-picker:hover {
   color: var(--gold);
-}
-.about-tip {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  width: min(328px, 100vw - 2 * var(--pad));
-  padding-top: 9px;
-  font-size: 13px;
-  line-height: 1.55;
-  text-wrap: pretty;
-  filter: drop-shadow(0 5px 12px #020510aa);
-}
-.about-tip span {
-  display: block;
-  padding: 11px 14px;
-  background: #131e31;
-}
-.about button[aria-expanded='true']::after {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  top: calc(100% + 5px);
-  right: 11px;
-  width: 8px;
-  height: 8px;
-  background: #131e31;
-  transform: rotate(45deg);
 }
 .brand {
   font-size: 32px;
@@ -533,6 +499,7 @@ main:has(> .type-panel) {
     0 4px #130a03;
 }
 .brand img {
+  image-rendering: pixelated;
   width: 32px;
   height: 32px;
   filter: drop-shadow(0 2px 0 #030509);
@@ -564,7 +531,7 @@ main:has(> .type-panel) {
   height: 18px;
 }
 .toolbar-btn:not([aria-expanded='true']) svg,
-.about button svg {
+.back-to-picker svg {
   filter: drop-shadow(0 1px 2px #030816);
 }
 .refresh span {
@@ -721,15 +688,6 @@ main:has(> .type-panel) {
 .tab[aria-current='page'] {
   color: var(--ink);
   font-weight: 760;
-}
-.tab {
-  --fill: var(--accent);
-}
-.tab[aria-current]::after {
-  content: none;
-}
-.tab:is(:hover, :focus-visible) {
-  color: var(--ink);
 }
 .tab .sprite {
   --icon-size: 26px !important;

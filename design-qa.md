@@ -10,7 +10,9 @@ Start with a clean browser profile. Check the [desktop picker](docs/qa/start.web
 
 In the [wide calculator](docs/qa/workspace.webp), scroll down to the market. At 1260 CSS pixels and above, the activity options and settings stay in place on either side of the calculator. The leading edge of the scrolling content disappears before it reaches the tabs. Check that the header stays transparent.
 
-With motion enabled, watch the title and game icons move between layouts. Change activities, switch settings tabs and open and close menus. The solid blocks should slide or clip into place. With reduced motion, changes should be immediate.
+With motion enabled, hover over a choice. It should lift slightly and keep its color. Select an activity and watch the title and game icons move between layouts while the Village screenshot fades into the new scene. Change activities again. The old panels should close fully before the new ones open. Check that the side panels unfold from their respective edges, the recommendation from the top and the meter from the center.
+
+Switch between **Modifiers** and **Strategy settings**. The old controls should roll up to the tabs before the new controls unfold downward. Select another interval in the meter and watch the colored left edge expand across its card. With reduced motion, changes should be immediate.
 
 The remaining screenshots document specific calculation examples from the previous layout.
 
@@ -59,7 +61,7 @@ Switch activities and Slayer bosses. Check that the selected block moves to the 
 
 Open **Display settings** with the gear. Turn off **Background parallax** while keeping **Animations** on. Switch activities again and check that only the transitions play. Move **Scene brightness** from 60% to 200% and check that each background brightens evenly across the screen, including on mobile. Press Escape and reload to check persistence. Enable reduced motion at the system level to pause both effects, then disable it to restore your saved choices.
 
-Check that the five activity tabs have equal widths, including on phones. On desktop they share the title bar with the site name, help, prices and language controls. Hover over the question mark or focus it to see the hint. Click or tap it to return to the picker. Verify that **Stored XP** stays accessible in the **RNG Meter** header and that the narrow layout stacks the floor, boss and Superpairs controls above the recommendation.
+Check that the five activity tabs have equal widths, including on phones. On desktop they share the title bar with the site name, return button, prices and language controls. Verify that hovering or focusing the question mark shows no tooltip. Click it or press Enter to return to the picker. Verify that **Stored XP** stays accessible in the **RNG Meter** header and that the narrow layout stacks the floor, boss and Superpairs controls above the recommendation.
 
 At 1024 CSS pixels and above, the right panel opens on **Modifiers**. On smaller screens the **Settings** button with the sliders icon opens a dialog with the same two tabs. Check the following in both layouts.
 
@@ -124,7 +126,7 @@ The [community Wiki](https://hypixelskyblock.minecraft.wiki/w/RNG_Meters#RNG_Met
 
 ## 中文界面检查
 
-首次打开首页时，检查[桌面](docs/qa/start.webp)和[手机](docs/qa/start-mobile.webp)的玩法选择条。进入 Catacombs，选 M4，点击标题或问号返回，再打开首页应恢复 M4。通过 F7 链接进入时应打开 F7。切换玩法时检查图标移位、色块展开和收回。打开[宽屏布局](docs/qa/workspace.webp)滚动到行情表，确认两侧面板保持原位，正文在接触标签前淡出，顶栏背景保持透明。
+首次打开首页时，检查[桌面](docs/qa/start.webp)和[手机](docs/qa/start-mobile.webp)的玩法选择条。进入 Catacombs，选 M4，点击标题或问号返回，再打开首页应恢复 M4。通过 F7 链接进入时应打开 F7。悬停在玩法上时，选项应轻微上移，底色保持原样。问号悬停时无提示，点击后返回开始界面。切换玩法时，检查背景渐变和图标移位。旧面板应完全收起，随后两侧面板从各自的外侧展开，建议从上方展开，进度从中间展开。切换加成和策略时，子项先向上收起，随后新内容向下展开。点击分段策略，确认左侧色线向右铺满卡片。打开[宽屏布局](docs/qa/workspace.webp)滚动到行情表，确认两侧面板保持原位，正文在接触标签前淡出，顶栏背景保持透明。
 
 新配置的**丢弃短区间**默认为 1%。复现原始收益与开启示例时，除非另有标注，请设为 0%。
 

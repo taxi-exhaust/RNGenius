@@ -1,7 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useUI } from './context'
 import { art } from './paths'
-import { paintSky } from './sky'
 
 const bossLocations = ['crypts', 'burrow', 'cave', 'end', 'oubliette', 'tomb']
 
@@ -47,53 +46,37 @@ function useParallax(enabled: boolean) {
   return ref
 }
 
-function Sky() {
-  const ref = useRef<HTMLCanvasElement>(null)
-  useLayoutEffect(() => {
-    const canvas = ref.current!
-    const observer = new ResizeObserver(() => paintSky(canvas))
-    observer.observe(canvas)
-    paintSky(canvas)
-    return () => observer.disconnect()
-  }, [])
-  return <canvas ref={ref} />
-}
-
 export function Scenery({ brightness, parallax }: { brightness: number; parallax: boolean }) {
   const panorama = useParallax(parallax)
   const { page, boss, home } = useUI()
-  const scene = {
-    'frozen-corpses': 'mine',
-    'crystal-nucleus': 'nucleus',
-    catacombs: 'dungeon',
-    slayer: bossLocations[boss],
-    experimentation: 'library',
-  }[page]
-  // Keep the last scenery visible until the sweep finishes.
+  const scene = home
+    ? 'start'
+    : {
+        'frozen-corpses': 'mine',
+        'crystal-nucleus': 'nucleus',
+        catacombs: 'dungeon',
+        slayer: bossLocations[boss],
+        experimentation: 'library',
+      }[page]
+  // The new image fades over the last complete frame, even on a slow connection.
   const [previous, setPrevious] = useState<string>()
   return (
     <div className="scenery" aria-hidden="true" style={{ filter: `brightness(${brightness}%)` }}>
       <div ref={panorama} className="panorama" data-parallax={parallax}>
-        {home ? (
-          <Sky />
-        ) : (
-          <>
-            {previous && previous !== scene && <img data-scene={previous} src={art(previous)} alt="" />}
-            <img
-              className="landscape"
-              key={scene}
-              data-scene={scene}
-              src={art(scene)}
-              alt=""
-              fetchPriority="high"
-              onLoad={(e) => {
-                e.currentTarget.classList.add('visible')
-                if (!e.currentTarget.getAnimations().length) setPrevious(scene)
-              }}
-              onAnimationEnd={() => setPrevious(scene)}
-            />
-          </>
-        )}
+        {previous && previous !== scene && <img data-scene={previous} src={art(previous)} alt="" />}
+        <img
+          className="landscape"
+          key={scene}
+          data-scene={scene}
+          src={art(scene)}
+          alt=""
+          fetchPriority="high"
+          onLoad={(e) => {
+            e.currentTarget.classList.add('visible')
+            if (!e.currentTarget.getAnimations().length) setPrevious(scene)
+          }}
+          onAnimationEnd={() => setPrevious(scene)}
+        />
       </div>
     </div>
   )

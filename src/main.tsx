@@ -163,10 +163,10 @@ function App() {
       url.searchParams.set('floor', where)
       history.replaceState(null, '', url)
     }
+    const newProfile = profileKey(page, boss, floor) !== profileKey(next, who, where)
     const returnFocus = start && document.activeElement?.matches(':focus-visible')
     function update() {
-      if (profileKey(page, boss, floor) !== profileKey(next, who, where))
-        setProfile(readProfile(next, who, where, initial))
+      if (newProfile) setProfile(readProfile(next, who, where, initial))
       setWhere({ page: next, boss: who, floor: where, home: start })
       setPopups([])
       if (switching) {
@@ -181,7 +181,8 @@ function App() {
         }
       }
     }
-    if (switching) switchScreen(home !== start, update)
+    if (switching) switchScreen(home !== start ? 'picker' : 'activity', update)
+    else if (newProfile) switchScreen('profile', update)
     else update()
   }
   useEffect(() => {
@@ -190,7 +191,10 @@ function App() {
     return () => window.removeEventListener('popstate', back)
   })
   const change = (v: Partial<Profile>) => {
-    setProfile((prev) => updateProfile(page, boss, floor, initial, prev, v))
+    const update = () => setProfile((prev) => updateProfile(page, boss, floor, initial, prev, v))
+    if ((v.tier !== undefined && v.tier !== s.tier) || (v.stake !== undefined && v.stake !== s.stake))
+      switchScreen('profile', update)
+    else update()
   }
   const global = (v: Partial<Preferences>) => {
     setShared((prev) => ({ ...prev, ...v }))
@@ -239,12 +243,12 @@ function App() {
                   <Arena showSummary={layout !== 'phone'} />
                 </div>
                 <Panels />
-                {layout === 'phone' && result.data && (
+                {layout === 'phone' && (
                   <section className="mobile-summary" aria-label={strings.t('Profit estimates', '收益估算')}>
-                    <RunSummary />
+                    {result.data && <RunSummary />}
                   </section>
                 )}
-                {page === 'frozen-corpses' && result.data && <Corpses />}
+                {page === 'frozen-corpses' && <Corpses />}
               </section>
               <MarketBoard key={page} jump={jump} />
               <Footer />
