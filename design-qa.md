@@ -87,11 +87,11 @@ The Frozen Corpses scene uses the original [mine screenshot](public/art/mine.web
 
 ## Catacombs chests
 
-1. Open a fresh floor. Check that **Dungeon Chest Key** is enabled in **Strategy settings**. Turn it off, visit another floor and return. Confirm the choice persists. **Spend meter on claim** stays under **Advanced strategy settings**. Kismet Feather has no manual toggle.
+1. Open a fresh floor. Check that **Dungeon Chest Key** is enabled in **Strategy settings**. Turn it off, visit another floor and return. Confirm the choice persists. Check that neither settings panel has a meter spending rule or a manual Kismet Feather toggle.
 2. On M7, use score 300, Boss Luck 10, 15,000 XP and the key enabled. Set the Kismet Feather buy price to 1B and record the profit. Then set it to 1 coin. Check that the advice for the Bedrock Chest agrees across the **RNG Meter**, strategy cards, **All ranges** and breakdown. Each interval should say **Kismet below cutoff** or **No Kismet**.
-3. At 100%, check that the replacement roll keeps the same guarantee. Compare the expected returns for keeping and replacing a first offer containing the target. Reroll only for a strict improvement after feather cost. In **Long term**, check the separate condition for a first roll containing the target whenever spending XP changes the decision. A tie should keep the original offer.
+3. At 100%, check that the replacement roll keeps the same guarantee. Compare the expected returns for keeping and replacing a first offer containing the target. Reroll only for a strict improvement after feather cost. Below 100% in **Long term**, check the separate cutoff for a first hit when the XP cost of rerolling a miss changes the decision. A tie should keep the original offer.
 4. Return to 15,000 XP and compare the profit with the 1B example. It should be higher at 1 coin. In **Kismet Feather · Automatic reroll**, check that average feather cost equals price times reroll chance. Count the feather expense once. Check that the run awards XP once and consumes meter XP at most once. Clear the override afterward.
-5. Toggle **Spend meter on claim** and check the [hit probabilities](README.md#activity-assumptions). When enabled, subtract first-roll targets that would have been purchased but were discarded and include targets purchased after any reroll. When disabled, count a target seen on either roll once, including a target discarded on the first roll.
+5. Check the [hit probabilities](README.md#activity-assumptions). A target seen on either roll counts once, including a target discarded on the first roll. On F5 at score 300 with the bundled prices, no mayor perks and 19,050 XP, select Recombobulator 3000 and check that **Meter hit** is 100%. The purchase decision uses net coins after opening costs and any key cost.
 
 ## Experiments XP
 
@@ -118,7 +118,7 @@ The [community Wiki](https://hypixelskyblock.minecraft.wiki/w/RNG_Meters#RNG_Met
 
 ## Checking item odds
 
-- [M4 at 43,950 Dungeon Score](docs/qa/mask.webp) has 22 active targets. With the bundled prices and default quality, Spirit Mask has a 0.526% natural chance and a 1.05% first-roll chance when targeted. Compare **Meter hit** under both XP rules after enabling **Next action**. With the key enabled and Spirit Mask pinned, the [M4 example](docs/qa/kismet.webp) uses a cutoff of 115,086.05 coins. Its 100% threshold is 87,900. Open [M4](https://taxi-exhaust.github.io/RNGenius/catacombs/?floor=M4) and choose **Spirit Mask** to try it with current quotes.
+- [M4 at 43,950 Dungeon Score](docs/qa/mask.webp) has 22 active targets. With the bundled prices and default quality, Spirit Mask has a 0.526% natural chance and a 1.05% first-roll chance when targeted. Choose **Next action** and check that **Meter hit** reaches 1.72% with successful rerolls after a miss. With the key enabled and Spirit Mask pinned, the [M4 example](docs/qa/kismet.webp) uses a cutoff of 115,086.05 coins. Its 100% threshold is 87,900. Open [M4](https://taxi-exhaust.github.io/RNGenius/catacombs/?floor=M4) and choose **Spirit Mask** to try it with current quotes.
 - [Obsidian Chest in Chinese](docs/qa/chest.webp) shows the first roll before and after selection. Changing the sale value can change the purchase decision. It leaves the raw chest odds unchanged.
 - [Suspicious Scrap on a phone](docs/qa/ordinary.webp) has no meter threshold. Its 36.59% chance across random encounters is a weighted average. Opening Lapis yields a 12.70% chance, Umber and Tungsten each yield 60.48%, and Vanguard yields 36.65%.
 - The [probability tests](tests/drops.test.ts) check all 76 chests, every supported Slayer tier and all six stakes. Wither Shard is an ordinary F7 reward. The unverified M6 Giant Killer VII simulation has no effect on automatic recommendations.
@@ -154,11 +154,11 @@ The [community Wiki](https://hypixelskyblock.minecraft.wiki/w/RNG_Meters#RNG_Met
 
 ### Catacombs 检查
 
-1. 在还没配置过的 Catacombs 楼层，确认**策略设置**里的 **Dungeon Chest Key** 默认开启。关闭后切换楼层再返回，确认开关保持关闭。**领取后才消耗 RNG Meter XP** 仍位于**高级策略设置**中，两处均无 Kismet Feather 开关。
+1. 在还没配置过的 Catacombs 楼层，确认**策略设置**里的 **Dungeon Chest Key** 默认开启。关闭后切换楼层再返回，确认开关保持关闭。确认两处均无 XP 扣除规则或 Kismet Feather 开关。
 2. 在 M7 设评分 300、Boss Luck 10、15,000 XP，启用钥匙。将 Kismet Feather 买入价设为 1B，记下收益，再把买入价改为 1 金币。核对 **RNG Meter**、策略卡、**全部区间**与明细中针对 Bedrock Chest 的建议。每段应显示「低于门槛才用 Kismet」或「不用 Kismet」。
-3. 到达 100% 后，检查重抽是否沿用同一保底。即使首抽已出目标，也要比较重抽与保留的期望收益。只有扣除羽毛费用后严格更高才重抽，相等时保留首抽。选择**长期收益**后，如果消耗 XP 会改变决定，检查当前进度下是否单列了首抽已出目标时的条件。
+3. 到达 100% 后，检查重抽是否沿用同一保底。即使首抽已出目标，也要比较重抽与保留的期望收益。只有扣除羽毛费用后严格更高才重抽，相等时保留首抽。进度未满时切换到**长期收益**。如果首抽命中与未命中的重抽建议不同，检查页面是否分别显示两种条件。
 4. 回到 15,000 XP，确认 1 金币时的预计利润更高。对照收益明细，核对平均羽毛支出等于单价乘以重抽概率，羽毛费用只计一次，进度最多扣一次，每次通关只发放一次 XP。清空手动报价。
-5. 分别检查两种 [XP 扣除规则](README.md#catacombs-开箱与重抽)下的目标命中率。开启**领取后才消耗 RNG Meter XP** 时，扣除因重抽而放弃的原本会领取的目标，再计入重抽后买到的目标。关闭时，两次抽取任一次出现目标就计一次命中，包括首抽出现后被重抽替换的目标。
+5. 核对[目标命中率](README.md#catacombs-开箱与重抽)。首抽或重抽出现目标都算一次命中，包括首抽出现后被重抽替换的目标。使用内置行情，关闭市长加成，F5 评分 300、19,050 XP 时选中 Recombobulator 3000，确认目标命中率为 100%。买箱时只比较扣除开箱费用与钥匙成本后的净利润。
 
 ### Experiments XP 检查
 
@@ -193,5 +193,5 @@ npm run test:ui
 - [Earnings tests](tests/earnings.test.ts) reconcile the profit panel, key choices, XP resets, one-off expenses, missing prices and mineshaft branches. [Profile tests](tests/profiles.test.ts) cover legacy settings, separate floors, tiers and stakes.
 - Controlled Hypixel responses cover all four trade combinations, interrupted auction scans, cancellation, missing costs and manual repair. A cached visit updates each enabled feed once. Advancing 90 minutes, switching activities, returning to the tab and reconnecting trigger no further requests.
 - The [rendering checks](tests/pixels.mjs) sample English and Chinese headings at 1× and 2× and verify body fonts, asset dimensions and transparency.
-- The guide check compares unfiltered strategy intervals with full rankings across 52 profiles. The [Frozen Corpses check](scripts/check-corpses.ts) holds future XP values fixed and checks the choices at sampled balances and every boundary across 41 profiles for each target mode. Both checks use the bundled snapshot. See the [model notes](README.md#model) for sampling limits and uncertain rates.
+- The guide check compares unfiltered strategy intervals with full rankings across 58 profiles. The [Frozen Corpses check](scripts/check-corpses.ts) holds future XP values fixed and checks the choices at sampled balances and every boundary across 41 profiles for each target mode. Both checks use the bundled snapshot. See the [model notes](README.md#model) for sampling limits and uncertain rates.
 - The chest check compares 2,828 rows across 152 Wiki columns. It separately reports 48 residual Undead Essence quantities that disagree with the published quality budget. The model conserves that budget.

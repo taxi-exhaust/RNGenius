@@ -141,17 +141,15 @@ test('At every built-in threshold Auto matches exhaustive cash maximization, inc
   for (let stake = 0; stake <= 5; stake++) check('experimentation', 'F7', 0, stake)
 })
 
-test('F5 guarantee is offered every time but sometimes costs more XP than it earns', () => {
+test('F5 counts a guaranteed appearance as a hit on every run', () => {
   const { plan } = run('catacombs', 19050, {}, 'F5', 0, 'long')
   const decision = plan.decisions[0]
   assert.equal(plan.selected?.id, 'RECOMBOBULATOR_3000')
   assert.equal(decision.kismet!.appearance, 1)
   assert.equal(decision.kismet!.retry, 0)
-  assert.ok(Math.abs(plan.selected!.chance - 0.78303487) < 0.00001)
-  assert.ok(decision.kismet!.purchaseDelta! < -4e6)
-  assert.ok(plan.selected!.advantage > 0)
-  const instant = run('catacombs', 19050, { claimOnly: false }, 'F5', 0, 'long')
-  assert.equal(instant.plan.goal!.chance, 1)
+  assert.equal(plan.selected.chance, 1)
+  assert.ok(plan.selected.advantage > 0)
+  assert.equal(plan.goal!.chance, 1)
 })
 
 test('Superpairs separates missing rates from a deliberate zero and supports individual overrides', () => {

@@ -139,14 +139,6 @@ export function Costs() {
       ) : page === 'catacombs' ? (
         <>
           <Group open icon="DUNGEON_CHEST_KEY" title={t('Chest rules & costs', '开箱规则与成本')}>
-            <Switch
-              k="claimOnly"
-              label={t('Spend meter on claim', '领取后才消耗 RNG Meter XP')}
-              note={t(
-                'Turn off to model losing progress when the target appears.',
-                '关闭后，目标一旦出现就消耗进度。',
-              )}
-            />
             <Num
               k="extraDiscount"
               max={100}

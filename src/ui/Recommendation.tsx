@@ -69,25 +69,25 @@ function advice(ui: Results) {
           detail: t('Set your RNG Meter to ', '将 RNG Meter 设为 '),
           mention: p.id,
         }
-      if (page === 'catacombs' && ui.s.claimOnly && (plan.selected?.chance ?? 0) < 1)
+      if (page === 'catacombs')
         return {
           title: t('Select ', '选择 ') + name,
-          detail: t(
-            'Guaranteed to appear. Compare chest values before spending XP.',
-            '目标保底出现。买下才扣 XP，请先比较各箱收益。',
-          ),
+          detail: p.kismet
+            ? t(
+                'Guaranteed to appear. Check the first offer against the reroll cutoff.',
+                '目标保底出现。请对照重抽门槛判断是否保留首抽。',
+              )
+            : t(
+                'Guaranteed to appear. Compare net profits before buying a chest.',
+                '目标保底出现。请比较各箱净利润后再决定是否购买。',
+              ),
         }
       return {
         title: t('Claim ', '领取 ') + name,
         detail:
-          page === 'catacombs' && p.kismet
-            ? t(
-                'The target is guaranteed. Check the reroll cutoff before buying.',
-                '目标已保底。购买前先对照首抽净利润与重抽门槛。',
-              )
-            : page === 'experimentation'
-              ? t('Match the guaranteed pair to collect it.', '这组奖励一定出现，配对成功后即可领取。')
-              : t('Your meter is ready for an eligible roll.', '进度已满，在符合条件的抽取中可获得保底。'),
+          page === 'experimentation'
+            ? t('Match the guaranteed pair to collect it.', '这组奖励一定出现，配对成功后即可领取。')
+            : t('Your meter is ready for an eligible roll.', '进度已满，在符合条件的抽取中可获得保底。'),
       }
     case 'hold':
       return {

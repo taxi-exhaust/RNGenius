@@ -117,13 +117,13 @@ check(
   { meterTarget: 'DYE_NADESHIKO' },
 )
 check('catacombs', 'M7', 0, { ...globalDefaults, objective: 'next' }, { meterTarget: 'WITHER_CATALYST' })
-for (const claimOnly of [true, false]) {
+for (const secondChest of [true, false]) {
   check(
     'catacombs',
     'M4',
     0,
     { ...globalDefaults, overrides: { KISMET_FEATHER: { buy: 10000 } } },
-    { meterTarget: 'SPIRIT_MASK', claimOnly },
+    { meterTarget: 'SPIRIT_MASK', secondChest },
   )
 }
 check('frozen-corpses', 'F7', 0, globalDefaults, { meterTarget: 'DYE_FROSTBITTEN', pity: 5 })

@@ -45,16 +45,29 @@ test('Old dungeon saves adopt the new key default once and keep later opt-outs p
   const read = (floor: string) => readProfile('catacombs', 0, floor, initial)
   assert.equal(read('M4').secondChest, true)
   for (const rollKismet of [true, false]) {
-    persist('M4', { xp: 12345, rollKismet, secondChest: false, claimOnly: false })
+    persist('M4', { xp: 12345, rollKismet, secondChest: false })
     const migrated = read('M4')
     assert.equal(migrated.xp, 12345)
-    assert.equal(migrated.claimOnly, false)
     assert.equal(migrated.secondChest, true)
     assert.equal('rollKismet' in migrated, false)
     saveProfile('catacombs', 0, 'M4', { ...migrated, secondChest: false })
     assert.equal(read('M4').secondChest, false)
     assert.equal(read('M7').secondChest, true)
     assert.equal('rollKismet' in JSON.parse(localStorage.getItem('rngenius.v1.M4')!), false)
+  }
+})
+
+test('Both old meter rules are ignored without changing stored XP or key settings', (t) => {
+  storage(t)
+  const { initial } = readPreferences()
+  for (const claimOnly of [true, false]) {
+    persist('M4', { xp: 12345, claimOnly, secondChest: false })
+    const profile = readProfile('catacombs', 0, 'M4', initial)
+    assert.equal(profile.xp, 12345)
+    assert.equal(profile.secondChest, false)
+    assert.equal('claimOnly' in profile, false)
+    saveProfile('catacombs', 0, 'M4', profile)
+    assert.equal('claimOnly' in JSON.parse(localStorage.getItem('rngenius.v1.M4')!), false)
   }
 })
 

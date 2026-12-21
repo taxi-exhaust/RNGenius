@@ -266,7 +266,7 @@ export function continuation(
           p,
           gain,
           hit: after.get(t.need)!,
-          dungeon: e.kismet ? { goal: t, rejectedAt: new Float64Array(size).fill(-Infinity) } : undefined,
+          dungeon: e.kismet ? { goal: t, rejectedAt: new Float64Array(count).fill(-Infinity) } : undefined,
           full: ends.gain - ends.chance * t.need * rate,
           prob: ends.chance,
         }
@@ -291,15 +291,11 @@ export function continuation(
         for (const m of stage.movements) {
           const offset = i - m.count
           let option: number
-          if (m.dungeon) {
-            // The value of consuming XP changes with both XP and horizon.
-            // Re-evaluate the reroll here, not just for the current action.
+          if (m.dungeon && offset < 0) {
+            // Only a partial meter can miss and leave XP at stake on a reroll.
             const { goal, rejectedAt } = m.dungeon
-            const delta =
-              offset < 0
-                ? stage.reset - miss - points[i] * rate
-                : interpolate(prev, m.hit[offset]) - miss - goal.need * rate
-            // Each purchase/reroll policy earns cash + P(hit) × delta.
+            const delta = stage.reset - miss - points[i] * rate
+            // Each reroll policy earns cash + P(hit) × delta.
             // Their maximum is nondecreasing. If even a smaller XP cost
             // loses to saving, skip all larger costs at this same XP.
             if (delta <= rejectedAt[i]) continue
@@ -520,7 +516,7 @@ function evaluator(events: Encounter[], v: Future) {
         const { t } = m
         const ready = x >= t.need
         const hit = ready ? v.at(x - t.need + e.xp) : stage.reset
-        const now = ready && !e.kismet ? m.full : t.eval(x / t.need, hit - miss)
+        const now = ready ? m.full : t.eval(x / t.need, hit - miss)
         m.kismet = now.kismet
         m.score = now.gain + now.chance * (hit - miss)
         m.gain = now.gain

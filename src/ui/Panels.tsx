@@ -67,7 +67,7 @@ export function KismetConditions({ rule }: { rule: Kismet }) {
   const target = rule.targetRule
   if (target === undefined) return null
   const condition = (n: number) =>
-    Number.isFinite(n) ? (
+    n > 0 ? (
       <>
         {t('Reroll below ', '低于 ')}
         <Money n={n} full />
@@ -81,7 +81,7 @@ export function KismetConditions({ rule }: { rule: Kismet }) {
       {rule.appearance < 1 && (
         <div>
           {t('Without target · ', '未出目标 · ')}
-          {condition(rule.margin > 0 ? rule.threshold : -Infinity)}
+          {condition(rule.threshold)}
         </div>
       )}
       <div>
@@ -151,13 +151,6 @@ function KismetAdvice() {
                   '按当前 XP 和价格，重抽 ' + top + ' 没有额外收益。',
                 )}
         </span>
-        {k.purchaseDelta !== undefined && (
-          <span className="purchase-adjustment">
-            {t('Target chest XP adjustment ', '目标箱 XP 价值调整 ')}
-            <Money n={k.purchaseDelta} signed full />
-            {t(' · Apply once when comparing purchases.', ' · 比较买箱收益时计入一次。')}
-          </span>
-        )}
       </div>
       {reroll && (
         <button className="feather-result kismet-result" type="button" onClick={() => show('profit')}>

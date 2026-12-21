@@ -1346,20 +1346,21 @@ try {
   const checkKismetBreakdown = async () => {
     const reroll = (await kismet.getAttribute('data-reroll')) === 'true'
     const threshold = $('dialog .stat').filter({ hasText: 'Reroll below this net profit' })
-    assert.equal(await threshold.count(), Number(reroll))
+    const conditions = kismet.locator('.kismet-conditions')
+    const split = (await conditions.count()) > 0
+    assert.equal(await threshold.count(), Number(reroll && !split))
     const chance = $('dialog .stat').filter({ hasText: 'Reroll chance' }).locator('strong')
-    const adjustment = kismet.locator('.purchase-adjustment .money')
-    const adjustmentDetail = $('dialog .stat')
-      .filter({ hasText: 'XP adjustment for buying a target chest' })
-      .locator('.money')
-    assert.equal(await adjustmentDetail.count(), await adjustment.count())
-    if (await adjustment.count())
-      assert.equal(await adjustment.getAttribute('title'), await adjustmentDetail.getAttribute('title'))
+    assert.doesNotMatch(await kismet.innerText(), /XP adjustment/i)
+    assert.doesNotMatch(await $('dialog').innerText(), /XP adjustment for buying/i)
     if (reroll) {
-      assert.equal(
-        await threshold.locator('.money').getAttribute('title'),
-        await kismet.locator('.kismet-rule strong .money').getAttribute('title'),
-      )
+      if (split) {
+        assert.equal(await $('dialog .kismet-conditions').innerText(), await conditions.innerText())
+      } else {
+        assert.equal(
+          await threshold.locator('.money').getAttribute('title'),
+          await kismet.locator('.kismet-rule strong .money').getAttribute('title'),
+        )
+      }
       assert.equal(
         await kismet.locator('.kismet-result small').innerText(),
         'Reroll chance ' + (await chance.innerText()),
@@ -1372,7 +1373,7 @@ try {
   await advanced()
   assert.equal(await role('switch', 'Dungeon Chest Key', $('dialog')).count(), 0)
   assert.equal(await role('switch', 'Kismet Feather', $('dialog')).count(), 0)
-  assert.equal(await role('switch', 'Spend meter on claim', $('dialog')).isVisible(), true)
+  assert.equal(await role('switch', 'Spend meter on claim', $('dialog')).count(), 0)
   await close()
   await pick('M · Master')
   await strategy()
@@ -1458,7 +1459,13 @@ try {
   await expandMarket()
   assert.equal(await mask.locator('.col-chance').innerText(), firstRate)
   assert.equal(await mask.locator('.col-hit').innerText(), '100%')
+  assert.match(await $('.current-choice p').innerText(), /Guaranteed to appear/)
+  assert.match(
+    await $('.current-choice .choice-chance').getAttribute('title'),
+    /either roll.*skip the purchase/,
+  )
   await button('Breakdown').click()
+  assert.match(await $('dialog').innerText(), /first appearance of the selected item spends meter XP/)
   await $('.group:has(.loot-list) summary').click()
   assert.equal(await $('.loot-list button').filter({ hasText: 'Wither Essence' }).count(), 1)
   assert.equal(
@@ -1492,6 +1499,8 @@ try {
   await checkKismetBreakdown()
   await close()
   await lang(true)
+  assert.match(await $('.current-choice .choice-chance').getAttribute('title'), /只扣一次 XP/)
+  assert.doesNotMatch(await kismet.innerText(), /XP 价值调整/)
   await checkKismetLabels(true)
   await lang(false)
   await strategy()

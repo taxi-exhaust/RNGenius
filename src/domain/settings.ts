@@ -117,7 +117,6 @@ export const baseSettings = {
   catBox: 0,
   doubleQuality: true,
   secondChest: true,
-  claimOnly: true,
   marauder: 'auto' as Perk,
   ezpz: 'auto' as Perk,
   extraDiscount: 0,

@@ -63,14 +63,14 @@ function Method() {
           </p>
           <p>
             {t(
-              'The cutoff accounts for unseen alternatives and the second chest key. Long term also values XP. Spending XP on claim counts only the final purchase. Spending it on appearance counts either roll, once. If this changes the decision, the meter also shows the rule for an offer containing the target.',
-              '门槛已考虑其他未查看的宝箱和第二箱钥匙。长期收益还考虑 XP 价值。领取时扣除只看最终购买结果，出现时扣除则任一抽出现都算，最多扣一次。若这会改变操作，进度条下方会另列首抽已出目标时的条件。',
+              'The first appearance of your target spends XP once, even if you skip the chest. In Long term, a reroll after a miss can still cost XP. Once the target appears, only the coin return and feather cost affect the reroll decision.',
+              '选中物品首次出现就消耗 XP，即使不买箱也只扣这一次。首抽未出目标时，长期收益会考虑重抽命中可能消耗的 XP。首抽已出目标时，重抽只比较金币收益与羽毛成本。',
             )}
           </p>
           <p>
             {t(
-              'Both rolls use the same XP and guarantee. The second offer permanently replaces the first. A feather is spent even if you buy nothing. Each run grants XP once.',
-              '模型假设两抽使用相同的进度和保底。重抽会永久替换首抽结果，放弃购买也消耗羽毛。每次通关只结算一次 XP。',
+              'The model uses the same odds and guarantee for both rolls. The cutoff accounts for unseen chests and the cost of a second chest key. The second offer permanently replaces the first. A feather is spent even if you buy nothing. Each run grants XP once.',
+              '模型假设两抽使用相同的掉率和保底。门槛已考虑其他未查看的宝箱和第二箱钥匙成本。重抽会永久替换首抽结果，放弃购买也消耗羽毛。每次通关只结算一次 XP。',
             )}
           </p>
         </>

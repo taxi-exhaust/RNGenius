@@ -91,7 +91,8 @@ test('Spirit Mask can drive the entire XP guide and guarantees appearance even i
   assert.equal(full.drops.SHARD_THORN.chance, 1)
   const poor = { ...g, overrides: Object.fromEntries(Object.keys(full.drops).map((id) => [id, { sell: 0 }])) }
   const decline = calculate({ ...config, g: poor }, market)
-  assert.equal(decline.plan.goal?.chance, 0)
+  assert.equal(decline.plan.goal?.chance, 1)
+  assert.equal(decline.plan.phase.kind, 'save')
   assert.deepEqual(decline.drops.SPIRIT_MASK, full.drops.SPIRIT_MASK)
   const half = calculate({ ...config, s: { ...config.s, xp: 43950 } }, market)
   approx(half.drops.SPIRIT_MASK.chance, full.drops.SPIRIT_MASK.chance!)

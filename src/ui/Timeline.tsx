@@ -51,6 +51,7 @@ export function claimHint(phase: Phase, { t, page }: UI) {
     return phase.feathers
       ? t('From ' + xp + ', top up and match', xp + ' 起可补满后配对')
       : t('Guaranteed pair from ' + xp, xp + ' 起必出目标牌，需配对')
+  if (page === 'catacombs') return t('Guaranteed from ' + xp, xp + ' 起保底出现')
   return t('Claim from ' + xp, xp + ' 起可领取')
 }
 

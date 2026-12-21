@@ -288,7 +288,7 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
                         <span className="item-status" id={'status-' + id}>
                           {current && (
                             <span className="use-now">
-                              {r?.ready && !(page === 'catacombs' && s.claimOnly && r.chance < 1)
+                              {r?.ready && page !== 'catacombs'
                                 ? t('Claim now', '现在领取')
                                 : t('Select now', '现在选择')}
                             </span>

@@ -206,7 +206,6 @@ function Advice() {
     viewMarket,
     show,
     corpse,
-    s,
   } = ui
   const e = events[focus],
     d = plan.decisions[focus]
@@ -231,9 +230,8 @@ function Advice() {
             : select
               ? page === 'experimentation'
                 ? phaseText(plan.phase, ui).title
-                : (select.ready && !(page === 'catacombs' && s.claimOnly && select.chance < 1)
-                    ? t('Claim ', '领取 ')
-                    : t('Select ', '选择 ')) + item(select.id)
+                : (select.ready && page !== 'catacombs' ? t('Claim ', '领取 ') : t('Select ', '选择 ')) +
+                  item(select.id)
               : !frozen && plan.xp >= plan.goal.need
                 ? t('Save your XP', '保留 XP')
                 : t('Save XP for ', '积攒 XP，等待 ') + goal
@@ -313,6 +311,11 @@ function Advice() {
             ' now so your next attempts benefit as you earn XP.',
           '0 XP 时掉率不变。现在选好 ' + target + '，积累进度后就能提高掉率。',
         )
+      if (page === 'catacombs' && select.ready)
+        return t(
+          'The target is guaranteed to appear. Compare chest profits after fees and any key cost before buying.',
+          '目标保底出现。买箱时比较各方案扣除开箱费和钥匙成本后的净利润。',
+        )
       if (select.chance >= 1 && select.ready)
         return t(
           target + ' is guaranteed on this attempt. Any XP above ' + number(select.need) + ' carries over.',
@@ -322,11 +325,6 @@ function Advice() {
         return t(
           'Your meter guarantees that the reward appears. You still need to match the pair to collect it.',
           '进度已满，奖励一定会出现。配对成功后才能领取。',
-        )
-      if (page === 'catacombs' && s.claimOnly && select.ready)
-        return t(
-          'The target will be offered. You only spend XP if you buy the chest containing it.',
-          '目标一定会出现在宝箱里。只有买下这个宝箱才会消耗 XP。',
         )
       return t(
         'Selecting ' +
@@ -572,19 +570,6 @@ function KismetBreakdown() {
                 '先看 ' + top + '。即使已出目标，也按首抽净利润判断，最多重抽一次。',
               )}
       </p>
-      {k.purchaseDelta !== undefined && (
-        <>
-          <Stat label={t('XP adjustment for buying a target chest', '购买目标箱时的 XP 价值调整')}>
-            <Money n={k.purchaseDelta} signed full />
-          </Stat>
-          <p className="note">
-            {t(
-              'Use the original net profit for the reroll cutoff. Then add the adjustment once to a final offer containing the target. Compare all chests including the second key cost. Skip any purchase that brings no gain.',
-              '重抽门槛直接对照首抽净利润。决定购买时，仅给最终含目标的宝箱加上这笔调整，再计入第二箱钥匙成本比较各箱。没有额外收益即可不买。',
-            )}
-          </p>
-        </>
-      )}
       {k.retry > 0 &&
         (k.targetRule === undefined ? (
           <Stat important label={t('Reroll below this net profit', '首抽净利润低于此值时重抽')}>
@@ -669,6 +654,14 @@ function Progress() {
       <Stat label={skip ? t('XP if opened', '若开启可得 XP') : t('New RNG Meter XP', '本次新增 RNG Meter XP')}>
         +{number(e.xp)} XP
       </Stat>
+      {page === 'catacombs' && select && (
+        <p className="note">
+          {t(
+            'The first appearance of the selected item spends meter XP. Rerolling or skipping the chest cannot restore it.',
+            '选中物品首次出现时就会消耗 XP。重抽或放弃购买都不会返还 XP。',
+          )}
+        </p>
+      )}
       {showHit && (
         <Stat label={t('XP after a target hit', '命中目标后剩余 XP')}>
           {number(nextXP(rollXP, e.xp, select.need, true))} XP
