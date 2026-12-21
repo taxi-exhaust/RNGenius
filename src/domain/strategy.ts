@@ -2,9 +2,11 @@ import { repeatPolicy } from './repeatPolicy'
 import { shaftPolicy, SHAFT_TIE } from './shaftPolicy'
 import {
   ANANKE_XP,
+  betterFeatherReturn,
   chooseFeathers,
   featherCashFloor,
   featherLimit,
+  paybackGrid,
   featherTransitions,
   type Ananke,
 } from './ananke'
@@ -203,24 +205,30 @@ export function continuation(
       }
     }
   }
-  const split = best < ceiling / 3 && (canBuy || ceiling / dx > limit) ? best : ceiling
+  // A missed match can retain up to one feather beyond a guarantee.
+  const end = Math.min(ceiling, best + ANANKE_XP)
+  const aligned =
+    pairs && !events[0].allowAnankeLoss ? paybackGrid(pairs, events[0].xp, end, horizon) : undefined
+  const split = aligned ? end : best < ceiling / 3 && (canBuy || ceiling / dx > limit) ? best : ceiling
   const nearStep = Math.max(dx, split / (split < ceiling ? limit / 2 : limit))
   const count = Math.ceil(split / nearStep)
   const step = Math.max(nearStep, (ceiling - split) / Math.max(1, limit - count))
-  const grid = new Set<number>([0, ceiling])
-  for (let i = 1; i < count; ++i) {
-    grid.add(i * nearStep)
-    // Keep the two sides of a price jump separate as it propagates
-    // backwards through future saves, purchases and matches.
-    if (alignPairs) grid.add(i * nearStep - 1)
-  }
+  const grid = aligned ?? new Set<number>([0])
+  grid.add(ceiling)
+  if (!aligned)
+    for (let i = 1; i < count; ++i) {
+      grid.add(i * nearStep)
+      // Keep the two sides of a price jump separate as it propagates
+      // backwards through future saves, purchases and matches.
+      if (alignPairs) grid.add(i * nearStep - 1)
+    }
   for (let i = 0; i * step + split < ceiling; ++i) grid.add(split + i * step)
   const requirements = new Set((pairs ?? available.flatMap((e) => e.goals)).map((t) => t.need))
   for (const need of requirements) {
     const max = pairs ? featherLimit(0, need) : 0
     for (let k = 0; k <= max; k++) {
       const threshold = need - k * ANANKE_XP
-      if (threshold < 0 || threshold > ceiling) continue
+      if (threshold < 0 || threshold > ceiling || (aligned && threshold < end)) continue
       grid.add(threshold)
       grid.add(Math.max(0, threshold - 1))
     }
@@ -237,6 +245,9 @@ export function continuation(
       if (points[m] > value) hi = m
       else lo = m
     }
+    // Round-off from adding fractional XP must not cross a price jump.
+    if (aligned && value - points[lo] < 1e-7) return lo
+    if (aligned && points[hi] - value < 1e-7) return hi
     return lo + (value - points[lo]) / (points[hi] - points[lo])
   }
   let prev = new Float64Array(size),
@@ -652,6 +663,7 @@ function evaluator(events: Encounter[], v: Future) {
   const pairs = stages[0]?.trials.map(({ t }) => t)
   // Next action has no continuation, even if a long-term preference is saved.
   const payLater = experiment?.allowAnankeLoss && v.points.length > 0
+  const preferCash = experiment?.anankePrice !== undefined && !payLater && v.points.length > 0
   function decide(x: number) {
     if (experiment?.anankePrice === undefined || !cycle?.featherNeed || !Number.isFinite(experiment.cost))
       return { phase: evaluateRoll(x), ananke: undefined, floor: 0 }
@@ -660,14 +672,28 @@ function evaluator(events: Encounter[], v: Future) {
     const floor = featherCashFloor(x, pairs, payLater)
     const price = experiment.anankePrice
     const required = (count: number) => (count ? floor + count * price : undefined)
-    const ananke = chooseFeathers(x, cycle.featherNeed, price, (y, count) => {
-      evaluateRoll(y, true, required(count))
-      return {
-        active: !!chosen,
-        cash: chosen?.gain ?? 0,
-        value: (chosen?.advantage ?? 0) + v.at(y + experiment.xp),
-      }
-    })
+    const ananke = chooseFeathers(
+      x,
+      cycle.featherNeed,
+      price,
+      (y, count) => {
+        const minimum = required(count)
+        if (
+          minimum !== undefined &&
+          !payLater &&
+          !pairs.some((t) => y - ANANKE_XP < t.need && t.eval(y / t.need).gain > minimum)
+        ) {
+          return { active: false, cash: 0, value: 0 }
+        }
+        evaluateRoll(y, true, minimum)
+        return {
+          active: !!chosen,
+          cash: chosen?.gain ?? 0,
+          value: (chosen?.advantage ?? 0) + v.at(y + experiment.xp),
+        }
+      },
+      preferCash,
+    )
     // Restore the chosen offer in the shared ranking buffers. The phase
     // boundaries refer to XP before using any recommended feathers.
     const phase: Phase = {
@@ -710,7 +736,7 @@ function evaluator(events: Encounter[], v: Future) {
               const cash = trial.gain - (k ? k * price : 0)
               if (k && cash <= minimum) continue
               const value = cash + (miss - baseline) + trial.chance * (hit - miss)
-              if (value > advantage + EPS) {
+              if (betterFeatherReturn(value - advantage, cash - cashGain, preferCash)) {
                 advantage = value
                 cashGain = cash
                 chance = trial.chance

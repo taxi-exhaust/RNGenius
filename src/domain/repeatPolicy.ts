@@ -1,24 +1,28 @@
-import { ANANKE_XP, featherLimit, featherTransitions } from './ananke'
+import { ANANKE_XP, featherLimit, featherTransitions, paybackGrid } from './ananke'
 import type { Encounter, Goal, Cycle } from './strategy'
 
 // One attempt per transition. For fixed prices and modifiers solve
 // g + h(x) = max_a E[net(a) + h(next XP)]. Only differences of h matter.
 
-function grid(goals: Goal[], earned: number, cycle: Cycle, balance: number, canBuy: boolean) {
+function grid(goals: Goal[], earned: number, cycle: Cycle, balance: number, canBuy: boolean, payNow: boolean) {
   const scale = cycle.need
   const dx = Math.max(earned, scale / 1800)
   const limit =
     Math.max(balance, scale, ...goals.map((t) => t.need)) + Math.max(scale, canBuy ? ANANKE_XP : 0, 2 * earned)
-  const knots = new Set([0, earned, limit])
+  const end = Math.min(limit, scale + ANANKE_XP + 2 * earned)
+  const aligned = payNow ? paybackGrid(goals, earned, end, 0) : undefined
+  const knots = aligned ?? new Set([0, earned])
+  knots.add(limit)
+  const split = aligned ? end : scale + 2 * earned
   // Keep the reachable lattice for ordinary cycles. Beyond it use a
   // geometric tail so a very expensive dye cannot coarsen the main grid.
-  for (let i = 1; i * dx <= scale + 2 * earned; i++) knots.add(i * dx)
-  for (let x = scale + 2 * earned; x < limit; x += Math.max(dx, x / 64)) knots.add(x)
+  if (!aligned) for (let i = 1; i * dx <= split; i++) knots.add(i * dx)
+  for (let x = split; x < limit; x += Math.max(dx, x / 64)) knots.add(x)
   for (const need of new Set(goals.map((t) => t.need))) {
     const n = canBuy ? featherLimit(0, need) : 0
     for (let k = 0; k <= n; k++) {
       const at = need - k * ANANKE_XP
-      if (at <= 0) break
+      if (at <= 0 || (aligned && at < end)) break
       knots.add(at)
       knots.add(Math.max(0, at - Math.min(1, earned)))
       knots.add(at + earned)
@@ -98,7 +102,7 @@ export function repeatPolicy(e: Encounter, cycle: Cycle, balance: number) {
   const goals = e.goals.filter((t) => (cycle.locked ? t.id === cycle.id : !t.dominatedPair))
   const price = e.anankePrice ?? Infinity
   const canBuy = Number.isFinite(price)
-  const { points, locate, step } = grid(goals, e.xp, cycle, balance, canBuy)
+  const { points, locate, step } = grid(goals, e.xp, cycle, balance, canBuy, canBuy && !e.allowAnankeLoss)
   const n = points.length
   const miss = new Float64Array(n),
     hit = new Float64Array(n),

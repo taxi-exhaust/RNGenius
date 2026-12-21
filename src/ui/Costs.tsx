@@ -4,7 +4,7 @@ import { Field, Select, Dialog } from './components'
 import { Group, Num, Switch, PerkField } from './SettingsControls'
 
 export function Costs() {
-  const { page, s, g, t, floor, change, show, close } = useUI()
+  const { page, s, t, floor, change, show, close } = useUI()
   return (
     <Dialog
       wide
@@ -191,16 +191,6 @@ export function Costs() {
       ) : page === 'experimentation' ? (
         <>
           <Group open icon="EXP_BOTTLE" title={t('Resets & XP costs', '重置与经验成本')}>
-            {g.objective === 'long' && (
-              <Switch
-                k="allowAnankeLoss"
-                label={t('Allow Ananke payback on later boards', '允许 Ananke 跨局回本')}
-                note={t(
-                  'By default, feathers must increase this board’s expected net coins. Enable to let future XP savings offset a loss now.',
-                  '默认只在羽毛能提高本局预期净收益时使用。开启后，允许用结余 XP 在后续实验中节省的费用抵消本局亏损。',
-                )}
-              />
-            )}
             {s.reset > 0 && (
               <>
                 <Switch

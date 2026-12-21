@@ -296,8 +296,8 @@ export function StrategyHelp() {
       {page === 'experimentation' && (
         <p>
           {t(
-            'Ananke Feathers are chosen automatically before each experiment. Change the buy price from the meter. Each ranked item uses its own best quantity.',
-            '每次实验开始前自动比较 Ananke Feather 用量。点击进度条下方的羽毛可修改买入价。排行中的每件物品分别计算最优用量。',
+            'Each ranked item uses its own best Ananke quantity. Edit the price from the meter. Long term allows payback on later boards by default. Turn it off to require higher expected net coins on the current board.',
+            '排行中的每件物品分别计算最优 Ananke Feather 用量。点击进度条下方的羽毛可修改买入价。长期收益默认允许跨局回本。关闭后，只有能提高本局预期净收益才会用羽毛。',
           )}
         </p>
       )}
@@ -474,6 +474,25 @@ export function StrategySettings() {
         </button>
       )}
       <TradeModes />
+      {page === 'experimentation' && g.objective === 'long' && (
+        <div className="pool-settings">
+          <Switch
+            k="allowAnankeLoss"
+            label={t('Allow Ananke payback on later boards', '允许 Ananke 跨局回本')}
+          />
+          <p className="setting-hint">
+            {s.allowAnankeLoss
+              ? t(
+                  'Surplus XP can offset a loss now by saving feathers later.',
+                  '允许用结余 XP 在后续实验中节省的羽毛费用抵消本局亏损。',
+                )
+              : t(
+                  'Only use feathers if they increase this board’s expected net coins.',
+                  '仅在羽毛能提高本局预期净收益时使用。',
+                )}
+          </p>
+        </div>
+      )}
       {page === 'catacombs' && (
         <div className="pool-settings">
           <Switch k="secondChest" label="Dungeon Chest Key" />

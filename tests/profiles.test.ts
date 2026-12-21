@@ -213,6 +213,7 @@ test('Superpairs ignores retired manual feather counts without changing XP or ot
   const read = () => readProfile('experimentation', 0, 'F7', initial)
   const s = read()
   assert.equal('feathers' in s, false)
+  assert.equal(s.allowAnankeLoss, true)
   assert.equal(s.xp, 350000.5)
   assert.equal(s.match, 96)
   assert.equal(s.juice, 1)
@@ -233,7 +234,7 @@ test('Superpairs isolates stake-specific strategy and reset expenses while retai
     ...read(),
     xp: 82,
     stake: 5,
-    allowAnankeLoss: true,
+    allowAnankeLoss: false,
     reset: 3,
     juice: 1,
     planLength: 128,
@@ -249,7 +250,7 @@ test('Superpairs isolates stake-specific strategy and reset expenses while retai
   const low = updateProfile('experimentation', 0, 'F7', initial, a, { stake: 0 })
   assert.equal(low.xp, 82)
   assert.equal(low.match, 98)
-  assert.equal(low.allowAnankeLoss, false)
+  assert.equal(low.allowAnankeLoss, true)
   assert.equal(low.reset, 0)
   assert.equal(low.juice, 0)
   assert.equal(low.buyXP, true)

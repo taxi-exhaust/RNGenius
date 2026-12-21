@@ -46,8 +46,8 @@ function Method() {
           </p>
           <p>
             {t(
-              'By default, buying feathers must earn more net coins this board than the best choice without them. Ties favor fewer feathers. In Long term, turn on “Allow Ananke payback on later boards” in Advanced strategy settings to count future savings toward this cost.',
-              '默认要求买羽毛后本局预期净收益高于不用羽毛的最佳方案，收益相同时优先少用。选择长期收益时，可在高级策略设置中开启「允许 Ananke 跨局回本」，让后续实验节省的费用抵消本局亏损。',
+              'Long term allows payback on later boards by default. To require a higher expected net return on this board than the best choice without feathers, turn off “Allow Ananke payback on later boards” in Strategy settings. Next action always compares this board alone.',
+              '长期收益默认允许跨局回本。在策略设置中关闭「允许 Ananke 跨局回本」后，只有用羽毛能让本局预期净收益超过不用羽毛的最佳方案，才会推荐购买。本次收益始终只比较当前一局。',
             )}
           </p>
           <p>

@@ -32,11 +32,31 @@ export function redistributeIntervals(
     const right = kept[i + 1]
     // Split each entire gap once, giving the left action the odd XP.
     const to = right ? Math.ceil((phase.to + 1 + right.from) / 2) - 1 : phase.to === limit ? limit : limit - 1
-    result.push(
-      from === phase.from && to === phase.to
-        ? phase
-        : { ...phase, from, to, sourceFrom: phase.from, sourceTo: phase.to },
-    )
+    const previous = result.at(-1)
+    // A discarded alternative can leave identical Superpairs cards on
+    // either side. Keep one card, without touching the original guide.
+    if (
+      phase.feathers !== undefined &&
+      previous?.feathers === phase.feathers &&
+      previous.kind === phase.kind &&
+      previous.id === phase.id &&
+      previous.open === phase.open &&
+      previous.eligible === phase.eligible &&
+      previous.missing === phase.missing
+    ) {
+      result[result.length - 1] = {
+        ...previous,
+        to,
+        sourceFrom: previous.sourceFrom ?? previous.from,
+        sourceTo: phase.to,
+      }
+    } else {
+      result.push(
+        from === phase.from && to === phase.to
+          ? phase
+          : { ...phase, from, to, sourceFrom: phase.from, sourceTo: phase.to },
+      )
+    }
     from = to + 1
   }
 

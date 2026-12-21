@@ -45,7 +45,9 @@ function check(page: Route, floor = 'F7', boss = 0, g: Global = globalDefaults, 
     g.sellMode,
     g.objective,
     !s.planLength && 'repeated',
-    s.allowAnankeLoss && 'allow payback later',
+    page === 'experimentation' &&
+      g.objective === 'long' &&
+      (s.allowAnankeLoss ? 'allow payback later' : 'pay now'),
   ]
     .filter(Boolean)
     .join(' ')
@@ -104,6 +106,14 @@ for (const planLength of [32, 0]) {
     overrides: { ANANKE_FEATHER: { buy: 30_000_000 }, ENCHANTMENT_FIRST_STRIKE_5: { sell: 110_000_000 } },
   }
   check('experimentation', 'F7', 0, g, { planLength })
+  check('experimentation', 'F7', 0, g, { planLength, allowAnankeLoss: false, pity: 3 })
+  check('experimentation', 'F7', 0, g, {
+    planLength,
+    allowAnankeLoss: false,
+    match: 98,
+    pity: 10,
+    pairXP: 1250,
+  })
   for (const allowAnankeLoss of [false, true])
     check('experimentation', 'F7', 0, g, {
       planLength,

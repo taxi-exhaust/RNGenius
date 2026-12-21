@@ -109,7 +109,8 @@ The [community Wiki](https://hypixelskyblock.minecraft.wiki/w/RNG_Meters#RNG_Met
 4. Select the 350,000 XP card. The recommendation should be **Ananke × 1**. Focus the meter and press End to reach 500,000 XP and check for **No Ananke**. The target still requires a successful match. A failed match keeps the boosted progress, and the attempt awards XP once.
 5. Switch to **Grand**, choose **Auto** and **Next action**, enter 0 XP and set the Ananke Feather buy price to 1M. With the other prices and modifiers at their defaults, check for **Ananke × 1** and **Protection VI**. The meter should still read 0 XP. Clear the override afterward.
 6. In **Auto**, verify the chart ends at the item with the highest net guarantee value per XP. At 100%, the solver should still compare all eligible items, including those with higher XP requirements. Pin an item and confirm the search stops at the fewest feathers needed to fill its own meter.
-7. Pin **First Strike V** on **Metaphysical**, select **Long term** with 32 attempts, set both trade modes to **Order** and use a 100% match rate. Set the Ananke Feather buy price to 30M and First Strike V net sell to 110M. Check for zero feathers at 0 and 49,999 XP and three feathers at 50,000 XP. Return to 0 XP and enable **Allow Ananke payback on later boards**. Check for four feathers, a 120M cost, a current change near −10.03M and a positive change including future XP. Turn the option off and clear the overrides.
+7. Pin **First Strike V** on **Metaphysical** and select **Long term** with 32 attempts, both trade modes set to **Order** and 100% match rate. Set the Ananke buy price to 30M and First Strike V net sell to 110M. In **Strategy settings**, confirm **Allow Ananke payback on later boards** defaults on for a new stake. At 0 XP, verify four feathers, a 120M cost, a current change near −10.03M and a positive change including future XP.
+8. Switch payback off. Check for zero feathers at 0 and 49,999 XP and three at 50,000 XP. With Pity 3, 412 XP per board and **Discard short intervals** at 0%, verify six starts at 0, 37,228, 50,000, 200,000, 350,000 and 500,000 XP. Reload to verify the switch stays off. Restore the settings and clear the overrides.
 
 ## Target ranking and market
 
@@ -177,7 +178,8 @@ The [community Wiki](https://hypixelskyblock.minecraft.wiki/w/RNG_Meters#RNG_Met
 4. 点 350,000 XP 的策略卡，确认显示「Ananke × 1」。选中进度条后按 End 到 500,000 XP，确认显示「不用 Ananke」。保底目标仍须配对，未配对成功时保留羽毛增加的 XP，最后只加一次本局 XP。
 5. 切到 **Grand**，选择**自动**和**本次收益**，输入 0 XP，将 Ananke Feather 买入价改为 1M。其他价格和加成保持默认，确认建议使用「Ananke × 1」并选择 **Protection VI**。进度条仍应显示 0 XP。检查后清空手动报价。
 6. 自动模式下，核对图表的 100% 刻度是否由每 XP 保底净价值最高的物品决定。到达 100% 时仍应比较全部可选物品，包括 XP 门槛更高的物品。锁定后检查羽毛用量是否只比较到补满该物品所需的最少根数。
-7. 选择 **Metaphysical**，锁定 **First Strike V**，选择**长期收益**并考虑 32 局。买卖都选挂单，配对成功率为 100%，Ananke 单价设为 30M，First Strike V 卖出实收设为 110M。确认 0 和 49,999 XP 不用羽毛，50,000 XP 用 3 根。回到 0 XP，开启**允许 Ananke 跨局回本**，确认使用 4 根、花费 120M，本局净收益变化约为 −10.03M，计入后续 XP 的收益变化为正。关闭该选项并清空手动报价。
+7. 选择 **Metaphysical**，锁定 **First Strike V**，选择**长期收益**并考虑 32 局。买卖都选挂单，配对成功率为 100%，Ananke 单价设为 30M，First Strike V 卖出实收设为 110M。检查新档位的**策略设置**中**允许 Ananke 跨局回本**默认开启。0 XP 时应推荐 4 根，花费 120M，本局净收益变化约为 −10.03M，计入后续 XP 的收益变化为正。
+8. 关闭跨局回本。确认 0 和 49,999 XP 时不用羽毛，50,000 XP 时用 3 根。将 Pity 设为 3，每局获得 412 XP，「丢弃短区间」设为 0%，核对六段的起点分别为 0、37,228、50,000、200,000、350,000 和 500,000 XP。刷新后应保持关闭。检查后恢复原设置并清空手动报价。
 
 ## Repeatable checks
 
@@ -195,5 +197,5 @@ npm run test:ui
 - [Earnings tests](tests/earnings.test.ts) reconcile the profit panel, key choices, XP resets, one-off expenses, missing prices and mineshaft branches. [Profile tests](tests/profiles.test.ts) cover legacy settings, separate floors, tiers and stakes.
 - Controlled Hypixel responses cover all four trade combinations, interrupted auction scans, cancellation, missing costs and manual repair. A cached visit updates each enabled feed once. Advancing 90 minutes, switching activities, returning to the tab and reconnecting trigger no further requests.
 - The [rendering checks](tests/pixels.mjs) sample English and Chinese headings at 1× and 2× and verify body fonts, asset dimensions and transparency.
-- The guide check compares unfiltered strategy intervals with full rankings across 64 profiles. The [Frozen Corpses check](scripts/check-corpses.ts) holds future XP values fixed and checks the choices at sampled balances and every boundary across 41 profiles for each target mode. Both checks use the bundled snapshot. See the [model notes](README.md#model) for sampling limits and uncertain rates.
+- The guide check compares unfiltered strategy intervals with full rankings across 68 profiles. The [Frozen Corpses check](scripts/check-corpses.ts) holds future XP values fixed and checks the choices at sampled balances and every boundary across 41 profiles for each target mode. Both checks use the bundled snapshot. See the [model notes](README.md#model) for sampling limits and uncertain rates.
 - The chest check compares 2,828 rows across 152 Wiki columns. It separately reports 48 residual Undead Essence quantities that disagree with the published quality budget. The model conserves that budget.
