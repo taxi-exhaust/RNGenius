@@ -61,7 +61,9 @@ Use the interval arrows and select a row in [**All ranges**](docs/qa/guide.webp)
 
 Switch activities and Slayer bosses. Check that the selected block moves to the correct tab and the full-screen scene changes. Click the game model to see loot details. In Frozen Corpses, verify that the Lapis model at 0 XP changes to Vanguard at the guarantee in the example above. Each model should open the corresponding drops. Move the mouse from edge to edge. Only the background should move. Check that the panels, text, models and XP tracks stay in place.
 
-Open **Advanced strategy settings**. The mask should travel up to the top accent line, then travel down from the line on dismissal. The background dims and brightens over the same 210 ms as the dialog. Check that Escape returns focus to the trigger.
+With a visible page scrollbar, scroll partway down the calculator. Select **Why this plan?**, open **How it works** inside it, then close both dialogs. The tabs, side panels, background and page scroll position should stay fixed. The mask should travel up to the top accent line, then travel down from the line on dismissal. The background dims and brightens over the same 210 ms as the dialog. Check that Escape returns focus to the trigger.
+
+On the picker and in the calculator, open **Language** and **Display settings**. Each dropdown should expand downward from its button and retract upward in 160 ms.
 
 Open **Display settings** with the gear. Turn off **Background parallax** while keeping **Animations** on. Switch activities again and check that only the transitions play. Move **Scene brightness** from 60% to 200% and check that each background brightens evenly across the screen, including on mobile. Press Escape and reload to check persistence. Enable reduced motion at the system level to pause both effects, then disable it to restore your saved choices.
 
@@ -130,7 +132,7 @@ The [community Wiki](https://hypixelskyblock.minecraft.wiki/w/RNG_Meters#RNG_Met
 
 ## 中文界面检查
 
-首次打开首页时，检查[桌面](docs/qa/start.webp)和[手机](docs/qa/start-mobile.webp)的玩法选择条。进入 Catacombs，选 M4，点击标题或问号返回，再打开首页应恢复 M4。通过 F7 链接进入时应打开 F7。悬停在玩法上时，选项应轻微上移，底色保持原样。问号悬停时无提示，点击后返回开始界面。切换玩法时，检查背景渐变和图标移位。从 Catacombs 切换到 Frozen Corpses 时，楼层选项先被金色色块覆盖，再从一侧收起。RNG Meter 向上收至标题，标题移动到新位置后，新策略向下展开。手机上标题和已存 XP 输入框应同时保留。滚动到行情表底部再切换，确认只有切换前后可见的面板参与动画。加成切换到策略时，主题色蒙版向右滑，盖住旧内容再揭开新内容。切回加成时向左滑。滑块行程过半时蒙版应铺满面板，320 毫秒后滑块和蒙版同时停下。打开高级策略设置，蒙版向上滑至顶部色线，关闭时从色线向下滑出。背景同步变暗和恢复，开关各用 210 毫秒。按 Esc 后，焦点应回到打开弹窗的按钮。点击分段策略，确认左侧色线向右铺满卡片。打开[宽屏布局](docs/qa/workspace.webp)滚动到行情表，确认两侧面板保持原位，正文在接触标签前淡出，顶栏背景保持透明。
+首次打开首页时，检查[桌面](docs/qa/start.webp)和[手机](docs/qa/start-mobile.webp)的玩法选择条。进入 Catacombs，选 M4，点击标题或问号返回，再打开首页应恢复 M4。通过 F7 链接进入时应打开 F7。悬停在玩法上时，选项应轻微上移，底色保持原样。问号悬停时无提示，点击后返回开始界面。切换玩法时，检查背景渐变和图标移位。从 Catacombs 切换到 Frozen Corpses 时，楼层选项先被金色色块覆盖，再从一侧收起。RNG Meter 向上收至标题，标题移动到新位置后，新策略向下展开。手机上标题和已存 XP 输入框应同时保留。滚动到行情表底部再切换，确认只有切换前后可见的面板参与动画。加成切换到策略时，主题色蒙版向右滑，盖住旧内容再揭开新内容。切回加成时向左滑。滑块行程过半时蒙版应铺满面板，320 毫秒后滑块和蒙版同时停下。打开高级策略设置，蒙版向上滑至顶部色线，关闭时从色线向下滑出。背景同步变暗和恢复，开关各用 210 毫秒。按 Esc 后，焦点应回到打开弹窗的按钮。页面滚动后，先打开**推荐依据**，再点弹窗里的**计算方式**。依次关闭两个弹窗，确认标签栏、两侧面板、背景及滚动位置均保持不变。在开始页和详情页分别打开显示设置和语言菜单，确认菜单从按钮下方向下展开、向上收回，开合各用 160 毫秒。点击分段策略，确认左侧色线向右铺满卡片。打开[宽屏布局](docs/qa/workspace.webp)滚动到行情表，确认两侧面板保持原位，正文在接触标签前淡出，顶栏背景保持透明。
 
 新配置的**丢弃短区间**默认为 1%。复现原始收益与开启示例时，除非另有标注，请设为 0%。
 

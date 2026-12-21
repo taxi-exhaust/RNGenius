@@ -274,15 +274,11 @@
   inherits: true;
   initial-value: 0;
 }
-.dialog[open],
-.display-options,
-.lang-options {
-  --menu-progress: 1;
-  transition: --menu-progress var(--menu-time, 210ms) ease-in-out;
-  clip-path: inset(max(0%, 100% - var(--menu-progress) * 200%) 0 0);
-}
 .dialog[open] {
+  --menu-progress: 1;
   background: var(--accent);
+  transition: --menu-progress 210ms ease-in-out;
+  clip-path: inset(max(0%, 100% - var(--menu-progress) * 200%) 0 0);
 }
 .dialog[open] > .dialog-content {
   clip-path: inset(clamp(0%, 200% - var(--menu-progress) * 200%, 100%) 0 0);
@@ -291,11 +287,13 @@
   opacity: var(--menu-progress);
 }
 
-/* Toolbar menus have no dialog wrapper. Sweep a solid layer off their
-   contents and retain the hidden menu just long enough for the exit. */
+/* Dropdowns grow down from their trigger. The accent layer follows the
+   same direction to uncover the contents, then reverses on dismissal. */
 .display-options,
 .lang-options {
+  --menu-progress: 1;
   --menu-time: 160ms;
+  clip-path: inset(0 0 max(0%, 100% - var(--menu-progress) * 200%) 0);
   transition:
     --menu-progress var(--menu-time) ease-in-out,
     display var(--menu-time) allow-discrete;
@@ -306,7 +304,7 @@
   inset: 0;
   pointer-events: none;
   background: var(--accent);
-  clip-path: inset(0 0 max(0%, var(--menu-progress) * 200% - 100%) 0);
+  clip-path: inset(max(0%, var(--menu-progress) * 200% - 100%) 0 0);
 }
 .dialog[open][inert],
 :is(.display-options, .lang-options)[hidden] {

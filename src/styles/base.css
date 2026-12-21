@@ -112,6 +112,11 @@ body {
   min-width: 300px;
   font-size: inherit;
 }
+/* Keep the calculator's width when a modal locks document scrolling.
+   The activity picker has no modals and can use the full viewport. */
+:root:has(main) {
+  scrollbar-gutter: stable;
+}
 body:has(dialog[open]) {
   overflow: hidden;
 }

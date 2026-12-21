@@ -38,7 +38,11 @@ await once(server, 'listening')
 const host = 'http://127.0.0.1:' + server.address().port
 const root = host + prefix
 const issues = []
-const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined })
+const b = await chromium.launch({
+  executablePath: process.env.CHROMIUM || undefined,
+  // Exercise the real viewport width when modal dialogs lock the scrollbar.
+  ignoreDefaultArgs: ['--hide-scrollbars'],
+})
 const context = await b.newContext({ reducedMotion: 'reduce', viewport: { width: 1536, height: 1024 } })
 context.setDefaultTimeout(9000)
 context.on('page', (page) => {
