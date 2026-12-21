@@ -3,10 +3,21 @@
   container-type: inline-size;
 }
 .meter-panel > .loading {
-  min-height: 245px;
+  min-height: 310px;
 }
 .page-0 .meter-panel > .loading {
-  min-height: 352px;
+  min-height: 396px;
+}
+.page-2 .meter-panel > .loading {
+  min-height: 365px;
+}
+@container (max-width: 555px) {
+  .meter-panel > .loading {
+    min-height: 425px;
+  }
+  :is(.page-0, .page-2) .meter-panel > .loading {
+    min-height: 530px;
+  }
 }
 .meter-panel .panel-header {
   justify-content: flex-start;
@@ -113,13 +124,12 @@
   padding: 6px 9px;
   gap: 5px;
   background: var(--input);
-  border: 1px solid var(--line);
 }
 .xp-input.many-digits {
   width: 181px;
 }
 .xp-input:focus-within {
-  border-color: var(--accent);
+  outline: 2px solid var(--accent);
 }
 .xp-input svg {
   color: var(--muted);
@@ -181,9 +191,9 @@
   align-self: stretch;
   min-width: 0;
   position: relative;
-  background: var(--input);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--mark, var(--accent));
+  background: var(--head);
+  isolation: isolate;
+  border-left: 4px solid var(--mark, var(--accent));
   color: var(--text);
   padding: 5px 9px;
   display: flex;
@@ -205,10 +215,24 @@
 .leaders .skip {
   --mark: var(--muted);
 }
-.switch-point[aria-pressed='true'],
-.switch-point:hover {
-  background: var(--selected);
-  border-color: var(--mark, var(--accent));
+/* Keep the line solid under the leader. Its fill is driven by selection only. */
+.switch-point::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--mark, var(--accent));
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.switch-point[aria-pressed='true']::before {
+  transform: scaleX(1);
+}
+.switch-point[aria-pressed='true'] {
+  color: var(--ink);
+}
+.switch-point[aria-pressed='true'] :is(.switch-position, b, .kismet-note, .ananke-note) {
+  color: inherit;
 }
 .switch-position {
   justify-content: space-between;
@@ -729,7 +753,6 @@
   place-items: center;
   padding: 3px;
   background: var(--input);
-  border: 1px solid var(--line);
 }
 .target-image .sprite {
   --icon-size: 44px !important;

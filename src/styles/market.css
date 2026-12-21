@@ -271,7 +271,7 @@
 }
 .price-cell input {
   background: var(--input);
-  border: 1px solid var(--soft-line);
+  border: 0;
   color: inherit;
   text-align: right;
   line-height: 19px;
@@ -280,7 +280,7 @@
 }
 .price-cell input:hover,
 .price-cell input:focus {
-  border-color: var(--accent);
+  outline: 2px solid var(--accent);
 }
 .price-cell > svg,
 .price-cell button {
@@ -305,7 +305,6 @@
   background: var(--selected);
 }
 .price-cell.custom input {
-  border-color: #b99549;
   color: var(--gold);
 }
 .price-cell.missing input::placeholder {

@@ -1,5 +1,5 @@
 import { planEarnings } from '../domain/earnings'
-import { CurrentChoice } from './Recommendation'
+import { ChoiceHeader, CurrentChoice } from './Recommendation'
 import { encounterXP } from '../domain/strategy'
 import {
   IconCheck,
@@ -163,7 +163,9 @@ export function TypeSelection() {
 }
 
 export function Corpses() {
-  const { t, corpse, corpseAction, data, show, change, g } = useResults()
+  const { t, corpse, corpseAction, data, show, change, g } = useUI()
+  // Keep the panel in the transition while the worker calculates its contents.
+  if (!data) return <section className="openings" aria-busy="true" />
   const long = g.objective === 'long'
   return (
     <section className="openings">
@@ -425,24 +427,25 @@ export function Arena({ showSummary }: { showSummary: boolean }) {
   return (
     <section className="arena" aria-busy={calculating} aria-label={t('Recommendation', '策略建议')}>
       <div className="outlook" id="recommendation" tabIndex={-1}>
-        {data ? (
-          <>
-            <div className="advice">
-              <div className="briefing">
+        <div className="advice">
+          <div className="briefing">
+            <ChoiceHeader />
+            {data ? (
+              <>
                 <CurrentChoice />
                 <button type="button" className="explain" onClick={() => show('why')}>
                   <IconInfoCircle size={16} />
                   {t('Why this plan?', '推荐依据')}
                   <IconChevronRight size={15} />
                 </button>
-              </div>
-              {frozen ? <FrozenLoot /> : <Activity />}
-            </div>
-            {showSummary && <RunSummary />}
-          </>
-        ) : (
-          <Loading />
-        )}
+              </>
+            ) : (
+              <Loading />
+            )}
+          </div>
+          {data && (frozen ? <FrozenLoot /> : <Activity />)}
+        </div>
+        {showSummary && (data ? <RunSummary /> : <div className="run-stats" aria-hidden="true" />)}
       </div>
       {(unavailable || missing.length > 0) && (
         <button type="button" className="notice" onClick={() => viewMarket('unpriced')}>

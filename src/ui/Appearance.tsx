@@ -67,7 +67,7 @@ export function AppearanceMenu({ values, set, reduced }: Appearance) {
       >
         <IconSettings />
       </button>
-      <section id={menu} className="display-options frame" aria-label={title} hidden={!open}>
+      <section id={menu} className="display-options frame" aria-label={title} hidden={!open} inert={!open}>
         <h2>{title}</h2>
         {(
           [

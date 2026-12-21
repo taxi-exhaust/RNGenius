@@ -27,7 +27,8 @@ export type UI = ReturnType<typeof language> &
     feeds: Feeds
     change: (s: Partial<Profile>) => void
     global: (g: Partial<Preferences>) => void
-    navigate: (page: Route) => void
+    home: boolean
+    navigate: (page: Route | 'home') => void
     choose: (boss: number, floor: string) => void
     show: (popup: Popup) => void
     viewMarket: (scope?: MarketScope) => void

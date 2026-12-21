@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   IconChartBarPopular,
   IconChevronDown,
@@ -18,65 +18,6 @@ import { href, root } from './paths'
 import { routeNames } from './language'
 import { Sprite } from './components'
 import { AppearanceMenu, type Appearance } from './Appearance'
-
-function About() {
-  const { t } = useUI()
-  const description = useId()
-  const root = useRef<HTMLDivElement>(null)
-  const [open, setOpen] = useState(false)
-  useEffect(() => {
-    if (!open) return
-    const hide = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false)
-    }
-    const escape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('pointerdown', hide)
-    document.addEventListener('keydown', escape)
-    return () => {
-      document.removeEventListener('pointerdown', hide)
-      document.removeEventListener('keydown', escape)
-    }
-  }, [open])
-  return (
-    <div
-      className="about"
-      ref={root}
-      onPointerEnter={(e) => {
-        if (e.pointerType === 'mouse') setOpen(true)
-      }}
-      onPointerLeave={(e) => {
-        if (e.pointerType === 'mouse') setOpen(false)
-      }}
-      onBlur={() => setOpen(false)}
-    >
-      <button
-        type="button"
-        aria-label={t('About RNGenius', '关于 RNGenius')}
-        aria-describedby={description}
-        aria-expanded={open}
-        onFocus={(e) => {
-          if (e.currentTarget.matches(':focus-visible')) setOpen(true)
-        }}
-        onClick={(e) => {
-          if (e.currentTarget.matches(':hover') && matchMedia('(hover: hover)').matches) setOpen(true)
-          else setOpen((v) => !v)
-        }}
-      >
-        <IconHelpCircle size={21} aria-hidden="true" />
-      </button>
-      <div role="tooltip" id={description} className="about-tip" hidden={!open}>
-        <span>
-          {t(
-            'Compare RNG Meter targets in Hypixel SkyBlock. See when to switch for the highest expected profit at current prices and bonuses.',
-            '根据 Hypixel SkyBlock 行情和你的加成，计算各阶段预期收益最高的 RNG Meter 目标和切换时机。',
-          )}
-        </span>
-      </div>
-    </div>
-  )
-}
 
 function LanguageMenu() {
   const { g, t, global } = useUI()
@@ -112,24 +53,22 @@ function LanguageMenu() {
         <span>{t('EN', '中文')}</span>
         <IconChevronDown className="chev" size={16} stroke={3} />
       </button>
-      {open && (
-        <div className="lang-options frame">
-          {(['en', 'zh'] as const).map((lang) => (
-            <button
-              type="button"
-              key={lang}
-              lang={lang}
-              onClick={() => {
-                global({ lang })
-                setOpen(false)
-              }}
-            >
-              {lang === 'en' ? 'English' : '简体中文'}
-              {g.lang === lang && <IconCheck size={18} />}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="lang-options frame" hidden={!open} inert={!open}>
+        {(['en', 'zh'] as const).map((lang) => (
+          <button
+            type="button"
+            key={lang}
+            lang={lang}
+            onClick={() => {
+              global({ lang })
+              setOpen(false)
+            }}
+          >
+            {lang === 'en' ? 'English' : '简体中文'}
+            {g.lang === lang && <IconCheck size={18} />}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -186,77 +125,115 @@ function MarketStatus() {
     </>
   )
 }
-export function Header({ appearance }: { appearance: Appearance }) {
-  const { route, t, page, navigate, show } = useUI()
-  const [scrolled, setScrolled] = useState(false)
-  useEffect(() => {
-    const update = () => setScrolled(scrollY > 8)
-    update()
-    window.addEventListener('scroll', update)
-    return () => window.removeEventListener('scroll', update)
-  }, [])
+function Introduction() {
+  const { t } = useUI()
   return (
-    <header className="site-header" data-scrolled={scrolled}>
+    <div className="start-intro">
+      <p>
+        {t('Find the best RNG Meter target in ', '在 ')}
+        <strong>Hypixel SkyBlock</strong>
+        {t('.', ' 中找出最优的 RNG Meter 目标。')}
+        <br />
+        {t(
+          'See when to switch based on prices, XP and perks.',
+          '根据行情、XP 和加成，计算收益最高的切换时机。',
+        )}
+      </p>
+      <h2 id="activity-prompt">{t('Choose an activity', '选择玩法')}</h2>
+    </div>
+  )
+}
+
+export function Header({ appearance }: { appearance: Appearance }) {
+  const { route, t, page, home, navigate, show } = useUI()
+  const logo = (
+    <>
+      <img src={root + 'art/die.svg'} alt="" width="32" height="32" />
+      <span>RNGenius</span>
+    </>
+  )
+  return (
+    <header className="site-header">
       <div className="toolbar">
         <div className="identity">
-          <a
-            className="brand"
-            href={root}
-            onClick={(e) => {
-              if (!e.metaKey && !e.ctrlKey && !e.shiftKey) {
-                e.preventDefault()
-                navigate(routes[0])
-                window.scrollTo(0, 0)
-              }
-            }}
-          >
-            <img src={root + 'art/die.svg'} alt="" width="32" height="32" />
-            RNGenius
-          </a>
-          <About />
+          {home ? (
+            <h1 className="brand">{logo}</h1>
+          ) : (
+            <>
+              <a
+                className="brand"
+                href={root}
+                title={t('Back to activity selection', '返回玩法选择')}
+                onClick={(e) => {
+                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                    e.preventDefault()
+                    navigate('home')
+                  }
+                }}
+              >
+                {logo}
+              </a>
+              <button
+                type="button"
+                className="back-to-picker"
+                aria-label={t('Back to activity selection', '返回玩法选择')}
+                onClick={() => navigate('home')}
+              >
+                <IconHelpCircle size={21} aria-hidden="true" />
+              </button>
+            </>
+          )}
         </div>
-        <nav className="tabs" aria-label={t('Activities', '玩法')}>
-          <span
-            className="tab-indicator"
-            aria-hidden="true"
-            style={{ transform: 'translateX(' + routes.indexOf(page) * 100 + '%)' }}
-          />
+        {home && <Introduction />}
+        <nav
+          className="tabs"
+          aria-label={t('Activities', '玩法')}
+          aria-labelledby={home ? 'activity-prompt' : undefined}
+        >
+          {!home && (
+            <span
+              className="tab-indicator"
+              aria-hidden="true"
+              style={{ transform: 'translateX(' + routes.indexOf(page) * 100 + '%)' }}
+            />
+          )}
           {routes.map((r, i) => (
             <a
               href={href(r)}
               key={r}
               aria-label={route(r)}
-              title={route(r)}
               className={'tab theme-' + i}
-              aria-current={page === r ? 'page' : undefined}
+              aria-current={!home && page === r ? 'page' : undefined}
               onClick={(e) => {
-                if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
+                if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
                   e.preventDefault()
-                  if (r === page) window.scrollTo(0, 0)
+                  if (!home && r === page) window.scrollTo(0, 0)
                   else navigate(r)
                 }
               }}
             >
-              <Sprite id={routeNames[r].icon} size={32} />
+              <Sprite id={routeNames[r].icon} size={home ? 64 : 32} />
               <span className="tab-label">{route(r)}</span>
               <span className="tab-short">{routeNames[r].short}</span>
             </a>
           ))}
         </nav>
-        <div className="mobile-settings">
-          <button
-            type="button"
-            className="soft-btn open-settings"
-            aria-label={t('Settings', '设置')}
-            aria-haspopup="dialog"
-            onClick={() => show('modifiers')}
-          >
-            <IconAdjustmentsHorizontal />
-            <span>{t('Settings', '设置')}</span>
-          </button>
-        </div>
+        {!home && (
+          <div className="mobile-settings">
+            <button
+              type="button"
+              className="soft-btn open-settings"
+              aria-label={t('Settings', '设置')}
+              aria-haspopup="dialog"
+              onClick={() => show('modifiers')}
+            >
+              <IconAdjustmentsHorizontal />
+              <span>{t('Settings', '设置')}</span>
+            </button>
+          </div>
+        )}
         <div className="toolbar-group">
-          <MarketStatus />
+          {!home && <MarketStatus />}
           <LanguageMenu />
           <AppearanceMenu {...appearance} />
         </div>
@@ -265,20 +242,24 @@ export function Header({ appearance }: { appearance: Appearance }) {
   )
 }
 export function Footer() {
-  const { t, show } = useUI()
+  const { t, show, home } = useUI()
   return (
     <footer className="site-footer">
-      <span>
-        {t(
-          'Independent SkyBlock calculator. Unaffiliated with Hypixel or Mojang.',
-          '非官方 SkyBlock 计算器，与 Hypixel 或 Mojang 无关联。',
-        )}
-      </span>
+      {!home && (
+        <span>
+          {t(
+            'Independent SkyBlock calculator. Unaffiliated with Hypixel or Mojang.',
+            '非官方 SkyBlock 计算器，与 Hypixel 或 Mojang 无关联。',
+          )}
+        </span>
+      )}
       <div>
-        <button type="button" onClick={() => show('method')}>
-          <IconInfoCircle />
-          {t('How it works', '计算方式')}
-        </button>
+        {!home && (
+          <button type="button" onClick={() => show('method')}>
+            <IconInfoCircle />
+            {t('How it works', '计算方式')}
+          </button>
+        )}
         <a href={wiki + 'RNG_Meters'} target="_blank" rel="noreferrer">
           <IconBook />
           Wiki

@@ -2,7 +2,7 @@ import { IconChartBar, IconChevronRight, IconInfoCircle, IconSnowflake } from '@
 import { corpses } from '../domain/data'
 import { planEarnings } from '../domain/earnings'
 import { Dialog, Money, Sprite, Stat } from './components'
-import { useResults } from './context'
+import { useResults, useUI } from './context'
 import { number, routeNames } from './language'
 import { useOdds } from './Odds'
 import { ProfitEquation } from './Profit'
@@ -103,6 +103,23 @@ function advice(ui: Results) {
   }
 }
 
+export function ChoiceHeader() {
+  const { page, route, t } = useUI()
+  return (
+    <header className="control-bar">
+      <h1 className="pixel">
+        {page === 'frozen-corpses' ? (
+          <IconSnowflake size={20} />
+        ) : (
+          <Sprite id={routeNames[page].icon} size={32} />
+        )}
+        {route(page)}
+      </h1>
+      <span className="recommendation-label">{t('Recommended now', '当前建议')}</span>
+    </header>
+  )
+}
+
 export function CurrentChoice() {
   const ui = useResults()
   const {
@@ -124,17 +141,6 @@ export function CurrentChoice() {
   const showChance = id && !(page === 'frozen-corpses' && p.kind === 'claim')
   return (
     <div className="current-choice">
-      <header className="control-bar">
-        <h1 className="pixel">
-          {page === 'frozen-corpses' ? (
-            <IconSnowflake size={20} />
-          ) : (
-            <Sprite id={routeNames[page].icon} size={32} />
-          )}
-          {ui.route(page)}
-        </h1>
-        <span className="recommendation-label">{t('Recommended now', '当前建议')}</span>
-      </header>
       <h2 className="pixel" data-long={title.length > 22} aria-live="polite">
         {id ? (
           <button type="button" onClick={() => show({ id })}>

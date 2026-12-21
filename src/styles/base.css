@@ -32,14 +32,14 @@
   color-scheme: dark;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
-  --pad: max(4vw, (100vw - 1500px) / 2);
+  --pad: max(2.6vw, (100% - 1760px) / 2);
   --gap: clamp(16px, 2svh, 24px);
   --bar-height: 84px;
   --tab-height: 46px;
   --header: calc(var(--bar-height) + var(--gap));
   --pinned: var(--header);
   --stage: calc(100svh - var(--header) - var(--gap));
-  --rail: clamp(330px, 25.5vw, 398px);
+  --rail: clamp(330px, 23.8vw, 402px);
   --control-height: 32px;
   --text: #f2f7ff;
   --muted: #adc0d6;
@@ -85,8 +85,8 @@
 .app {
   --violet: var(--accent);
   --night: #080f1c;
-  --bg: color-mix(in srgb, var(--hue) 5%, #101726);
-  --head: color-mix(in srgb, var(--hue) 9%, #1a2233);
+  --bg: color-mix(in srgb, var(--hue) 5%, #12192c);
+  --head: color-mix(in srgb, var(--hue) 12%, #202b42);
   --line: color-mix(in srgb, var(--hue) 17%, #384459);
   --soft-line: color-mix(in srgb, var(--hue) 9%, #252f40);
   --selected: color-mix(in srgb, var(--hue) 32%, #111d2b);
@@ -94,7 +94,8 @@
   --muted: color-mix(in srgb, var(--accent) 8%, #aeb9ca);
   --input: color-mix(in srgb, var(--hue) 4%, #080e19);
   --ink: #071520;
-  --raised: 0 6px 0 #0209145c, 0 12px 30px #02091340;
+  --button: color-mix(in srgb, var(--hue) 12%, #293650);
+  --raised: 0 5px #070d1d59;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 * {
@@ -202,14 +203,13 @@ select {
   line-height: 20px;
   outline: 0;
   cursor: pointer;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 0;
   background: var(--input);
-  box-shadow: inset 0 2px #050a1233;
   text-overflow: ellipsis;
 }
 select:hover {
-  border-color: var(--accent);
+  background: var(--selected);
 }
 option {
   background: var(--bg);
@@ -301,12 +301,23 @@ h2.pixel {
   position: relative;
   isolation: isolate;
 }
+/* Keep the scroll offset local to the mask, even with a long market table. */
+@property --page-y {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
 main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--rail);
-  gap: clamp(16px, 1.8vw, 32px);
+  gap: clamp(16px, 1.4vw, 28px);
   align-items: start;
   padding-inline: var(--pad);
+  --edge: calc(var(--page-y, 0px) - var(--gap) - 5px);
+  mask-image: linear-gradient(transparent var(--edge), #000 var(--page-y, 0px));
+}
+main:has(> .type-panel) {
+  grid-template-columns: clamp(224px, 17.8vw, 304px) minmax(0, 1fr) var(--rail);
 }
 .calculator {
   min-width: 0;
@@ -360,9 +371,10 @@ main {
   padding: 8px 16px;
   justify-content: space-between;
   background: var(--head);
-  border-bottom: 1px solid var(--line);
   min-height: 54px;
-  box-shadow: inset 4px 0 var(--accent);
+}
+.panel-header h2 {
+  color: var(--accent);
 }
 .panel-header h2:not(.pixel) {
   font-size: inherit;
@@ -375,10 +387,8 @@ main {
   line-height: 18px;
   padding: 5px 10px;
   font-weight: 700;
-  border: 1px solid var(--line);
   color: var(--text);
-  background: var(--head);
-  box-shadow: inset 0 -2px #01071633;
+  background: var(--button);
 }
 .soft-btn svg {
   height: 16px;
@@ -390,7 +400,6 @@ main {
 .crystal-chip {
   min-width: 0;
   min-height: var(--control-height);
-  border: 1px solid var(--line);
   background: var(--input);
   color: var(--muted);
 }
@@ -402,18 +411,48 @@ main {
   gap: 4px;
   padding: 4px;
 }
-.soft-btn:hover:enabled,
-.plain-btn[aria-pressed='true'],
-.type-chip[aria-pressed='true'],
-.crystal-chip[aria-checked='true'] {
-  color: var(--accent);
-  background: var(--selected);
-  border-color: var(--highlight);
+/* Slide an independent block under labels and game icons. */
+:where(
+  .soft-btn,
+  .plain-btn,
+  .type-chip,
+  .crystal-chip,
+  .explain,
+  .group summary,
+  .lang-options button,
+  .icon-btn,
+  .stepper button,
+  .switch
+) {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--fill, var(--selected));
+    transform-origin: left;
+    transform: scaleX(0);
+    z-index: -1;
+    pointer-events: none;
+  }
+  &:is([aria-pressed='true'], [aria-checked='true'])::after,
+  &:not([aria-pressed], [aria-checked], :disabled):is(:hover, :focus-visible)::after {
+    transform: scaleX(1);
+  }
 }
-:is(.plain-btn, .type-chip, .crystal-chip):enabled:hover {
-  border-color: var(--accent);
+:where(.soft-btn, .plain-btn, .type-chip, .crystal-chip, .explain, .icon-btn, .stepper button):enabled:hover {
   color: var(--text);
-  background: var(--selected);
+}
+:is(
+  .plain-btn[aria-pressed='true'],
+  .type-chip[aria-pressed='true'],
+  .crystal-chip[aria-checked='true'],
+  .switch[aria-checked='true']
+) {
+  --fill: var(--accent);
+  color: var(--ink);
+  font-weight: 720;
 }
 .plain-btn:disabled {
   opacity: 0.5;
@@ -424,18 +463,15 @@ main {
   top: 0;
   margin-bottom: var(--gap);
 }
-.site-header[data-scrolled='true'] {
-  background: #070f1df5;
-  box-shadow: 0 6px 20px #0003;
-}
 .toolbar {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  --tools: 348px;
+  grid-template-columns: minmax(0, 1fr) min(54vw, 870px, 100% - 2 * var(--tools)) minmax(0, 1fr);
   grid-template-areas: 'identity tabs tools';
   align-items: center;
   height: var(--bar-height);
   padding-inline: var(--pad);
-  gap: 6px clamp(15px, 1.7vw, 32px);
+  gap: 6px 14px;
 }
 .identity {
   grid-area: identity;
@@ -444,51 +480,15 @@ main {
   justify-self: start;
   z-index: 4;
 }
-.about {
-  display: grid;
-  align-self: stretch;
-  align-items: center;
-}
-.about button {
+.back-to-picker {
   display: grid;
   place-items: center;
   width: 32px;
   height: 34px;
   color: var(--muted);
 }
-.about button[aria-expanded='true'],
-.about button:hover {
+.back-to-picker:hover {
   color: var(--gold);
-}
-.about-tip {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  width: min(328px, 100vw - 2 * var(--pad));
-  padding-top: 9px;
-  font-size: 13px;
-  line-height: 1.55;
-  text-wrap: pretty;
-  filter: drop-shadow(0 5px 12px #020510aa);
-}
-.about-tip span {
-  display: block;
-  padding: 11px 14px;
-  background: #131e31;
-  border: 1px solid #536782;
-}
-.about button[aria-expanded='true']::after {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  top: calc(100% + 5px);
-  right: 11px;
-  width: 8px;
-  height: 8px;
-  background: #131e31;
-  border: solid #536782;
-  border-width: 1px 0 0 1px;
-  transform: rotate(45deg);
 }
 .brand {
   font-size: 32px;
@@ -499,6 +499,7 @@ main {
     0 4px #130a03;
 }
 .brand img {
+  image-rendering: pixelated;
   width: 32px;
   height: 32px;
   filter: drop-shadow(0 2px 0 #030509);
@@ -518,7 +519,6 @@ main {
   box-shadow:
     inset 0 2px #ffe99b,
     inset 0 -3px #d68c29;
-  border-color: #ffc657;
 }
 .toolbar-btn {
   justify-content: center;
@@ -531,7 +531,7 @@ main {
   height: 18px;
 }
 .toolbar-btn:not([aria-expanded='true']) svg,
-.about button svg {
+.back-to-picker svg {
   filter: drop-shadow(0 1px 2px #030816);
 }
 .refresh span {
@@ -648,11 +648,9 @@ main {
   padding: 8px 12px;
   justify-content: space-between;
 }
-.lang-options button:hover {
-  background: var(--selected);
-}
+
 .lang-options button svg,
-.toolbar-btn:not(:disabled):hover,
+.toolbar-btn:not(:disabled, [aria-expanded='true']):hover,
 .site-footer a:hover,
 .site-footer button:hover,
 .external:hover,
@@ -665,10 +663,7 @@ main {
   position: relative;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  background: #0a1322de;
-  box-shadow:
-    0 0 0 4px #0a1322de,
-    0 6px 18px #040b1655;
+  background: var(--bg);
 }
 .tab-indicator {
   position: absolute;
@@ -676,9 +671,6 @@ main {
   width: 20%;
   pointer-events: none;
   background: var(--accent);
-  box-shadow:
-    inset 0 2px #ffffff48,
-    inset 0 -4px #071a3045;
 }
 .tab {
   position: relative;
@@ -696,10 +688,6 @@ main {
 .tab[aria-current='page'] {
   color: var(--ink);
   font-weight: 760;
-}
-.tab:hover:not([aria-current]) {
-  background: color-mix(in srgb, var(--accent) 13%, transparent);
-  color: var(--accent);
 }
 .tab .sprite {
   --icon-size: 26px !important;
@@ -746,7 +734,7 @@ main {
   text-shadow:
     0 1px 3px #030816,
     0 2px 6px #030816;
-  padding: 22px var(--pad) 30px;
+  padding: 22px 0 30px;
 }
 .site-footer > div {
   gap: 24px;

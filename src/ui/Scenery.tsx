@@ -48,20 +48,22 @@ function useParallax(enabled: boolean) {
 
 export function Scenery({ brightness, parallax }: { brightness: number; parallax: boolean }) {
   const panorama = useParallax(parallax)
-  const { page, boss } = useUI()
-  const scene = {
-    'frozen-corpses': 'mine',
-    'crystal-nucleus': 'nucleus',
-    catacombs: 'dungeon',
-    slayer: bossLocations[boss],
-    experimentation: 'library',
-  }[page]
-  // Keep the last scene underneath until its replacement has finished fading in.
-  const [previous, setPrevious] = useState(scene)
+  const { page, boss, home } = useUI()
+  const scene = home
+    ? 'start'
+    : {
+        'frozen-corpses': 'mine',
+        'crystal-nucleus': 'nucleus',
+        catacombs: 'dungeon',
+        slayer: bossLocations[boss],
+        experimentation: 'library',
+      }[page]
+  // The new image fades over the last complete frame, even on a slow connection.
+  const [previous, setPrevious] = useState<string>()
   return (
     <div className="scenery" aria-hidden="true" style={{ filter: `brightness(${brightness}%)` }}>
       <div ref={panorama} className="panorama" data-parallax={parallax}>
-        {previous !== scene && <img data-scene={previous} src={art(previous)} alt="" />}
+        {previous && previous !== scene && <img data-scene={previous} src={art(previous)} alt="" />}
         <img
           className="landscape"
           key={scene}
@@ -73,7 +75,7 @@ export function Scenery({ brightness, parallax }: { brightness: number; parallax
             e.currentTarget.classList.add('visible')
             if (!e.currentTarget.getAnimations().length) setPrevious(scene)
           }}
-          onTransitionEnd={() => setPrevious(scene)}
+          onAnimationEnd={() => setPrevious(scene)}
         />
       </div>
     </div>

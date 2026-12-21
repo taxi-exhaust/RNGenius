@@ -1,5 +1,13 @@
 import { createRoot } from 'react-dom/client'
-import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useState,
+  useRef,
+  useLayoutEffect,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react'
 import { routes, loot, type Route } from './domain/data'
 import { persist, profileKey, restore, type Settings } from './domain/settings'
 import {
@@ -18,6 +26,7 @@ import { language } from './ui/language'
 import { Context, type MarketScope, type Popup } from './ui/context'
 import { root, currentPage, href } from './ui/paths'
 import { useCalculator } from './ui/useCalculator'
+import { dismissDialog, switchScreen } from './ui/motion'
 import { Header, Footer } from './ui/Navigation'
 import { useAppearance } from './ui/Appearance'
 import { Scenery } from './ui/Scenery'
@@ -34,13 +43,16 @@ import './styles/modifiers.css'
 import './styles/market.css'
 import './styles/mobile.css'
 import './styles/scenery.css'
+import './styles/start.css'
 import './styles/motion.css'
 
+const threeColumns = matchMedia('(min-width: 1260px)')
 const wideScreen = matchMedia('(min-width: 1024px)')
 const phoneScreen = matchMedia('(max-width: 760px)')
-const viewport = () => (wideScreen.matches ? 'desktop' : phoneScreen.matches ? 'phone' : 'tablet')
+const viewport = () =>
+  threeColumns.matches ? 'desktop' : wideScreen.matches ? 'laptop' : phoneScreen.matches ? 'phone' : 'tablet'
 function onResize(notify: () => void) {
-  const queries = [wideScreen, phoneScreen]
+  const queries = [threeColumns, wideScreen, phoneScreen]
   for (const q of queries) q.addEventListener('change', notify)
   return () => {
     for (const q of queries) q.removeEventListener('change', notify)
@@ -53,19 +65,21 @@ function linkedFloor(fallback: string) {
   return floor && Object.hasOwn(loot.floors, floor) ? floor : fallback
 }
 function loadLocation() {
-  const { boss, floor } = restore('location', { boss: 0, floor: 'F7' })
+  const { page, boss, floor } = restore('location', { page: '', boss: 0, floor: 'F7' })
+  const activity = currentPage() ?? routes.find((r) => r === page)
   return {
-    page: currentPage(),
+    page: activity ?? routes[0],
+    home: !activity,
     boss: loot.slayers[boss] ? boss : 0,
     floor: linkedFloor(Object.hasOwn(loot.floors, floor) ? floor : 'F7'),
   }
 }
 // Changing scene brightness should not rerender every row of the market.
-function PageFrame({ page, children }: { page: Route; children: ReactNode }) {
+function PageFrame({ page, home, children }: { page: Route; home: boolean; children: ReactNode }) {
   const appearance = useAppearance()
   return (
     <div
-      className={'app page-' + routes.indexOf(page)}
+      className={home ? 'app start' : 'app page-' + routes.indexOf(page)}
       data-animations={appearance.values.animations && !appearance.reduced}
     >
       <Scenery
@@ -78,8 +92,22 @@ function PageFrame({ page, children }: { page: Route; children: ReactNode }) {
   )
 }
 
+// The mask follows document scroll, so only the leading edge of the
+// calculator disappears. The real scene stays visible behind the toolbar.
+function Workspace({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const node = ref.current!
+    const sync = () => node.style.setProperty('--page-y', Math.max(0, window.scrollY) + 'px')
+    sync()
+    window.addEventListener('scroll', sync, { passive: true })
+    return () => window.removeEventListener('scroll', sync)
+  }, [])
+  return <main ref={ref}>{children}</main>
+}
+
 function App() {
-  const [{ page, boss, floor }, setWhere] = useState(loadLocation)
+  const [{ page, boss, floor, home }, setWhere] = useState(loadLocation)
   const [{ initial, preferences }] = useState(readPreferences)
   const [shared, setShared] = useState(preferences)
   const [profileData, setProfile] = useState(() => readProfile(page, boss, floor, initial))
@@ -92,7 +120,7 @@ function App() {
   const [popups, setPopups] = useState<Popup[]>([])
   const [jump, setJump] = useState<{ scope: MarketScope }>()
   const layout = useSyncExternalStore(onResize, viewport)
-  const wide = layout === 'desktop'
+  const wide = layout === 'desktop' || layout === 'laptop'
   function viewMarket(scope: MarketScope = 'all') {
     setPopups([])
     setJump({ scope })
@@ -103,51 +131,79 @@ function App() {
   const strings = useMemo(() => language(g.lang), [g.lang])
   const feeds = useMarket(g.autoAuction)
   const config = useMemo(() => ({ page, boss, floor, g, s }), [page, boss, floor, g, s])
-  const result = useCalculator(config, feeds.market, true, popups.includes('shaft'))
+  const result = useCalculator(config, feeds.market, !home, popups.includes('shaft'))
   const focus = page === 'frozen-corpses' ? s.focus : 0
   useEffect(() => {
     document.documentElement.lang = g.lang === 'zh' ? 'zh-CN' : 'en'
-    document.title = strings.route(page) + ' · RNGenius'
-  }, [page, strings, g.lang])
+    document.title = home ? 'RNGenius · Hypixel SkyBlock' : strings.route(page) + ' · RNGenius'
+  }, [page, home, strings, g.lang])
+  useEffect(() => {
+    if (home) return
+    // A fresh visit to the root resumes the last activity. History entries
+    // for the picker itself remain navigable with Back and Forward.
+    if (!currentPage()) history.replaceState(null, '', href(page))
+    persist('location', { page, boss, floor })
+  }, [home, page, boss, floor])
   useEffect(() => {
     persist('strategyDefaults', initial)
     persist('global', shared)
   }, [shared, initial])
   useEffect(() => {
-    saveProfile(page, boss, floor, profileData)
-  }, [profileData, page, boss, floor])
+    if (!home) saveProfile(page, boss, floor, profileData)
+  }, [home, profileData, page, boss, floor])
 
-  function navigate(next: Route, who = boss, where = floor, push = true) {
-    if (push && page !== next) history.pushState(null, '', href(next))
-    if (push && page === next && next === 'catacombs' && where !== floor) {
+  function navigate(destination: Route | 'home', who = boss, where = floor, push = true) {
+    const start = destination === 'home'
+    const next = start ? page : destination
+    const switching = home !== start || page !== next
+    if (push && switching) history.pushState(null, '', start ? root : href(next))
+    if (push && !switching && page === 'catacombs' && where !== floor) {
       // Share a floor without embedding a player's XP, prices or chosen target.
       const url = new URL(location.href)
       url.searchParams.set('floor', where)
       history.replaceState(null, '', url)
     }
-    if (profileKey(page, boss, floor) !== profileKey(next, who, where))
-      setProfile(readProfile(next, who, where, initial))
-    setWhere({ page: next, boss: who, floor: where })
-    persist('location', { boss: who, floor: where })
-    setPopups([])
-    if (next !== page) {
-      setJump(undefined)
-      window.scrollTo(0, 0)
+    const newProfile = profileKey(page, boss, floor) !== profileKey(next, who, where)
+    const returnFocus = start && document.activeElement?.matches(':focus-visible')
+    function update() {
+      if (newProfile) setProfile(readProfile(next, who, where, initial))
+      setWhere({ page: next, boss: who, floor: where, home: start })
+      setPopups([])
+      if (switching) {
+        setJump(undefined)
+        window.scrollTo(0, 0)
+        if (returnFocus) {
+          requestAnimationFrame(() =>
+            document
+              .querySelector<HTMLAnchorElement>('.start .tab[href="' + href(next) + '"]')
+              ?.focus({ preventScroll: true }),
+          )
+        }
+      }
     }
+    if (switching) switchScreen(home !== start ? 'picker' : 'activity', update)
+    else if (newProfile) switchScreen('profile', update)
+    else update()
   }
   useEffect(() => {
-    const back = () => navigate(currentPage(), boss, linkedFloor(floor), false)
+    const back = () => navigate(currentPage() ?? 'home', boss, linkedFloor(floor), false)
     window.addEventListener('popstate', back)
     return () => window.removeEventListener('popstate', back)
   })
   const change = (v: Partial<Profile>) => {
-    setProfile((prev) => updateProfile(page, boss, floor, initial, prev, v))
+    const update = () => setProfile((prev) => updateProfile(page, boss, floor, initial, prev, v))
+    if ((v.tier !== undefined && v.tier !== s.tier) || (v.stake !== undefined && v.stake !== s.stake))
+      switchScreen('profile', update)
+    else update()
   }
   const global = (v: Partial<Preferences>) => {
     setShared((prev) => ({ ...prev, ...v }))
   }
   const reset = () => change(modifierDefaults(page, boss, floor, s.tier))
-  const close = () => setPopups((a) => a.slice(0, -1))
+  const close = () =>
+    dismissDialog(() => {
+      setPopups((a) => a.slice(0, -1))
+    })
   const show = (p: Popup) => setPopups((a) => [...a, p])
 
   return (
@@ -166,38 +222,45 @@ function App() {
         show,
         viewMarket,
         close,
+        home,
         navigate,
         choose: (who, where) => navigate(page, who, where),
       }}
     >
-      <a className="skip-link" href="#meter">
-        {strings.t('Skip to RNG Meter', '跳到 RNG Meter')}
-      </a>
-      <PageFrame page={page}>
-        <main>
-          <div className="calculator">
-            <section className="dashboard">
-              <div className="encounter">
-                <TypeSelection />
-                <Arena showSummary={layout !== 'phone'} />
-              </div>
-              <Panels />
-              {layout === 'phone' && result.data && (
-                <section className="mobile-summary" aria-label={strings.t('Profit estimates', '收益估算')}>
-                  <RunSummary />
-                </section>
-              )}
-              {page === 'frozen-corpses' && result.data && <Corpses />}
-            </section>
-            <MarketBoard key={page} jump={jump} />
-          </div>
-          {wide && (
-            <aside className="settings-rail" key={profile}>
-              <SettingsPanel />
-            </aside>
-          )}
-        </main>
-        <Footer />
+      {!home && (
+        <a className="skip-link" href="#meter">
+          {strings.t('Skip to RNG Meter', '跳到 RNG Meter')}
+        </a>
+      )}
+      <PageFrame page={page} home={home}>
+        {!home && (
+          <Workspace>
+            {layout === 'desktop' && <TypeSelection />}
+            <div className="calculator">
+              <section className="dashboard">
+                <div className="encounter">
+                  {layout !== 'desktop' && <TypeSelection />}
+                  <Arena showSummary={layout !== 'phone'} />
+                </div>
+                <Panels />
+                {layout === 'phone' && (
+                  <section className="mobile-summary" aria-label={strings.t('Profit estimates', '收益估算')}>
+                    {result.data && <RunSummary />}
+                  </section>
+                )}
+                {page === 'frozen-corpses' && <Corpses />}
+              </section>
+              <MarketBoard key={page} jump={jump} />
+              <Footer />
+            </div>
+            {wide && (
+              <aside className="settings-rail" key={profile}>
+                <SettingsPanel />
+              </aside>
+            )}
+          </Workspace>
+        )}
+        {home && <Footer />}
         {popups.map((p, i) => (
           <Overlays key={i} popup={p} />
         ))}

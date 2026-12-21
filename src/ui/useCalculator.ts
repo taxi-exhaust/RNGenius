@@ -9,7 +9,7 @@ export type DisplayResult = Summary & { prices: Pricing }
 type Reply = { id: number; data: Summary }
 type State = { config: RunConfig; market: Market; data: Summary }
 const key = (c: RunConfig) => strategyKey(c.page, profileKey(c.page, c.boss, c.floor), c.s)
-export function useCalculator(config: RunConfig, market: Market, includeGuide: boolean, includeShaft: boolean) {
+export function useCalculator(config: RunConfig, market: Market, enabled: boolean, includeShaft: boolean) {
   const worker = useRef<Worker | null>(null)
   const generation = useRef(0)
   const [result, set] = useState<State>()
@@ -26,6 +26,7 @@ export function useCalculator(config: RunConfig, market: Market, includeGuide: b
   }, [])
   useEffect(() => {
     const id = ++generation.current
+    if (!enabled) return
     const complete = (data: Summary) => {
       if (generation.current === id) set({ config, market, data })
     }
@@ -33,7 +34,7 @@ export function useCalculator(config: RunConfig, market: Market, includeGuide: b
       worker.current?.terminate()
       worker.current = null
       const { run } = await import('../domain/engine')
-      if (generation.current === id) complete(run({ config, market, includeGuide, includeShaft }))
+      if (generation.current === id) complete(run({ config, market, includeGuide: true, includeShaft }))
     }
     const w = worker.current
     if (!w) {
@@ -47,8 +48,8 @@ export function useCalculator(config: RunConfig, market: Market, includeGuide: b
       event.preventDefault()
       void fallback()
     }
-    w.postMessage({ config, market, id, includeGuide, includeShaft })
-  }, [config, market, includeGuide, includeShaft])
+    w.postMessage({ config, market, id, includeGuide: true, includeShaft })
+  }, [config, market, enabled, includeShaft])
   const data = useMemo(
     () =>
       result
@@ -61,7 +62,7 @@ export function useCalculator(config: RunConfig, market: Market, includeGuide: b
     calculating:
       result?.config !== config ||
       result?.market !== market ||
-      !!(includeGuide && !data?.guide) ||
+      !data?.guide ||
       !!(includeShaft && !data?.shaft),
   }
 }

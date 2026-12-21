@@ -11,6 +11,7 @@ const files = JSON.parse(await readFile('.cache/artwork.json', 'utf8'))
 const items = JSON.parse(await readFile('src/data/items.json', 'utf8'))
 const base = 'https://hypixelskyblock.minecraft.wiki'
 const locations = {
+  start: 'Village_%280.24.2%29.png?45621',
   mine: 'Glacite_Mineshafts.png?197fc',
   nucleus: 'Crystal_Nucleus.png?dd26d',
   dungeon: 'F7NecronPhase.png?a69bb',

@@ -348,13 +348,18 @@ export function ItemDetail({ id }: { id: string }) {
         <button
           type="button"
           className="link-row"
-          onClick={() => {
+          onClick={(e) => {
+            const dialog = e.currentTarget.closest('dialog')
             change({ meterTarget: s.meterTarget === id ? '' : id })
+            dialog?.addEventListener(
+              'close',
+              () => {
+                if (!document.querySelector('dialog[open]'))
+                  document.getElementById('meter')?.scrollIntoView({ block: 'nearest' })
+              },
+              { once: true },
+            )
             close()
-            requestAnimationFrame(() => {
-              if (!document.querySelector('dialog[open]'))
-                document.getElementById('meter')?.scrollIntoView({ block: 'nearest' })
-            })
           }}
         >
           <Sprite id="COMPASS" size={32} />
