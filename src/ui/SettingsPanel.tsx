@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { IconCheck } from '@tabler/icons-react'
 import { Dialog, Sprite } from './components'
 import { useUI } from './context'
@@ -10,9 +10,30 @@ type Tab = 'modifiers' | 'strategy'
 export function SettingsPanel({ initial = 'modifiers', dialog = false }: { initial?: Tab; dialog?: boolean }) {
   const { t } = useUI()
   const id = useId()
-  const [selection, setActive] = useState<Tab>()
-  const active = selection ?? initial
+  const [active, setActive] = useState(initial)
+  const [visible, setVisible] = useState(initial)
+  const panel = useRef<HTMLDivElement>(null)
   const buttons = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
+
+  // The slider responds immediately. Keep the old fields until the mask
+  // covers them, or switch synchronously if motion is disabled.
+  useLayoutEffect(() => {
+    if (active === visible) return
+    const cover = panel
+      .current!.getAnimations({ subtree: true })
+      .find((a) => a instanceof CSSTransition && a.transitionProperty === 'clip-path')
+    if (!cover) return setVisible(active)
+    let current = true
+    const reveal = () => {
+      if (current) setVisible(active)
+    }
+    // Disabling animations mid-wipe cancels the transition.
+    void cover.finished.then(reveal, reveal)
+    return () => {
+      current = false
+    }
+  }, [active, visible])
+
   const tabs = [
     { key: 'modifiers', label: t('Modifiers', '加成设置'), icon: 'STAR', content: <Modifiers /> },
     {
@@ -46,8 +67,9 @@ export function SettingsPanel({ initial = 'modifiers', dialog = false }: { initi
 
   return (
     <div
+      ref={panel}
       className={dialog ? 'settings-panel' : 'settings-panel frame panel'}
-      data-switched={selection !== undefined}
+      data-mask={active === visible ? visible : 'covered'}
     >
       <div className="settings-tabs" role="tablist" aria-label={t('Settings', '设置')} onKeyDown={handleKeys}>
         {tabs.map(({ key, label, icon }) => (
@@ -76,7 +98,7 @@ export function SettingsPanel({ initial = 'modifiers', dialog = false }: { initi
           className={key === 'modifiers' ? 'mod-panel' : 'strategy-panel'}
           role="tabpanel"
           aria-labelledby={id + '-tab-' + key}
-          hidden={active !== key}
+          hidden={visible !== key}
           inert={active !== key}
         >
           {content}

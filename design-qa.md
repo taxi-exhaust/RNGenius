@@ -10,9 +10,11 @@ Start with a clean browser profile. Check the [desktop picker](docs/qa/start.web
 
 In the [wide calculator](docs/qa/workspace.webp), scroll down to the market. At 1260 CSS pixels and above, the activity options and settings stay in place on either side of the calculator. The leading edge of the scrolling content disappears before it reaches the tabs. Check that the header stays transparent.
 
-With motion enabled, hover over a choice. It should lift slightly and keep its color. Select an activity and watch the title and game icons move between layouts while the Village screenshot fades into the new scene. Change activities again. The old panels should close fully before the new ones open. Check that the side panels unfold from their respective edges, the recommendation from the top and the meter from the center.
+With motion enabled, hover over a choice. It should lift slightly and keep its color. Select Catacombs and watch the title and game icons move while the Village screenshot fades into the dungeon. Each new panel should open from a single edge. The theme color fills the space before the contents appear.
 
-Switch between **Modifiers** and **Strategy settings**. The old controls should roll up to the tabs before the new controls unfold downward. Select another interval in the meter and watch the colored left edge expand across its card. With reduced motion, changes should be immediate.
+Switch from Catacombs to Frozen Corpses. The floor picker closes behind a gold block. The **RNG Meter** body rolls up to the title, the title moves to its new position, then the new strategy unfolds below it. On a phone the title includes the second row with the saved XP input. Check the same sequence when changing floors. Scroll deep into the market and change activities. Only panels visible before or after the switch should animate, and the table must stay below the toolbar.
+
+Switch from **Modifiers** to **Strategy settings**. A solid mask follows the selection to the right, fully covers the controls and reveals the new settings. Switch back and verify the opposite direction. Repeat in the phone dialog, reverse direction mid-animation and check keyboard navigation. Select another interval in the meter and watch the colored left edge expand across its card. With reduced motion, changes should be immediate.
 
 The remaining screenshots document specific calculation examples from the previous layout.
 
@@ -126,7 +128,7 @@ The [community Wiki](https://hypixelskyblock.minecraft.wiki/w/RNG_Meters#RNG_Met
 
 ## 中文界面检查
 
-首次打开首页时，检查[桌面](docs/qa/start.webp)和[手机](docs/qa/start-mobile.webp)的玩法选择条。进入 Catacombs，选 M4，点击标题或问号返回，再打开首页应恢复 M4。通过 F7 链接进入时应打开 F7。悬停在玩法上时，选项应轻微上移，底色保持原样。问号悬停时无提示，点击后返回开始界面。切换玩法时，检查背景渐变和图标移位。旧面板应完全收起，随后两侧面板从各自的外侧展开，建议从上方展开，进度从中间展开。切换加成和策略时，子项先向上收起，随后新内容向下展开。点击分段策略，确认左侧色线向右铺满卡片。打开[宽屏布局](docs/qa/workspace.webp)滚动到行情表，确认两侧面板保持原位，正文在接触标签前淡出，顶栏背景保持透明。
+首次打开首页时，检查[桌面](docs/qa/start.webp)和[手机](docs/qa/start-mobile.webp)的玩法选择条。进入 Catacombs，选 M4，点击标题或问号返回，再打开首页应恢复 M4。通过 F7 链接进入时应打开 F7。悬停在玩法上时，选项应轻微上移，底色保持原样。问号悬停时无提示，点击后返回开始界面。切换玩法时，检查背景渐变和图标移位。从 Catacombs 切换到 Frozen Corpses 时，楼层选项先被金色色块覆盖，再从一侧收起。RNG Meter 向上收至标题，标题移动到新位置后，新策略向下展开。手机上标题和已存 XP 输入框应同时保留。滚动到行情表底部再切换，确认只有切换前后可见的面板参与动画。加成切换到策略时，主题色蒙版向右滑，盖住旧内容再揭开新内容。切回加成时向左滑。点击分段策略，确认左侧色线向右铺满卡片。打开[宽屏布局](docs/qa/workspace.webp)滚动到行情表，确认两侧面板保持原位，正文在接触标签前淡出，顶栏背景保持透明。
 
 新配置的**丢弃短区间**默认为 1%。复现原始收益与开启示例时，除非另有标注，请设为 0%。
 

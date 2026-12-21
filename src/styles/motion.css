@@ -14,22 +14,13 @@
 
 @keyframes reveal {
   from {
-    clip-path: inset(var(--closed));
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-@keyframes pop {
-  from {
-    clip-path: inset(50%);
+    clip-path: inset(var(--closed, 0 0 100% 0));
   }
   to {
     clip-path: inset(0);
   }
 }
 
-/* The shared title and activity strip move between the two layouts. */
 .app[data-animations='true'] {
   .brand {
     view-transition-name: brand;
@@ -40,46 +31,10 @@
   .start-intro {
     view-transition-name: intro;
   }
-  .arena {
-    view-transition-name: recommendation;
-  }
-  .type-panel {
-    view-transition-name: options;
-  }
-  .settings-rail {
-    view-transition-name: settings;
-  }
-  .meter-panel {
-    view-transition-name: meter;
-  }
-  .openings {
-    view-transition-name: corpses;
-  }
-  .market-board {
-    view-transition-name: market;
-  }
-  .mobile-summary {
-    view-transition-name: profit;
-  }
-  :is(
-    .arena,
-    .type-panel,
-    .settings-rail,
-    .meter-panel,
-    .openings,
-    .market-board,
-    .mobile-summary,
-    .start-intro
-  ) {
-    view-transition-class: panel;
-  }
-}
-:root:active-view-transition-type(profile) .type-panel {
-  view-transition-name: none;
 }
 ::view-transition-group(*) {
   animation-duration: 510ms;
-  animation-timing-function: cubic-bezier(0.22, 0.74, 0.18, 1);
+  animation-timing-function: ease-in-out;
 }
 ::view-transition-old(*),
 ::view-transition-new(*) {
@@ -102,54 +57,102 @@
   object-fit: contain;
 }
 
-/* Completely close the old layout (0–220ms), swap its dimensions while
-   hidden, then open the new layout (310–690ms). The old panels must stay
-   anchored even when a change of activity adds or removes the left rail. */
-::view-transition-group(.panel) {
-  animation-duration: 1ms;
-  animation-delay: 270ms;
+/* Fold the body first. Move only the retained header in the middle
+   interval, then unfold the new contents (see fold in motion.ts). */
+::view-transition-group(.shared) {
+  animation-duration: 210ms;
+  animation-delay: 220ms;
   animation-fill-mode: both;
 }
-::view-transition-old(.panel) {
-  animation: reveal 220ms cubic-bezier(0.2, 0.8, 0.4, 1) reverse both;
+::view-transition-image-pair(.shared) {
+  height: 100%;
 }
-::view-transition-new(.panel) {
-  animation: reveal 340ms cubic-bezier(0.2, 0.75, 0.22, 1) 310ms both;
+/* Extend the bar to the moving edge without stretching its text. */
+::view-transition-image-pair(meter.shared),
+::view-transition-image-pair(market.shared),
+::view-transition-image-pair(settings.shared),
+::view-transition-image-pair(options.shared) {
+  background: #202b42;
+}
+@keyframes replace-snapshot {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+::view-transition-old(.shared),
+::view-transition-new(.shared) {
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+  animation: replace-snapshot 1ms steps(1, end) 325ms both;
+}
+::view-transition-old(.shared) {
+  animation-direction: reverse;
+  animation-timing-function: steps(1, start);
 }
 
-/* Each panel retracts along its own opening path. */
-::view-transition-group(options) {
-  --closed: 0 100% 0 0;
+/* Paint a full solid block, then wipe it off with the incoming panel.
+   Shrinking the background behind the wipe keeps cutouts transparent. */
+@keyframes paint {
+  0% {
+    clip-path: inset(var(--closed));
+    background-size: 100% 100%;
+  }
+  40% {
+    clip-path: inset(0);
+    background-size: 100% 100%;
+  }
+  100% {
+    clip-path: inset(0);
+    background-size: var(--spent, 100% 0);
+  }
 }
-::view-transition-group(settings) {
-  --closed: 0 0 0 100%;
-}
-::view-transition-group(recommendation) {
+::view-transition-group(.entering),
+::view-transition-group(.leaving) {
   --closed: 0 0 100% 0;
+  --paint: var(--new-accent);
+  --crop: var(--entering-crop);
+  background: linear-gradient(var(--paint) 0 0) var(--end, bottom) no-repeat;
+  animation: paint 400ms ease-in-out 320ms both;
 }
-::view-transition-group(meter) {
-  --closed: 0 50%;
+::view-transition-group(.leaving) {
+  --paint: var(--old-accent);
+  --crop: var(--leaving-crop);
+  animation: paint 300ms ease-in-out reverse both;
 }
-::view-transition-group(market) {
-  --closed: 100% 0 0 0;
+::view-transition-new(.entering) {
+  animation: reveal 240ms ease-in-out 480ms both;
 }
+::view-transition-old(.leaving) {
+  animation: reveal 180ms ease-in-out reverse both;
+}
+::view-transition-group(.cropped) {
+  mask-image: linear-gradient(transparent var(--crop), black calc(var(--crop) + var(--gap)));
+}
+::view-transition-group(.cropped),
+::view-transition-group(options),
 ::view-transition-group(corpses) {
-  --closed: 50% 0;
+  --closed: 0 100% 0 0;
+  --spent: 0 100%;
+  --end: right;
 }
-::view-transition-group(profit) {
-  --closed: 100% 0 0 100%;
+/* The market can be many screens tall. Sweep horizontally so the
+   motion is visible even if just its first row peeks into the viewport. */
+::view-transition-group(settings),
+::view-transition-group(profit),
+::view-transition-group(market) {
+  --closed: 0 0 0 100%;
+  --spent: 0 100%;
+  --end: left;
 }
-::view-transition-group(intro) {
-  --closed: 50%;
+::view-transition-new(intro) {
+  animation: reveal 310ms ease-in-out 320ms both;
 }
-::view-transition-new(options),
-::view-transition-new(settings) {
-  animation-delay: 330ms;
-}
-::view-transition-new(meter),
-::view-transition-new(market),
-::view-transition-new(corpses) {
-  animation-delay: 350ms;
+::view-transition-old(intro) {
+  animation: reveal 210ms ease-in-out reverse both;
 }
 
 /* Each icon has its own path from the picker to the navigation bar. */
@@ -161,10 +164,10 @@
   view-transition-name: home-link;
 }
 ::view-transition-new(home-link) {
-  animation: pop 180ms ease-out 430ms both;
+  animation: reveal 180ms ease-in-out 430ms both;
 }
 ::view-transition-old(home-link) {
-  animation: pop 150ms ease-in reverse both;
+  animation: reveal 150ms ease-in reverse both;
 }
 ::view-transition-group(.item) {
   z-index: 4;
@@ -174,12 +177,12 @@
 }
 :root:active-view-transition-type(picker)::view-transition-old(activities) {
   display: block;
-  --closed: 50% 0;
+  --closed: 0 0 100% 0;
   animation: reveal 200ms ease-in reverse both;
 }
 :root:active-view-transition-type(picker)::view-transition-new(activities) {
-  --closed: 50% 0;
-  animation: reveal 300ms ease-out 310ms both;
+  --closed: 0 0 100% 0;
+  animation: reveal 300ms ease-in-out 310ms both;
 }
 
 /* Lift a choice without previewing a selection. The transparent extension
@@ -261,9 +264,18 @@
 .run-summary:hover::before {
   transform: scale(1.3, 1.3);
 }
-.feature,
+.feature {
+  --closed: 0 0 0 100%;
+  animation: reveal 260ms ease-in-out;
+}
+/* The dialog itself is the color layer. Its content covers the solid
+   surface only once the surface has opened all the way. */
+.dialog[open] {
+  background: var(--accent);
+  animation: reveal 140ms ease-in-out;
+}
 .dialog-content {
-  animation: pop 260ms var(--ease);
+  animation: reveal 210ms ease-in-out 140ms backwards;
 }
 
 /* Retain hidden menus for the exit only. Inert keeps them out of the
@@ -272,7 +284,7 @@
 .lang-options {
   clip-path: inset(0);
   transition:
-    clip-path 220ms var(--ease),
+    clip-path 220ms ease-in-out,
     display 220ms allow-discrete;
 }
 :is(.display-options, .lang-options)[hidden] {
@@ -284,32 +296,13 @@
   }
 }
 
-/* Both panes use the same grid cell. Roll up to the tab strip, then
-   unfold the next pane from the strip. Skip the wait on first mount. */
-.settings-panel [role='tabpanel'] {
-  clip-path: inset(0);
-}
-.settings-panel[data-switched='true'] [role='tabpanel'] {
-  transition: clip-path 320ms var(--ease) 265ms;
-}
-.settings-panel[data-switched='true'] [role='tabpanel'][hidden] {
-  clip-path: inset(0 0 100% 0);
-  transition:
-    clip-path 220ms ease-in,
-    display 220ms allow-discrete;
-}
-@starting-style {
-  .settings-panel[data-switched='true'] [role='tabpanel']:not([hidden]) {
-    clip-path: inset(0 0 100% 0);
-  }
-}
 @supports (interpolate-size: allow-keywords) {
   .app[data-animations='true'] :is(.group, .board-guide)::details-content {
     interpolate-size: allow-keywords;
     overflow: clip;
     block-size: 0;
     transition:
-      block-size 240ms var(--ease),
+      block-size 240ms ease-in-out,
       content-visibility 240ms allow-discrete;
   }
   .app[data-animations='true'] :is(.group, .board-guide)[open]::details-content {

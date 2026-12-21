@@ -258,6 +258,10 @@ main > .type-panel .tier-row .plain-btn {
 .mobile-summary {
   container-type: inline-size;
 }
+/* Reserve room for the four readings and price notice while calculating. */
+.outlook .run-stats:empty {
+  min-height: 132px;
+}
 .outlook:focus-visible {
   outline-offset: -3px;
 }
@@ -302,6 +306,7 @@ main > .type-panel .tier-row .plain-btn {
   transform: translateX(3%);
 }
 .briefing {
+  align-self: flex-start;
   min-width: 0;
   max-width: 44rem;
   text-shadow:
@@ -398,6 +403,8 @@ main > .type-panel .tier-row .plain-btn {
 }
 
 .run-image {
+  /* Keep the item below the heading when the recommendation folds. */
+  margin-top: 22px;
   display: grid;
   justify-items: center;
   gap: 10px;

@@ -59,14 +59,37 @@
 .settings-tabs [role='tab']:focus-visible {
   outline-offset: -3px;
 }
+/* The solid mask shares the pane's grid cell, outside its scrollable
+   content. Its two resting edges follow the slider in the tab strip. */
+.settings-panel::after {
+  content: '';
+  grid-area: 2 / 1;
+  z-index: 1;
+  background: var(--accent);
+  clip-path: inset(0);
+  transition: clip-path 220ms ease-in-out;
+}
+.settings-panel[data-mask='modifiers']::after {
+  clip-path: inset(0 100% 0 0);
+}
+.settings-panel[data-mask='strategy']::after {
+  clip-path: inset(0 0 0 100%);
+}
 .settings-panel [role='tabpanel'] {
   grid-area: 2 / 1;
+  isolation: isolate;
   background: var(--bg);
   min-height: 0;
   min-width: 0;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
+}
+/* The taller of the two panes defines the shared mask area. Retain the
+   inactive pane in the grid for sizing only, outside focus and hit testing. */
+.settings-rail [role='tabpanel'][hidden] {
+  display: block;
+  visibility: hidden;
 }
 .dialog-content:has(.settings-panel) {
   height: min(95dvh, 850px);

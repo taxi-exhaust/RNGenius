@@ -3,10 +3,21 @@
   container-type: inline-size;
 }
 .meter-panel > .loading {
-  min-height: 245px;
+  min-height: 310px;
 }
 .page-0 .meter-panel > .loading {
-  min-height: 352px;
+  min-height: 396px;
+}
+.page-2 .meter-panel > .loading {
+  min-height: 365px;
+}
+@container (max-width: 555px) {
+  .meter-panel > .loading {
+    min-height: 425px;
+  }
+  :is(.page-0, .page-2) .meter-panel > .loading {
+    min-height: 530px;
+  }
 }
 .meter-panel .panel-header {
   justify-content: flex-start;
