@@ -4,13 +4,15 @@ A bilingual [Hypixel SkyBlock RNG Meter](https://hypixelskyblock.minecraft.wiki/
 
 [Open RNGenius](https://taxi-exhaust.github.io/RNGenius/) · [Jump to M4](https://taxi-exhaust.github.io/RNGenius/catacombs/?floor=M4) · [Drop chances](#reading-drop-chances) · [Calculation notes](#model) · [Data and sources](#references) · [Development](#development) · [Design QA](design-qa.md)
 
-![Frozen Corpses with the current recommendation, one gold XP marker spanning all four tracks, profit by corpse below the meter and Modifiers on the right](docs/qa/desktop.webp)
+![RNGenius activity selection with five game icons between two floating islands](docs/qa/start.webp)
 
 ## How to use it
 
+On your first visit, choose one of the five activities. Click **RNGenius** or **?** in the calculator to return to the start screen. Opening the site again resumes the last activity on this browser. Direct links still open the requested activity and floor.
+
 Use the gear in the header to open **Display settings**. **Scene brightness** adjusts the entire background from 60% to 200% in steps of 5%. With **Background parallax** on, only the scenery moves. The panels, controls and game models stay fixed. You can toggle **Animations** separately. The browser remembers these choices across activities. A system preference for reduced motion pauses both effects.
 
-1. Use the five equal-width tabs at the top to choose an activity. For Catacombs, choose **F · Normal** or **M · Master**, a floor and a pre-Paul score. For Slayer, choose a boss and tier. For Experiments, select your Superpairs stakes. Enter your **Stored XP** in the **RNG Meter** header, including any fractional XP. Each Catacombs floor and Slayer boss has its own balance.
+1. Use the tabs to switch activities. On [wide screens](docs/qa/workspace.webp), activity controls stay on the left as you scroll. For Catacombs, choose **F · Normal** or **M · Master**, a floor and a pre-Paul score. For Slayer, choose a boss and tier. For Experiments, select your Superpairs stakes. Enter your **Stored XP** in the **RNG Meter** header, including any fractional XP. Each Catacombs floor and Slayer boss has its own balance.
 2. Start with **Modifiers** in the right panel. On a phone, tap the sliders icon for [**Settings**](docs/qa/settings.webp) in the header to open the same two tabs. Set your stats and perks here. For Slayer, adjust quest discounts or the value of Motes under **Quest costs** on this tab.
 3. Switch to [**Strategy settings**](docs/qa/strategy.webp). Leave **Meter target** on **Auto** for the highest estimated net guarantee value per XP, or pin an item. Choose **Long term** or **Next action**. Set **Buy** and **Sell** independently to **Instant** or **Order**. Open **Advanced strategy settings** at the bottom for corpse key costs, chest discounts, consumables, top-ups and extra income.
 4. Follow **Recommended now** for your next attempt. You may need to leave the meter empty, select an item or claim a guarantee. For example, with one chest, no reroll and **Discard short intervals** at 0%, [M3 at 1 XP](docs/qa/catacombs.webp) can recommend Recombobulator 3000 while First Master Star remains the **100% goal**. Select the item name for its odds and prices.
@@ -206,7 +208,7 @@ npx playwright install chromium
 npm run test:ui
 ```
 
-The browser suite serves the build at `/RNGenius/` and uses controlled API fixtures. It checks the five deep links, both languages, nine viewport widths, display preferences, reduced motion, title help by hover, keyboard and touch, all four trading combinations, XP entry and saved track changes, ranking expansion, marker positions and connector clearance above the tracks, XP-adjusted profit, Ananke Feather recommendations, independent strategy profiles and legacy migration, Sapphire source costs, zoom, bonus presets, editable prices, missing costs, auction refresh failures and mineshaft planning. It checks that a visit triggers no background refreshes, samples display fonts at 1× and 2× and verifies the body font and artwork. `check:guide` compares the displayed intervals with full rankings across 52 configurations. Both calculations use the same model and snapshot, so this check establishes internal agreement. `check:corpses` separately tries all 16 opening subsets for each permitted target at sampled XP values and every displayed boundary. Actual in-game outcomes remain probabilistic.
+The browser suite serves the build at `/RNGenius/` and uses controlled API fixtures. It checks the five deep links, both languages, nine viewport widths, display preferences, reduced motion, first visits, returning to the picker, activity and floor restoration, pinned controls, all four trading combinations, XP entry and saved track changes, ranking expansion, marker positions and connector clearance above the tracks, XP-adjusted profit, Ananke Feather recommendations, independent strategy profiles and legacy migration, Sapphire source costs, zoom, bonus presets, editable prices, missing costs, auction refresh failures and mineshaft planning. It checks that a visit triggers no background refreshes, samples display fonts at 1× and 2× and verifies the body font and artwork. `check:guide` compares the displayed intervals with full rankings across 52 configurations. Both calculations use the same model and snapshot, so this check establishes internal agreement. `check:corpses` separately tries all 16 opening subsets for each permitted target at sampled XP values and every displayed boundary. Actual in-game outcomes remain probabilistic.
 
 To refresh data, run these maintenance commands from the repository root with Python 3.10+, lxml and curl. They are separate from everyday builds. Source pages are cached in `.cache/`. Move the relevant cached files aside before re-importing changed pages.
 
@@ -228,9 +230,9 @@ Check item IDs, English names, Wiki aliases and icon mappings when items change.
 
 ### 选择玩法和策略
 
-1. 从顶栏五个等宽标签中选择玩法，点按 RNGenius 旁的 **?** 或将鼠标悬停其上可查看简介。默认英文，右上角 **EN → 简体中文** 切换界面。玩法、物品、Boss、技能等专有名词保留英文，方便在游戏中查找。无需登录、玩家 UUID 或 API 密钥。设置和估价保存在本机浏览器。
+1. 首次打开首页时，从[开始界面](docs/qa/start-mobile.webp)选择玩法。点击详情页的 **RNGenius** 或 **?** 可返回。再次打开首页会恢复上次的玩法。直接打开玩法或楼层链接时，以链接为准。默认英文，右上角 **EN → 简体中文** 切换界面。玩法、物品、Boss、技能等专有名词保留英文，方便在游戏中查找。无需登录、玩家 UUID 或 API 密钥。设置和估价保存在本机浏览器。
 2. Catacombs 先选 **F · Normal** 或 **M · Master**，再选楼层并填写不含 Paul 加分的评分。Slayer 选择 Boss 和 Tier，Superpairs 选择档位。在 **RNG Meter** 标题栏输入**已存 XP**，支持小数。
-3. 桌面右侧是设置面板，手机点顶栏的滑杆图标打开[**设置**](docs/qa/settings.webp)。默认显示**加成设置**，可调整属性和加成。Slayer 的任务折扣或 Mote 估值在此页的**任务成本**中调整。
+3. [宽屏](docs/qa/workspace.webp)左侧可选楼层、Boss 或实验档位，右侧是设置面板。滚动查看行情时，两侧面板保持在原位。手机点顶栏的滑杆图标打开[**设置**](docs/qa/settings.webp)。默认显示**加成设置**，可调整属性和加成。Slayer 的任务折扣或 Mote 估值在此页的**任务成本**中调整。
 4. 切到面板顶部的[**策略设置**](docs/qa/strategy.webp)，选择目标、优化方式、考虑次数和买卖方式。底部的**高级策略设置**可调整尸体钥匙成本、宝箱折扣、消耗品、额外 XP 和收入。
 5. 按**当前建议**操作。现在选的物品和**满进度目标**可能不同。例如 [M3 的 1 XP 示例](docs/qa/catacombs.webp)只开一箱且不重抽，**丢弃短区间**设为 0%，建议本次选择 Recombobulator 3000，保底目标仍是 First Master Star。点击场景中的[推荐依据](docs/qa/reason.webp)，可以看到当前选择如何影响净金币、后续收益和保底进度。
 
@@ -300,6 +302,6 @@ Check item IDs, English names, Wiki aliases and icon mappings when items change.
 
 ## Attribution
 
-Source code is licensed under [AGPL-3.0](LICENSE). The [asset manifest](public/art/sources.txt) links the individual Wiki file histories, credits and applicable license terms. Wiki contributions are CC BY-NC-SA 3.0 unless separately noted. Game assets remain the property of their respective owners. The [die logo](public/art/die.svg) uses a 32 × 32 SVG grid. The Frozen Corpses scene uses the [in-game mine screenshot](public/art/mine.webp). Backgrounds, models and item icons come from the game images listed in the manifest.
+Source code is licensed under [AGPL-3.0](LICENSE). The [asset manifest](public/art/sources.txt) links the individual Wiki file histories, credits and applicable license terms. Wiki contributions are CC BY-NC-SA 3.0 unless separately noted. Game assets remain the property of their respective owners. The [die logo](public/art/die.svg) uses a 32 × 32 SVG grid. The Frozen Corpses scene uses the [in-game mine screenshot](public/art/mine.webp). The start screen uses [Canvas drawing code](src/ui/sky.ts) for the sky, floating islands and portal. The activity scenes, models and item icons come from the game images listed in the manifest.
 
 English body text uses [Inter](public/licenses/inter.txt). Grid, the pixel font for English headings, is a renamed and grid-aligned derivative of [Jersey 10](public/licenses/jersey-10.txt). The repository retains Han, a renamed subset of [GNU Unifont 16.0.04](public/licenses/unifont.txt). The page uses system fonts for Chinese. Inter, Grid and Han use the SIL Open Font License. [Third-party code notices](public/licenses/vendor.txt) cover React, Tabler Icons and fflate.

@@ -13,7 +13,7 @@ const prefix = routes.includes(tail())
       .join('/' + tail()) + '/'
   : location.pathname.replace(/index\.html$/, '')
 export const root = prefix.endsWith('/') ? prefix : prefix + '/'
-export const currentPage = () => (routes.includes(tail()) ? tail() : routes[0])
+export const currentPage = () => (routes.includes(tail()) ? tail() : undefined)
 export const href = (r: Route) => root + r + '/'
 // Atlas positions and cached image bytes must always be from one build.
 const hashes: Record<string, string> = atlas.hashes

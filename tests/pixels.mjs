@@ -81,7 +81,7 @@ export async function checkPixels(browser, root) {
         localStorage.setItem('rngenius.v1.global', JSON.stringify({ lang }))
         localStorage.setItem('rngenius.v1.frozen-corpses', JSON.stringify({ xp: 789123 }))
       }, lang)
-      await p.goto(root)
+      await p.goto(root + 'frozen-corpses/')
       await p.waitForSelector('.panels[aria-busy=false]')
       await p.evaluate(async () => {
         await document.fonts.ready

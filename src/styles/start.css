@@ -1,0 +1,315 @@
+/* The picker and the calculator share the actual logo, links and menus. */
+.start {
+  --hue: #6558c9;
+  --accent: var(--gold);
+  display: flex;
+  flex-direction: column;
+  background: #101039;
+  min-height: 100dvh;
+}
+.start .site-header {
+  position: relative;
+  margin: 0;
+  display: grid;
+  align-items: center;
+  flex: 1;
+  padding: 72px 0 11svh;
+}
+.start .toolbar {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  gap: 0;
+  padding: 0;
+}
+.start .toolbar-group {
+  position: absolute;
+  grid-area: auto;
+  top: clamp(14px, 3svh, 36px);
+  right: clamp(16px, 3vw, 52px);
+  gap: 6px;
+}
+.start .toolbar-btn {
+  background: #252957;
+  height: 38px;
+  padding: 0 12px;
+}
+.start .display-menu > button {
+  width: 38px;
+}
+.start .display-menu {
+  position: relative;
+}
+.start .display-options {
+  right: 0;
+  top: calc(100% + 8px);
+  width: min(302px, 100vw - 32px);
+  max-height: calc(100dvh - 90px);
+}
+.start .brand {
+  --unit: 7px;
+  font-size: calc(16 * var(--unit));
+  line-height: 1;
+  gap: calc(3 * var(--unit));
+  overflow-clip-margin: 20px;
+  color: #ffda5c;
+  text-shadow:
+    0 var(--unit) #e79128,
+    0 calc(1.7 * var(--unit)) #8a421e,
+    0 calc(2.5 * var(--unit)) #0d0b28;
+}
+.start .brand img {
+  width: calc(14 * var(--unit));
+  height: auto;
+  filter: drop-shadow(0 6px #0e0a2e);
+}
+.start-intro {
+  margin-top: 21px;
+  text-align: center;
+  text-shadow: 0 2px #090e31;
+  font-size: clamp(16px, 1.17vw, 20px);
+  line-height: 1.6;
+  color: #d7ddff;
+  font-weight: 500;
+}
+.start-intro strong {
+  color: #fff;
+}
+.start-intro h2 {
+  margin: clamp(30px, 5.6svh, 64px) 0 16px;
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  align-items: center;
+  font: 400 16px/22px var(--pixel);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #ffe294;
+}
+.start-intro h2::before,
+.start-intro h2::after {
+  content: '';
+  width: 74px;
+  height: 10px;
+  background: #eab065;
+  clip-path: polygon(
+    0 40%,
+    83% 40%,
+    83% 60%,
+    0 60%,
+    0 40%,
+    92% 40%,
+    92% 20%,
+    94% 20%,
+    94% 0,
+    97% 0,
+    97% 20%,
+    99% 20%,
+    99% 40%,
+    100% 40%,
+    100% 60%,
+    99% 60%,
+    99% 80%,
+    97% 80%,
+    97% 100%,
+    94% 100%,
+    94% 80%,
+    92% 80%,
+    92% 60%,
+    90% 60%,
+    90% 40%
+  );
+}
+.start-intro h2::after {
+  transform: scaleX(-1);
+}
+.start .tabs {
+  width: min(100% - 48px, max(63vw, 780px), 1100px);
+  background: none;
+  gap: clamp(6px, 0.7vw, 14px);
+  margin: 0;
+}
+.start .tab {
+  --tile: color-mix(in srgb, var(--hue) 22%, #161938);
+  --step: color-mix(in srgb, var(--hue) 38%, #181b40);
+  background: var(--tile);
+  height: clamp(116px, 15svh, 156px);
+  flex-direction: column;
+  gap: 12px;
+  font-size: clamp(14px, 1.08vw, 18px);
+  font-weight: 680;
+  color: white;
+  box-shadow:
+    inset 0 -5px var(--accent),
+    0 6px #090b29;
+  padding: 4px 2px 10px;
+  isolation: isolate;
+}
+.start .tab .sprite {
+  --icon-size: clamp(46px, 6.6svh, 64px) !important;
+  filter: drop-shadow(0 4px #0f112c66);
+}
+.start .tab::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 5px;
+  height: 55%;
+  background: var(--step);
+  clip-path: polygon(
+    0 0,
+    10% 0,
+    10% 30%,
+    20% 30%,
+    20% 65%,
+    30% 65%,
+    30% 80%,
+    80% 80%,
+    80% 62%,
+    90% 62%,
+    90% 33%,
+    100% 33%,
+    100% 100%,
+    0 100%
+  );
+  z-index: -2;
+}
+.start .tab-label {
+  display: inline;
+}
+.start .tab-short {
+  display: none;
+}
+.start .tab:is(:hover, :focus-visible) {
+  color: var(--ink);
+}
+.start .site-footer {
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #dbd8fc;
+  padding: 20px 10px;
+}
+.start .site-footer > div {
+  gap: 28px;
+}
+@media (max-width: 1150px), (max-height: 800px) {
+  .start .brand {
+    --unit: 6px;
+  }
+}
+@media (max-width: 900px), (max-height: 630px) {
+  .start .brand {
+    --unit: 5px;
+  }
+  .start .tab {
+    font-size: 13px;
+  }
+  .start-intro {
+    font-size: 15px;
+  }
+}
+@media (max-width: 700px) {
+  .start .site-header {
+    padding: 68px 0 18svh;
+  }
+  .start .brand {
+    --unit: 4px;
+  }
+  .start-intro {
+    margin-top: 14px;
+    font-size: clamp(12px, 3.55vw, 16px);
+    line-height: 1.55;
+    padding: 0 8px;
+  }
+  .start-intro h2 {
+    margin: clamp(18px, 3.4svh, 32px) 0 12px;
+    gap: 12px;
+    letter-spacing: 1px;
+  }
+  .start-intro h2::before,
+  .start-intro h2::after {
+    width: 46px;
+  }
+  .start .tabs {
+    width: min(82vw, 370px);
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  .start .tab {
+    height: clamp(43px, 6.25svh, 62px);
+    box-shadow:
+      inset 5px 0 var(--accent),
+      0 3px #090b29;
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 0 20px;
+    font-size: 15px;
+    gap: 16px;
+  }
+  .start .tab .sprite {
+    --icon-size: 32px !important;
+  }
+  .start .tab::before {
+    inset: 0 0 0 auto;
+    height: 100%;
+    width: 60px;
+    clip-path: polygon(0 100%, 0 70%, 25% 70%, 25% 45%, 50% 45%, 50% 20%, 75% 20%, 75% 0, 100% 0, 100% 100%);
+  }
+  .start .tab-label::after {
+    position: absolute;
+    content: '';
+    right: 20px;
+    top: calc(50% - 7px);
+    width: 10px;
+    height: 14px;
+    background: currentColor;
+    clip-path: polygon(
+      0 0,
+      40% 0,
+      40% 20%,
+      70% 20%,
+      70% 40%,
+      100% 40%,
+      100% 60%,
+      70% 60%,
+      70% 80%,
+      40% 80%,
+      40% 100%,
+      0 100%,
+      0 80%,
+      25% 80%,
+      25% 60%,
+      55% 60%,
+      55% 40%,
+      25% 40%,
+      25% 20%,
+      0 20%
+    );
+  }
+  .start .site-footer {
+    padding-block: 14px;
+  }
+}
+@media (max-width: 367px) {
+  .start .brand {
+    --unit: 3px;
+  }
+}
+@media (max-height: 560px) and (min-width: 701px) {
+  .start .site-header {
+    padding: 48px 0 12px;
+  }
+  .start-intro {
+    margin-top: 8px;
+  }
+  .start-intro h2 {
+    margin: 12px auto;
+  }
+  .start .tab {
+    height: 92px;
+    gap: 4px;
+  }
+  .start .site-footer {
+    padding: 10px;
+  }
+}

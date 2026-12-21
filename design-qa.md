@@ -4,6 +4,16 @@ These screenshots show the production build in Chromium. The browser suite also 
 
 Use **Discard short intervals** at 0% to reproduce the original profit and opening examples unless a different threshold is specified. New profiles start at 1%.
 
+## Activity selection and navigation
+
+Start with a clean browser profile. Check the [desktop picker](docs/qa/start.webp) and [Chinese phone picker](docs/qa/start-mobile.webp). Choose Catacombs, select M4 and click the logo. Back should restore M4, Forward should show the picker, and reopening the site root should resume M4. A link to F7 should open F7. Repeat with **?** and with the keyboard.
+
+In the [wide calculator](docs/qa/workspace.webp), scroll down to the market. At 1260 CSS pixels and above, the activity options and settings stay in place on either side of the calculator. The leading edge of the scrolling content disappears before it reaches the tabs. Check that the header stays transparent.
+
+With motion enabled, watch the title and game icons move between layouts. Change activities, switch settings tabs and open and close menus. The solid blocks should slide or clip into place. With reduced motion, changes should be immediate.
+
+The remaining screenshots document specific calculation examples from the previous layout.
+
 ## Frozen Corpses
 
 ![The Frozen Corpses recommendation, four tracks sharing one gold XP marker, opening estimates, and the Modifiers tab](docs/qa/desktop.webp)
@@ -49,7 +59,7 @@ Switch activities and Slayer bosses. Check that the selected block moves to the 
 
 Open **Display settings** with the gear. Turn off **Background parallax** while keeping **Animations** on. Switch activities again and check that only the transitions play. Move **Scene brightness** from 60% to 200% and check that each background brightens evenly across the screen, including on mobile. Press Escape and reload to check persistence. Enable reduced motion at the system level to pause both effects, then disable it to restore your saved choices.
 
-Check that the five activity tabs have equal widths, including on phones. On desktop they share the title bar with the site name, help, prices and language controls. Hover over the question mark, focus it or tap it to see the introduction. Verify that **Stored XP** stays accessible in the **RNG Meter** header and that the narrow layout stacks the floor, boss and Superpairs controls above the recommendation.
+Check that the five activity tabs have equal widths, including on phones. On desktop they share the title bar with the site name, help, prices and language controls. Hover over the question mark or focus it to see the hint. Click or tap it to return to the picker. Verify that **Stored XP** stays accessible in the **RNG Meter** header and that the narrow layout stacks the floor, boss and Superpairs controls above the recommendation.
 
 At 1024 CSS pixels and above, the right panel opens on **Modifiers**. On smaller screens the **Settings** button with the sliders icon opens a dialog with the same two tabs. Check the following in both layouts.
 
@@ -113,6 +123,8 @@ The [community Wiki](https://hypixelskyblock.minecraft.wiki/w/RNG_Meters#RNG_Met
 4. Changing the activity, floor, boss tier or Superpairs stakes restores the saved strategy and cost inputs for that profile. **Guide** describes the scope and the selected number of attempts. Boss tiers and Superpairs stakes with a common meter keep their shared XP. Manual quotes, fees and language apply across activities.
 
 ## 中文界面检查
+
+首次打开首页时，检查[桌面](docs/qa/start.webp)和[手机](docs/qa/start-mobile.webp)的玩法选择条。进入 Catacombs，选 M4，点击标题或问号返回，再打开首页应恢复 M4。通过 F7 链接进入时应打开 F7。切换玩法时检查图标移位、色块展开和收回。打开[宽屏布局](docs/qa/workspace.webp)滚动到行情表，确认两侧面板保持原位，正文在接触标签前淡出，顶栏背景保持透明。
 
 新配置的**丢弃短区间**默认为 1%。复现原始收益与开启示例时，除非另有标注，请设为 0%。
 

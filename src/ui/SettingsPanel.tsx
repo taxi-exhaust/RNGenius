@@ -73,6 +73,7 @@ export function SettingsPanel({ initial = 'modifiers', dialog = false }: { initi
           role="tabpanel"
           aria-labelledby={id + '-tab-' + key}
           hidden={active !== key}
+          inert={active !== key}
         >
           {content}
         </div>

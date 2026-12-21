@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useUI } from './context'
 import { art } from './paths'
+import { paintSky } from './sky'
 
 const bossLocations = ['crypts', 'burrow', 'cave', 'end', 'oubliette', 'tomb']
 
@@ -46,9 +47,21 @@ function useParallax(enabled: boolean) {
   return ref
 }
 
+function Sky() {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useLayoutEffect(() => {
+    const canvas = ref.current!
+    const observer = new ResizeObserver(() => paintSky(canvas))
+    observer.observe(canvas)
+    paintSky(canvas)
+    return () => observer.disconnect()
+  }, [])
+  return <canvas ref={ref} />
+}
+
 export function Scenery({ brightness, parallax }: { brightness: number; parallax: boolean }) {
   const panorama = useParallax(parallax)
-  const { page, boss } = useUI()
+  const { page, boss, home } = useUI()
   const scene = {
     'frozen-corpses': 'mine',
     'crystal-nucleus': 'nucleus',
@@ -56,25 +69,31 @@ export function Scenery({ brightness, parallax }: { brightness: number; parallax
     slayer: bossLocations[boss],
     experimentation: 'library',
   }[page]
-  // Keep the last scene underneath until its replacement has finished fading in.
-  const [previous, setPrevious] = useState(scene)
+  // Keep the last scenery visible until the sweep finishes.
+  const [previous, setPrevious] = useState<string>()
   return (
     <div className="scenery" aria-hidden="true" style={{ filter: `brightness(${brightness}%)` }}>
       <div ref={panorama} className="panorama" data-parallax={parallax}>
-        {previous !== scene && <img data-scene={previous} src={art(previous)} alt="" />}
-        <img
-          className="landscape"
-          key={scene}
-          data-scene={scene}
-          src={art(scene)}
-          alt=""
-          fetchPriority="high"
-          onLoad={(e) => {
-            e.currentTarget.classList.add('visible')
-            if (!e.currentTarget.getAnimations().length) setPrevious(scene)
-          }}
-          onTransitionEnd={() => setPrevious(scene)}
-        />
+        {home ? (
+          <Sky />
+        ) : (
+          <>
+            {previous && previous !== scene && <img data-scene={previous} src={art(previous)} alt="" />}
+            <img
+              className="landscape"
+              key={scene}
+              data-scene={scene}
+              src={art(scene)}
+              alt=""
+              fetchPriority="high"
+              onLoad={(e) => {
+                e.currentTarget.classList.add('visible')
+                if (!e.currentTarget.getAnimations().length) setPrevious(scene)
+              }}
+              onAnimationEnd={() => setPrevious(scene)}
+            />
+          </>
+        )}
       </div>
     </div>
   )

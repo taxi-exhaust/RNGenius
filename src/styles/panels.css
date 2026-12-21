@@ -113,13 +113,12 @@
   padding: 6px 9px;
   gap: 5px;
   background: var(--input);
-  border: 1px solid var(--line);
 }
 .xp-input.many-digits {
   width: 181px;
 }
 .xp-input:focus-within {
-  border-color: var(--accent);
+  outline: 2px solid var(--accent);
 }
 .xp-input svg {
   color: var(--muted);
@@ -181,9 +180,8 @@
   align-self: stretch;
   min-width: 0;
   position: relative;
-  background: var(--input);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--mark, var(--accent));
+  background: var(--head);
+  border-left: 4px solid var(--mark, var(--accent));
   color: var(--text);
   padding: 5px 9px;
   display: flex;
@@ -205,10 +203,15 @@
 .leaders .skip {
   --mark: var(--muted);
 }
-.switch-point[aria-pressed='true'],
-.switch-point:hover {
-  background: var(--selected);
-  border-color: var(--mark, var(--accent));
+.switch-point {
+  --fill: color-mix(in srgb, var(--mark, var(--accent)) 21%, var(--input));
+}
+.switch-point[aria-pressed='true'] {
+  --fill: var(--mark, var(--accent));
+  color: var(--ink);
+}
+.switch-point[aria-pressed='true'] :is(.switch-position, b, .kismet-note, .ananke-note) {
+  color: inherit;
 }
 .switch-position {
   justify-content: space-between;
@@ -729,7 +732,6 @@
   place-items: center;
   padding: 3px;
   background: var(--input);
-  border: 1px solid var(--line);
 }
 .target-image .sprite {
   --icon-size: 44px !important;

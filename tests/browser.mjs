@@ -384,10 +384,27 @@ const layout = async () => {
       const profit = document.querySelector('.arena').getBoundingClientRect()
       if (
         innerWidth >= 1024 &&
-        ((types && (types.right > profit.left || types.bottom > meter.top)) || profit.bottom > meter.top)
+        ((types && (types.right > profit.left || (innerWidth < 1260 && types.bottom > meter.top))) ||
+          profit.bottom > meter.top)
       )
         chartErrors.push('top panel placement')
-      if (types && innerWidth >= 1024 && (types.width < meter.width * 0.25 || profit.width < meter.width * 0.6))
+      if (types && innerWidth >= 1260) {
+        if (
+          types.right > meter.left ||
+          Math.abs(profit.left - meter.left) > 1 ||
+          Math.abs(profit.right - meter.right) > 1
+        )
+          chartErrors.push('independent left rail overlaps the calculator')
+        if (Math.abs(types.left + rail.right - document.documentElement.clientWidth) > 2)
+          chartErrors.push('off-center workspace')
+        if (types.width < 220 || types.width > 310) chartErrors.push('left rail width')
+      }
+      if (
+        types &&
+        innerWidth >= 1024 &&
+        innerWidth < 1260 &&
+        (types.width < meter.width * 0.25 || profit.width < meter.width * 0.6)
+      )
         chartErrors.push('narrow activity controls or recommendation')
       if (types && innerWidth <= 760 && types.bottom > profit.top) chartErrors.push('stacked controls')
       if (!types && (Math.abs(profit.left - meter.left) > 1 || Math.abs(profit.right - meter.right) > 1))
@@ -438,7 +455,51 @@ const layout = async () => {
   assert.deepEqual(status, [], p.url() + ' ' + JSON.stringify(p.viewportSize()) + ' ' + status)
 }
 try {
-  await open('')
+  await p.goto(root)
+  await $('.start h1').waitFor()
+  assert.equal(await $('.tab').count(), 5)
+  assert.equal(await $('.tab[aria-current], main, .settings-rail').count(), 0)
+  assert.match(await $('.start-intro').innerText(), /RNG Meter/)
+  await role('link', 'Catacombs').click()
+  await ready()
+  await pick('M · Master')
+  await pick('M4')
+  await $('.brand').click()
+  await $('.start').waitFor()
+  assert.equal(p.url(), root)
+  await p.goBack()
+  await ready()
+  assert.equal(await button('M4').getAttribute('aria-pressed'), 'true')
+  await p.goForward()
+  await $('.start').waitFor()
+  await p.goto(root)
+  await ready()
+  assert.equal(p.url(), root + 'catacombs/')
+  assert.equal(await button('M4').getAttribute('aria-pressed'), 'true')
+  const pinned = () =>
+    $('.site-header,.type-panel,.settings-rail').evaluateAll((els) =>
+      els.map((el) => Math.round(el.getBoundingClientRect().top)),
+    )
+  const positions = await pinned()
+  assert.equal(positions.length, 3)
+  await p.evaluate(() => window.scrollTo(0, 480))
+  await p.waitForFunction(
+    () => getComputedStyle(document.querySelector('main')).getPropertyValue('--page-y') === '480px',
+  )
+  assert.deepEqual(await pinned(), positions)
+  assert.equal(
+    await $('.site-header').evaluate((el) => getComputedStyle(el).backgroundColor),
+    'rgba(0, 0, 0, 0)',
+  )
+  assert.match(await $('main').evaluate((el) => getComputedStyle(el).maskImage), /linear-gradient/)
+  await pick('F · Normal')
+  await pick('F7')
+  await button('Back to activity selection').click()
+  await $('.start').waitFor()
+  assert.equal(await p.evaluate(() => scrollY), 0)
+  await role('link', 'Frozen Corpses').click()
+  await ready()
+  step('First visit, picker history, last activity and floor, pinned rails and transparent toolbar')
   assert.equal(await $('html').getAttribute('lang'), 'en')
   assert.equal(await $('.tab').count(), 5)
   assert.equal(await $('.body-card').count(), 4)
@@ -709,7 +770,7 @@ try {
   await edit('Discard short intervals', 1)
   await edit('Stored XP', 0)
   step('Tabbed settings, advanced controls at the bottom and live explanation for a cash loss')
-  const about = button('About RNGenius')
+  const about = button('Back to activity selection')
   const purpose = role('tooltip', /Hypixel SkyBlock/)
   await about.hover()
   await purpose.waitFor()
@@ -729,21 +790,22 @@ try {
     localStorage.setItem('rngenius.v1.global', JSON.stringify({ lang: 'zh' }))
   })
   await phone.goto(root)
+  await phone.locator('.start').waitFor()
+  assert.match(await phone.locator('.start-intro').innerText(), /切换时机/)
+  await phone.getByRole('link', { name: 'Frozen Corpses' }).tap()
   await phone.locator('#meter[aria-busy=false]').waitFor()
   await phone.getByRole('button', { name: '显示设置' }).tap()
   const displayBounds = await phone.locator('.display-options').boundingBox()
   assert.ok(displayBounds.x >= 0 && displayBounds.x + displayBounds.width <= 390)
   await phone.getByRole('switch', { name: '切换动画' }).tap()
   assert.equal(await phone.getByRole('switch', { name: '切换动画' }).isChecked(), false)
-  await phone.getByRole('button', { name: '关于 RNGenius' }).tap()
+  await phone.getByRole('button', { name: '返回玩法选择' }).tap()
+  await phone.locator('.start').waitFor()
   assert.equal(await phone.locator('.display-options').isVisible(), false)
-  const tip = phone.getByRole('tooltip')
-  await tip.waitFor({ timeout: 3000 })
-  assert.match(await tip.innerText(), /切换时机/)
-  const bounds = await tip.boundingBox()
+  const bounds = await phone.locator('.tabs').boundingBox()
   assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 390)
-  await phone.locator('.meter-panel h2').tap()
-  await tip.waitFor({ state: 'hidden', timeout: 3000 })
+  await phone.getByRole('link', { name: 'Frozen Corpses' }).tap()
+  await phone.locator('#meter[aria-busy=false]').waitFor()
   const touch = phone.getByRole('slider', { name: '当前 XP' })
   await touch.tap()
   await phone.locator('#meter[aria-busy=false]').waitFor()
@@ -752,7 +814,7 @@ try {
   assert.ok(Math.abs(touchValue / touchMax - 0.5) <= 0.01)
   assert.equal(await phone.locator('.xp-input input').inputValue(), touchValue.toLocaleString('en-US'))
   await phone.close()
-  step('Chinese touch help opens and dismisses, and a tap on the visible slider sets stored XP')
+  step('Chinese touch picker opens from the help button, and a tap on the visible slider sets stored XP')
   const instant = await prices()
   const lapisCash = await $('.kind-0 .body-cash .money').innerText()
   assert.match(await $('.strategy-scope').innerText(), /Frozen Corpses/)
