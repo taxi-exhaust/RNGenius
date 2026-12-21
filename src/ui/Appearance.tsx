@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type RefObject } from 'react'
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { IconSettings, IconSun, IconTransitionRight, IconLayersIntersect } from '@tabler/icons-react'
 import { persist, restore } from '../domain/settings'
 import { Toggle } from './components'
@@ -6,61 +6,18 @@ import { useUI } from './context'
 
 const defaults = { animations: true, parallax: true, brightness: 100 }
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-const mouse = matchMedia('(hover: hover) and (pointer: fine)')
 const subscribe = (notify: () => void) => {
   reducedMotion.addEventListener('change', notify)
   return () => reducedMotion.removeEventListener('change', notify)
 }
 
-// Only paint on pointer movement. Keep the coordinate system still during a drag,
-// especially while the player is adjusting a precise XP threshold.
-function useParallax(ref: RefObject<HTMLDivElement | null>, enabled: boolean) {
-  useEffect(() => {
-    const node = ref.current
-    if (!node || !enabled) return
-    let frame = 0
-    let x = 0
-    let y = 0
-    const move = (e: PointerEvent) => {
-      if (!mouse.matches || e.pointerType !== 'mouse' || e.buttons) return
-      x = (2 * e.clientX) / innerWidth - 1
-      y = (2 * e.clientY) / innerHeight - 1
-      if (!frame) {
-        frame = requestAnimationFrame(() => {
-          node.style.setProperty('--pointer-x', x.toFixed(3))
-          node.style.setProperty('--pointer-y', y.toFixed(3))
-          frame = 0
-        })
-      }
-    }
-    const reset = () => {
-      cancelAnimationFrame(frame)
-      frame = 0
-      node.style.removeProperty('--pointer-x')
-      node.style.removeProperty('--pointer-y')
-    }
-    window.addEventListener('pointermove', move)
-    document.addEventListener('pointerleave', reset)
-    window.addEventListener('blur', reset)
-    mouse.addEventListener('change', reset)
-    return () => {
-      window.removeEventListener('pointermove', move)
-      document.removeEventListener('pointerleave', reset)
-      window.removeEventListener('blur', reset)
-      mouse.removeEventListener('change', reset)
-      reset()
-    }
-  }, [ref, enabled])
-}
-
-export function useAppearance(ref: RefObject<HTMLDivElement | null>) {
+export function useAppearance() {
   const [values, set] = useState(() => {
     const saved = restore('appearance', defaults)
     return { ...saved, brightness: Math.min(140, Math.max(40, saved.brightness)) }
   })
   const reduced = useSyncExternalStore(subscribe, () => reducedMotion.matches)
   useEffect(() => persist('appearance', values), [values])
-  useParallax(ref, !reduced && values.parallax)
   return { values, set, reduced }
 }
 
@@ -113,7 +70,7 @@ export function AppearanceMenu({ values, set, reduced }: Appearance) {
         {(
           [
             ['animations', IconTransitionRight, t('Animations', '切换动画')],
-            ['parallax', IconLayersIntersect, t('Mouse parallax', '鼠标视差')],
+            ['parallax', IconLayersIntersect, t('Background parallax', '背景视差')],
           ] as const
         ).map(([key, Icon, label]) => (
           <label className="display-row" key={key}>

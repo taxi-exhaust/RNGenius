@@ -8,7 +8,7 @@ A bilingual [Hypixel SkyBlock RNG Meter](https://hypixelskyblock.minecraft.wiki/
 
 ## How to use it
 
-Use the gear in the header to open **Display settings**. Set **Scene brightness** or turn **Animations** and **Mouse parallax** on and off separately. The browser remembers these choices across activities. A system preference for reduced motion pauses both effects. The XP slider stays fixed while the scenery moves.
+Use the gear in the header to open **Display settings**. **Scene brightness** applies evenly across the whole background. With **Background parallax** on, the scenery follows mouse movement while the panels and controls stay fixed. You can toggle **Animations** separately. The browser remembers these choices across activities. A system preference for reduced motion pauses both effects.
 
 1. Use the five equal-width tabs at the top to choose an activity. For Catacombs, choose **F · Normal** or **M · Master**, a floor and a pre-Paul score. For Slayer, choose a boss and tier. For Experiments, select your Superpairs stakes. Enter your **Stored XP** in the **RNG Meter** header, including any fractional XP. Each Catacombs floor and Slayer boss has its own balance.
 2. Start with **Modifiers** in the right panel. On a phone, tap the sliders icon for [**Settings**](docs/qa/settings.webp) in the header to open the same two tabs. Set your stats and perks here. For Slayer, adjust quest discounts or the value of Motes under **Quest costs** on this tab.
@@ -224,7 +224,7 @@ Check item IDs, English names, Wiki aliases and icon mappings when items change.
 
 ## 中文使用说明
 
-点击顶栏齿轮打开**显示设置**，可调节**场景亮度**，分别开关**切换动画**和**鼠标视差**。浏览器会为所有玩法保存这些偏好。系统启用“减少动态效果”时，两项动效均会暂停。场景随鼠标移动时，XP 轨道保持固定。
+点击顶栏齿轮打开**显示设置**。**场景亮度**统一调整整张背景。开启**背景视差**后，移动鼠标时只有背景移动，面板和操作控件保持固定。**切换动画**可单独开关。浏览器会为所有玩法保存这些偏好。系统启用“减少动态效果”时，两项动效均会暂停。
 
 ### 选择玩法和策略
 

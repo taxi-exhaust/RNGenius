@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { useEffect, useMemo, useState, useSyncExternalStore, useRef, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { routes, loot, type Route } from './domain/data'
 import { persist, profileKey, restore, type Settings } from './domain/settings'
 import {
@@ -62,16 +62,16 @@ function loadLocation() {
 }
 // Changing scene brightness should not rerender every row of the market.
 function PageFrame({ page, children }: { page: Route; children: ReactNode }) {
-  const container = useRef<HTMLDivElement>(null)
-  const appearance = useAppearance(container)
+  const appearance = useAppearance()
   return (
     <div
-      ref={container}
       className={'app page-' + routes.indexOf(page)}
       data-animations={appearance.values.animations && !appearance.reduced}
-      data-parallax={appearance.values.parallax && !appearance.reduced}
     >
-      <Scenery brightness={appearance.values.brightness} />
+      <Scenery
+        brightness={appearance.values.brightness}
+        parallax={appearance.values.parallax && !appearance.reduced}
+      />
       <Header appearance={appearance} />
       {children}
     </div>

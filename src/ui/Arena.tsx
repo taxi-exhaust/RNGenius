@@ -18,7 +18,6 @@ import { useUI, useResults } from './context'
 import { Sprite, Money, Numeric, Loading } from './components'
 import { art } from './paths'
 import { number } from './language'
-import { Showcase } from './Scenery'
 
 function TypeOptions() {
   const { page, boss, floor, choose, s, t, bossName, stake, change } = useUI()
@@ -238,17 +237,18 @@ export function Corpses() {
     </section>
   )
 }
-function FrozenDisplay() {
+
+function FrozenLoot() {
   const { data, t, change, show } = useResults()
   const { open, eligible } = data.plan.phase
   const choices = open & eligible || open
   // Prefer a corpse that can fulfil the current target. When no opening
-  // is worthwhile the illustration links to the overall comparison.
+  // is worthwhile the shortcut links to the overall comparison.
   const index = corpses.findIndex((_, i) => choices & (1 << i))
   return (
     <button
       type="button"
-      className="run-image frozen-display"
+      className="explain"
       aria-label={
         index < 0
           ? t('Compare corpses', '对比尸体收益')
@@ -262,7 +262,9 @@ function FrozenDisplay() {
         }
       }}
     >
-      <Showcase model={corpses[Math.max(0, index)].toLowerCase()} />
+      <IconChartBar size={16} />
+      {index < 0 ? t('Compare corpses', '对比尸体收益') : t('Loot', '掉落') + ' · ' + corpses[index]}
+      <IconChevronRight size={15} />
     </button>
   )
 }
@@ -307,7 +309,7 @@ function Activity() {
       onClick={() => show('profit')}
       aria-label={t('View loot details', '查看掉落详情')}
     >
-      <Showcase model={scene} />
+      <img className="feature" key={scene} src={art(scene)} alt="" draggable="false" />
       <span className="activity-caption">
         <span className="name-tag">{center}</span>
         {note && <span className="activity-note">{note}</span>}
@@ -426,13 +428,16 @@ export function Arena({ showSummary }: { showSummary: boolean }) {
             <div className="advice">
               <div className="briefing">
                 <CurrentChoice />
-                <button type="button" className="explain" onClick={() => show('why')}>
-                  <IconInfoCircle size={16} />
-                  {t('Why this plan?', '推荐依据')}
-                  <IconChevronRight size={15} />
-                </button>
+                <div className="advice-actions">
+                  <button type="button" className="explain" onClick={() => show('why')}>
+                    <IconInfoCircle size={16} />
+                    {t('Why this plan?', '推荐依据')}
+                    <IconChevronRight size={15} />
+                  </button>
+                  {frozen && <FrozenLoot />}
+                </div>
               </div>
-              {frozen ? <FrozenDisplay /> : <Activity />}
+              {!frozen && <Activity />}
             </div>
             {showSummary && <RunSummary />}
           </>

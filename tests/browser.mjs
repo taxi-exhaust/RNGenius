@@ -460,8 +460,9 @@ try {
   // Test both independent controls without changing the saved strategy.
   const display = button('Display settings')
   const animation = role('switch', 'Animations')
-  const parallax = role('switch', 'Mouse parallax')
+  const parallax = role('switch', 'Background parallax')
   const brightness = role('slider', 'Scene brightness')
+  assert.equal(await $('.advice .run-image').count(), 0)
   await button('View loot details · Lapis').click()
   assert.match(await $('dialog[open]').innerText(), /Lapis/)
   await close()
@@ -470,22 +471,45 @@ try {
     assert.equal(await toggle.isDisabled(), true)
     assert.equal(await toggle.isChecked(), false)
   }
+  const foreground = () =>
+    $('.site-header,.briefing,.run-stats,.axis-overlay,.corpses,.settings-rail').evaluateAll((els) =>
+      els.map((el) => el.getBoundingClientRect().toJSON()),
+    )
+  const sceneFilter = () => $('.panorama').evaluate((el) => getComputedStyle(el).filter)
+  const fixed = await foreground()
+  const centered = await $('.panorama').boundingBox()
+  assert.equal(await sceneFilter(), 'brightness(1)')
+  assert.equal(await $('.landscape').evaluate((el) => getComputedStyle(el).filter), 'none')
   await p.emulateMedia({ reducedMotion: 'no-preference' })
   await $('.display-options .switch:enabled').first().waitFor()
   assert.equal(await parallax.isChecked(), true)
   assert.equal(await animation.isChecked(), true)
-  const fixedAxis = await $('.axis-overlay').boundingBox()
-  await p.mouse.move(8, 8)
-  await p.waitForFunction(() => {
-    const x = (selector) => parseFloat(getComputedStyle(document.querySelector(selector)).translate)
-    return x('.panorama') > 0 && x('.run-stats') < 0
-  })
-  assert.deepEqual(await $('.axis-overlay').boundingBox(), fixedAxis)
+  const { width, height } = p.viewportSize()
+  for (const [x, y, sign] of [
+    [8, 8, 1],
+    [width - 8, height - 8, -1],
+  ]) {
+    await p.mouse.move(x, y)
+    await p.waitForFunction(
+      ({ centered, sign }) => {
+        const scene = document.querySelector('.panorama')
+        const rect = scene.getBoundingClientRect()
+        return (
+          (rect.x - centered.x) * sign > 0 && (rect.y - centered.y) * sign > 0 && !scene.getAnimations().length
+        )
+      },
+      { centered, sign },
+    )
+    assert.deepEqual(await foreground(), fixed)
+    assert.equal(await sceneFilter(), 'brightness(1)')
+  }
   await parallax.click()
-  await p.waitForFunction(() => !document.querySelector('.app').style.getPropertyValue('--pointer-x'))
+  await p.mouse.move(8, 8)
+  assert.deepEqual(await $('.panorama').boundingBox(), centered)
   assert.equal(await animation.isChecked(), true)
   await brightness.press('ArrowLeft')
   assert.equal(await brightness.inputValue(), '95')
+  assert.equal(await sceneFilter(), 'brightness(0.95)')
   await animation.click()
   await p.keyboard.press('Escape')
   assert.equal(await display.getAttribute('aria-expanded'), 'false')
@@ -494,6 +518,9 @@ try {
   await ready()
   await $('.landscape.visible').waitFor()
   assert.match(await $('.landscape').getAttribute('src'), /nucleus\.webp/)
+  assert.equal(await sceneFilter(), 'brightness(0.95)')
+  assert.match(await $('.run-image img').getAttribute('src'), /fragment\.webp/)
+  assert.equal(await $('.run-image svg').count(), 0)
   assert.equal(await $('.tab-indicator').evaluate((el) => el.getAnimations().length), 0)
   await p.reload()
   await ready()
@@ -515,7 +542,9 @@ try {
   assert.equal(await display.getAttribute('aria-expanded'), 'false')
   assert.equal(await xp(), '0')
   await p.emulateMedia({ reducedMotion: 'reduce' })
-  step('Scene switching, reduced motion, parallax, keyboard dismissal and saved display preferences')
+  step(
+    'Scene switching, reduced motion, background-only parallax, keyboard dismissal and saved display preferences',
+  )
   const meter = role('slider', 'Current XP')
   assert.equal(await $('#meter .xp-input input').count(), 1)
   assert.equal(await $('.preview-strip,.preview-badge,.next-switch,.preview-end,.xp-rail').count(), 0)

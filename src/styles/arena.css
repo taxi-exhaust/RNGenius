@@ -234,9 +234,10 @@
 }
 .briefing {
   min-width: 0;
-  position: relative;
-  z-index: 1;
-  text-shadow: 0 2px 6px #030816;
+  max-width: 44rem;
+  text-shadow:
+    0 1px 3px #030816,
+    0 2px 6px #030816;
 }
 .current-choice {
   overflow-wrap: anywhere;
@@ -296,6 +297,12 @@
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
+.advice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
 .explain {
   color: var(--text);
   background: #11253fbd;
@@ -304,7 +311,6 @@
   padding: 6px 10px;
   font-size: 13px;
   font-weight: 600;
-  margin-top: 16px;
 }
 .explain svg {
   color: var(--accent);
@@ -329,6 +335,40 @@
 }
 .choice-chance:hover {
   background: #080f1d;
+}
+
+.run-image {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: 38%;
+  flex: none;
+  color: var(--accent);
+}
+.feature {
+  height: clamp(72px, 20cqw, 160px);
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 6px #030817a0);
+}
+.activity-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 8px;
+  padding: 3px 8px;
+  background: #070f1dcc;
+  font-size: 12px;
+}
+.run-image .name-tag {
+  font-size: inherit;
+  color: white;
+}
+.activity-note {
+  font-weight: 580;
+}
+.run-image:hover .activity-caption {
+  background: var(--selected);
 }
 
 /* The primary return is inset a step above the other three readings. */
@@ -632,6 +672,10 @@
     gap: 6px;
     padding-block: 12px;
   }
+  .activity-caption {
+    font-size: 11px;
+    padding: 3px 4px;
+  }
   .control-bar {
     gap: 6px 10px;
   }
@@ -686,8 +730,11 @@
   .current-choice p {
     font-size: 13px;
   }
-  .explain {
+  .advice-actions {
     margin-top: 10px;
+    gap: 6px;
+  }
+  .explain {
     padding: 5px 7px;
     font-size: 12px;
   }
