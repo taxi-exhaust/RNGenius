@@ -4,7 +4,7 @@ import { encounterXP } from '../domain/strategy'
 import { IconInfoCircle } from '@tabler/icons-react'
 import { useResults } from './context'
 import { Money, Sprite, Dialog, Loading, Stat } from './components'
-import { ShaftReturn } from './Profit'
+import { AverageReturn } from './Profit'
 import { number } from './language'
 import { AnankeNote, KismetNote, claimHint, phaseText, range } from './Timeline'
 import { percentXP } from './timelineLayout'
@@ -26,9 +26,7 @@ export function Guide() {
     <Dialog wide title={t('Strategy by XP', 'XP 分段策略')}>
       {plan.goal && (
         <>
-          <Stat
-            label={frozen && !plan.locked ? t('Meter scale', '进度条基准') : t('Target at 100%', '满进度目标')}
-          >
+          <Stat label={!plan.locked ? t('Meter scale', '进度条基准') : t('Target at 100%', '满进度目标')}>
             <span className="item-label">
               <Sprite id={plan.goal.id} size={32} />
               {item(plan.goal.id)}
@@ -50,7 +48,6 @@ export function Guide() {
                   '根据遇到的类型选择目标。矿井里有多具时，可用矿井规划确定顺序。',
                 )}
           </p>
-          {plan.average && <ShaftReturn average={plan.average} />}
           <Stat
             label={
               ui.g.objective === 'long'
@@ -65,6 +62,7 @@ export function Guide() {
           </Stat>
         </>
       )}
+      {plan.average && <AverageReturn average={plan.average} />}
       {!guide || calculating ? (
         <Loading />
       ) : !plan.goal ? (

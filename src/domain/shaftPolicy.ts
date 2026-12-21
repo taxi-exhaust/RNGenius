@@ -2,7 +2,6 @@ import type { Encounter, Goal } from './strategy'
 
 // Equivalent claim/skip values can differ after interpolating large balances.
 export const SHAFT_TIE = 1e-4
-export type ShaftAverage = { low: number; high: number; converged: boolean }
 
 // Unordered inventories. A normal shaft has two bodies, a 50% chance of
 // another and an independent bonus. Fairy shafts contain only a Vanguard.

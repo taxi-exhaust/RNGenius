@@ -50,7 +50,7 @@ export function slayer(bossIndex: number, s: Settings, p: Pricing, market: Marke
     parts.push({ id, count: copies * amount, net: copies * unit, chance: clamp(copies) })
     if (base === 1) continue // token drops cannot be metered
     const need = slayerRequirement(boss, id, Math.max(s.highest, tier))
-    goals.push(independent(id, requirement(s, id, need), copies, unit))
+    goals.push(independent(id, requirement(s, id, need), copies, unit, 1, 1, false, s.slayerOverflow))
   }
   if (s.bitsEligible) {
     const bits = [0, 2, 5, 8, 12, 15][tier]
@@ -121,6 +121,7 @@ export function experiment(s: Settings, p: Pricing, derpy: boolean): Encounter[]
   // at every feather count. Only the most valuable such pair can win Auto.
   // Keep the entire list for the ranking, odds and pinned strategies.
   const bestPair = new Map<string, Goal>()
+  let unknownUltra = false
   const stake = s.stake
   const { meterXP, ...experience } = experimentXP(s, derpy)
   const rare =
@@ -161,7 +162,9 @@ export function experiment(s: Settings, p: Pricing, derpy: boolean): Encounter[]
     const match = s.match / 100,
       value = p.sell(id, qty)
     const goal = independent(id, requirement(s, id, needed), clamp(raw), value, 1, match, true)
-    goal.approximate = approximate && rate === undefined
+    const unknown = ultra && stake < 5 && s.lowerUltra === 0 && !s.assumeZeroUltra && rate === undefined
+    unknownUltra ||= unknown
+    goal.approximate = approximate && rate === undefined && (!ultra || unknown)
     const key = goal.need + '/' + clamp(raw)
     const best = bestPair.get(key)
     if (!best || goal.value > best.value) {
@@ -169,14 +172,13 @@ export function experiment(s: Settings, p: Pricing, derpy: boolean): Encounter[]
       bestPair.set(key, goal)
     } else if (goal.value < best.value) goal.dominatedPair = true
     goals.push(goal)
-    const unknown = ultra && stake < 5 && s.lowerUltra === 0 && rate === undefined
     parts.push({
       id,
       count: qty * raw * match,
       net: value * raw * match,
       chance: unknown ? undefined : clamp(raw) * match,
       pairChance: unknown ? undefined : clamp(raw),
-      approximate: approximate && rate === undefined,
+      approximate: goal.approximate,
     })
   }
   // These packs cannot be selected as a meter target. Count actual average
@@ -210,7 +212,7 @@ export function experiment(s: Settings, p: Pricing, derpy: boolean): Encounter[]
       parts,
       expenses,
       required: [...Object.values(bottles).map(([id]) => id), 'KISMET_FEATHER', ANANKE_ID],
-      details: { rare, poolSize, ...experience },
+      details: { rare, poolSize, unknownUltra: Number(unknownUltra), ...experience },
     },
   ]
 }

@@ -44,6 +44,7 @@ function check(page: Route, floor = 'F7', boss = 0, g: Global = globalDefaults, 
     g.buyMode,
     g.sellMode,
     g.objective,
+    !s.planLength && 'repeated',
   ]
     .filter(Boolean)
     .join(' ')
@@ -52,8 +53,7 @@ function check(page: Route, floor = 'F7', boss = 0, g: Global = globalDefaults, 
     const mask = live.decisions.reduce((m, d, i) => m | (d.open ? 1 << i : 0), 0)
     const active = live.decisions.some((d) => d.open && d.selected)
     const missing = live.decisions.some((d, i) => !events[i].disabled && !Number.isFinite(d.cash))
-    const hold =
-      live.goal?.ready && !active && ((page !== 'experimentation' && page !== 'frozen-corpses') || live.locked)
+    const hold = page === 'frozen-corpses' && live.locked && live.goal?.ready && !active
     const kind = hold
       ? 'hold'
       : !mask
@@ -137,4 +137,9 @@ check('slayer', 'F7', 0, globalDefaults, { meterTarget: 'WARDEN_HEART', xp: 1234
 check('frozen-corpses', 'F7', 0, globalDefaults, { meterTarget: 'ONYX_CRYSTAL' })
 check('frozen-corpses', 'F7', 0, globalDefaults, { excluded: 7, planLength: 8 })
 check('frozen-corpses', 'F7', 0, globalDefaults, { customFairy: true, fairy: 0 })
+for (const page of routes) {
+  if (page !== 'frozen-corpses') check(page, 'F5', 0, globalDefaults, { planLength: 0 })
+}
+check('crystal-nucleus', 'F7', 0, globalDefaults, { meterTarget: 'ENCHANTMENT_FORTUNE_4' })
+check('catacombs', 'M4', 0, globalDefaults, { meterTarget: 'HOT_POTATO_BOOK' })
 console.log('Verified', checks, 'chart decisions across', profiles, 'profiles.')

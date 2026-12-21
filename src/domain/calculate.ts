@@ -102,6 +102,11 @@ export function calculate(
     for (const id of event.required ?? []) ids.add(id)
   }
   const drops = dropOdds(events, plan.ananke?.rollXP ?? xp)
+  if (plan.ananke)
+    for (const row of plan.ranking) {
+      const source = drops[row.id]?.sources[0]
+      if (source) source.selected = source.chance !== undefined || row.ready ? row.chance : undefined
+    }
   // A lower-rank run may show a reward that is a valid floor target, but
   // cannot use the meter now. Keep its known threshold out of the optimizer.
   if (page === 'catacombs') {

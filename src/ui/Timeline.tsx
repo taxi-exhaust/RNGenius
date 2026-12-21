@@ -120,7 +120,9 @@ export function phaseText(p: Phase, { t, item, page }: UI) {
         ? p.feathers
           ? t('Fill meter, then match', '补满后配对')
           : t('Match', '配对领取')
-        : t('Claim', '领取'),
+        : page === 'catacombs'
+          ? t('Guaranteed', '保底出现')
+          : t('Claim', '领取'),
     hold: t('Ready', '已满'),
   }[p.kind]
   function choices(byType: string[]) {

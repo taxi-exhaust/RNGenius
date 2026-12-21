@@ -1,3 +1,4 @@
+import { ANANKE_XP } from '../domain/ananke'
 import { type ReactNode } from 'react'
 import { IconSearch, IconRefresh, IconChevronRight, IconChevronDown } from '@tabler/icons-react'
 import { items, wiki, loot } from '../domain/data'
@@ -375,13 +376,16 @@ export function ItemDetail({ id }: { id: string }) {
           <h3>{t('If selected', '选中该物品时')}</h3>
           <Stat
             label={
-              data.plan.ananke?.count
+              r.feathers
                 ? t('After feathers / required XP', '用羽毛后 / 所需 XP')
                 : t('Stored / required XP', '已存 / 所需 XP')
             }
           >
-            {number(data.plan.ananke?.rollXP ?? data.plan.xp)} / {number(r.need)}
+            {number(data.plan.xp + (r.feathers ?? 0) * ANANKE_XP)} / {number(r.need)}
           </Stat>
+          {r.feathers !== undefined && (
+            <Stat label={t('Ananke Feathers for this item', '该目标的 Ananke Feather 用量')}>{r.feathers}</Stat>
+          )}
           <Stat label={hitLabel}>{meterHit(r, true)}</Stat>
           <p className="note">{hit}</p>
           <Stat

@@ -1,4 +1,5 @@
-import { shaftPolicy, SHAFT_TIE, type ShaftAverage } from './shaftPolicy'
+import { repeatPolicy } from './repeatPolicy'
+import { shaftPolicy, SHAFT_TIE } from './shaftPolicy'
 import { ANANKE_XP, chooseFeathers, featherLimit, featherTransitions, type Ananke } from './ananke'
 import type { Settings, Global } from './settings'
 import type { Kismet } from './kismet'
@@ -56,6 +57,7 @@ export type Ranked = {
   approximate: boolean
   ready: boolean
   remaining: number
+  feathers?: number
 }
 export type Decision = {
   ananke?: Ananke
@@ -70,8 +72,9 @@ export type Decision = {
   loot: number
   wait: boolean
 }
+export type AverageBounds = { low: number; high: number; converged: boolean }
 export type Plan = {
-  average?: ShaftAverage
+  average?: AverageBounds
   ananke?: Ananke
   phase: Phase
   decisions: Decision[]
@@ -113,7 +116,7 @@ function interpolate(array: Float64Array, idx: number) {
 // A cycle sets the XP scale and terminal valuation. In Experiments one
 // feather can cross several thresholds at once. Auto still compares all
 // items, even beyond the displayed endpoint. Pinning limits every trial.
-type Cycle = { id: string; need: number; rate: number; locked: boolean; featherNeed?: number }
+export type Cycle = { id: string; need: number; rate: number; locked: boolean; featherNeed?: number }
 function cycleFor(events: Encounter[], requested = ''): Cycle | undefined {
   let best: Cycle | undefined,
     payout = -Infinity
@@ -157,7 +160,7 @@ export function continuation(
   if (horizon <= 1 || !available.length)
     return { at: () => 0, step: 0, points: new Float64Array(), span: 0, rate: 0, cycle }
   const allWeight = events.reduce((sum, e) => sum + e.weight, 0) || 1
-  const dx = Math.max(1, Math.min(...available.map((e) => e.xp)))
+  let dx = Math.max(1, Math.min(...available.map((e) => e.xp)))
   const reach = horizon * Math.max(1, ...available.map((e) => e.xp))
   const price = events[0]?.anankePrice
   const featherNeed = cycle?.featherNeed ?? 0
@@ -165,6 +168,20 @@ export function continuation(
   // A failed pairing retains the entire topped-up balance, even above the goal.
   const ceiling = (canBuy ? Math.max(x, featherNeed + ANANKE_XP) : x) + reach
   const limit = events.length > 1 ? 8192 : 6144
+  // Align save and redeem on the same lattice when affordable. Otherwise
+  // interpolation can spuriously favor waiting at an overfilled balance.
+  if (
+    cycle &&
+    events.length === 1 &&
+    !events[0].kismet &&
+    Number.isInteger(dx) &&
+    Number.isInteger(cycle.need)
+  ) {
+    let a = dx,
+      b = cycle.need
+    while (b) [a, b] = [b, a % b]
+    if (ceiling / a <= 2048) dx = a
+  }
   const best = Math.min(
     ceiling,
     ...available.flatMap((e) =>
@@ -249,7 +266,7 @@ export function continuation(
           p,
           gain,
           hit: after.get(t.need)!,
-          dungeon: e.kismet ? t : undefined,
+          dungeon: e.kismet ? { goal: t, rejectedAt: new Float64Array(size).fill(-Infinity) } : undefined,
           full: ends.gain - ends.chance * t.need * rate,
           prob: ends.chance,
         }
@@ -258,10 +275,6 @@ export function continuation(
   })
   const topUp = canBuy ? featherTransitions(points, locate, featherNeed, price, rate) : undefined
   const combined = new Float64Array(group.size)
-  const goal = cycle ? group.get(cycle.id) : undefined
-  const redeem = cycle ? Math.round(locate(cycle.need)) : size
-  const fullAt =
-    cycle && cycle.need <= ceiling && (cycle.locked || (!featherNeed && cycle.rate > 0)) ? redeem : size
   let span = 0
   for (let turn = 1; turn < horizon; turn++) {
     for (const stage of stages) stage.reset = interpolate(prev, stage.jumps[0])
@@ -276,18 +289,34 @@ export function continuation(
         const save = netOption(stage.e, base)
         off += stage.weight * save
         for (const m of stage.movements) {
-          if (i >= fullAt && m.slot !== goal) continue
           const offset = i - m.count
           let option: number
           if (m.dungeon) {
             // The value of consuming XP changes with both XP and horizon.
             // Re-evaluate the reroll here, not just for the current action.
+            const { goal, rejectedAt } = m.dungeon
             const delta =
               offset < 0
                 ? stage.reset - miss - points[i] * rate
-                : interpolate(prev, m.hit[offset]) - miss - m.dungeon.need * rate
-            const result = m.dungeon.eval(points[i] / m.dungeon.need, delta)
+                : interpolate(prev, m.hit[offset]) - miss - goal.need * rate
+            // Each purchase/reroll policy earns cash + P(hit) × delta.
+            // Their maximum is nondecreasing. If even a smaller XP cost
+            // loses to saving, skip all larger costs at this same XP.
+            if (delta <= rejectedAt[i]) continue
+            const progress = points[i] / goal.need
+            const result = goal.eval(progress, delta)
             option = result.gain + result.chance * delta
+            if (option <= 0) {
+              if (rejectedAt[i] === -Infinity && delta < 0) {
+                const probe = goal.eval(progress, delta / 2)
+                if (probe.gain + (probe.chance * delta) / 2 <= 0) {
+                  rejectedAt[i] = delta / 2
+                  continue
+                }
+              }
+              rejectedAt[i] = delta
+              continue
+            }
           } else
             option =
               offset < 0
@@ -297,8 +326,7 @@ export function continuation(
         }
       }
       let bonus = 0
-      if (i >= fullAt && goal !== undefined) bonus = combined[goal]
-      else for (let k = 0; k < combined.length; ++k) if (combined[k] > bonus) bonus = combined[k]
+      for (let k = 0; k < combined.length; ++k) if (combined[k] > bonus) bonus = combined[k]
       next[i] = off + bonus
       low = Math.min(low, next[i])
       high = Math.max(high, next[i])
@@ -325,7 +353,7 @@ type Future = {
   span: number
   rate: number
   cycle?: Cycle
-  average?: ShaftAverage
+  average?: AverageBounds
 }
 function shaftFuture(events: Encounter[], cycle: Cycle | undefined): Future {
   const values = shaftPolicy(events, cycle?.locked ? cycle.id : undefined)
@@ -335,7 +363,7 @@ function shaftFuture(events: Encounter[], cycle: Cycle | undefined): Future {
 export function policy(
   events: Encounter[],
   xp: number,
-  g: Global,
+  g: Pick<Global, 'objective'>,
   horizon = 32,
   requested = '',
 ): { turns: number; xpValue: number; v: Future } {
@@ -343,6 +371,18 @@ export function policy(
   const cycle = cycleFor(events, requested)
   if (events[0]?.details?.fairy !== undefined && g.objective === 'long') {
     return { turns: 0, xpValue: 0, v: shaftFuture(events, cycle) }
+  }
+  if (turns === 0 && events.length === 1) {
+    const e = events[0]
+    if (cycle) return { turns, xpValue: 0, v: { ...repeatPolicy(e, cycle, xp), cycle, rate: 0, span: 0 } }
+    // With no eligible meter target each attempt earns the ordinary loot.
+    const value = net(e)
+    if (Number.isFinite(value))
+      return {
+        turns,
+        xpValue: 0,
+        v: { ...continuation(events, xp, 1, 0), average: { low: value, high: value, converged: true } },
+      }
   }
   // Remaining XP cannot be worth more per point than buying it. Otherwise
   // cheap feathers would create profit simply by stockpiling unused XP.
@@ -387,9 +427,8 @@ const order = (a: Scored, b: Scored) =>
 // An ineligible opening still earns XP, with no chance to consume the bank.
 function evaluator(events: Encounter[], v: Future) {
   const { cycle } = v
-  const tolerance = v.average ? SHAFT_TIE : EPS
+  const tolerance = events[0]?.details?.fairy !== undefined && v.average ? SHAFT_TIE : EPS
   const adaptive = events[0]?.details?.sharedTarget === 0
-  const autoExperiment = cycle?.featherNeed !== undefined && !cycle.locked
   const total = events.reduce((n, e) => n + e.weight, 0) || 1
   const catalog = new Map<
     string,
@@ -460,7 +499,7 @@ function evaluator(events: Encounter[], v: Future) {
     if (chosen) return stage.choices.find((m) => m.t.id === chosen?.id)?.kismet ?? base
     return base
   }
-  function evaluateRoll(x: number, trial = false): Phase {
+  function evaluateRoll(x: number, trial = false, added = false): Phase {
     const prev = v.at(x)
     let off = 0
     for (const stage of stages) {
@@ -484,14 +523,6 @@ function evaluator(events: Encounter[], v: Future) {
         const now = ready && !e.kismet ? m.full : t.eval(x / t.need, hit - miss)
         m.kismet = now.kismet
         m.score = now.gain + now.chance * (hit - miss)
-        // With identical mandatory runs, once the goal is full a save
-        // followed by a claim can be swapped with a claim followed by
-        // a save. Both end with the same bank on either branch. At the
-        // horizon an unused guarantee is worth exactly its terminal rate.
-        // Interpolation across reset points must not invent a loss here.
-        if (ready && !autoExperiment && !e.canSkip && events.length === 1 && t.id === cycle?.id && m.rate > 0) {
-          m.score = Math.max(0, m.score)
-        }
         m.gain = now.gain
         m.chance = now.chance
         const item = all[m.slot]
@@ -553,18 +584,10 @@ function evaluator(events: Encounter[], v: Future) {
           } satisfies Phase
         chosen = preset
       }
-    } else if (
-      !events[0]?.canSkip &&
-      !autoExperiment &&
-      goal &&
-      x >= goal.need &&
-      (goal.valuePerXP > 0 || cycle!.locked)
-    ) {
-      // Keep the existing endpoint rule for mandatory single-pool activities.
-      chosen = goal
     } else {
       for (const t of all) {
         if (cycle?.locked && t !== goal) continue
+        if (added && x - ANANKE_XP >= t.need) continue
         if (
           !(t.eligible & t.open) ||
           !(
@@ -580,7 +603,7 @@ function evaluator(events: Encounter[], v: Future) {
       }
       // At zero XP selecting the goal gives no boost. Prefer the cycle
       // goal when it has a positive redemption value and ties saving XP.
-      if (x === 0)
+      if (x === 0 && (!chosen || chosen.advantage <= tolerance))
         chosen =
           goal && goal.open & goal.eligible && goal.valuePerXP > 0 && goal.advantage >= -tolerance
             ? goal
@@ -591,11 +614,7 @@ function evaluator(events: Encounter[], v: Future) {
     // A user-pinned collectible can have zero market value. Explain when
     // the guarantee is ready but none of its keys repays the opening cost.
     const hold =
-      !autoExperiment &&
-      (!events[0]?.canSkip || cycle?.locked) &&
-      goal &&
-      x >= goal.need &&
-      (!chosen || !(open & eligible))
+      events[0]?.canSkip && cycle?.locked && goal && x >= goal.need && (!chosen || !(open & eligible))
     const kind = hold
       ? 'hold'
       : !open
@@ -628,7 +647,7 @@ function evaluator(events: Encounter[], v: Future) {
     // Evaluate the same optimized choice of target at every reachable XP.
     // The common run costs and V(x) cancel in the comparison.
     const ananke = chooseFeathers(x, cycle.featherNeed, experiment.anankePrice, (y) => {
-      evaluateRoll(y, true)
+      evaluateRoll(y, true, y > x)
       return {
         active: !!chosen,
         cash: chosen?.gain ?? 0,
@@ -637,7 +656,12 @@ function evaluator(events: Encounter[], v: Future) {
     })
     // Restore the chosen offer in the shared ranking buffers. The phase
     // boundaries refer to XP before using any recommended feathers.
-    const phase: Phase = { ...evaluateRoll(ananke.rollXP), from: x, to: x, feathers: ananke.count }
+    const phase: Phase = {
+      ...evaluateRoll(ananke.rollXP, false, !!ananke.count),
+      from: x,
+      to: x,
+      feathers: ananke.count,
+    }
     return { phase, ananke }
   }
   function evaluate(x: number) {
@@ -651,20 +675,50 @@ function evaluator(events: Encounter[], v: Future) {
     const decisions = stages.map((stage, i): Decision => {
       const { e, bit, cash: base, base: value, choices } = stage
       const ranking = choices
-        .map(({ t, rate, full, baseChance, score, gain, chance }) => ({
-          id: t.id,
-          need: t.need,
-          unit: t.value,
-          chance,
-          baseChance,
-          gain: gain - cost,
-          guaranteed: full.gain,
-          valuePerXP: rate,
-          approximate: !!t.approximate,
-          ready: rollXP >= t.need,
-          remaining: Math.max(0, t.need - rollXP),
-          advantage: score + benefit,
-        }))
+        .map(({ t, rate, full, baseChance, score, gain, chance }): Ranked => {
+          let y = rollXP,
+            count = ananke?.count
+          let cashGain = gain - cost,
+            advantage = score + benefit
+          // The winning purchase only applies to the selected pair. Every
+          // other row gets its own choice of dose against the same no-buy baseline.
+          if (ananke && t.id !== chosen?.id) {
+            const price = ananke.price
+            const limit = Number.isFinite(price) ? featherLimit(x, t.need) : 0
+            const baseline = v.at(x + e.xp)
+            advantage = -Infinity
+            for (let k = 0; k <= limit; k++) {
+              const roll = x + k * ANANKE_XP
+              const trial = t.eval(roll / t.need)
+              const miss = v.at(roll + e.xp)
+              const hit = v.at(nextXP(roll, e.xp, t.need, true))
+              const cash = trial.gain - (k ? k * price : 0)
+              const value = cash + (miss - baseline) + trial.chance * (hit - miss)
+              if (value > advantage + EPS) {
+                advantage = value
+                cashGain = cash
+                chance = trial.chance
+                count = k
+                y = roll
+              }
+            }
+          }
+          return {
+            id: t.id,
+            need: t.need,
+            unit: t.value,
+            chance,
+            baseChance,
+            gain: cashGain,
+            guaranteed: full.gain,
+            valuePerXP: rate,
+            approximate: !!t.approximate,
+            ready: y >= t.need,
+            remaining: Math.max(0, t.need - y),
+            advantage,
+            ...(count !== undefined && { feathers: count }),
+          }
+        })
         .sort(order)
       const selected = ranking.find((r) => r.id === (phase.byType?.[i] ?? chosen?.id))
       // Unselected dungeon cash already includes profitable rerolls.
@@ -766,6 +820,7 @@ export function independent(
   quantity = 1,
   match = 1,
   singlePair = false,
+  keepOverflow = false,
 ): Goal {
   const unit = value * quantity
   return {
@@ -774,7 +829,7 @@ export function independent(
     value: unit,
     eval: (p) => {
       // Drop amounts can exceed one set with Magic Find (e.g. 110%).
-      const boosted = p >= 1 ? Math.max(1, base) : base * boost(p)
+      const boosted = p >= 1 ? Math.max(1, base * (keepOverflow ? boost(1) : 1)) : base * boost(p)
       const copies = singlePair ? clamp(boosted) : boosted
       return { chance: clamp(copies) * match, gain: (copies - base) * unit * match }
     },
@@ -789,7 +844,7 @@ export function forecast(events: Encounter[], plan: Plan, future?: Future): Guid
   const v =
     future ??
     (plan.average
-      ? shaftFuture(events, cycle)
+      ? policy(events, Math.max(limit, plan.xp), { objective: 'long' }, 0, plan.locked ? plan.goal?.id : '').v
       : continuation(events, Math.max(limit, plan.xp), plan.horizon, plan.xpValue, cycle))
   const { evaluate } = evaluator(events, v)
   const probes = new Set<number>([0, 1, limit - 1, limit])

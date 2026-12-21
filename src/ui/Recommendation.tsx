@@ -5,7 +5,7 @@ import { Dialog, Money, Sprite, Stat } from './components'
 import { useResults, useUI } from './context'
 import { number, routeNames } from './language'
 import { useOdds } from './Odds'
-import { ProfitEquation, ShaftReturn } from './Profit'
+import { ProfitEquation, AverageReturn } from './Profit'
 import { phaseText } from './Timeline'
 
 type Results = ReturnType<typeof useResults>
@@ -57,7 +57,7 @@ function advice(ui: Results) {
         detail: frozen
           ? open
           : temporary
-            ? t('Temporary selection. Your 100% goal is ', '本次临时选择，保底目标仍是 ')
+            ? t('Your meter scale is based on ', '图表的进度基准是 ')
             : t('Keep this item selected on your RNG Meter.', '在 RNG Meter 中保持选中此物品。'),
         mention: !frozen && temporary ? plan.goal.id : undefined,
       }
@@ -68,6 +68,14 @@ function advice(ui: Results) {
           title: t('Claim from ', '开启并领取 · ') + via,
           detail: t('Set your RNG Meter to ', '将 RNG Meter 设为 '),
           mention: p.id,
+        }
+      if (page === 'catacombs' && ui.s.claimOnly && (plan.selected?.chance ?? 0) < 1)
+        return {
+          title: t('Select ', '选择 ') + name,
+          detail: t(
+            'Guaranteed to appear. Compare chest values before spending XP.',
+            '目标保底出现。买下才扣 XP，请先比较各箱收益。',
+          ),
         }
       return {
         title: t('Claim ', '领取 ') + name,
@@ -92,6 +100,14 @@ function advice(ui: Results) {
         detail: t('Keep your XP. No available opening pays off.', '保留 XP。当前可开启的尸体都不划算。'),
       }
     case 'save': {
+      if (!frozen && plan.xp >= plan.goal.need)
+        return {
+          title: t('Save your XP', '保留 XP'),
+          detail: t(
+            'The meter is full. Leaving it empty is at least as profitable as redeeming now.',
+            '进度已满。按当前设置，留空保留 XP 的收益不低于现在领取。',
+          ),
+        }
       const single = frozen && open && !(p.open & (p.open - 1))
       return {
         title: single ? t(open + ' only', '只' + open) : open || t('Save your XP', '继续积攒 XP'),
@@ -333,8 +349,8 @@ export function Explanation() {
         </p>
       )}
       <ProfitEquation result={planEarnings(events, plan)} />
-      {plan.average && <ShaftReturn average={plan.average} />}
-      {g.objective === 'long' && !frozen && (
+      {plan.average && <AverageReturn average={plan.average} />}
+      {g.objective === 'long' && !frozen && !plan.average && (
         <p className="note">
           {t(
             'The plan considers ' +
@@ -346,7 +362,7 @@ export function Explanation() {
       )}
       {goal && (
         <>
-          <h3>{t('100% goal', '满进度目标')}</h3>
+          <h3>{plan.locked ? t('100% goal', '满进度目标') : t('Meter scale', '进度条基准')}</h3>
           <p>
             {plan.locked
               ? t(

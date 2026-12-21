@@ -261,7 +261,7 @@ export function buildChest(
   graph.forEach((n, i) => (n.offset = i * size))
   const price = hurdle ? p.buy('KISMET_FEATHER') : Infinity
   offers.sort((a, b) => a.profit - b.profit)
-  const decide = kismetPolicy(price, hurdle?.inverse ?? ((x) => x), s.claimOnly)
+  const decide = kismetPolicy(price, hurdle ?? alternatives([], Infinity), s.claimOnly)
   const ordinary = offers.filter((o) => o.probability > 0)
   const natural = Float64Array.from(terminals, (n) => n.mass)
   const base = decide({
@@ -370,9 +370,8 @@ export function buildChest(
       }
     })
     const full = samples[guarantee]
-    // When every guaranteed offer has the same reset probability, a
-    // reroll cannot change the continuation and the cash comparison suffices.
-    const fixed = !s.claimOnly || targets[0]?.buy === targets.at(-1)?.buy ? outcome(decide(full)) : undefined
+    // Only the appearance rule has an unavoidable reset at a guarantee.
+    const fixed = !s.claimOnly ? outcome(decide(full)) : undefined
     return {
       id,
       need,

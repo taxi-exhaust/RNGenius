@@ -267,3 +267,19 @@ test('Invalid saved strategy fields fall back individually, preserving other set
   assert.equal(s.reset, 0)
   assert.equal(s.bottleMultiplier, 4)
 })
+
+test('Repeated play and optional rate assumptions persist only in the selected strategy', (t) => {
+  storage(t)
+  const { initial } = readPreferences()
+  for (const page of ['slayer', 'experimentation'] as const) {
+    const initialProfile = readProfile(page, 0, 'F7', initial)
+    const changes = page === 'slayer' ? { slayerOverflow: true } : { assumeZeroUltra: true, stake: 4 }
+    const selected = { ...initialProfile, ...changes, planLength: 0 }
+    saveProfile(page, 0, 'F7', selected)
+    assert.deepEqual(readProfile(page, 0, 'F7', initial), selected)
+    const next = updateProfile(page, 0, 'F7', initial, selected, page === 'slayer' ? { tier: 3 } : { stake: 3 })
+    assert.equal(next.planLength, 32)
+    assert.equal(next.slayerOverflow, false)
+    assert.equal(next.assumeZeroUltra, false)
+  }
+})

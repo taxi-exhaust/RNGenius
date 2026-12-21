@@ -98,9 +98,10 @@ test('Keeping a first target uses its purchase odds only in claim mode, even wit
     const goal = box.curve(recomb, 100)!
     near(goal.eval(0).kismet!.retryTarget, 0.75)
     const keep = goal.eval(0, -40, false)
-    near(keep.chance, claimOnly ? 0.375 : 0.75)
+    near(keep.chance, claimOnly ? 0 : 0.75)
     near(keep.appearance!, 0.75)
-    near(keep.gain, 0.25 * 70 + 0.75 * 5 - box.base.cash)
+    near(keep.gain, 0.25 * 70 + (claimOnly ? 0 : 0.75 * 5) - box.base.cash)
+    assert.equal(keep.kismet!.purchaseDelta, claimOnly ? -40 : undefined)
     near(keep.kismet!.retryTarget, 0)
     near(keep.kismet!.price, 0)
     assert.equal(keep.kismet!.targetRule, undefined)
@@ -274,15 +275,20 @@ test('A positive first target can be replaced, or kept on an exact tie', () => {
   }
 })
 
-test('Keeping a target can spend XP that a replacement would save only in claim mode', () => {
-  // The target earns 5 coins, buying it costs 40 in future XP. The first
-  // handle earns 100. A reroll pays 28.75 - 30, plus 3/4 of a reset.
+test('Passing up a target can beat buying or paying to reroll it', () => {
+  // A 5-coin target costs 40 in future XP. Only the 100-coin handle
+  // is worth buying, so a fresh roll is worth 25 before the feather.
   const claim = top(30).curve(recomb, 100)!.eval(0, -40)
-  near(claim.kismet!.retryTarget, 0.75)
-  near(claim.kismet!.targetRule as number, 8.75)
-  near(claim.kismet!.cashGain, 0.75 * (-1.25 - 5))
-  near(claim.kismet!.valueGain, 0.75 * (8.75 - 5))
-  near(claim.chance, 0.75 ** 2)
+  near(claim.kismet!.retry, 0)
+  near(claim.kismet!.cashGain, 0)
+  near(claim.kismet!.valueGain, 0)
+  near(claim.chance, 0)
+  near(claim.gain, 25 - 28.75)
+  const cheap = top(15, { low: 15 }).curve(recomb, 100)!.eval(0, -40)
+  near(cheap.kismet!.retryTarget, 0.75)
+  near(cheap.kismet!.targetRule!, 50)
+  near(cheap.kismet!.cashGain, 7.5)
+  near(cheap.chance, 0)
   const instant = top(30, { claimOnly: false }).curve(recomb, 100)!.eval(0, -40)
   near(instant.kismet!.retry, 0)
   near(instant.chance, 0.75)
@@ -308,7 +314,14 @@ test('Full progress forces the target but still rerolls low-value secondary loot
   for (const claimOnly of [true, false]) {
     const result = top(5, { box, claimOnly })
     const goal = result.curve(handle, 100)!
-    const full = goal.eval(1, -200)
+    if (claimOnly) {
+      const skip = goal.eval(1, -200)
+      near(skip.appearance!, 1)
+      near(skip.chance, 0)
+      near(skip.kismet!.retry, 0)
+      near(skip.gain, -result.base.cash)
+    }
+    const full = goal.eval(1, -40)
     near(full.appearance!, 1)
     near(full.chance, 1)
     near(full.kismet!.retry, 0.5)
@@ -316,11 +329,11 @@ test('Full progress forces the target but still rerolls low-value secondary loot
     near(full.kismet!.threshold, 107.5)
     near(full.kismet!.cashGain, 3.75)
     near(full.kismet!.valueGain, 3.75)
-    const keep = goal.eval(1, -200, false)
+    const keep = goal.eval(1, -40, false)
     near(keep.gain, 112.5 - result.base.cash)
     near(keep.kismet!.retry, 0)
     near(keep.chance, 1)
-    assert.deepEqual(goal.eval(1, -200, true), full)
+    assert.deepEqual(goal.eval(1, -40, true), full)
   }
 })
 
@@ -344,11 +357,9 @@ test('A guarantee also retains random dye-chest variants, even with no natural d
   near(full.kismet!.cashGain, 20)
 })
 
-test('A buy threshold can make a middle profit the only worthwhile reroll', () => {
-  // A competing chest always pays 150. A guaranteed dye plus 25, 75
-  // or 175 gives incremental returns of 0, 25 and 125 respectively.
-  // With a reset cost of 80, keeping pays 0, -55 and 45. A replacement
-  // is worth -10/3 - 10. Only the middle outcome should be replaced.
+test('Competing chests and XP costs change both the buy and reroll cutoffs', () => {
+  // Competing chest pays 150. Deduct 80 in XP from 125, 175 or 275.
+  // Only 275 beats the competitor. A fresh roll earns 45/3 - 10.
   const box: Chest = {
     price: 0,
     quality: 0,
@@ -363,16 +374,78 @@ test('A buy threshold can make a middle profit the only worthwhile reroll', () =
   const result = top(10, { box, hurdle })
   const goal = result.curve(dye, 100)!
   const full = goal.eval(1, -80)
-  near(full.kismet!.retry, 1 / 3)
-  near(full.kismet!.retryTarget, 1 / 3)
+  near(full.kismet!.retry, 2 / 3)
+  near(full.kismet!.retryTarget, 2 / 3)
   near(full.chance, 1 / 3 + 2 / 9)
-  near(full.kismet!.cashGain, (50 - 10 - 25) / 3)
-  near(full.kismet!.valueGain, (55 - 10 - 10 / 3) / 3)
-  assert.deepEqual(full.kismet!.targetRule, [[175, 175]])
+  near(full.kismet!.cashGain, (2 / 3) * (125 / 3 - 10))
+  near(full.kismet!.valueGain, (2 / 3) * 5)
+  near(full.kismet!.threshold, 235)
+  assert.equal(full.kismet!.targetRule, undefined)
   const keep = goal.eval(1, -80, false)
-  near(keep.chance, 2 / 3)
-  near(keep.gain, 50 - result.base.cash)
+  near(keep.chance, 1 / 3)
+  near(keep.gain, 125 / 3 - result.base.cash)
   near(keep.kismet!.retry, 0)
   assert.equal(keep.kismet!.targetRule, undefined)
   assert.equal(withoutKismet(full.kismet!).targetRule, undefined)
+})
+
+test('Joint reroll and purchase choices agree with enumerating every chest combination', () => {
+  const others = [
+    [
+      { profit: 0, prob: 0.4 },
+      { profit: 65, prob: 0.6 },
+    ],
+    [
+      { profit: 10, prob: 0.5 },
+      { profit: 80, prob: 0.5 },
+    ],
+  ]
+  for (const key of [Infinity, 0, 20, 90])
+    for (const claimOnly of [true, false])
+      for (const fee of [0, 7, 30])
+        for (const delta of [0, -5, -25, -110, 10]) {
+          const hurdle = alternatives(others, key)
+          const box = top(fee, { hurdle, claimOnly, low: 35 })
+          const actual = box.curve(recomb, 100)!.eval(0, delta)
+          // The highest chest is checked first. After committing to keep or
+          // reroll, the two lower offers become known and any affordable subset
+          // may be purchased. Ties on purchases keep the meter.
+          const rolls = [
+            { target: false, p: 0.25, profit: 100 },
+            { target: true, p: 0.75, profit: 35 },
+          ]
+          function keep(r: (typeof rolls)[number], spent: boolean) {
+            let cash = 0,
+              hit = 0
+            for (const a of others[0])
+              for (const b of others[1]) {
+                const skip = Math.max(0, a.profit, b.profit, a.profit + b.profit - key)
+                const take = r.profit + Math.max(0, a.profit - key, b.profit - key)
+                const buy = take + (claimOnly && r.target ? delta : 0) > skip
+                cash += a.prob * b.prob * (buy ? take : skip)
+                if (spent || (r.target && (!claimOnly || buy))) hit += a.prob * b.prob
+              }
+            return { cash, hit }
+          }
+          let cash = 0,
+            hit = 0,
+            retry = 0
+          for (const r of rolls) {
+            const first = keep(r, false)
+            let replacement = -fee,
+              second = 0
+            for (const u of rolls) {
+              const outcome = keep(u, !claimOnly && r.target)
+              replacement += u.p * outcome.cash
+              second += u.p * outcome.hit
+            }
+            const reroll = replacement + second * delta > first.cash + first.hit * delta + 1e-8
+            cash += r.p * (reroll ? replacement : first.cash)
+            hit += r.p * (reroll ? second : first.hit)
+            if (reroll) retry += r.p
+          }
+          near(actual.chance, hit)
+          near(actual.gain, cash - hurdle.baseline - box.base.cash)
+          near(actual.kismet!.retry, retry)
+        }
 })

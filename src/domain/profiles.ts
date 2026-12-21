@@ -36,7 +36,7 @@ const common = [
   'juice',
   'juiceXP',
 ] as const
-const tierCosts = ['questDiscount', 'pricePerBit', 'pricePerMote'] as const
+const tierCosts = ['slayerOverflow', 'questDiscount', 'pricePerBit', 'pricePerMote'] as const
 const stakeCosts = [
   'reset',
   'bitsMarket',
@@ -47,6 +47,7 @@ const stakeCosts = [
   'bottleMultiplier',
   'ultra',
   'lowerUltra',
+  'assumeZeroUltra',
   'ordinary',
 ] as const
 function splitProfile(page: Route, s: Profile) {

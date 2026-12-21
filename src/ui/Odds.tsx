@@ -53,8 +53,8 @@ export function useOdds() {
           )
         : page === 'experimentation'
           ? t(
-              'Meter hit includes recommended Ananke Feathers and your chance of matching the pair.',
-              '目标命中按建议用量增加进度，并计入配对成功率。',
+              'Meter hit uses each item’s own Ananke quantity and your chance of matching the pair.',
+              '目标命中率按每件物品各自的最优羽毛用量计算，已计入配对成功率。',
             )
           : t(
               'Meter hit is the chance after targeting the item at your current XP.',

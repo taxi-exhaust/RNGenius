@@ -200,20 +200,25 @@ function useStrategyLabels() {
           'Maximize long-run net coins per generated mineshaft. Each shaft can end early. Skipped shafts count.',
           '按每座生成矿井的长期平均净金币优化。可提前离开，整座跳过也计入平均值。',
         )
-      : page === 'slayer'
+      : !s.planLength
         ? t(
-            'Compare rewards from this boss and the next ' + count + ' at this tier.',
-            '根据当前和之后 ' + count + ' 个同 Tier 的 Boss 收益选目标。',
+            'Maximize average net coins per attempt at fixed prices. XP carries over between attempts.',
+            '按固定行情下每次的长期平均净金币优化，结余 XP 带入下一次。',
           )
-        : page === 'experimentation'
+        : page === 'slayer'
           ? t(
-              'Compare rewards from this game and the next ' + count + ' at these stakes.',
-              '根据当前和之后 ' + count + ' 次同档实验的收益选目标。',
+              'Compare rewards from this boss and the next ' + count + ' at this tier.',
+              '根据当前和之后 ' + count + ' 个同 Tier 的 Boss 收益选目标。',
             )
-          : t(
-              'Compare rewards from this run and the next ' + count + ' at current prices.',
-              '按当前价格，结合本次和之后 ' + count + ' 次的收益选目标。',
-            )
+          : page === 'experimentation'
+            ? t(
+                'Compare rewards from this game and the next ' + count + ' at these stakes.',
+                '根据当前和之后 ' + count + ' 次同档实验的收益选目标。',
+              )
+            : t(
+                'Compare rewards from this run and the next ' + count + ' at current prices.',
+                '按当前价格，结合本次和之后 ' + count + ' 次的收益选目标。',
+              )
   return { scope, unit, planFor, planNote }
 }
 
@@ -260,20 +265,22 @@ export function StrategyHelp() {
       <h3>{t('Meter target', 'RNG Meter 目标')}</h3>
       <p>
         {t(
-          'Auto sets the meter scale using the best guaranteed return per XP. The recommendation shows which item earns more at your current XP. Pin an item to compare only that item with saving XP.',
-          '自动模式按每 XP 的保底净收益选择满进度目标。当前建议会按你的实际 XP 比较各物品的收益。指定目标后，只比较选择该物品与暂不选择。',
+          'Auto sets the meter scale using the best guaranteed return per XP. At any XP, including 100% and above, Auto compares every eligible item with leaving the meter empty. Pin an item to compare only that item with saving XP.',
+          '自动模式按每 XP 的保底净收益确定图表刻度。达到或超过 100% 时，仍按实际 XP 比较所有可选物品与留空。指定目标后，只比较选择该物品与暂不选择。',
         )}
       </p>
       <h3>
         {g.objective === 'long'
           ? page === 'frozen-corpses'
             ? t('Long term per shaft', '长期每座矿井')
-            : planFor + ' ' + s.planLength + unit
+            : !s.planLength
+              ? t('Repeated play', '持续刷取')
+              : planFor + ' ' + s.planLength + unit
           : t('Next action', '本次收益')}
       </h3>
       <p>
         {g.objective === 'long'
-          ? page === 'frozen-corpses'
+          ? page === 'frozen-corpses' || !s.planLength
             ? planNote
             : planNote +
               ' ' +
@@ -289,8 +296,8 @@ export function StrategyHelp() {
       {page === 'experimentation' && (
         <p>
           {t(
-            'Ananke Feathers are chosen automatically before each experiment. Change the buy price from the meter. In Long term the value of unused XP cannot exceed what it costs to buy with feathers.',
-            '每次实验开始前自动比较 Ananke Feather 用量。点击进度条下方的羽毛可修改买入价。长期模式下，期末 XP 估值不超过羽毛补充等量进度的成本。',
+            'Ananke Feathers are chosen automatically before each experiment. Change the buy price from the meter. Each ranked item uses its own best quantity.',
+            '每次实验开始前自动比较 Ananke Feather 用量。点击进度条下方的羽毛可修改买入价。排行中的每件物品分别计算最优用量。',
           )}
         </p>
       )}
@@ -410,7 +417,10 @@ export function StrategySettings() {
               <span>{planFor}</span>
               <Select
                 label={planFor}
-                options={[8, 32, 64, 128].map((v) => [v, v + unit])}
+                options={[
+                  ...[8, 32, 64, 128].map((v) => [v, v + unit] as const),
+                  [0, t('Repeated play', '持续刷取')],
+                ]}
                 value={s.planLength}
                 onChange={(planLength) => change({ planLength })}
               />

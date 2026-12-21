@@ -1,11 +1,10 @@
-import type { ShaftAverage } from '../domain/shaftPolicy'
 import { AnankeBreakdown } from './Ananke'
 import { ANANKE_ID } from '../domain/ananke'
 import { IconChevronRight, IconChevronDown, IconSettings } from '@tabler/icons-react'
 import { corpses, items } from '../domain/data'
 import { forgeCost } from '../domain/pools'
 import { actionEarnings, planEarnings, type Earnings as Estimate } from '../domain/earnings'
-import { encounterXP, nextXP, type Decision, type Expense } from '../domain/strategy'
+import { encounterXP, nextXP, type AverageBounds, type Decision, type Expense } from '../domain/strategy'
 import { phaseText } from './Timeline'
 import { useResults } from './context'
 import { Money, Stat, Dialog, Sprite } from './components'
@@ -125,7 +124,7 @@ export function EncounterBreakdown() {
       >
         <Money n={result.total} signed full />
       </Stat>
-      {plan.average && <ShaftReturn average={plan.average} />}
+      {plan.average && <AverageReturn average={plan.average} />}
       {plan.phase.missing !== 0 && (
         <p className="note warning">
           {t(
@@ -232,8 +231,12 @@ function Advice() {
             : select
               ? page === 'experimentation'
                 ? phaseText(plan.phase, ui).title
-                : (select.ready ? t('Claim ', '领取 ') : t('Select ', '选择 ')) + item(select.id)
-              : t('Save XP for ', '积攒 XP，等待 ') + goal
+                : (select.ready && !(page === 'catacombs' && s.claimOnly && select.chance < 1)
+                    ? t('Claim ', '领取 ')
+                    : t('Select ', '选择 ')) + item(select.id)
+              : !frozen && plan.xp >= plan.goal.need
+                ? t('Save your XP', '保留 XP')
+                : t('Save XP for ', '积攒 XP，等待 ') + goal
 
   function reason() {
     if (e.disabled)
@@ -569,6 +572,19 @@ function KismetBreakdown() {
                 '先看 ' + top + '。即使已出目标，也按首抽净利润判断，最多重抽一次。',
               )}
       </p>
+      {k.purchaseDelta !== undefined && (
+        <>
+          <Stat label={t('XP adjustment for buying a target chest', '购买目标箱时的 XP 价值调整')}>
+            <Money n={k.purchaseDelta} signed full />
+          </Stat>
+          <p className="note">
+            {t(
+              'Use the original net profit for the reroll cutoff. Then add the adjustment once to a final offer containing the target. Compare all chests including the second key cost. Skip any purchase that brings no gain.',
+              '重抽门槛直接对照首抽净利润。决定购买时，仅给最终含目标的宝箱加上这笔调整，再计入第二箱钥匙成本比较各箱。没有额外收益即可不买。',
+            )}
+          </p>
+        </>
+      )}
       {k.retry > 0 &&
         (k.targetRule === undefined ? (
           <Stat important label={t('Reroll below this net profit', '首抽净利润低于此值时重抽')}>
@@ -891,7 +907,7 @@ function ActivityNotes() {
       <h3>{t('Finding a reward in Superpairs', 'Superpairs 奖励出现概率')}</h3>
       {s.stake >= 3 && (
         <Stat label={t('Base chance of an ultra-rare reward', '超稀有奖励的基础出现概率')}>
-          {s.stake < 5 && s.lowerUltra === 0 ? t('Unknown', '未公布') : chance(dt.rare)}
+          {dt.unknownUltra ? t('Unknown', '未公布') : chance(dt.rare)}
         </Stat>
       )}
       <Stat label={t('Chance you match a pair after seeing it', '奖励出现后配对成功的概率')}>
@@ -966,7 +982,7 @@ function Loot() {
 }
 
 export function Profit() {
-  const { focus, t, page, corpse, bossName, boss, show, route } = useResults()
+  const { focus, t, page, corpse, bossName, boss, show, route, data } = useResults()
   const frozen = page === 'frozen-corpses'
   const title = frozen ? corpse(focus) : page === 'slayer' ? bossName(boss) : route(page)
   return (
@@ -979,6 +995,7 @@ export function Profit() {
       )}
       <Advice />
       <Earnings />
+      {!frozen && data.plan.average && <AverageReturn average={data.plan.average} />}
       {page === 'catacombs' && <KismetBreakdown />}
       {page === 'experimentation' && <AnankeBreakdown />}
       <Progress />
@@ -992,11 +1009,17 @@ export function Profit() {
   )
 }
 
-export function ShaftReturn({ average }: { average: ShaftAverage }) {
-  const { t } = useResults()
+export function AverageReturn({ average }: { average: AverageBounds }) {
+  const { t, page } = useResults()
   return (
     <>
-      <Stat label={t('Long-run net coins per generated shaft', '长期平均净金币 / 生成矿井')}>
+      <Stat
+        label={
+          page === 'frozen-corpses'
+            ? t('Long-run net coins per generated shaft', '长期平均净金币 / 生成矿井')
+            : t('Long-run net coins per attempt', '每次长期平均净金币')
+        }
+      >
         {average.converged ? (
           <Money n={(average.low + average.high) / 2} full />
         ) : (

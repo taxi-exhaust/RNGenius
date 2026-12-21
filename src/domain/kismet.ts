@@ -1,7 +1,7 @@
 import { clamp } from './strategy'
 
 // All values are incremental to the best purchases from the other chests.
-// Cutoffs and ranges use the actual first offer's net profit in coins.
+// Cutoffs use the actual first offer's net profit in coins.
 export type Kismet = {
   price: number
   appearance: number
@@ -11,15 +11,27 @@ export type Kismet = {
   retryTarget: number
   cashGain: number
   valueGain: number
-  // Only present when the XP cost changes the decision for a possible first
-  // offer containing the target. A zero cutoff means always keep that offer.
-  targetRule?: number | [number, number][]
+  // Only present when XP changes the reroll decision for a possible first
+  // offer containing the target. Negative infinity means always keep.
+  targetRule?: number
+  // Signed change in future rewards if the final target chest is bought.
+  purchaseDelta?: number
 }
 
 // Following a nearby "keep" instruction leaves the first offer and the
 // market quote intact, even when a reroll would pay at the current XP.
-export function withoutKismet({ price, appearance, margin }: Kismet): Kismet {
-  return { price, appearance, margin, threshold: 0, retry: 0, retryTarget: 0, cashGain: 0, valueGain: 0 }
+export function withoutKismet({ price, appearance, margin, purchaseDelta }: Kismet): Kismet {
+  return {
+    price,
+    appearance,
+    margin,
+    ...(purchaseDelta !== undefined && { purchaseDelta }),
+    threshold: 0,
+    retry: 0,
+    retryTarget: 0,
+    cashGain: 0,
+    valueGain: 0,
+  }
 }
 
 export type Offer = {
@@ -46,42 +58,41 @@ const epsilon = 1e-7
 // The offers are sorted by net profit. Shared terminal masses and sparse
 // prefix sums avoid copying every shard/dye variant for each meter sample.
 export function distribution(offers: Offer[], mass: Float64Array, target = false) {
-  const size = Math.floor(offers.length / block) + 1
+  const stride = target ? 1 : block
+  const size = Math.floor(offers.length / stride) + 1
   const probability = new Float64Array(size)
   const value = new Float64Array(size)
-  const purchases = new Float64Array(target ? size : 0)
+  const raw = new Float64Array(target ? size : 0)
   let p = 0,
     v = 0,
-    bought = 0
+    profit = 0
   for (let i = 0; i < offers.length; i++) {
     const offer = offers[i]
     const weight = mass[offer.index] * offer.probability
     p += weight
     v += weight * offer.value
-    if (target) bought += weight * offer.buy
-    if ((i + 1) % block === 0) {
-      const index = (i + 1) / block
+    if (target) profit += weight * offer.profit
+    if ((i + 1) % stride === 0) {
+      const index = (i + 1) / stride
       probability[index] = p
       value[index] = v
-      if (target) purchases[index] = bought
+      if (target) raw[index] = profit
     }
   }
-  return { offers, probability, value, purchases, mass }
+  return { offers, probability, value, raw, mass }
 }
 
 function prefix(n: number, dist: Distribution) {
   const start = Math.floor(n / block)
   let retry = dist.probability[start]
   let forgone = dist.value[start]
-  let discarded = dist.purchases[start] ?? 0
   for (let i = start * block; i < n; i++) {
     const offer = dist.offers[i]
     const weight = dist.mass[offer.index] * offer.probability
     retry += weight
     forgone += weight * offer.value
-    if (dist.purchases.length) discarded += weight * offer.buy
   }
-  return { retry, forgone, discarded }
+  return { retry, forgone }
 }
 
 function below(offers: Offer[], margin: number) {
@@ -96,113 +107,124 @@ function below(offers: Offer[], margin: number) {
   return lo
 }
 
-// A first target can consume XP only when bought (claim mode). Both the
-// cash value and purchase probability increase with profit, but their sum
-// weighted by a negative reset delta need not. Bound whole sorted blocks by
-// their endpoints, splitting only ambiguous ones. Adjacent runs coalesce.
-type Runs = [number, number][]
-function targetRuns(
-  offers: Offer[],
-  margin: number,
-  delta: number,
-  lo = 0,
-  hi = offers.length,
-  runs: Runs = [],
-): Runs {
-  if (lo === hi) return runs
-  const first = offers[lo],
-    last = offers[hi - 1]
-  const low = (delta < 0 ? last.buy : first.buy) * delta
-  const high = (delta < 0 ? first.buy : last.buy) * delta
-  if (first.value + low >= margin - epsilon) return runs
-  if (last.value + high >= margin - epsilon) {
-    if (low !== high) {
-      const mid = (lo + hi) >>> 1
-      targetRuns(offers, margin, delta, lo, mid, runs)
-      return targetRuns(offers, margin, delta, mid, hi, runs)
-    }
-    // With a fixed purchase chance the decision is monotone. Most high
-    // value offers are always bought and take this fast path.
-    hi = Math.min(hi, below(offers, margin - low))
-    if (hi <= lo) return runs
-  }
-  const previous = runs[runs.length - 1]
-  if (previous && previous[1] === lo) previous[1] = hi
-  else runs.push([lo, hi])
-  return runs
+type Hurdle = {
+  evaluate: (profit: number) => { value: number; buy: number }
+  inverse: (value: number) => number
 }
 
-// Keep cash purchases consistent with the key planner. A replacement has
-// the same meter odds, including at a guarantee. A meter spent on appearance
-// cannot be refunded or spent twice. In claim mode, only the final offer can
-// spend it. Interpolate the roll probabilities before testing the decision.
-export function kismetPolicy(price: number, inverse: (value: number) => number, claimOnly: boolean) {
+// H(z) = E[max(0,z-T)] for the other chests' hurdle T, including
+// the key. H'(z) gives the probability of buying (ties favor saving).
+// For a claim costing -delta XP value, decide on z = profit + delta,
+// then remove the XP contribution again to report actual wallet cash.
+// H is piecewise linear. Integrate entire sorted ranges whose endpoint
+// slopes agree using prefix sums, subdividing only across slope changes.
+function purchases(a: Distribution, b: Distribution, mix: number, delta: number, h: Hurdle, end: number) {
+  const offers = a.offers
+  let cash = 0,
+    buy = 0
+  function range(lo: number, hi: number) {
+    const pa = a.probability[hi] - a.probability[lo]
+    const mass = mix ? pa + mix * (b.probability[hi] - b.probability[lo] - pa) : pa
+    if (!mass) return
+    const first = offers[lo].profit
+    const left = h.evaluate(first + delta)
+    if (hi - lo > 1) {
+      const last = h.evaluate(offers[hi - 1].profit + delta)
+      if (left.buy !== last.buy) {
+        const mid = (lo + hi) >>> 1
+        range(lo, mid)
+        range(mid, hi)
+        return
+      }
+    }
+    if (!left.buy) return
+    const v = a.raw[hi] - a.raw[lo]
+    const profit = mix ? v + mix * (b.raw[hi] - b.raw[lo] - v) : v
+    cash += mass * left.value + left.buy * (profit - mass * (first + delta))
+    buy += mass * left.buy
+  }
+  if (end) range(0, end)
+  return { cash, buy }
+}
+
+// Both draws have the same purchase options. On an appearance reset
+// the XP debit is sunk after a first hit and cannot be charged again.
+export function kismetPolicy(price: number, h: Hurdle, claimOnly: boolean) {
   return function decide(a: Roll, b = a, mix = 0, resetDelta = 0, allowKismet = true) {
-    const value = a.value + mix * (b.value - a.value)
-    const hit = clamp(a.hit + mix * (b.hit - a.hit))
+    let value = a.value + mix * (b.value - a.value)
+    let hit = clamp(a.hit + mix * (b.hit - a.hit))
     const appearance = clamp(a.appearance + mix * (b.appearance - a.appearance))
+    const delta = claimOnly ? resetDelta : 0
+    const first = a.targets,
+      second = b.targets
+    if (delta && first && second && appearance) {
+      const n = first.offers.length
+      const adjusted = purchases(first, second, mix, delta, h, n)
+      value += adjusted.cash - (first.value[n] + mix * (second.value[n] - first.value[n]))
+      hit = clamp(adjusted.buy, 0, appearance)
+    }
     const cashMargin = value - price
     const margin = cashMargin + hit * resetDelta
+    const targetMargin = claimOnly ? margin : cashMargin
     let retryMiss = 0,
       retryTarget = 0,
       forgone = 0,
       discarded = 0
-    let targetRule: Kismet['targetRule']
-    if (allowKismet && margin > epsilon && a.misses && b.misses) {
-      const end = below(a.misses.offers, margin)
-      if (end) {
-        const first = prefix(end, a.misses)
-        const second = mix ? prefix(end, b.misses) : first
-        retryMiss = clamp(first.retry + mix * (second.retry - first.retry), 0, 1 - appearance)
-        forgone = first.forgone + mix * (second.forgone - first.forgone)
+    if (allowKismet && a.misses && b.misses && margin > epsilon) {
+      const n = below(a.misses.offers, margin)
+      if (n) {
+        const left = prefix(n, a.misses),
+          right = mix ? prefix(n, b.misses) : left
+        retryMiss = clamp(left.retry + mix * (right.retry - left.retry), 0, 1 - appearance)
+        forgone = left.forgone + mix * (right.forgone - left.forgone)
       }
     }
-    // With an immediate reset a first hit has already paid the XP cost,
-    // so the continuation cancels out of the comparison on that branch.
-    const targetMargin = claimOnly ? margin : cashMargin
-    const delta = claimOnly ? resetDelta : 0
-    if (allowKismet && appearance && a.targets && b.targets && Number.isFinite(price)) {
-      const offers = a.targets.offers
-      const runs = targetRuns(offers, targetMargin, delta)
-      for (const [lo, hi] of runs) {
-        for (const end of lo ? [hi, lo] : [hi]) {
-          const first = prefix(end, a.targets)
-          const second = mix ? prefix(end, b.targets) : first
-          const sign = end === hi ? 1 : -1
-          retryTarget += sign * (first.retry + mix * (second.retry - first.retry))
-          forgone += sign * (first.forgone + mix * (second.forgone - first.forgone))
-          discarded += sign * (first.discarded + mix * (second.discarded - first.discarded))
-        }
+    let threshold = margin > epsilon ? h.inverse(margin) : 0
+    let targetRule: number | undefined
+    if (allowKismet && appearance && first && second && targetMargin > epsilon) {
+      const cutoff = h.inverse(targetMargin) - delta
+      let lo = 0,
+        hi = first.offers.length
+      while (lo < hi) {
+        const m = (lo + hi) >>> 1
+        if (h.evaluate(first.offers[m].profit + delta).value < targetMargin - epsilon) lo = m + 1
+        else hi = m
       }
-      retryTarget = clamp(retryTarget, 0, appearance)
-      // A single visible cutoff suffices whenever it gives the right action
-      // for every possible target offer. Otherwise show the affected branch.
-      if (resetDelta && (retryTarget || retryMiss)) {
-        const normal = below(offers, margin)
-        const end = runs[0]?.[1] ?? 0
-        if (appearance === 1 || runs.length > 1 || runs[0]?.[0] || end !== normal) {
-          const adjusted = end ? targetMargin - offers[end - 1].buy * delta : 0
-          if (!end || (runs.length === 1 && !runs[0][0] && below(offers, adjusted) === end))
-            targetRule = end ? inverse(adjusted) : 0
-          else targetRule = runs.map(([lo, hi]) => [offers[lo].profit, offers[hi - 1].profit])
-        }
+      if (lo) {
+        retryTarget = clamp(
+          first.probability[lo] + mix * (second.probability[lo] - first.probability[lo]),
+          0,
+          appearance,
+        )
+        const skipped = purchases(first, second, mix, delta, h, lo)
+        forgone += skipped.cash
+        discarded = skipped.buy
       }
+      if (appearance === 1) threshold = cutoff
+      else if (lo !== below(first.offers, margin)) targetRule = cutoff
     }
+    if (appearance && first && targetMargin <= epsilon && below(first.offers, margin)) targetRule = -Infinity
     const retry = retryMiss + retryTarget
     const cashGain = retry ? retry * cashMargin - forgone : 0
     const extraHits = claimOnly ? retry * hit - discarded : retryMiss * hit
     const chance = clamp(hit + extraHits)
     const valueGain = cashGain + extraHits * resetDelta
-    let threshold = retry && margin > epsilon ? inverse(margin) : 0
-    if (appearance === 1 && typeof targetRule === 'number') {
-      threshold = targetRule
-      targetRule = undefined
-    }
     return {
       cash: value + cashGain,
       chance: 1 - chance < 1e-12 ? 1 : chance,
       appearance,
-      kismet: { price, appearance, margin, threshold, retry, retryTarget, cashGain, valueGain, targetRule },
+      kismet: {
+        price,
+        appearance,
+        margin,
+        threshold: retry ? threshold : 0,
+        retry,
+        retryTarget,
+        cashGain,
+        valueGain,
+        targetRule: retry ? targetRule : undefined,
+        ...(delta !== 0 && { purchaseDelta: delta }),
+      } satisfies Kismet,
     }
   }
 }

@@ -38,7 +38,7 @@ type Row = {
 }
 
 function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
-  const { t, item, data, show, g, s } = useResults()
+  const { t, item, data, show, g, s, page } = useResults()
   const { d, label, value, info } = useRanking()
   const { dropLabel, hitLabel, meterHit, costOnly, natural, hit, format, tooltip } = useOdds()
   const manual = data.events[0].manualTargets
@@ -283,11 +283,14 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
                     <span>
                       {row.item}
                       {market && <small>{market}</small>}
+                      {!!r?.feathers && <small>Ananke × {r.feathers}</small>}
                       {(current || goal || unverified) && (
                         <span className="item-status" id={'status-' + id}>
                           {current && (
                             <span className="use-now">
-                              {r?.ready ? t('Claim now', '现在领取') : t('Select now', '现在选择')}
+                              {r?.ready && !(page === 'catacombs' && s.claimOnly && r.chance < 1)
+                                ? t('Claim now', '现在领取')
+                                : t('Select now', '现在选择')}
                             </span>
                           )}
                           {goal && <span className="at-goal">{t('100% goal', '保底目标')}</span>}

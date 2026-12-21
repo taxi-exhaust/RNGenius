@@ -19,8 +19,8 @@ function Method() {
       <h3>{t('One decision at a time', '每次行动前重新判断')}</h3>
       <p>
         {t(
-          'The bar ends at the target’s required XP. Auto picks the best net full-meter return per XP, allowing temporary selections along the way. Choose a specific target to compare only that item and saving XP. Frozen Corpses share XP. Auto can switch targets even at the end of the bar. Each floor and Slayer boss has its own save.',
-          '进度条终点是目标的必得 XP。自动模式按满进度时每 XP 净价值选定目标，中途可临时切换。锁定目标时只比较该物品与保留 XP。四种尸体共用进度，自动模式在满进度时仍可切换目标。每个 Catacombs 楼层和 Slayer Boss 分别保存进度。',
+          'The bar ends at the target’s required XP. Auto uses the highest net guarantee value per XP as the scale. All eligible targets and saving remain available beyond it. Choose a specific target to compare only that item and saving XP. Frozen Corpses share XP. Each floor and Slayer boss has its own save.',
+          '进度条终点是目标的必得 XP。自动模式按满进度时每 XP 净价值选择基准，满进度后仍比较全部合法目标与留空。锁定目标时只比较该物品与保留 XP。四种尸体共用进度。每个 Catacombs 楼层和 Slayer Boss 分别保存进度。',
         )}
       </p>
       <p>
@@ -86,12 +86,17 @@ function Method() {
                   'The solver compares the order, target and stopping point for every possible shaft. An opening earns its net loot plus the change in future rewards from the XP balance. Prices and modifiers stay fixed.',
                   '对每种可能的矿井组合比较开启顺序、目标和停止时机。开启收益等于本次净金币加上 XP 余额变化带来的后续收益。假设行情和加成不变。',
                 )
-              : t(
-                  'Profit including XP is the net from this attempt plus the change in later rewards caused by earning or spending XP. Net now already includes the extra drops from your selection. The calculation considers as many attempts as you choose in Strategy settings, at today’s prices. Unspent XP is valued at the goal’s net guaranteed return per XP.',
-                  '含 XP 收益等于本次净收益加上 XP 增减对后续收益的影响。本次净收益已经包含所选目标的掉落增益。计算使用当前价格和策略设置中选择的次数，期末剩余 XP 按满进度目标每 XP 的保底净收益估值。',
-                )}
+              : plan?.average
+                ? t(
+                    'Repeated play optimizes average net coins per attempt at fixed prices. Each attempt starts with the XP left by the last one. The solver compares saving, selecting a target and any available purchases at each XP level.',
+                    '持续刷取按固定价格下每次的长期平均净金币优化。上一次结余的 XP 带入下一次，每个进度分别比较留空、选择目标及可用的购买方案。',
+                  )
+                : t(
+                    'Profit including XP is the net from this attempt plus the change in later rewards caused by earning or spending XP. Net now already includes the extra drops from your selection. The calculation considers as many attempts as you choose in Strategy settings, at today’s prices. Unspent XP is valued at the goal’s net guaranteed return per XP.',
+                    '含 XP 收益等于本次净收益加上 XP 增减对后续收益的影响。本次净收益已经包含所选目标的掉落增益。计算使用当前价格和策略设置中选择的次数，期末剩余 XP 按满进度目标每 XP 的保底净收益估值。',
+                  )}
           </p>
-          {page === 'experimentation' && (
+          {page === 'experimentation' && !plan?.average && (
             <p>
               {t(
                 'Future experiments can also use feathers. The value of leftover XP is capped at the cost of buying that XP with feathers.',
@@ -103,7 +108,11 @@ function Method() {
             <>
               {plan.average ? (
                 <Stat
-                  label={t('Long-run net coins per shaft, grid bounds', '每座矿井长期净金币的网格估计范围')}
+                  label={
+                    page === 'frozen-corpses'
+                      ? t('Long-run net coins per shaft, grid bounds', '每座矿井长期净金币的网格估计范围')
+                      : t('Long-run net coins per attempt, grid bounds', '每次长期平均净金币的网格估计范围')
+                  }
                 >
                   {number(plan.average.low, 1)} – {number(plan.average.high, 1)}
                 </Stat>
