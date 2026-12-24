@@ -202,6 +202,22 @@ const lang = async (chinese) => {
   await ready()
   assert.equal(await $('html').getAttribute('lang'), chinese ? 'zh-CN' : 'en')
 }
+const docs = 'https://github.com/taxi-exhaust/RNGenius/blob/main/docs/'
+const checkGuides = async (chinese) => {
+  const suffix = chinese ? '.zh-CN.md' : '.md'
+  const activity = await $('.tab[aria-current=page]').getAttribute('aria-label')
+  const anchor = activity.toLowerCase().replaceAll(' ', '-')
+  await role('button', chinese ? '计算方式' : 'How it works', $('.site-footer')).click()
+  const link = (name) => role('link', name, $('dialog[open]')).getAttribute('href')
+  assert.equal(await link(chinese ? '玩家指南' : 'Player guide'), docs + 'guide' + suffix)
+  assert.equal(
+    await link(activity + (chinese ? ' 指南' : ' guide')),
+    docs + 'activities' + suffix + '#' + anchor,
+  )
+  assert.equal(await link(chinese ? '模型说明（英文）' : 'Model notes'), docs + 'ai/model.md')
+  await layout()
+  await close()
+}
 const open = async (slug) => {
   const res = await p.goto(root + (slug ? slug + '/' : ''))
   assert.equal(res.status(), 200)
@@ -465,6 +481,7 @@ try {
   assert.equal(await $('.tab').count(), 5)
   assert.equal(await $('.tab[aria-current], main, .settings-rail').count(), 0)
   assert.match(await $('.start-intro').innerText(), /RNG Meter/)
+  assert.equal(await role('link', 'Credits').getAttribute('href'), docs + 'credits.md')
   await $('.start .landscape.visible').waitFor()
   assert.match(await $('.landscape').getAttribute('src'), /start\.webp/)
   assert.equal(await $('.brand img').evaluate((el) => el.naturalWidth), 16)
@@ -796,6 +813,7 @@ try {
   await phone.goto(root)
   await phone.locator('.start').waitFor()
   assert.match(await phone.locator('.start-intro').innerText(), /切换时机/)
+  assert.equal(await role('link', '来源与致谢', phone).getAttribute('href'), docs + 'credits.zh-CN.md')
   await phone.getByRole('link', { name: 'Frozen Corpses' }).tap()
   await phone.locator('#meter[aria-busy=false]').waitFor()
   await phone.getByRole('button', { name: '显示设置' }).tap()
@@ -1982,7 +2000,9 @@ try {
         assert.equal(await $('thead .col-buy').getAttribute('aria-sort'), 'ascending')
         await select('Sort by', 'item')
         await $('.tab[aria-current=page]').click()
+        if (size === 390) await checkGuides(false)
         await lang(true)
+        if (size === 390) await checkGuides(true)
         if (slug === 'frozen-corpses') assert.equal(await button('单次 Mineshaft 开启规划').isVisible(), true)
         await layout()
         await button('收益明细').click()

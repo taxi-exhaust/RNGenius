@@ -30,4 +30,5 @@ For player instructions, use a short question, an annotated screenshot and a bri
 
 - Preview affected human pages in both languages at phone and desktop widths. Check that each language switch opens the matching page.
 - Check relative paths, section anchors, images, full-size links and expandable sections. Verify that captions and callouts match the visible controls and results.
+- When moving a guide or renaming an activity heading, check the [calculator links](../../src/ui/paths.ts) and [browser tests](../../tests/browser.mjs) in both languages. The `experimentation` route links to `#experiments`.
 - From the repository root, run `npx prettier --check "*.md" "docs/**/*.md"` and `git diff --check`.
