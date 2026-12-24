@@ -4,67 +4,56 @@ English · [简体中文](activities.zh-CN.md) · [Home](../README.md) · [Playe
 
 [Frozen Corpses](#frozen-corpses) · [Crystal Nucleus](#crystal-nucleus) · [Catacombs](#catacombs) · [Slayer](#slayer) · [Experiments](#experiments)
 
-Examples use the calculator’s built-in prices. Some screenshots show earlier estimates. Check your own XP, perks and prices before spending coins.
+Tap a heading to open that calculator or an image to enlarge it. Examples use built-in prices. Check your XP, perks and live prices before spending coins.
 
-## Frozen Corpses
+## [Frozen Corpses](https://taxi-exhaust.github.io/RNGenius/frozen-corpses/)
 
-[Open Frozen Corpses](https://taxi-exhaust.github.io/RNGenius/frozen-corpses/) · [View the four tracks](qa/desktop.webp)
+**Which corpses should I open?**
 
-**Is this corpse worth a key?** Lapis, Umber, Tungsten and Vanguard share one XP balance. Read the track for the type in front of you.
+All four types share XP. Mark held crystals in **Strategy settings** and check **Key source** under **Advanced strategy settings**. Enter the remaining counts in **Plan a single Mineshaft**.
 
-1. In **Strategy settings**, choose the types you can open. Mark any **Crystals you hold** to remove them from the drop pool. Clear each one after using it.
-2. Set **Advanced strategy settings → Keys & Forge → Key source** to match how you get keys. Click a corpse to see [its break-even key price](qa/profit.webp). In **Long term**, the extra XP can make an opening worthwhile even if the loot alone pays less than the key.
-3. Check the recommendation before opening. **Profit if opened** shows what an opening would earn even for types marked **Skip**. The average per encounter counts each skip as zero.
+<a href="qa/activity-corpses.webp"><img src="qa/activity-corpses.webp" width="600" alt="One Lapis, one Umber, one Tungsten and no Vanguard. The plan opens only Lapis with no target and ends at 2,500,000 XP." /></a>
 
-**Already in a mineshaft?** Choose [**Plan a single Mineshaft**](qa/mineshaft.webp) and enter the remaining bodies, up to four in a regular shaft or one Vanguard in a Fairy shaft. Follow the opening order. Where available, **Hit** and **Miss** preview the next step without changing saved XP.
+At **2,499,500 XP** with **Long term**, leave the meter empty and open **Lapis** to reach 2,500,000 XP. Skip Umber and Tungsten.
 
-For example, enter one Lapis, one Umber and one Tungsten at 2,499,500 XP. With **Long term** and default settings, open Lapis with the meter off to reach 2,500,000 XP. Skip Umber and Tungsten.
+## [Crystal Nucleus](https://taxi-exhaust.github.io/RNGenius/crystal-nucleus/)
 
-**Preselect one target for the chart** uses the same item across all four types. The planner can still switch targets. Pin an item to restrict both views to that target, saving XP or skipping.
+**How do I set the cost per run?**
 
-## Crystal Nucleus
+In **Strategy settings**, choose **Lowest cost** to compare six robot parts with one Precursor Apparatus. Mark any Ruby or Jasper Crystal you already hold.
 
-[Open Crystal Nucleus](https://taxi-exhaust.github.io/RNGenius/crystal-nucleus/) · [View the cost settings](qa/nucleus.webp)
+[![Lowest cost picks a Precursor Apparatus at 254k. Advanced strategy settings shows the key, egg, compass and pass costs for one run.](qa/activity-nucleus.webp)](qa/activity-nucleus.webp)
 
-**How much does one run cost?** In **Strategy settings → Sapphire Crystal source**, choose **Lowest cost** to compare six robot parts with one Precursor Apparatus. Each run pays for the cheaper option. Choose a specific method if you always use it.
+Under **Advanced strategy settings → Crystal costs**, divide the pass fee by your runs. A 10,000-coin pass over four runs costs **2,500 per run**.
 
-- Under **Advanced strategy settings → Crystal costs**, include the Jungle Key, Goblin Egg and Wishing Compasses you use. Divide the entry fee by the runs you complete per pass. For example, four runs on one pass each cost a quarter of the fee.
-- Mark held Ruby and Jasper Crystals separately from Frozen Corpses. Set your bonus roll chances in **Modifiers**. The seven guaranteed Fine Gemstones are already included. Extra rolls can increase the quantity even when the drop chance reads 100%.
+## [Catacombs](https://taxi-exhaust.github.io/RNGenius/catacombs/)
 
-## Catacombs
+**Should I use a Kismet Feather?**
 
-[Open Catacombs](https://taxi-exhaust.github.io/RNGenius/catacombs/) · [Jump to M4](https://taxi-exhaust.github.io/RNGenius/catacombs/?floor=M4)
+Start with the highest available chest. Subtract the opening fee from the loot’s after-fee sale value. **Reroll only below the cutoff.** The feather cost is already included.
 
-**Should I use a Kismet Feather?** Choose your floor and enter **Run score** before Paul’s bonus. Check **Boss defeated** and **Class milestone II reached** under **Modifiers**. In **Strategy settings**, leave **Dungeon Chest Key** on to consider buying a second chest when its profit covers the key.
+[![M4 at 43,950 XP with Spirit Mask pinned. For the Obsidian Chest, reroll below 115,086.05 coins and keep the first offer on a tie.](qa/activity-catacombs.webp)](qa/activity-catacombs.webp)
 
-1. Inspect the highest available chest first. The calculator assumes the other offers are still unknown.
-2. Subtract the opening cost from the loot’s sale value after fees. Compare that net profit with the cutoff under **RNG Meter** at your exact XP. If the calculator shows two conditions, use **With target** when you see your selected drop.
-3. Reroll the unopened chest at most once, only **below** the cutoff. Keep the first offer on a tie. The cutoff already accounts for the feather cost.
+Try [M4](https://taxi-exhaust.github.io/RNGenius/catacombs/?floor=M4) with a score of 300 before Paul’s bonus, **Dungeon Chest Key** on and **Next action**. At the cutoff shown, reroll at **100k** net and keep **120k**.
 
-**[M4 example](qa/kismet.webp)** — With score 300, the key enabled, Spirit Mask pinned and 43,950 XP, **Next action** gives an Obsidian Chest cutoff of 115,086.05 coins. Reroll at 100,000 net and keep at 120,000. **Long term** over 32 runs keeps the first offer in this example.
+You can reroll once. You lose the first offer and get no XP refund if your target appeared.
 
-**A reroll permanently replaces the offer.** You spend the feather even if you buy nothing. The calculator assumes the same odds and guarantee on both rolls. The first appearance of your target in the highest eligible chest spends XP once. Skipping the purchase or rerolling away the target gives no refund.
+## [Slayer](https://taxi-exhaust.github.io/RNGenius/slayer/)
 
-## Slayer
+**Why is Warden Heart missing?**
 
-[Open Slayer](https://taxi-exhaust.github.io/RNGenius/slayer/) · [View a Revenant Horror setup](qa/slayer.webp)
+Choose **Revenant Horror → Tier V**. Under **Modifiers**, enter your actual Slayer level. Warden Heart unlocks at **level 7**.
 
-**Missing a target?** Pick the boss and tier you are farming. Under **Modifiers → Slayer profile**, set **Slayer level** to unlock the right drops and **Highest tier defeated** to calculate XP requirements. For example, Warden Heart requires Revenant Horror Tier V and Slayer level VII. Tiers of the same boss share XP.
+[![Revenant Horror Tier V and Slayer level 7 make Warden Heart available in the ranking. The highest tier defeated is V.](qa/activity-slayer.webp)](qa/activity-slayer.webp)
 
-- Enter **Magic Find** without Pathfinder. The calculator adds 40 when the perk is active and caps the total at 500. **Hunting Fortune** affects shard quantities.
-- Under **Modifiers → Quest costs**, set your discount or enter **Coins per Mote** to include Rift costs and sales in coin profit. Only count Booster Cookie Bits if you can still earn them.
-- **Keep boosted copies at full meter** in **Advanced strategy settings** tests an unconfirmed rule about extra drops at full XP. Leave it off for the default estimate.
+**Highest tier defeated** sets the XP requirement. Enter **Magic Find** without Pathfinder. RNGenius adds its bonus when active.
 
-## Experiments
+## [Experiments](https://taxi-exhaust.github.io/RNGenius/experimentation/)
 
-[Open Experiments](https://taxi-exhaust.github.io/RNGenius/experimentation/) · [View a Superpairs setup](qa/experiments.webp)
+**How many Ananke Feathers should I use?**
 
-**How many Ananke Feathers should I use?** Choose your Superpairs stakes and **Daily reset** cost. Set **Pair collection rate** to your chance of matching a pair when it appears. Even a guaranteed pair still needs to be matched.
+Check **Recommended now** before using feathers. Include any XP from RNG Juice. This example uses **Metaphysical**, **Next action**, a 100% pair collection rate and First Strike V pinned.
 
-1. Under **Modifiers → XP per Superpairs board**, exclude Guardian’s bonus from **Enchanting Wisdom** if you entered its level. **Base XP from pairs** takes only the extra pair reward before bonuses. The fixed reward is included automatically. Leave out preliminary minigames.
-2. Check **Recommended now** at your XP after RNG Juice and before feathers. **Ananke × 2** means use two feathers before starting the board. Each adds 150,000 XP, unaffected by Pity. Tap the feather price to correct it. A missing price disables purchases.
-3. In **Long term**, **Allow Ananke payback on later boards** is on by default. Turn it off to require a gain on this board. **Next action** always looks at this board alone.
+[![At 200,000 XP, two Ananke Feathers cost 65.8M and bring the meter to 500,000 XP. At 350,000 XP use one, and at 500,000 use none.](qa/activity-experiments.webp)](qa/activity-experiments.webp)
 
-**[First Strike V example](qa/ananke.webp)** — On Metaphysical with **Next action**, a 100% collection rate and First Strike V pinned, two feathers take you from 200,000 to 500,000 XP. At 32.9M each, the [profit breakdown](qa/ananke-profit.webp) already deducts 65.8M. Starting at 350,000 XP takes one feather, and 500,000 takes none.
-
-Supreme and Transcendent have unknown Ultra-Rare pool rates. The estimate includes guarantees and any individual rates you set. Enter your own pool estimate under **Advanced strategy settings → Reward rates** to include other natural appearances.
+At **200,000 XP**, use **two feathers** before starting Superpairs. Each adds 150,000 XP. A full meter guarantees the pair appears. You still need to match it.

@@ -18,11 +18,25 @@ Applies to this repository. Read [the model reference](docs/ai/model.md) before 
 4. **Market.** Preserve one online entry refresh per enabled feed and explicit refreshes in [useMarket.ts](src/market/useMarket.ts). Keep complete per-feed data under `rngenius.quotes.v2.` and Vincent rotation under `rngenius.vincent.v1`. Retain the bundled fallback and working offline calculations after the assets load. Public feeds need no player credentials. Test incomplete scans, stale responses, missing prices and manual overrides.
 5. **UI.** Use strict TypeScript and the existing React components. Pair strings with `t(en, zh)`, including accessible names and validation errors. Keep English game names and item IDs stable. Check desktop, tablet and phone layouts, keyboard and touch, dialog focus, and reduced motion. Reuse the controls and CSS conventions in [src/styles](src/styles). Follow [.prettierrc.json](.prettierrc.json) for changed files.
 
-## Data and documentation
+## Data sources
 
-- Trace data changes to a source in [credits](docs/credits.md). Update the importer or generator and review its outputs. Keep manual simulations separate from confirmed automatic targets. Preserve attribution when replacing assets. Keep `src/data/icons.json`, WebP files and their hashes together. Avoid refreshing live prices, art or Wiki data during unrelated work.
-- Human guides default to English. For every human Markdown page, update its matching `.zh-CN.md` page and add reciprocal links near the top. Keep the same examples, caveats, destinations and UI terms in both languages. Reserve [README.md](README.md) for player onboarding. Put shared controls in [guide.md](docs/guide.md), activity-specific choices in [activities.md](docs/activities.md), and reproducible interface checks in [qa.md](docs/qa.md).
-- Keep agent workflow here and formulas, limits and solver invariants in [docs/ai/model.md](docs/ai/model.md). These agent references use English. Keep original license notices intact. Verify numerical examples against the stated snapshot or fixture. Distinguish assumptions from confirmed mechanics.
+Trace data changes to a source in [credits](docs/credits.md). Update the importer or generator and review its outputs. Keep manual simulations separate from confirmed automatic targets. Preserve attribution when replacing assets. Keep `src/data/icons.json`, WebP files and their hashes together. Avoid refreshing live prices, art or Wiki data during unrelated work.
+
+## Documentation
+
+### Choose the page by audience
+
+- [README](README.md) introduces the calculator. Keep the start screen near the top, linked to the live calculator, then show a short worked example. Retain the activity links, credits and feedback links.
+- The [player guide](docs/guide.md) covers shared controls and how to read results. The [activity guides](docs/activities.md) answer a specific question for each mode. Link directly to the activity and show the setting that changes the decision. Link back to shared instructions instead of repeating them.
+- Put setup and release steps in [CONTRIBUTING](CONTRIBUTING.md), reproducible UI checks in [QA](docs/qa.md) and attribution in [credits](docs/credits.md). Preserve original license notices.
+- Keep agent workflow here and formulas, assumptions, limits and solver invariants in the [model reference](docs/ai/model.md). These two agent references use English.
+
+### Maintain bilingual illustrated guides
+
+1. **Pair the pages.** English is the default for human readers. Update the matching `.zh-CN.md` file in the same change. Put reciprocal language links at the top. Match examples, caveats and destinations, using localized UI labels and the original game item names.
+2. **Show the decision.** For player instructions, use a short question, an annotated screenshot and a brief caption explaining what to do. Retain the inputs needed to reproduce the result and any irreversible consequence. Distinguish estimates and unconfirmed mechanics from guaranteed outcomes.
+3. **Capture the current UI.** Use the same profile, exact XP, target, strategy, perks and prices in both languages. For built-in prices, load the local build in a fresh Playwright context with external feeds blocked. After changing inputs, wait for `#meter[aria-busy=false]` and `document.fonts.ready`. Check the displayed recommendation and thresholds against the stated snapshot or fixture. Recapture affected examples when the UI or model changes.
+4. **Make images readable.** Crop to the relevant controls and result. Use mint for inputs and gold for results. Pair color with localized labels or numbers. Keep controls, units and values visible. Save matched WebP files under [docs/qa](docs/qa), for example `activity-slayer.webp` and `activity-slayer.zh-CN.webp`. Give each image useful alt text and link instructional images to the full-size file.
 
 ## Verify the affected paths
 
@@ -30,7 +44,7 @@ Use Node.js 24 and `npm ci` in a fresh checkout. See [package.json](package.json
 
 | Change                            | Checks                                                                                                                                                                        |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Documentation                     | Preview both languages. Check links, anchors, images and switch destinations. Run `npx prettier --check "*.md" "docs/**/*.md"`.                                               |
+| Documentation                     | Preview both languages on mobile and desktop. Check language switches, links, anchors, images and expandable sections. Run `npx prettier --check "*.md" "docs/**/*.md"`.      |
 | Code or data                      | Add or update focused tests in [tests](tests). Run `npm run verify` for unit tests, type checking and the static build.                                                       |
 | Strategy                          | Run `npm run check:guide`. Include `npm run check:corpses` for corpse or shared policy changes. These check internal agreement on fixed prices.                               |
 | UI, routes, market or persistence | Run `npm run test:ui` against a fresh build. The suite uses Playwright Chromium and local API fixtures. Set `CHROMIUM` for an existing executable.                            |
