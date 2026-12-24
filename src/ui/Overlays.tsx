@@ -1,5 +1,6 @@
 import { Explanation } from './Recommendation'
-import { wiki, github } from '../domain/data'
+import { wiki } from '../domain/data'
+import { activityGuideHref, docHref, modelHref } from './paths'
 import { type Popup, useUI } from './context'
 import { Stat, Dialog, External, Loading } from './components'
 import { Market, ItemDetail } from './Market'
@@ -175,11 +176,17 @@ function Method() {
                     '所有随机抽取都应用目标的权重加成。每轮固定获得七种 Fine Gemstone，并按策略设置中的方式扣除 Sapphire Crystal 获取成本。',
                   )}
       </p>
+      <p className="sources">
+        <External url={docHref('guide', g.lang)}>{t('Player guide', '玩家指南')}</External>
+        <External url={activityGuideHref(page, g.lang)}>
+          {route(page)} {t('guide', '指南')}
+        </External>
+        <External url={modelHref}>{t('Model notes', '模型说明（英文）')}</External>
+      </p>
       <div className="sources">
         <External url={wiki + 'RNG_Meters'}>RNG Meters</External>
         <External url={wiki + routeNames[page].wiki}>{route(page)} Wiki</External>
         <External url="https://api.hypixel.net/">Hypixel API</External>
-        <External url={github + '#model'}>{t('Model notes', '模型说明')}</External>
       </div>
     </Dialog>
   )

@@ -14,7 +14,7 @@ import {
 } from '@tabler/icons-react'
 import { routes, github, wiki } from '../domain/data'
 import { useUI } from './context'
-import { href, root } from './paths'
+import { docHref, href, root } from './paths'
 import { routeNames } from './language'
 import { Sprite } from './components'
 import { AppearanceMenu, type Appearance } from './Appearance'
@@ -242,7 +242,7 @@ export function Header({ appearance }: { appearance: Appearance }) {
   )
 }
 export function Footer() {
-  const { t, show, home } = useUI()
+  const { t, show, home, g } = useUI()
   return (
     <footer className="site-footer">
       {!home && (
@@ -264,8 +264,8 @@ export function Footer() {
           <IconBook />
           Wiki
         </a>
-        <a href={root + 'art/sources.txt'} target="_blank" rel="noreferrer">
-          {t('Credits', '素材来源')}
+        <a href={docHref('credits', g.lang)} target="_blank" rel="noreferrer">
+          {t('Credits', '来源与致谢')}
         </a>
         <a href={github} target="_blank" rel="noreferrer">
           <IconBrandGithub />

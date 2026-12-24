@@ -1,0 +1,66 @@
+# 界面检查
+
+[English](qa.md) · 简体中文 · [贡献指南](../CONTRIBUTING.zh-CN.md)
+
+[Frozen Corpses](#frozen-corpses) · [Crystal Nucleus](#crystal-nucleus) · [Catacombs](#catacombs) · [Slayer](#slayer) · [Experiments](#experiments)
+
+快速检查时，先试试页面跳转、调整 XP 和修改价格。若改动涉及某个玩法，再核对对应示例。截图来自早期版本，其中一些拍摄于引入整座矿井规划之前。截图可供核对布局，数值以本文列出的预期结果为准。
+
+## 复现示例
+
+1. 启动本地构建，使用全新的浏览器配置。打开页面前，先在开发者工具中屏蔽发往 `api.hypixel.net` 和 `hypixelskyblock.minecraft.wiki` 的请求，保留对本地服务的访问。
+2. 除非步骤中另有说明，使用[内置行情](../src/data/snapshot.json)和默认设置。**已存行情**也可能来自浏览器缓存。使用全新配置可以避免旧报价、XP 和自定义价格干扰测试。
+3. 每个玩法从默认配置开始。自定义价格会影响其他玩法，测试后请清空。也可运行[浏览器测试](../tests/browser.mjs)，用模拟的行情数据复查。
+
+## 导航、布局与键盘
+
+- 分别打开[桌面](qa/start.webp)和[手机](qa/start-mobile.webp)的玩法选择页，首次访问应显示英文。选择 Catacombs → M4，点击站点标志。浏览器后退应恢复 M4，前进应返回选择页，重新访问站点根目录应恢复 M4。直接打开 `catacombs/?floor=F7` 应选中 F7。让焦点落在 **?** 上并按回车，焦点应回到玩法选择区。
+- 在 [1536 px](qa/workspace.webp) 宽的窗口中，从 Catacombs 向下滚动到行情表，顶栏和两侧面板应保持原位。在 [390 px](qa/mobile.webp) 宽的窗口中，检查五个标签是否等宽、长物品名和价格是否清晰、页面是否出现横向滚动条。切换为简体中文后刷新，控件应保持中文，游戏名称应保留英文。
+- 窗口宽度达到 1024 px 时，右侧面板默认显示**加成设置**。较窄时点[设置按钮](qa/settings.webp)。让焦点落在标签上，用左右方向键切换，按 Home 进入**加成设置**，按 End 进入[策略设置](qa/strategy.webp)。
+- 滚动到页面中部，依次打开[推荐依据](qa/reason.webp)和**计算方式**，按两次 Esc。弹窗应依次关闭，焦点逐次返回，页面保持原位。
+- 横向移动鼠标，应只有背景移动。在**显示设置**中关闭背景视差并调整亮度，刷新后检查两项设置。先开启动画切换玩法，再启用系统的减少动态效果设置，此时动画和视差应暂停。[动效测试](../tests/motion.mjs)和[字体测试](../tests/pixels.mjs)分别检查时序和渲染。
+
+## XP 与行情
+
+1. 在 [Frozen Corpses](qa/desktop.webp) 的**已存 XP**中输入 `1125000.5`，刷新后小数应保留。在四条色带中的任意一条上拖动金线，再按方向键调整 1 XP。放大后及在[密集图表](qa/dense.webp)中检查金线是否仍对齐。
+2. 分别点击策略卡、区间箭头和[全部区间](qa/guide.webp)中的一行。每次操作都应保存所选区间的起点 XP，并更新建议、收益和排行。仅点击**局部放大**应保留原 XP。
+3. 点击行情时间，进入[目标排行与市场行情](qa/market.webp)。搜索排在前 10 名之外的物品。清空搜索后，用回车触发**显示全部**，焦点应移至第 11 项。排序后仍应显示全部结果，点击**收起**恢复前 10 项。
+4. 搜索 Shattered Locket，将**买入价**设为 `12.5M`，按回车。将**卖出实收**设为 `0`，按 Tab。输入负买价应出现错误提示，按 Esc 应恢复为 `12.5M`。清空买入价后，应只有买价恢复自动报价。再单独恢复卖价并清空搜索。
+5. 在**其他物品**中打开 [Suspicious Scrap](qa/ordinary.webp)，应能看到四个来源，且无法锁定为目标。**仅成本**表示只用于计算成本的物品。在 Experiments 中将 Grand Experience Bottle **未公布**的获得概率改为 27.5%，取消自定义后应恢复为**未公布**。
+
+## Frozen Corpses
+
+- 在**长期收益**下输入 2,486,200 XP，应只开 Lapis。[每具平均收益](qa/overview.webp)中跳过的尸体按零计。检查四张**开启收益**卡片。[Tungsten](qa/profit.webp) 本次约亏 65.3 万金币，XP 价值约增加 53.4 万金币。达到 2,500,000 XP 时，应建议从 Vanguard 领取 Shattered Locket。
+- 选**本次收益**，输入 20,000 XP。打开[单次 Mineshaft 开启规划](qa/mineshaft.webp)，填入 Lapis、Umber 和 Tungsten 各一具。开启 Lapis 后，**已命中**分支应显示 500 XP，**未命中**应显示 20,500 XP。普通矿井最多四具，加入 Vanguard 后应仅剩一具 Vanguard。关闭规划后已存 XP 应仍为 20,000。
+- 在**本次收益**下开启**主图预选同一目标**。输入 80,000 XP，将[丢弃短区间](qa/short-intervals.webp)从 0% 改为 2%。图上当前卡片的起点应变为 80,000 XP，实际操作仍为**领取 Refined Umber**，完整区间仍为 60,000–99,999 XP，收益保持不变。
+- 在**已持有的 Crystal**中选中 Onyx，计数应为 1/5。在**加成设置**中依次点击**全部开启**、**全部关闭**和**撤销**，计数应依次变为 5/5、0/5 和 1/5。确认 Crystal Nucleus 的选择保持独立。
+
+## Crystal Nucleus
+
+在 [Crystal Nucleus](qa/nucleus.webp) 的 **Sapphire 水晶获取方式**中分别选两种材料。选择**最低成本**时，应采用 6 种 Automaton 零件和 Precursor Apparatus 中更便宜的方案。核对每次成本。
+
+选**本次收益**，将**丢弃短区间**设为 0%。**全部区间**的起点应为 0、1、8,000、20,000、35,000、450,000 和 1,000,000 XP。7,999 XP 时应建议选择 Divan Fragment，按一次右方向键后应建议领取。将阈值从 1.2% 调到 1.21%，图上的 20,000 XP 卡片应消失，8,000 XP 处的领取建议和全部七个原始区间应保留。
+
+## Catacombs
+
+评分设为 300。**Dungeon Chest Key** 默认开启，开关状态分楼层保存。
+
+- **[M3](qa/catacombs.webp)** — 关闭钥匙，将 Kismet Feather 的**买入价**设为 `1B`。在 1 XP 时，当前应选 Recombobulator 3000，100% 目标为 First Master Star。测试后清空自定义买价。
+- **[M4](qa/kismet.webp)** — 锁定 [Spirit Mask](qa/mask.webp)，选**本次收益**，输入 43,950 XP。检查 [Obsidian Chest](qa/chest.webp) 和[重抽区间](qa/kismet-ranges.webp)。在 39,145–87,899 XP 内，首抽净利润低于所示门槛时才使用 Kismet。43,950 XP 时，门槛应为 115,086.05 金币，目标命中率 1.72%，扣除羽毛支出后[每次通关平均多赚 23,890.21 金币](qa/kismet-profit.webp)。切到**长期收益**并考虑 32 次通关，应建议保留首抽。
+- **[F5](qa/f5-profit.webp)** — 在 19,050 XP 时，Recombobulator 3000 的命中率应为 100%。出现目标即扣除 XP，即使不开箱也会扣除。本次通关仅增加一次 300 XP。
+- **[M7](qa/m7.webp)** — 锁定 Wither Catalyst，选**本次收益**，输入 5,210 XP。即使首抽已命中，Bedrock Chest 的门槛也应为 652,644.11 金币。核对[总命中率 26.42%](qa/m7-profit.webp)。改为[锁定 Necron Dye 并输入 1,000,000 XP](qa/m7-guarantee.webp)，模型应按两抽均保底计算，只扣一次 XP。
+
+## Slayer
+
+选择 [Revenant Horror](qa/slayer.webp)，选中进度条并按 End。在 250,000 XP 时，进度条以 Scythe Blade 为基准，当前仍建议选择 Warden Heart。在**加成设置 → 任务成本**下检查**任务折扣**，切换到 Riftstalker Bloodfiend 时应显示**每个 Mote 估值**。
+
+在 Revenant Horror 保存 88,880 XP。切换到 Voidgloom Seraph 的 Tier III，设为 263 XP、考虑 8 次。Tier IV 应显示同样的 263 XP，考虑次数仍为默认的 32 次。依次切回，核对保存的配置。
+
+## Experiments
+
+选 [Metaphysical](qa/experiments.webp)，每项检查前恢复默认设置。
+
+- **XP** — 将 Enchanting Wisdom 设为 20，Guardian 等级、Pity 与配对额外基础经验设为零。概览和明细都应显示 +480。将 Pity 设为 10 后应为 +528，再将**其他技能经验加成**设为 30% 后应为 +686.4。
+- **RNG Juice** — 在**高级策略设置**中添加一瓶 10,000 XP 的 RNG Juice。将金线拖到最左侧，金线应停在 10,000 XP，已存 XP 为零。将已存 XP 设为 190,000，刷新后总进度应为 200,000 XP。
+- **Ananke** — 在**本次收益**下锁定 First Strike V。选中进度条，从 199,999 XP 按一次右方向键到 [200,000 XP](qa/ananke.webp)。建议用量应从零跳到两根，[收益明细应包含一笔 65.8M 的支出](qa/ananke-profit.webp)。刷新后 XP 仍为 200,000。将**丢弃短区间**调到 30.01%，图上用两根羽毛的卡片应消失，当前读数仍应建议用两根。恢复为 1%。350,000 XP 应建议用一根，500,000 XP 应建议不用。
+- **跨局回本** — 锁定 First Strike V，选**长期收益**并考虑 32 局，配对成功率设为 100%。买卖都选**挂单**，Ananke 买入价设为 `30M`，书的卖出实收设为 `110M`。**允许 Ananke 跨局回本**默认开启，0 XP 时应建议用四根。关闭后，49,999 XP 应建议不用，50,000 XP 应建议用三根。刷新后开关应保持关闭，检查后清空两项自定义价格。
