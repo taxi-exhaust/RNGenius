@@ -1,34 +1,26 @@
 # RNGenius
 
-English · [简体中文](README.zh-CN.md)
+English · [简体中文](README.zh-CN.md) | **[Open the calculator](https://taxi-exhaust.github.io/RNGenius/)** · [Player guide](docs/guide.md) · [Activity guides](docs/activities.md)
 
-**[Open the calculator](https://taxi-exhaust.github.io/RNGenius/)** · [Player guide](docs/guide.md) · [Activity guides](docs/activities.md)
+What should you put on your Hypixel SkyBlock RNG Meter? RNGenius uses your XP, perks and market prices to show what to target, when to switch and when to save XP.
 
-Which item should you select on your Hypixel SkyBlock RNG Meter? RNGenius uses your XP, perks and market prices to compare the coins you could earn by targeting each item or saving XP. It also shows when to switch.
+[![Open RNGenius to choose one of five activities on the start screen](docs/qa/start.webp)](https://taxi-exhaust.github.io/RNGenius/)
 
-## Before your next run
+[Frozen Corpses](https://taxi-exhaust.github.io/RNGenius/frozen-corpses/) · [Crystal Nucleus](https://taxi-exhaust.github.io/RNGenius/crystal-nucleus/) · [Catacombs](https://taxi-exhaust.github.io/RNGenius/catacombs/) · [Slayer](https://taxi-exhaust.github.io/RNGenius/slayer/) · [Experiments](https://taxi-exhaust.github.io/RNGenius/experimentation/)
 
-1. **Pick an activity** below. Check `/rngmeter` in the game and enter your balance in **Stored XP**. Check your stats and perks under **Modifiers**. On a phone, tap the sliders icon for **Settings**.
-2. **Choose a plan** under **Strategy settings**. Leave the target on **Auto** to compare eligible items. Use **Long term** if you plan to keep playing, or **Next action** for this attempt alone.
-3. Check **Recommended now** and select that item in the game. If it says to save XP, leave the meter without a target. After the run, enter your new balance.
+## Try Catacombs M3
 
-| Open an activity                                                            | What can I decide?                                                                               |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| [Frozen Corpses](https://taxi-exhaust.github.io/RNGenius/frozen-corpses/)   | [Which corpses should I open first, and which should I skip?](docs/activities.md#frozen-corpses) |
-| [Crystal Nucleus](https://taxi-exhaust.github.io/RNGenius/crystal-nucleus/) | [How much do the materials for each run cost?](docs/activities.md#crystal-nucleus)               |
-| [Catacombs](https://taxi-exhaust.github.io/RNGenius/catacombs/)             | [Should I keep this chest or use a Kismet Feather?](docs/activities.md#catacombs)                |
-| [Slayer](https://taxi-exhaust.github.io/RNGenius/slayer/)                   | [Which drops can I target at my level and tier?](docs/activities.md#slayer)                      |
-| [Experiments](https://taxi-exhaust.github.io/RNGenius/experimentation/)     | [How many Ananke Feathers are worth buying?](docs/activities.md#experiments)                     |
+Open [M3](https://taxi-exhaust.github.io/RNGenius/catacombs/?floor=M3), enter your score and the XP shown by `/rngmeter`, then leave the target on **Auto** to compare drops.
 
-## Which item do I select?
+[![M3 setup with three highlighted controls. Set the run score to 300 on the left, enter 1,200 Stored XP in the middle and choose Auto for 32 runs on the right.](docs/qa/m3-setup.webp)](docs/qa/m3-setup.webp)
 
-This [M3 example](https://taxi-exhaust.github.io/RNGenius/catacombs/?floor=M3) uses a score of 300, the built-in prices and the default 32-run plan. Select **Recombobulator 3000** at 1,200 XP. **First Master Star** sets the 100% mark. The chart suggests switching to it at 2,408 XP. Your prices and settings can change that point.
+In [this example](docs/qa/m3.png), pick **Recombobulator 3000** at 1,200 XP and switch to **First Master Star** at 2,408 XP.
 
-![M3 recommendation and XP chart showing the switch from Recombobulator 3000 to First Master Star](docs/qa/m3.png)
+[![The yellow marker shows the current target. The next card marks the switch at 2,408 XP. From 6,648 XP, save XP instead.](docs/qa/m3-switch.webp)](docs/qa/m3-switch.webp)
 
-RNGenius recalculates as you edit. Prices refresh on entry and when you press **Refresh**. Profit is an estimate. [Check prices and read the results](docs/guide.md) before spending coins.
+The chart uses built-in prices. Market prices can change, so check **Recommended now** before setting your target in game.
 
-No login or API key is needed. Your browser saves XP and settings locally. You make all selections and trades in the game. Switch the interface with **EN → 简体中文**.
+No login or API key is needed. Your browser saves XP and settings locally. Use the language menu at the top right to switch to Chinese.
 
 ## Credits and feedback
 

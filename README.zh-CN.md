@@ -1,34 +1,26 @@
 # RNGenius
 
-[English](README.md) · 简体中文
+[English](README.md) · 简体中文 | **[打开计算器](https://taxi-exhaust.github.io/RNGenius/)** · [玩家指南](docs/guide.zh-CN.md) · [各玩法指南](docs/activities.zh-CN.md)
 
-**[打开计算器](https://taxi-exhaust.github.io/RNGenius/)** · [玩家指南](docs/guide.zh-CN.md) · [各玩法指南](docs/activities.zh-CN.md)
+在 Hypixel SkyBlock 里，RNG Meter 现在选什么最划算？RNGenius 会根据你的 XP、加成和行情推荐目标，告诉你什么时候换物品、什么时候留空攒 XP。
 
-在 Hypixel SkyBlock 里，RNG Meter 现在选哪件物品最划算？要不要先留空攒 XP？RNGenius 会根据你的进度、加成和市场行情比较各个选择的预期净收益，并标出何时切换目标。
+[![打开 RNGenius，从开始页的五张卡片中选择玩法](docs/qa/start.zh-CN.webp)](https://taxi-exhaust.github.io/RNGenius/)
 
-## 开始下一局前
+[Frozen Corpses](https://taxi-exhaust.github.io/RNGenius/frozen-corpses/) · [Crystal Nucleus](https://taxi-exhaust.github.io/RNGenius/crystal-nucleus/) · [Catacombs](https://taxi-exhaust.github.io/RNGenius/catacombs/) · [Slayer](https://taxi-exhaust.github.io/RNGenius/slayer/) · [Experiments](https://taxi-exhaust.github.io/RNGenius/experimentation/)
 
-1. **选择玩法**。从下表进入计算器，点右上角 **EN → 简体中文**。在游戏里用 `/rngmeter` 查看进度，填入**已存 XP**，再到**加成设置**核对属性和加成。手机上点顶部的滑杆图标打开**设置**。
-2. **选择策略**。在**策略设置**中保留**自动**，让计算器比较所有可选物品。准备连续刷就选**长期收益**，只关心这一局就选**本次收益**。
-3. **按当前建议操作**。在游戏里选中推荐物品。如果建议保留 XP，就把目标留空。打完后，按游戏里的实际余额更新 XP。
+## 以 Catacombs M3 为例
 
-| 进入玩法                                                                    | 想解决的问题                                                                 |
-| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| [Frozen Corpses](https://taxi-exhaust.github.io/RNGenius/frozen-corpses/)   | [先开哪具尸体，哪些可以跳过？](docs/activities.zh-CN.md#frozen-corpses)      |
-| [Crystal Nucleus](https://taxi-exhaust.github.io/RNGenius/crystal-nucleus/) | [跑一轮的材料要花多少钱？](docs/activities.zh-CN.md#crystal-nucleus)         |
-| [Catacombs](https://taxi-exhaust.github.io/RNGenius/catacombs/)             | [保留首抽，还是用 Kismet Feather 重抽？](docs/activities.zh-CN.md#catacombs) |
-| [Slayer](https://taxi-exhaust.github.io/RNGenius/slayer/)                   | [按我的等级和 Boss 难度，可以选哪些掉落？](docs/activities.zh-CN.md#slayer)  |
-| [Experiments](https://taxi-exhaust.github.io/RNGenius/experimentation/)     | [买几根 Ananke Feather 划算？](docs/activities.zh-CN.md#experiments)         |
+打开 [M3](https://taxi-exhaust.github.io/RNGenius/catacombs/?floor=M3)，填入本轮评分和游戏里 `/rngmeter` 显示的 XP，保留「自动」即可比较各个目标的收益。
 
-## 进度条和当前建议显示不同物品，该选哪个？
+[![M3 设置图。左侧选 M3，评分填 300。中间的已存 XP 填 1,200。右侧策略选自动、长期收益和 32 次通关。](docs/qa/m3-setup.zh-CN.webp)](docs/qa/m3-setup.zh-CN.webp)
 
-看**当前建议**。下图的 [M3 示例](https://taxi-exhaust.github.io/RNGenius/catacombs/?floor=M3)使用 300 分、内置行情和默认的 32 次通关计划。已有 1,200 XP 时，这局先选 **Recombobulator 3000**。**First Master Star** 的保底门槛决定了进度条的 100% 刻度。图中建议到 2,408 XP 再换成它。行情和设置变化后，切换点也可能改变。
+[这个例子](docs/qa/m3.zh-CN.png)中，1,200 XP 时选 **Recombobulator 3000**，到 2,408 XP 换成 **First Master Star**。
 
-![M3 当前建议和 XP 分段图，显示何时从 Recombobulator 3000 切换到 First Master Star](docs/qa/m3.zh-CN.png)
+[![黄色标记指向当前目标，绿色框标出 2,408 XP 时要切换的物品。到 6,648 XP 后，留空攒 XP。](docs/qa/m3-switch.zh-CN.webp)](docs/qa/m3-switch.zh-CN.webp)
 
-修改输入后，计算器会立即重新计算。进入网站时会更新一次行情，之后需要手动点**刷新**。收益是估算值，花钱前建议先[核对报价、查看收益明细](docs/guide.zh-CN.md)。
+图中使用内置行情。实际价格会变，在游戏里选目标前先看「当前建议」。
 
-无需登录或提供 API 密钥。XP 和设置保存在本机浏览器中。选目标、买卖物品都需要你在游戏里操作。
+无需登录或提供 API 密钥，XP 和设置保存在本机浏览器中。网站右上角可切换至简体中文。
 
 ## 致谢与反馈
 
