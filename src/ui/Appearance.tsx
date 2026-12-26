@@ -31,7 +31,7 @@ export function AppearanceMenu({ values, set, reduced }: Appearance) {
   const [open, setOpen] = useState(false)
   const container = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
-  const title = t('Display settings', '显示设置')
+  const title = t.appearance.title
   useEffect(() => {
     if (!open) return
     const dismiss = (e: PointerEvent) => {
@@ -71,8 +71,8 @@ export function AppearanceMenu({ values, set, reduced }: Appearance) {
         <h2>{title}</h2>
         {(
           [
-            ['animations', IconTransitionRight, t('Animations', '切换动画')],
-            ['parallax', IconLayersIntersect, t('Background parallax', '背景视差')],
+            ['animations', IconTransitionRight, t.appearance.animations],
+            ['parallax', IconLayersIntersect, t.appearance.parallax],
           ] as const
         ).map(([key, Icon, label]) => (
           <label className="display-row" key={key}>
@@ -86,17 +86,13 @@ export function AppearanceMenu({ values, set, reduced }: Appearance) {
             />
           </label>
         ))}
-        {reduced && (
-          <p className="note">
-            {t('Motion is off in your system settings.', '系统已开启“减少动态效果”，动画和视差已暂停。')}
-          </p>
-        )}
+        {reduced && <p className="note">{t.appearance.reducedMotion}</p>}
         <label className="display-row">
           <IconSun />
-          {t('Scene brightness', '场景亮度')}
+          {t.appearance.brightness}
           <span>{values.brightness}%</span>
           <input
-            aria-label={t('Scene brightness', '场景亮度')}
+            aria-label={t.appearance.brightness}
             type="range"
             {...brightnessRange}
             value={values.brightness}
@@ -104,7 +100,7 @@ export function AppearanceMenu({ values, set, reduced }: Appearance) {
           />
         </label>
         <button type="button" className="text-button" onClick={() => set(defaults)}>
-          {t('Reset display settings', '恢复默认显示设置')}
+          {t.appearance.reset}
         </button>
       </section>
     </div>

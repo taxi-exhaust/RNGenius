@@ -1,6 +1,6 @@
 import { items, chests, corpses, loot, stakes, type Route } from '../domain/data'
 import type { Decision, Encounter } from '../domain/strategy'
-import type { Language } from '../domain/settings'
+import { locales, type Language } from '../i18n'
 export const routeNames: Record<Route, { name: string; icon: string; wiki: string; short: string }> = {
   'frozen-corpses': { name: 'Frozen Corpses', icon: 'ICE', wiki: 'Frozen_Corpse', short: 'Frozen' },
   'crystal-nucleus': { name: 'Crystal Nucleus', icon: 'CRYSTAL', wiki: 'Crystal_Nucleus', short: 'Nucleus' },
@@ -51,30 +51,25 @@ const special: Record<string, string> = {
   gemstone: 'Gemstone Powder',
 }
 export function language(lang: Language) {
-  const zh = lang === 'zh'
-  const t = (en: string, cn: string) => (zh ? cn : en)
+  const { messages: t, timeLocale } = locales[lang]
   const item = (id: string) =>
-    id === 'quest'
-      ? t('Quest fee', '任务费用')
-      : id === 'pass'
-        ? t('Crystal Hollows pass', 'Crystal Hollows 通行费')
-        : (special[id] ?? items[id]?.name ?? id)
+    id === 'quest' ? t.common.questFee : id === 'pass' ? t.common.pass : (special[id] ?? items[id]?.name ?? id)
   const bossName = (i: number) => loot.slayers[i].name
   const corpse = (i: number) => corpses[i]
   const corpseAction = (
     event: Pick<Encounter, 'disabled' | 'weight'>,
     decision: Pick<Decision, 'cash' | 'open'>,
   ) => {
-    if (event.disabled) return t('Excluded', '已排除')
-    if (!event.weight) return t('No spawn', '不出现')
-    if (!Number.isFinite(decision.cash)) return t('Set price', '设置价格')
-    return decision.open ? t('Open', '开启') : t('Skip', '跳过')
+    if (event.disabled) return t.common.excluded
+    if (!event.weight) return t.common.noSpawn
+    if (!Number.isFinite(decision.cash)) return t.common.setPrice
+    return decision.open ? t.common.open : t.common.skip
   }
   const chest = (i: number) => chests[i] + ' Chest'
   const stake = (i: number) => stakes[i]
   const route = (r: Route) => routeNames[r].name
   const time = (ts: number) =>
-    new Date(ts).toLocaleString(zh ? 'zh-CN' : 'en-GB', {
+    new Date(ts).toLocaleString(timeLocale, {
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
@@ -82,5 +77,5 @@ export function language(lang: Language) {
       second: '2-digit',
       hour12: false,
     })
-  return { zh, t, item, bossName, corpse, corpseAction, chest, stake, route, time }
+  return { t, timeLocale, item, bossName, corpse, corpseAction, chest, stake, route, time }
 }

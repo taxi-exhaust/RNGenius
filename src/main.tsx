@@ -24,7 +24,7 @@ import { useMarket } from './market/useMarket'
 import { modifierDefaults } from './domain/boosts'
 import { language } from './ui/language'
 import { Context, type MarketScope, type Popup } from './ui/context'
-import { chineseEntry, root, currentPage, href } from './ui/paths'
+import { entryLanguage, root, currentPage, href } from './ui/paths'
 import { updatePage } from './ui/pages'
 import { useCalculator } from './ui/useCalculator'
 import { dismissDialog, switchScreen } from './ui/motion'
@@ -111,7 +111,7 @@ function App() {
   const [{ page, boss, floor, home }, setWhere] = useState(loadLocation)
   const [{ initial, preferences }] = useState(readPreferences)
   const [shared, setShared] = useState<Preferences>(() =>
-    chineseEntry ? { ...preferences, lang: 'zh' } : preferences,
+    entryLanguage ? { ...preferences, lang: entryLanguage } : preferences,
   )
   const [profileData, setProfile] = useState(() => readProfile(page, boss, floor, initial))
   const { modes, settings: s } = useMemo(() => splitModes(profileData), [profileData])
@@ -231,7 +231,7 @@ function App() {
     >
       {!home && (
         <a className="skip-link" href="#meter">
-          {strings.t('Skip to RNG Meter', '跳到 RNG Meter')}
+          {strings.t.navigation.skipToMeter}
         </a>
       )}
       <PageFrame page={page} home={home}>
@@ -246,7 +246,7 @@ function App() {
                 </div>
                 <Panels />
                 {layout === 'phone' && (
-                  <section className="mobile-summary" aria-label={strings.t('Profit estimates', '收益估算')}>
+                  <section className="mobile-summary" aria-label={strings.t.navigation.profitEstimates}>
                     {result.data && <RunSummary />}
                   </section>
                 )}

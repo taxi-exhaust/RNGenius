@@ -48,20 +48,14 @@ function atXP(phase: Phase, xp: number): Phase {
 export function claimHint(phase: Phase, { t, page }: UI) {
   if (phase.claimAt === undefined) return ''
   const xp = number(phase.claimAt) + ' XP'
-  if (page === 'experimentation')
-    return phase.feathers
-      ? t('From ' + xp + ', top up and match', xp + ' 起可补满后配对')
-      : t('Guaranteed pair from ' + xp, xp + ' 起必出目标牌，需配对')
-  if (page === 'catacombs') return t('Guaranteed from ' + xp, xp + ' 起保底出现')
-  return t('Claim from ' + xp, xp + ' 起可领取')
+  if (page === 'experimentation') return phase.feathers ? t.timeline.topUpFrom(xp) : t.timeline.pairFrom(xp)
+  if (page === 'catacombs') return t.timeline.guaranteedFrom(xp)
+  return t.timeline.claimFrom(xp)
 }
 
 function kismetText(p: Phase, { t }: UI) {
-  if (!p.kismet) return t('No Kismet Feather', '不使用 Kismet Feather')
-  return t(
-    'Use a Kismet Feather only when the expected gain exceeds its cost. Check the net profit cutoff for your XP.',
-    '只有重抽的期望增益超过羽毛成本时才用 Kismet。请按当前 XP 查看首抽净利润门槛。',
-  )
+  if (!p.kismet) return t.timeline.noKismetFeather
+  return t.timeline.kismetHint
 }
 
 export function KismetNote({ phase, ui, compact = false }: { phase: Phase; ui: UI; compact?: boolean }) {
@@ -70,21 +64,15 @@ export function KismetNote({ phase, ui, compact = false }: { phase: Phase; ui: U
   return (
     <span className={'kismet-note' + (phase.kismet ? ' reroll' : '')} title={detail}>
       <Sprite id="KISMET_FEATHER" size={16} />
-      {compact
-        ? phase.kismet
-          ? ui.t('Kismet below cutoff', '低于门槛才用 Kismet')
-          : ui.t('No Kismet', '不用 Kismet')
-        : detail}
+      {compact ? (phase.kismet ? ui.t.timeline.belowCutoff : ui.t.timeline.noKismet) : detail}
     </span>
   )
 }
 
 function anankeText(p: Phase, { t }: UI) {
   const count = p.feathers ?? 0
-  const label = count ? 'Ananke × ' + number(count) : t('No Ananke', '不用 Ananke')
-  const detail = count
-    ? label + ' · +' + number(count * ANANKE_XP) + t(' XP before the experiment', ' XP（实验前）')
-    : label
+  const label = count ? 'Ananke × ' + number(count) : t.timeline.noAnanke
+  const detail = count ? label + ' · +' + number(count * ANANKE_XP) + t.timeline.beforeExperiment : label
   return { label, detail }
 }
 
@@ -113,19 +101,19 @@ export function phaseText(p: Phase, { t, item, page }: UI) {
   const names = (bits: number) => corpses.filter((_, i) => bits & (1 << i)).join(' + ')
   const frozen = page === 'frozen-corpses'
   const action = {
-    skip: t('Skip all', '全部跳过'),
-    missing: t('Set price', '设置价格'),
-    save: t('Save XP', '保留 XP'),
-    target: t('Select', '选择'),
+    skip: t.timeline.skipAll,
+    missing: t.common.setPrice,
+    save: t.timeline.saveXp,
+    target: t.timeline.select,
     claim:
       page === 'experimentation'
         ? p.feathers
-          ? t('Fill meter, then match', '补满后配对')
-          : t('Match', '配对领取')
+          ? t.timeline.fillAndMatch
+          : t.timeline.match
         : page === 'catacombs'
-          ? t('Guaranteed', '保底出现')
-          : t('Claim', '领取'),
-    hold: t('Ready', '已满'),
+          ? t.timeline.guaranteed
+          : t.timeline.claim,
+    hold: t.timeline.ready,
   }[p.kind]
   function choices(byType: string[]) {
     const groups = new Map<string, number>()
@@ -135,26 +123,26 @@ export function phaseText(p: Phase, { t, item, page }: UI) {
     }
     return [...groups]
       .map(([id, bits]) => {
-        const verb = (p.claims ?? 0) & bits ? t('Claim ', '领取 ') : t('Select ', '选择 ')
-        return names(bits) + ' · ' + (id ? verb + item(id) : t('Save XP', '保留 XP'))
+        const choice = !id
+          ? t.timeline.saveXp
+          : (p.claims ?? 0) & bits
+            ? t.common.claimItem(item(id))
+            : t.common.selectItem(item(id))
+        return names(bits) + ' · ' + choice
       })
       .join(' / ')
   }
   const target = p.byType ? choices(p.byType) : p.id ? action + ' ' + item(p.id) : action
   const all = (1 << corpses.length) - 1
   const open =
-    !frozen || !p.open
-      ? ''
-      : p.open === all
-        ? t('Open all corpses', '开启全部尸体')
-        : t('Open ', '开启 ') + names(p.open)
+    !frozen || !p.open ? '' : p.open === all ? t.timeline.openAll : t.common.openCorpse(names(p.open))
   const source = p.open & p.eligible
-  const via = frozen && p.id && source ? (source === all ? t('any corpse', '任意尸体') : names(source)) : ''
+  const via = frozen && p.id && source ? (source === all ? t.timeline.anyCorpse : names(source)) : ''
   const title =
     p.kind === 'hold'
-      ? t('Ready · Skip claim', '已满 · 暂缓领取')
+      ? t.timeline.skipClaim
       : via && p.kind === 'claim'
-        ? t('Claim · ', '领取 · ') + via
+        ? t.timeline.claimVia(via)
         : frozen && open && p.kind === 'save'
           ? open
           : target
@@ -248,9 +236,9 @@ function Callouts({
               <span className="switch-text">
                 <Sprite id={typeIcon(p)} size={32} />
                 <strong>
-                  {active && hint && p.kind === 'claim' && t('Now · ', '当前 · ')}
+                  {active && hint && p.kind === 'claim' && t.timeline.now}
                   {p.byType
-                    ? t('Choose by type', '按类型选择')
+                    ? t.timeline.byType
                     : a.open && (p.kind === 'save' || p.kind === 'target' || hint)
                       ? a.label
                       : a.title}
@@ -258,7 +246,7 @@ function Callouts({
               </span>
               {hint && <small className="claim-at">{hint}</small>}
               <KismetNote phase={p} ui={ui} compact />
-              {phase.from < origin && <small>{t('Starts before this view', '起点在当前视野左侧')}</small>}
+              {phase.from < origin && <small>{t.timeline.startsBefore}</small>}
             </button>
           )
         })}
@@ -387,7 +375,7 @@ export function Timeline({ guide }: { guide: Guide }) {
     const left = clamp(Math.round(position - width / 2), 0, limit - width)
     setZoom([left, left + width])
   }
-  const zoomLabel = zoom ? t('Full range', '全部范围') : t('Zoom here', '局部放大')
+  const zoomLabel = zoom ? t.timeline.fullRange : t.timeline.zoom
   const root = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(960)
   useLayoutEffect(() => {
@@ -409,12 +397,12 @@ export function Timeline({ guide }: { guide: Guide }) {
     scale,
   )
   const opening = {
-    open: t('Open', '开启'),
-    skip: t('Skip', '跳过'),
-    absent: t('No spawn', '不出现'),
-    excluded: t('Excluded', '已排除'),
-    missing: t('Set price', '设置价格'),
-    claim: t('Claim', '领取'),
+    open: t.common.open,
+    skip: t.common.skip,
+    absent: t.common.noSpawn,
+    excluded: t.common.excluded,
+    missing: t.common.setPrice,
+    claim: t.timeline.claim,
   }
   const xpAndPercent = (x: number) => number(x) + ' XP · ' + percentXP(x, scale)
   const axisWidth = Math.max(1, width - gutter)
@@ -459,22 +447,18 @@ export function Timeline({ guide }: { guide: Guide }) {
   // recommended Ananke Feathers are a future action and never move the marker.
   const minimum = clamp(data.bonusXP, origin, end)
   const sliderXP = clamp(saved, minimum, end)
-  const xpLabel = t('Current XP', '当前 XP')
+  const xpLabel = t.timeline.currentXp
   const sliderNote =
-    minimum === end
-      ? t('XP items already cover this range', '道具增加的 XP 已覆盖此区间')
-      : data.bonusXP
-        ? t('Includes ', '含道具增加的 ') + number(data.bonusXP) + t(' XP from items', ' XP')
-        : undefined
+    minimum === end ? t.timeline.covered : data.bonusXP ? t.timeline.bonusXp(number(data.bonusXP)) : undefined
   return (
     <div
       className={'timeline' + (frozen ? ' frozen' : ' single') + (layout.levels > 1 ? ' dense' : '')}
       role="group"
       style={{ '--gutter': gutter + 'px' } as CSSProperties}
-      aria-label={t('Strategy by XP', 'XP 分段策略')}
+      aria-label={t.common.strategyByXp}
     >
       <div ref={root} className="plot">
-        <div className="annotations top" role="group" aria-label={t('Switching points', '策略切换点')}>
+        <div className="annotations top" role="group" aria-label={t.common.switches}>
           <Callouts
             row={layout}
             width={width}
@@ -624,7 +608,7 @@ export function Timeline({ guide }: { guide: Guide }) {
               aria-describedby={sliderNote ? 'slider-note' : undefined}
               aria-valuetext={[
                 xpAndPercent(beyond ? saved : sliderXP),
-                beyond && t('Beyond chart', '超出图表范围'),
+                beyond && t.timeline.beyond,
                 description(readout, ui),
               ]
                 .filter(Boolean)
@@ -678,7 +662,7 @@ export function Timeline({ guide }: { guide: Guide }) {
             type="button"
             disabled={!previous || data.bonusXP >= saved || previous.to < Math.floor(data.bonusXP)}
             onClick={() => previous && setPosition(previous.from)}
-            aria-label={t('Previous interval', '上一区间')}
+            aria-label={t.timeline.previous}
           >
             <IconChevronLeft />
           </button>
@@ -687,27 +671,20 @@ export function Timeline({ guide }: { guide: Guide }) {
             type="button"
             disabled={!next}
             onClick={() => next && setPosition(next.from)}
-            aria-label={t('Next interval', '下一区间')}
+            aria-label={t.timeline.next}
           >
             <IconChevronRight />
           </button>
         </div>
         <div className="readout" aria-live="polite">
           <span>
-            {beyond && t('Beyond chart · ', '超出图表范围 · ')}
+            {beyond && t.common.beyondChart}
             {matches ? range(original) : xpAndPercent(saved)}
           </span>
           <AnankeNote phase={readout} ui={ui} />
           <b className="interval-action">{phaseText(readout, ui).label}</b>
           <KismetNote phase={readout} ui={ui} compact />
-          {!!discarded && (
-            <span className="chart-note">
-              {t(
-                'Chart simplified. Advice and profit use your actual XP.',
-                '仅简化图表，建议和收益均按实际 XP 计算。',
-              )}
-            </span>
-          )}
+          {!!discarded && <span className="chart-note">{t.timeline.simplified}</span>}
         </div>
         <div className="timeline-actions">
           {limit > 2 && (

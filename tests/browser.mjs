@@ -230,7 +230,18 @@ const metadata = async (page) => {
 }
 const checkStaticPages = async () => {
   const page = await b.newPage({ javaScriptEnabled: false })
-  for (const dir of ['', 'zh-CN/']) {
+  await page.goto(root)
+  const directories = await page
+    .locator('link[rel=alternate][hreflang]')
+    .evaluateAll(
+      (links, base) => Object.fromEntries(links.map((link) => [link.hreflang, link.href.slice(base.length)])),
+      published,
+    )
+  assert.equal(directories.en, '')
+  assert.equal(directories['zh-CN'], 'zh-CN/')
+  assert.equal(directories['x-default'], '')
+  for (const [tag, dir] of Object.entries(directories)) {
+    if (tag === 'x-default') continue
     for (const slug of ['', ...activities]) {
       const route = slug ? slug + '/' : ''
       const path = dir + route
@@ -238,14 +249,18 @@ const checkStaticPages = async () => {
       const info = await metadata(page)
       entries.set(path, info)
       assert.equal(info.url, published + path)
-      assert.equal(info.lang, dir ? 'zh-CN' : 'en')
+      assert.equal(info.lang, tag)
       assert.equal(info.title, slug ? activityNames[slug] + ' · ' + siteTitle : siteTitle)
       assert.ok(info.description.trim())
       assert.equal(info.image, published + dir + 'preview.jpg')
       if (!slug) assert.equal((await page.request.get(root + dir + 'preview.jpg')).status(), 200)
-      for (const lang of ['en', 'zh-CN', 'x-default']) {
+      for (const [lang, prefix] of Object.entries(directories)) {
         const link = page.locator('link[rel=alternate][hreflang="' + lang + '"]')
-        assert.equal(await link.getAttribute('href'), published + (lang === 'zh-CN' ? 'zh-CN/' : '') + route)
+        assert.equal(await link.getAttribute('href'), published + prefix + route)
+        if (lang !== tag && lang !== 'x-default') {
+          const alternate = page.locator('a[lang="' + lang + '"]')
+          assert.equal(await alternate.evaluate((a) => a.href), root + prefix + route)
+        }
       }
       assert.ok((await page.locator('h1').innerText()).trim())
       assert.ok((await page.locator('p').first().innerText()).trim())
@@ -259,7 +274,7 @@ const checkStaticPages = async () => {
   assert.deepEqual((await page.locator('loc').allTextContents()).sort(), pages.map((info) => info.url).sort())
   await page.close()
   step(
-    'Both languages preserve the full site title, crawlable links, unique descriptions and matching sitemap entries without JavaScript',
+    'All languages preserve the full site title, crawlable links, unique descriptions and matching sitemap entries without JavaScript',
   )
 }
 const checkRoute = async (path) => {

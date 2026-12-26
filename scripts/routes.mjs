@@ -2,15 +2,16 @@
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
 import { routes } from '../src/domain/data.ts'
-import { language, routeNames } from '../src/ui/language.ts'
+import { languages, locales } from '../src/i18n/index.ts'
+import { routeNames } from '../src/ui/language.ts'
 import { pageInfo, pagePath, site } from '../src/ui/pages.ts'
 
 const index = await readFile('dist/index.html', 'utf8')
 const urls = []
 const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
 
-for (const lang of ['en', 'zh']) {
-  const { t } = language(lang)
+for (const lang of languages) {
+  const { messages: t, preview } = locales[lang]
   for (const page of ['home', ...routes]) {
     const path = pagePath(page, lang)
     const base = '../'.repeat(path.split('/').length - 1) || './'
@@ -32,15 +33,20 @@ for (const lang of ['en', 'zh']) {
     const links = routes.map(
       (route) => `<a href="${base + pagePath(route, lang)}">${routeNames[route].name}</a>`,
     )
-    const other = lang === 'en' ? 'zh' : 'en'
+    const switches = languages
+      .filter((id) => id !== lang)
+      .map((id) => {
+        const { tag, name } = locales[id]
+        return `<a href="${base + pagePath(page, id)}" lang="${tag}">${escape(name)}</a>`
+      })
     const intro = `<div id="root">
       <div class="page-intro">
         <a href="${base + pagePath('home', lang)}">RNGenius</a>
         <h1>${escape(heading)}</h1>
         <p>${escape(description)}</p>
-        <nav aria-label="${t('Activities', '玩法')}">${links.join(' · ')}</nav>
-        <a href="${base + pagePath(page, other)}" lang="${t('zh-CN', 'en')}">${t('简体中文', 'English')}</a>
-        <noscript>${t('Enable JavaScript to calculate drop odds and profit.', '请启用 JavaScript 来计算掉落概率和收益。')}</noscript>
+        <nav aria-label="${escape(t.navigation.activities)}">${links.join(' · ')}</nav>
+        ${switches.join(' · ')}
+        <noscript>${escape(t.navigation.noScript)}</noscript>
       </div>
     </div>`
     const html = index
@@ -51,7 +57,7 @@ for (const lang of ['en', 'zh']) {
     await mkdir('dist/' + path, { recursive: true })
     await writeFile('dist/' + path + 'index.html', html)
   }
-  await sharp(t('docs/qa/start.webp', 'docs/qa/start.zh-CN.webp'))
+  await sharp('docs/qa/' + preview)
     .resize(1200, 630)
     .jpeg({ quality: 90 })
     .toFile('dist/' + pagePath('home', lang) + 'preview.jpg')

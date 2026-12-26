@@ -1,6 +1,7 @@
 import { test, type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
 import { persist } from '../src/domain/settings'
+import { defaultLanguage, languages } from '../src/i18n'
 import {
   readPreferences,
   readProfile,
@@ -103,6 +104,18 @@ test('Discard thresholds use up to two decimals from 0 to 100 and invalid values
     assert.equal(restored.planLength, 64)
     assert.equal(restored.discardPercent, 1)
   }
+})
+
+test('Saved language IDs follow the registry and invalid IDs leave other preferences intact', (t) => {
+  storage(t)
+  for (const lang of languages) {
+    persist('global', { lang })
+    assert.equal(readPreferences().preferences.lang, lang)
+  }
+  persist('global', { lang: 'unsupported', taxes: false })
+  const { preferences } = readPreferences()
+  assert.equal(preferences.lang, defaultLanguage)
+  assert.equal(preferences.taxes, false)
 })
 
 test('Legacy trade sides and objective seed every profile once, leaving language, fees and manual quotes shared', (t) => {

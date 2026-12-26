@@ -14,10 +14,10 @@ export function SettingsPanel({ initial = 'modifiers', dialog = false }: { initi
   const buttons = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
 
   const tabs = [
-    { key: 'modifiers', label: t('Modifiers', '加成设置'), icon: 'STAR', content: <Modifiers /> },
+    { key: 'modifiers', label: t.settings.modifiers, icon: 'STAR', content: <Modifiers /> },
     {
       key: 'strategy',
-      label: t('Strategy settings', '策略设置'),
+      label: t.common.strategy,
       icon: 'COMPASS',
       content: <StrategySettings />,
     },
@@ -46,7 +46,7 @@ export function SettingsPanel({ initial = 'modifiers', dialog = false }: { initi
 
   return (
     <div className={dialog ? 'settings-panel' : 'settings-panel frame panel'} data-tab={active}>
-      <div className="settings-tabs" role="tablist" aria-label={t('Settings', '设置')} onKeyDown={handleKeys}>
+      <div className="settings-tabs" role="tablist" aria-label={t.common.settings} onKeyDown={handleKeys}>
         {tabs.map(({ key, label, icon }) => (
           <button
             key={key}
@@ -87,11 +87,11 @@ export function SettingsDialog({ initial }: { initial: Tab }) {
   const { t, close } = useUI()
   return (
     <Dialog
-      title={t('Settings', '设置')}
+      title={t.common.settings}
       footer={
         <button className="action" type="button" onClick={close}>
           <IconCheck size={18} />
-          {t('Done', '完成')}
+          {t.common.done}
         </button>
       }
     >

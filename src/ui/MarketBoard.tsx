@@ -110,12 +110,12 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
     }
   }
   const visible = expanded ? rows : rows.slice(0, initialRows)
-  const buyText = t('Buy', '买入价')
-  const sellText = t('Net sell', '卖出实收')
-  const xpText = t('Required XP', '所需 XP')
+  const buyText = t.board.buyPrice
+  const sellText = t.board.netSell
+  const xpText = t.common.requiredXp
   const columns: [Column, string][] = [
     ['rank', '#'],
-    ['item', t('Item', '物品')],
+    ['item', t.common.item],
     ['need', xpText],
     ['chance', dropLabel],
     ['hit', hitLabel],
@@ -132,7 +132,7 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
     row.sell.via === 'npc'
       ? 'NPC'
       : row.sell.via === 'manual'
-        ? t('Custom', '自定义')
+        ? t.common.custom
         : items[row.id].source === 'auction'
           ? 'BIN'
           : items[row.id].source === 'bazaar'
@@ -148,7 +148,7 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
           <IconInfoCircle size={16} aria-hidden="true" />
           <span>{info}</span>
           <strong>
-            {t('How to read this table', '如何看表')}
+            {t.board.help}
             <IconChevronDown size={16} aria-hidden="true" />
           </strong>
         </summary>
@@ -156,63 +156,42 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
           <dt>{label}</dt>
           <dd>
             {(d.ananke?.rollXP ?? d.xp) === 0
-              ? t(
-                  'Selecting a target at zero XP adds no extra drops. Rank compares what each guarantee is worth for the same amount of XP.',
-                  '0 XP 时选目标不会提高掉率。排行按相同 XP 能换来的保底价值进行比较。',
-                )
+              ? t.board.zeroHint
               : g.objective === 'next'
-                ? t(
-                    'Positive values mean more net coins on this attempt than leaving the meter empty.',
-                    '正值表示本次选它比留空多赚的净金币。',
-                  )
-                : t(
-                    'Positive values favor selecting the item. Negative values favor saving XP. Both include the effect on future rewards.',
-                    '正值表示选它更划算，负值表示留空更划算。两者都计入了 XP 对后续收益的影响。',
-                  )}
-            {d.decisions.length > 1 &&
-              t(
-                ' Each row compares one preset across all types. Current advice can choose separately by type.',
-                ' 各行按四种尸体预选同一目标计算。当前建议可按类型分别选择。',
-              )}
-            {d.locked &&
-              t(
-                ' Your plan only compares the pinned item with saving XP. Other rows are for comparison.',
-                ' 已锁定目标，策略只考虑该物品和保留 XP，其他行仅作参考。',
-              )}
+                ? t.board.nextHint
+                : t.board.longHint}
+            {d.decisions.length > 1 && t.board.sharedHint}
+            {d.locked && t.board.pinnedHint}
           </dd>
           <dt>{dropLabel}</dt>
           <dd>{natural}</dd>
           <dt>{hitLabel}</dt>
           <dd>{hit}</dd>
-          <dt>{t('Edit prices', '修改单价')}</dt>
-          <dd id="price-hint">
-            {t(
-              'Enter your final buy cost or proceeds after fees. Press Enter to save, Esc to cancel, or clear the field to restore the quote. Custom prices apply across activities.',
-              '填入实际买入成本或卖出实收。回车保存，Esc 取消，清空恢复行情。自定义价格对所有玩法生效。',
-            )}
-          </dd>
+          <dt>{t.board.editPrices}</dt>
+          <dd id="price-hint">{t.board.priceHint}</dd>
         </dl>
       </details>
       <div className="mobile-sort">
         <label>
-          {t('Sort by', '排序')}
+          {t.board.sort}
           <Select
-            label={t('Sort by', '排序依据')}
+            label={t.board.sortLabel}
             value={sort.by}
-            options={columns.map(([key, title]) => [key, key === 'rank' ? t('Rank', '排名') : title] as const)}
+            options={columns.map(([key, title]) => [key, key === 'rank' ? t.board.rank : title] as const)}
             onChange={sortBy}
           />
         </label>
         <button type="button" className="soft-btn" onClick={() => sortBy(sort.by)}>
           {sort.reverse ? <IconArrowDown /> : <IconArrowUp />}
-          {sort.reverse ? t('Descending', '降序') : t('Ascending', '升序')}
+          {sort.reverse ? t.board.descending : t.board.ascending}
         </button>
       </div>
-      <table className="offers" aria-label={t('Target ranking and item prices', '目标排行与物品单价')}>
+      <table className="offers" aria-label={t.board.table}>
         <thead>
           <tr>
             {columns.map(([key, title]) => {
               const active = sort.by === key
+              const column = key === 'rank' ? t.board.rank : title
               return (
                 <th
                   scope="col"
@@ -221,11 +200,7 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
                   title={key === 'chance' ? natural : key === 'hit' ? hit : key === 'value' ? info : undefined}
                   aria-sort={!active ? 'none' : sort.reverse ? 'descending' : 'ascending'}
                 >
-                  <button
-                    type="button"
-                    aria-label={t('Sort by ', '排序依据 · ') + (key === 'rank' ? t('Rank', '排名') : title)}
-                    onClick={() => sortBy(key)}
-                  >
+                  <button type="button" aria-label={t.board.sortBy(column)} onClick={() => sortBy(key)}>
                     {title}
                     {active ? (
                       sort.reverse ? (
@@ -288,23 +263,19 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
                         <span className="item-status" id={'status-' + id}>
                           {current && (
                             <span className="use-now">
-                              {r?.ready && page !== 'catacombs'
-                                ? t('Claim now', '现在领取')
-                                : t('Select now', '现在选择')}
+                              {r?.ready && page !== 'catacombs' ? t.board.claimNow : t.board.selectNow}
                             </span>
                           )}
                           {goal && (
-                            <span className="at-goal">
-                              {pinned ? t('100% goal', '保底目标') : t('100% reference', '100% 基准')}
-                            </span>
+                            <span className="at-goal">{pinned ? t.board.fullGoal : t.board.reference}</span>
                           )}
                           {pinned && (
                             <span>
                               <IconPin size={13} aria-hidden="true" />
-                              {t('Pinned', '已锁定')}
+                              {t.board.pinned}
                             </span>
                           )}
-                          {unverified && <span>{t('Unverified', '目标待核实')}</span>}
+                          {unverified && <span>{t.board.unverified}</span>}
                         </span>
                       )}
                     </span>
@@ -334,16 +305,16 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
       {!rows.length && (
         <div className="empty" role="status">
           {!filter.trim() && scope === 'unpriced'
-            ? t('No missing prices for this setup.', '当前配置没有缺失的报价。')
+            ? t.board.allPriced
             : !filter.trim() && scope === 'targets'
-              ? t('No eligible targets for this setup.', '当前配置没有可选目标。')
-              : t('No matching items', '找不到匹配物品')}
+              ? t.board.noTargets
+              : t.board.noMatches}
         </div>
       )}
       <div className="market-end">
         <span>
           {visible.length < rows.length && visible.length + ' / '}
-          {rows.length} {t('items · ≈ marks estimates', '项 · ≈ 表示估算值')}
+          {rows.length} {t.board.estimates}
         </span>
         {rows.length > initialRows && (
           <button
@@ -357,17 +328,14 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
             }}
           >
             {expanded
-              ? t(
-                  'Collapse to ' + initialRows + ' of ' + rows.length + ' items',
-                  '收起为前 ' + initialRows + ' 项（共 ' + rows.length + ' 项）',
-                )
-              : t('Show all ' + rows.length + ' items', '显示全部 ' + rows.length + ' 项')}
+              ? t.board.collapse({ shown: initialRows, total: rows.length })
+              : t.board.showAll(rows.length)}
             <IconChevronDown aria-hidden="true" />
           </button>
         )}
         <button type="button" className="inline-link" onClick={() => window.scrollTo(0, 0)}>
           <IconArrowUpBar size={17} />
-          {t('Back to top', '回到顶部')}
+          {t.board.backToTop}
         </button>
       </div>
     </>
@@ -391,29 +359,29 @@ export function MarketBoard({ jump }: { jump?: { scope: MarketScope } }) {
   }, [jump])
   const count = data?.plan.ranking.length ?? 0
   const scopes: [MarketScope, string][] = [
-    ['all', t('All items', '全部物品')],
-    ['targets', t('Targets', '目标') + ' ' + count],
-    ['other', t('Other items', '其他物品')],
-    ['unpriced', t('Missing prices', '缺失报价')],
+    ['all', t.board.all],
+    ['targets', t.board.targets + ' ' + count],
+    ['other', t.board.other],
+    ['unpriced', t.board.missing],
   ]
-  const instant = t('Instant', '即时'),
-    order = t('Order', '挂单')
+  const instant = t.common.instant,
+    order = t.common.order
   return (
     <section className="panel frame market-board" id="market" tabIndex={-1} ref={ref} aria-busy={calculating}>
       <header className="panel-header">
         <h2 className="pixel">
           <Sprite id="COINS" size={32} />
-          {t('Target ranking & market', '目标排行与市场行情')}
+          {t.board.title}
         </h2>
         <div className="board-actions">
           <button type="button" className="soft-btn" onClick={() => show('market')}>
             <IconSettings />
-            {t('Prices & fees', '行情与税费')}
+            {t.board.fees}
           </button>
         </div>
       </header>
       <div className="board-tools">
-        <div role="group" aria-label={t('Filter items', '筛选物品')} className="board-filter">
+        <div role="group" aria-label={t.board.filter} className="board-filter">
           {scopes.map(([k, label]) => (
             <button
               className="plain-btn"
@@ -426,10 +394,10 @@ export function MarketBoard({ jump }: { jump?: { scope: MarketScope } }) {
             </button>
           ))}
         </div>
-        <Search label={t('Search items or IDs', '搜索物品或 ID')} term={term} set={set} />
+        <Search label={t.board.search} term={term} set={set} />
       </div>
       <div className="mobile-prices">
-        {t('Buy', '买入')} · {g.buyMode === 'instant' ? instant : order}　{t('Sell', '卖出')} ·{' '}
+        {t.common.buy} · {g.buyMode === 'instant' ? instant : order}　{t.common.sell} ·{' '}
         {g.sellMode === 'instant' ? instant : order}
       </div>
       {data ? <Offers scope={scope} filter={term} /> : <Loading />}

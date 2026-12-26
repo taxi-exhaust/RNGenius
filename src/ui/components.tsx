@@ -237,7 +237,7 @@ export function Loading() {
   return (
     <div className="loading" role="status">
       <IconLoader2 className="spin" />
-      {t('Calculating…', '计算中…')}
+      {t.common.calculating}
     </div>
   )
 }
@@ -275,7 +275,7 @@ export function Dialog({
       <div className="dialog-content frame">
         <header>
           <h2>{title}</h2>
-          <button className="icon-btn" type="button" aria-label={t('Close', '关闭')} onClick={close}>
+          <button className="icon-btn" type="button" aria-label={t.common.close} onClick={close}>
             <IconX />
           </button>
         </header>

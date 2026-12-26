@@ -40,9 +40,17 @@ With a compatible Chromium already installed, use `CHROMIUM=/path/to/chromium np
 ## Prepare a contribution
 
 - **Documentation** — Keep [quick start](README.md), [common controls](docs/guide.md), [activity examples](docs/activities.md), credits and interface checks in their respective guides. Update the matching `.zh-CN.md` page with each change. Each language switch goes to the same guide in the other language.
-- **Interface** — Provide English and Simplified Chinese labels together. Keep in-game names searchable. Check a narrow phone and a wide screen in both languages.
+- **Interface** — Update every [locale catalog](src/i18n). Keep in-game names searchable. Check a narrow phone and a wide screen in each language.
 - **Calculations** — Add a reproducible case under [tests](tests). State which prices, perks and XP you used. If a rule is uncertain, provide the evidence and explain how the assumption affects the result.
 - **Pull request** — Target `main`. Summarize the change and checks you ran. Include before and after screenshots for visible changes. The [agent instructions](AGENTS.md) link to the implementation and model reference.
+
+## Translate the interface
+
+[English](src/i18n/en.ts) defines the message keys and parameters. Use the same keys in [Simplified Chinese](src/i18n/zh-CN.ts) and every other catalog. Components read `t.boosts.allOn` or call a message like `t.board.collapse({ shown, total })`. Keep whole sentences together so translators can reorder values.
+
+To add a language, copy the Chinese catalog structure, rename its export and keep the `typeof en` annotation. Import it in the [language registry](src/i18n/index.ts) and add one entry to `locales`. Its key is the saved preference ID. Use a unique BCP 47 tag for the page directory and HTML language. Set `docsSuffix` to an empty string and `preview` to `start.webp` to reuse the English guides and image until translations are available.
+
+Run `npm run verify` and the browser suite. Check the language menu, a direct link to the new directory, and a reload after switching languages.
 
 ## Update data or artwork
 

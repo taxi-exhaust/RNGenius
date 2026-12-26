@@ -1,11 +1,12 @@
+import { defaultLanguage, languages, type Language } from '../i18n'
 import type { Market } from '../market/api'
 import { items, loot, type Route } from './data'
 export type Mode = 'instant' | 'orders'
-export type Language = 'en' | 'zh'
+export type { Language } from '../i18n'
 export type PriceOverride = { buy?: number; sell?: number }
 export type Perk = 'auto' | 'on' | 'off'
 export const globalDefaults = {
-  lang: 'en' as Language,
+  lang: defaultLanguage as Language,
   buyMode: 'instant' as Mode,
   sellMode: 'instant' as Mode,
   objective: 'long' as 'next' | 'long',
@@ -166,7 +167,7 @@ export const enabled = (market: Market, toggle: Perk, name: string) =>
 export const rateKey = (id: string, difficulty: number) => id + '@' + difficulty
 
 const choices: Record<string, string[]> = {
-  lang: ['en', 'zh'],
+  lang: languages,
   buyMode: ['instant', 'orders'],
   sellMode: ['instant', 'orders'],
   objective: ['long', 'next'],

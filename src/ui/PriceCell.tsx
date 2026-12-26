@@ -41,8 +41,8 @@ export function PriceCell({
     edited.current = false
     setDraft(undefined)
   }
-  const warning = t('Enter 0–1T coins. K, M, B and T are allowed.', '输入 0 到 1 万亿的价格，可用 K、M、B、T。')
-  const hint = t('Enter to apply · Clear to restore', '回车应用 · 清空恢复行情')
+  const warning = t.editor.warning
+  const hint = t.editor.hint
   return (
     <td className={'col-' + side} data-label={heading} onClick={(e) => e.stopPropagation()}>
       <div
@@ -62,7 +62,7 @@ export function PriceCell({
           title={label + ' · ' + (value === undefined ? '—' : number(value)) + ' · ' + hint}
           aria-invalid={invalid}
           aria-describedby={invalid ? 'error-' + id + '-' + side : 'price-hint'}
-          placeholder={editing ? t('Auto', '自动') : missing ? t('Set price', '设置价格') : '—'}
+          placeholder={editing ? t.common.auto : missing ? t.common.setPrice : '—'}
           value={draft ?? (value === undefined ? '' : amount(value))}
           onFocus={() => {
             edited.current = false
@@ -88,8 +88,8 @@ export function PriceCell({
         {saved !== undefined ? (
           <button
             type="button"
-            aria-label={t('Restore price · ', '恢复行情 · ') + label}
-            title={t('Restore automatic price', '恢复自动报价')}
+            aria-label={t.editor.restorePrice(label)}
+            title={t.editor.restoreAuto}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
               edited.current = false

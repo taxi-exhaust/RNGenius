@@ -6,55 +6,28 @@ import { Stat } from './components'
 
 export function useOdds() {
   const { page, t, data } = useResults()
-  const dropLabel = t('Drop chance', '自然掉率')
-  const hitLabel = t('Meter hit', '目标命中')
-  const unknown = t('Unknown', '未公布')
-  const costOnly = t('Cost only', '仅成本')
+  const dropLabel = t.odds.dropChance
+  const hitLabel = t.odds.meterHit
+  const unknown = t.common.unknown
+  const costOnly = t.odds.costOnly
   const natural =
     page === 'catacombs'
-      ? t(
-          'Drop chance covers all available chests before targeting or rerolling.',
-          '自然掉率为未选目标、未重抽时，所有可用宝箱中至少出现一次的概率。',
-        )
+      ? t.odds.chestDrop
       : page === 'frozen-corpses'
-        ? t(
-            'Drop chance assumes no target and opening every corpse, weighted by type.',
-            '自然掉率按各类尸体出现频率加权，假设未选目标且每具都开。',
-          )
+        ? t.odds.corpseDrop
         : page === 'crystal-nucleus'
-          ? t(
-              'Drop chance counts at least one copy per bundle with no target, including fixed rewards.',
-              '未选目标时，每次结算至少获得一件的概率，包含固定奖励。',
-            )
+          ? t.odds.nucleusDrop
           : page === 'slayer'
-            ? t(
-                'Chance per kill with your current bonuses and no target.',
-                '未选目标时，每次击杀至少获得一件的概率，已计入加成。',
-              )
-            : t(
-                'Drop chance includes matching the pair with no target selected.',
-                '未选目标时，每次实验获得奖励的概率，已计入配对成功率。',
-              )
+            ? t.odds.slayerDrop
+            : t.odds.pairDrop
   const hit =
     page === 'catacombs'
-      ? t(
-          'A target in the highest available chest on either roll counts as one meter hit, even if you reroll it or skip the purchase.',
-          '最高级可用宝箱在首抽或重抽时出现目标就算命中。重抽替换目标或放弃购买仍算命中，两次都出现也只扣一次 XP。',
-        )
+      ? t.odds.chestHit
       : page === 'frozen-corpses'
-        ? t(
-            'Meter hit includes skips and exclusions at your current XP.',
-            '目标命中按当前 XP 计算，已考虑跳过和排除的尸体。',
-          )
+        ? t.odds.corpseHit
         : page === 'experimentation'
-          ? t(
-              'Meter hit uses each item’s own Ananke quantity and your chance of matching the pair.',
-              '目标命中率按每件物品各自的最优羽毛用量计算，已计入配对成功率。',
-            )
-          : t(
-              'Meter hit is the chance after targeting the item at your current XP.',
-              '目标命中是按当前 XP 选中该物品后的获取概率。',
-            )
+          ? t.odds.pairHit
+          : t.odds.meterHitHint
   function format(drop: Pick<DropSource, 'chance' | 'approximate'>, detailed = false) {
     return drop.chance === undefined ? unknown : (drop.approximate ? '≈' : '') + chance(drop.chance, detailed)
   }
@@ -78,12 +51,7 @@ export function DropDetails({ id }: { id: string }) {
   const { page, t, data } = useResults()
   const { dropLabel, natural, format, sourceName } = useOdds()
   const drop = data.drops[id]
-  if (!drop)
-    return (
-      <p className="note">
-        {t('This item is used for costs only at your current settings.', '当前设置下，此物品仅用于计算成本。')}
-      </p>
-    )
+  if (!drop) return <p className="note">{t.odds.costOnlyHint}</p>
   const multiple = page === 'catacombs' || page === 'frozen-corpses'
   const selected = drop.sources.some((source) => source.selected !== undefined)
   return (
@@ -95,9 +63,9 @@ export function DropDetails({ id }: { id: string }) {
       {multiple && (
         <div className={'drop-sources' + (selected ? ' compared' : '')}>
           <div className="drop-columns">
-            <span>{page === 'catacombs' ? t('First roll', '首次开出') : t('If opened', '开启时')}</span>
-            <span>{t('No target', '未选目标')}</span>
-            {selected && <span>{t('If selected', '选中后')}</span>}
+            <span>{page === 'catacombs' ? t.odds.firstRoll : t.odds.ifOpened}</span>
+            <span>{t.odds.noTarget}</span>
+            {selected && <span>{t.odds.ifSelected}</span>}
           </div>
           {drop.sources.map((v) => (
             <div key={v.name}>
@@ -109,17 +77,7 @@ export function DropDetails({ id }: { id: string }) {
         </div>
       )}
       {drop.sources.some((v) => v.chance === undefined) && (
-        <p className="note warning">
-          {page === 'frozen-corpses'
-            ? t(
-                'The Vanguard weight is unpublished. The estimate uses the known pools. You can enter a weight in Modifiers.',
-                'Vanguard 的权重未公布。估算仅计入已知掉落池，可在加成设置中填写权重。',
-              )
-            : t(
-                'This rate is unpublished. Enter your own observation below.',
-                '此概率暂未公布，可在下方输入自己的实测值。',
-              )}
-        </p>
+        <p className="note warning">{page === 'frozen-corpses' ? t.odds.vanguardWeight : t.odds.unknownRate}</p>
       )}
     </section>
   )

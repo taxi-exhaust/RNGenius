@@ -12,6 +12,7 @@ import {
   IconCloudOff,
   IconAdjustmentsHorizontal,
 } from '@tabler/icons-react'
+import { languages, locales } from '../i18n'
 import { routes, github, wiki } from '../domain/data'
 import { useUI } from './context'
 import { docHref, href, root } from './paths'
@@ -46,25 +47,25 @@ function LanguageMenu() {
         className="toolbar-btn"
         type="button"
         aria-expanded={open}
-        aria-label={t('Language', '语言')}
+        aria-label={t.navigation.language}
         onClick={() => setOpen(!open)}
       >
         <IconWorld />
-        <span>{t('EN', '中文')}</span>
+        <span>{locales[g.lang].short}</span>
         <IconChevronDown className="chev" size={16} stroke={3} />
       </button>
       <div className="lang-options frame" hidden={!open} inert={!open}>
-        {(['en', 'zh'] as const).map((lang) => (
+        {languages.map((lang) => (
           <button
             type="button"
             key={lang}
-            lang={lang}
+            lang={locales[lang].tag}
             onClick={() => {
               global({ lang })
               setOpen(false)
             }}
           >
-            {lang === 'en' ? 'English' : '简体中文'}
+            {locales[lang].name}
             {g.lang === lang && <IconCheck size={18} />}
           </button>
         ))}
@@ -77,11 +78,12 @@ function MarketStatus() {
     feeds: { status, market, progress, refreshAll },
     t,
     viewMarket,
+    timeLocale,
   } = useUI()
   const syncing = Object.values(status).includes('updating')
   const live = status.bazaar === 'current' && status.auctions !== 'failed'
-  const label = syncing ? t('Updating', '更新中') : live ? t('Prices', '行情') : t('Saved prices', '已存行情')
-  const stamp = new Date(market.bazaar.ts).toLocaleTimeString('en-GB', {
+  const label = syncing ? t.common.updating : live ? t.navigation.prices : t.navigation.savedPrices
+  const stamp = new Date(market.bazaar.ts).toLocaleTimeString(timeLocale, {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
@@ -93,10 +95,10 @@ function MarketStatus() {
       <button
         className="toolbar-btn market-link"
         type="button"
-        aria-label={t('Market prices', '市场行情') + ' · ' + label}
+        aria-label={t.navigation.marketPrices + ' · ' + label}
         onClick={() => viewMarket()}
         aria-controls="market"
-        title={t('Prices as of this time · go to ranking', '行情时间 · 点击查看排行')}
+        title={t.navigation.priceTime}
       >
         {live || syncing ? <IconChartBarPopular stroke={2.5} /> : <IconCloudOff />}
         <span>{label}</span>
@@ -107,20 +109,20 @@ function MarketStatus() {
             : syncing
               ? total && status.auctions === 'updating'
                 ? value
-                : t('Sync', '更新')
-              : t('Saved', '缓存')}
+                : t.navigation.sync
+              : t.navigation.saved}
         </span>
       </button>
       <button
         className="toolbar-btn refresh"
         type="button"
-        aria-label={t('Refresh prices', '刷新价格')}
-        title={t('Refresh prices', '刷新价格')}
+        aria-label={t.navigation.refreshPrices}
+        title={t.navigation.refreshPrices}
         disabled={syncing}
         onClick={refreshAll}
       >
         <IconRefresh className={syncing ? 'spin' : ''} />
-        <span>{t('Refresh', '刷新')}</span>
+        <span>{t.navigation.refresh}</span>
       </button>
     </>
   )
@@ -130,11 +132,11 @@ function Introduction() {
   return (
     <div className="start-intro">
       <p>
-        <strong>Hypixel SkyBlock RNG Meter {t('Calculator', '策略计算器')}</strong>
+        <strong>Hypixel SkyBlock RNG Meter {t.navigation.calculator}</strong>
         <br />
-        {t('See what to target and when to switch or save XP.', '根据行情和 XP 比较收益，找出目标切换时机。')}
+        {t.navigation.introduction}
       </p>
-      <h2 id="activity-prompt">{t('Choose an activity', '选择玩法')}</h2>
+      <h2 id="activity-prompt">{t.navigation.chooseActivity}</h2>
     </div>
   )
 }
@@ -158,7 +160,7 @@ export function Header({ appearance }: { appearance: Appearance }) {
               <a
                 className="brand"
                 href={href('home', g.lang)}
-                title={t('Back to activity selection', '返回玩法选择')}
+                title={t.navigation.backToActivities}
                 onClick={(e) => {
                   if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
                     e.preventDefault()
@@ -171,7 +173,7 @@ export function Header({ appearance }: { appearance: Appearance }) {
               <button
                 type="button"
                 className="back-to-picker"
-                aria-label={t('Back to activity selection', '返回玩法选择')}
+                aria-label={t.navigation.backToActivities}
                 onClick={() => navigate('home')}
               >
                 <IconHelpCircle size={21} aria-hidden="true" />
@@ -182,7 +184,7 @@ export function Header({ appearance }: { appearance: Appearance }) {
         {home && <Introduction />}
         <nav
           className="tabs"
-          aria-label={t('Activities', '玩法')}
+          aria-label={t.navigation.activities}
           aria-labelledby={home ? 'activity-prompt' : undefined}
         >
           {!home && (
@@ -218,12 +220,12 @@ export function Header({ appearance }: { appearance: Appearance }) {
             <button
               type="button"
               className="soft-btn open-settings"
-              aria-label={t('Settings', '设置')}
+              aria-label={t.common.settings}
               aria-haspopup="dialog"
               onClick={() => show('modifiers')}
             >
               <IconAdjustmentsHorizontal />
-              <span>{t('Settings', '设置')}</span>
+              <span>{t.common.settings}</span>
             </button>
           </div>
         )}
@@ -240,19 +242,12 @@ export function Footer() {
   const { t, show, home, g } = useUI()
   return (
     <footer className="site-footer">
-      {!home && (
-        <span>
-          {t(
-            'Independent SkyBlock calculator. Unaffiliated with Hypixel or Mojang.',
-            '非官方 SkyBlock 计算器，与 Hypixel 或 Mojang 无关联。',
-          )}
-        </span>
-      )}
+      {!home && <span>{t.navigation.disclaimer}</span>}
       <div>
         {!home && (
           <button type="button" onClick={() => show('method')}>
             <IconInfoCircle />
-            {t('How it works', '计算方式')}
+            {t.common.howItWorks}
           </button>
         )}
         <a href={wiki + 'RNG_Meters'} target="_blank" rel="noreferrer">
@@ -260,7 +255,7 @@ export function Footer() {
           Wiki
         </a>
         <a href={docHref('credits', g.lang)} target="_blank" rel="noreferrer">
-          {t('Credits', '来源与致谢')}
+          {t.navigation.credits}
         </a>
         <a href={github} target="_blank" rel="noreferrer">
           <IconBrandGithub />

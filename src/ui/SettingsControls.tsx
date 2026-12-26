@@ -77,9 +77,9 @@ export function PerkSelect({
     t,
     feeds: { market },
   } = useUI()
-  const on = t('On', '开启'),
-    off = t('Off', '关闭')
-  const auto = t('Auto', '自动') + ' · ' + (enabled(market, 'auto', perk) ? on : off)
+  const on = t.settings.on,
+    off = t.settings.off
+  const auto = t.common.auto + ' · ' + (enabled(market, 'auto', perk) ? on : off)
   return (
     <Select
       value={value}
@@ -105,7 +105,7 @@ export function PerkField({ k, perk, label, note }: { k: Key<Perk>; perk: string
 export function HeldCrystals({ ids }: { ids: string[] }) {
   const { t, s, item, change } = useUI()
   const held = ids.filter((id) => s.locks.includes(id))
-  const label = t('Crystals you hold', '已持有的 Crystal')
+  const label = t.common.heldCrystals
   return (
     <div className="crystal-locks">
       <div className="pool-title">
@@ -137,7 +137,7 @@ export function HeldCrystals({ ids }: { ids: string[] }) {
           )
         })}
       </div>
-      <p className="setting-hint">{t('Held Crystals cannot drop again.', '已持有的 Crystal 不会再次掉落。')}</p>
+      <p className="setting-hint">{t.settings.heldCrystalsHint}</p>
     </div>
   )
 }

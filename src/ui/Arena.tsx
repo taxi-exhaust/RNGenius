@@ -25,7 +25,7 @@ function TypeOptions() {
   if (page === 'slayer')
     return (
       <>
-        <div className="type-chips boss-choices" role="group" aria-label="Slayer Boss">
+        <div className="type-chips boss-choices" role="group" aria-label={t.arena.boss}>
           {bossKeys.map((key, i) => (
             <button
               type="button"
@@ -39,7 +39,7 @@ function TypeOptions() {
             </button>
           ))}
         </div>
-        <div className="tier-row" role="group" aria-label="Boss Tier">
+        <div className="tier-row" role="group" aria-label={t.arena.bossTier}>
           {[3, 4, 5].slice(0, bossTier - 2).map((tier) => (
             <button
               type="button"
@@ -58,7 +58,7 @@ function TypeOptions() {
     const mode = floor[0]
     return (
       <>
-        <div className="tier-row" role="group" aria-label={t('Dungeon mode', 'Catacombs 模式')}>
+        <div className="tier-row" role="group" aria-label={t.arena.mode}>
           {(['F', 'M'] as const).map((key) => (
             <button
               className="plain-btn"
@@ -72,7 +72,7 @@ function TypeOptions() {
             </button>
           ))}
         </div>
-        <div className="floor-row" role="group" aria-label={t('Floor', '楼层')}>
+        <div className="floor-row" role="group" aria-label={t.arena.floor}>
           {Object.keys(loot.floors)
             .filter((key) => key[0] === mode)
             .map((key) => (
@@ -89,13 +89,8 @@ function TypeOptions() {
         </div>
         <label className="quick-field">
           <Sprite id="QUILL" size={32} />
-          <span>{t('Run score', '本轮评分')}</span>
-          <Numeric
-            label={t('Run score', '本轮评分')}
-            value={s.score}
-            max={320}
-            onChange={(score) => change({ score })}
-          />
+          <span>{t.arena.runScore}</span>
+          <Numeric label={t.arena.runScore} value={s.score} max={320} onChange={(score) => change({ score })} />
         </label>
       </>
     )
@@ -103,7 +98,7 @@ function TypeOptions() {
   if (page === 'experimentation')
     return (
       <>
-        <div className="type-chips stake-choices" role="group" aria-label={t('Stakes', '实验档位')}>
+        <div className="type-chips stake-choices" role="group" aria-label={t.arena.stakes}>
           {stakes.map((name, i) => (
             <button
               className="type-chip"
@@ -119,19 +114,19 @@ function TypeOptions() {
         </div>
         <div className="type-subtitle">
           <Sprite id="CLOCK" size={16} />
-          {t('Daily reset', '当日重置')} <span>Bits</span>
+          {t.arena.reset} <span>Bits</span>
         </div>
-        <div className="tier-row reset-row" role="group" aria-label={t('Daily reset', '当日重置')}>
+        <div className="tier-row reset-row" role="group" aria-label={t.arena.reset}>
           {[0, 150, 300, 500].map((bits, i) => (
             <button
               key={i}
               className="plain-btn"
               type="button"
               aria-pressed={i === s.reset}
-              aria-label={i ? i + ' · ' + bits + ' Bits' : t('Free run', '首次免费')}
+              aria-label={i ? i + ' · ' + bits + ' Bits' : t.arena.freeRun}
               onClick={() => change({ reset: i })}
             >
-              {i ? bits : t('Free', '免费')}
+              {i ? bits : t.arena.free}
             </button>
           ))}
         </div>
@@ -143,12 +138,12 @@ export function TypeSelection() {
   const { page, t } = useUI()
   if (page === 'frozen-corpses' || page === 'crystal-nucleus') return null
   const [icon, label] = {
-    catacombs: ['CATA', t('Dungeon floor', 'Catacombs 楼层')],
-    slayer: ['SLAYER', t('Slayer boss', 'Slayer Boss')],
-    experimentation: ['TABLE', t('Superpairs stakes', 'Superpairs 档位')],
+    catacombs: ['CATA', t.arena.dungeonFloor],
+    slayer: ['SLAYER', t.arena.boss],
+    experimentation: ['TABLE', t.arena.superpairs],
   }[page]
   return (
-    <section className="type-panel frame panel" aria-label={t('Type selection', '类型选择')}>
+    <section className="type-panel frame panel" aria-label={t.arena.typeSelection}>
       <header className="type-header">
         <h2>
           <Sprite id={icon} size={32} />
@@ -171,17 +166,17 @@ export function Corpses() {
     <section className="openings">
       <div className="opening-heading">
         <h2 className="pixel">
-          {t('Profit if opened', '开启收益')}
-          {long && <span>{t('Incl. XP value', '含 XP 价值')}</span>}
+          {t.arena.openingProfit}
+          {long && <span>{t.arena.includesXp}</span>}
         </h2>
         <button
           className="soft-btn plan-shaft"
           type="button"
           onClick={() => show('shaft')}
-          aria-label={t('Plan a single Mineshaft', '单次 Mineshaft 开启规划')}
+          aria-label={t.common.planMineshaft}
         >
           <Sprite id="PICKAXE" size={32} />
-          <span>{t('Plan a single Mineshaft', '单次 Mineshaft 开启规划')}</span>
+          <span>{t.common.planMineshaft}</span>
         </button>
       </div>
       <div className="corpses">
@@ -204,12 +199,12 @@ export function Corpses() {
                   ? advice
                   : [
                       corpse(i),
-                      t('Net now ', '本次净收益 ') + number(d.cash),
-                      ...(long ? [t('XP value change ', 'XP 价值变化 ') + number(d.progressValue)] : []),
+                      t.arena.currentProfit(number(d.cash)),
+                      ...(long ? [t.arena.progressValue(number(d.progressValue))] : []),
                       '+' + number(e.xp) + ' XP',
                     ].join(' · ')
               }
-              aria-label={corpse(i) + ' · ' + advice + ' · ' + t('Profit breakdown', '收益明细')}
+              aria-label={corpse(i) + ' · ' + advice + ' · ' + t.arena.breakdown}
             >
               <span className="corpse-heading">
                 <span className="name-tag">{corpse(i)}</span>
@@ -226,7 +221,7 @@ export function Corpses() {
                   </strong>
                   {long && !excluded && (
                     <small className="body-cash">
-                      {t('Now ', '本次 ')}
+                      {t.arena.now}
                       <Money n={d.cash} signed color={false} />
                     </small>
                   )}
@@ -252,11 +247,7 @@ function FrozenLoot() {
     <button
       type="button"
       className="run-image frozen-display"
-      aria-label={
-        index < 0
-          ? t('Compare corpses', '对比尸体收益')
-          : t('View loot details', '查看掉落详情') + ' · ' + corpses[index]
-      }
+      aria-label={index < 0 ? t.arena.compareCorpses : t.arena.lootDetails + ' · ' + corpses[index]}
       onClick={() => {
         if (index < 0) show('encounters')
         else {
@@ -267,7 +258,7 @@ function FrozenLoot() {
     >
       <img className="feature" key={model} src={art(model)} alt="" draggable="false" />
       <span className="activity-caption">
-        {index < 0 ? t('Compare corpses', '对比尸体收益') : t('Loot', '掉落') + ' · ' + corpses[index]}
+        {index < 0 ? t.arena.compareCorpses : t.arena.loot + ' · ' + corpses[index]}
       </span>
     </button>
   )
@@ -292,27 +283,22 @@ function Activity() {
       ? 'Nucleus Bundle'
       : page === 'catacombs' && top !== undefined
         ? top < 0
-          ? t('No chest', '无宝箱')
+          ? t.arena.noChest
           : floor + ' · ' + chest(top)
         : page === 'slayer'
           ? bossName(boss)
           : stake(s.stake)
   const note = event.rolls
-    ? number(event.rolls) + t(' rolls', ' 次抽取')
+    ? number(event.rolls) + t.arena.rolls
     : page === 'catacombs' && top !== -1
-      ? 'Quality ' + event.details?.quality
+      ? t.common.quality + ' ' + event.details?.quality
       : page === 'slayer'
         ? number(event.details!.find) + ' Magic Find'
         : page === 'experimentation'
-          ? levelCost[s.stake] + ' XP ' + t('levels', '级')
+          ? levelCost[s.stake] + ' XP ' + t.arena.levels
           : ''
   return (
-    <button
-      className="run-image"
-      type="button"
-      onClick={() => show('profit')}
-      aria-label={t('View loot details', '查看掉落详情')}
-    >
+    <button className="run-image" type="button" onClick={() => show('profit')} aria-label={t.arena.lootDetails}>
       <img className="feature" key={scene} src={art(scene)} alt="" draggable="false" />
       <span className="activity-caption">
         <span className="name-tag">{center}</span>
@@ -329,13 +315,15 @@ export function RunSummary() {
   const xp = frozen ? encounterXP(data.events, data.plan) : data.events[0].xp
   const result = planEarnings(data.events, data.plan)
   const unit = frozen
-    ? t('per encounter', '每遇一具')
+    ? t.arena.perEncounter
     : page === 'slayer'
-      ? t('per boss', '每个 Boss')
+      ? t.arena.perBoss
       : page === 'experimentation'
-        ? t('per experiment', '每次实验')
-        : t('per run', page === 'crystal-nucleus' ? '每次循环' : '每次通关')
-  const breakdown = t('Breakdown', '收益明细')
+        ? t.arena.perExperiment
+        : page === 'crystal-nucleus'
+          ? t.arena.perNucleusRun
+          : t.arena.perDungeonRun
+  const breakdown = t.common.breakdown
   const available = Number.isFinite(result.cash)
   return (
     <div className="run-stats">
@@ -349,9 +337,7 @@ export function RunSummary() {
         >
           <span>
             <IconChartBar size={16} />
-            <span className="summary-title">
-              {long ? t('Profit incl. XP', '含 XP 收益') : t('Net profit', '本次净收益')}
-            </span>
+            <span className="summary-title">{long ? t.common.profitWithXp : t.common.netProfit}</span>
           </span>
           <strong className="profit">
             <Money n={result.total} signed />
@@ -359,42 +345,29 @@ export function RunSummary() {
           </strong>
           <small>
             {unit}
-            {frozen && t(' incl. skips', '，含跳过')}
+            {frozen && t.arena.includesSkips}
           </small>
         </button>
       </div>
-      <div
-        className="run-stat net-stat"
-        title={
-          long
-            ? t('After costs, including the target bonus.', '扣除成本，已包含目标增益。')
-            : t('Net without selecting a target.', '不选择目标时的净金币。')
-        }
-      >
+      <div className="run-stat net-stat" title={long ? t.arena.netNowHint : t.arena.baseNetHint}>
         <span>
           <IconCoins size={16} />
-          {long ? t('Net now', '本次净收益') : t('Base net', '基础净收益')}
+          {long ? t.common.netNow : t.common.baseNet}
         </span>
         <Money n={long ? result.cash : result.base} signed />
         {long && result.target !== 0 && available && (
           <small className="bonus-stat">
-            {t('incl. ', '含 ')}
+            {t.arena.includesBonusPrefix}
             <Money n={result.target} signed color={false} />
-            {t(' bonus', ' 增益')}
+            {t.arena.includesBonusSuffix}
           </small>
         )}
       </div>
       {long ? (
-        <div
-          className="run-stat progress-stat"
-          title={t(
-            'Change in future earnings from gaining or spending XP.',
-            '新增或消耗 XP 对后续收益的影响。',
-          )}
-        >
+        <div className="run-stat progress-stat" title={t.arena.xpChangeHint}>
           <span>
             <IconTrendingUp size={16} />
-            {t('XP value change', 'XP 价值变化')}
+            {t.common.xpChange}
           </span>
           <Money n={available ? result.progress : NaN} signed />
         </div>
@@ -402,7 +375,7 @@ export function RunSummary() {
         <div className="run-stat bonus-stat">
           <span>
             <IconTargetArrow size={16} />
-            {t('Target bonus', '目标增益')}
+            {t.common.targetBonus}
           </span>
           <Money n={available ? result.target : NaN} signed />
         </div>
@@ -410,7 +383,7 @@ export function RunSummary() {
       <div className="run-stat xp-stat">
         <span>
           <IconBolt size={16} />
-          {t('RNG XP gained', '新增 RNG XP')}
+          {t.arena.gainedXp}
         </span>
         <strong>+{number(xp)}</strong>
       </div>
@@ -425,7 +398,7 @@ export function Arena({ showSummary }: { showSummary: boolean }) {
     data?.ids.filter((id) => items[id]?.source !== 'manual' && data.prices.quote(id).missing) ?? []
   const unavailable = data?.events.some((e) => !e.disabled && !Number.isFinite(e.cost))
   return (
-    <section className="arena" aria-busy={calculating} aria-label={t('Recommendation', '策略建议')}>
+    <section className="arena" aria-busy={calculating} aria-label={t.arena.recommendation}>
       <div className="outlook" id="recommendation" tabIndex={-1}>
         <div className="advice">
           <div className="briefing">
@@ -435,7 +408,7 @@ export function Arena({ showSummary }: { showSummary: boolean }) {
                 <CurrentChoice />
                 <button type="button" className="explain" onClick={() => show('why')}>
                   <IconInfoCircle size={16} />
-                  {t('Why this plan?', '推荐依据')}
+                  {t.common.why}
                   <IconChevronRight size={15} />
                 </button>
               </>
@@ -450,9 +423,7 @@ export function Arena({ showSummary }: { showSummary: boolean }) {
       {(unavailable || missing.length > 0) && (
         <button type="button" className="notice" onClick={() => viewMarket('unpriced')}>
           <IconInfoCircle size={16} />
-          {unavailable
-            ? t('Missing cost · enter a buy price', '成本报价缺失 · 输入买入价')
-            : t('Unpriced drops counted at zero', '未报价掉落按零价计算') + ' · ' + missing.length}
+          {unavailable ? t.arena.missingCost : t.arena.unpriced + ' · ' + missing.length}
           <IconChevronRight size={16} />
         </button>
       )}

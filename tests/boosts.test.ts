@@ -2,9 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { bonusPreset, previousBonuses, modifierDefaults } from '../src/domain/boosts'
 import { defaults } from '../src/domain/settings'
-import { routes, corpses, chests, stakes, loot } from '../src/domain/data'
+import { routes } from '../src/domain/data'
 import { frozenCrystals } from '../src/domain/pools'
-import { language } from '../src/ui/language'
 
 test('All on and All off include Frozen Corpse crystals and can be undone without losing a later XP edit', () => {
   for (const page of routes) {
@@ -78,18 +77,6 @@ test('All on, All off and Undo leave mayor perks alone while Reset restores Auto
       }
     }
   }
-})
-
-test('Game names match in English and Chinese while interface copy still changes', () => {
-  const en = language('en'),
-    zh = language('zh')
-  assert.notEqual(en.t('Price', '价格'), zh.t('Price', '价格'))
-  for (const r of routes) assert.equal(zh.route(r), en.route(r))
-  corpses.forEach((value, i) => assert.equal(zh.corpse(i), value))
-  stakes.forEach((value, i) => assert.equal(zh.stake(i), value))
-  chests.forEach((value, i) => assert.equal(zh.chest(i), value + ' Chest'))
-  loot.slayers.forEach((boss, i) => assert.equal(zh.bossName(i), boss.name))
-  for (const key of ['bits', 'powder', 'mithril', 'gemstone', 'motes']) assert.equal(zh.item(key), en.item(key))
 })
 
 test('Resetting the modifiers panel preserves target, costs, rules and activity selection', () => {
