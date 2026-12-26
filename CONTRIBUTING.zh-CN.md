@@ -58,6 +58,8 @@ npm run test:ui
 
 ## 发布网站
 
-静态网站单独构建。`npm run build` 会生成 `dist/index.html`、每个玩法对应的目录和 `.nojekyll`。通过 HTTP 提供整个目录即可。相对路径同时支持 `/` 和 `/RNGenius/`。
+`npm run build` 会在 `dist/` 下生成英文首页和五个玩法页面，在 `dist/zh-CN/` 下生成对应的简体中文页面，同时生成 `dist/.nojekyll` 和 `dist/sitemap.xml`。
 
-项目使用 **Settings → Pages → Deploy from a branch → gh-pages → /(root)**。发布网站时，有推送权限的维护者先运行 `npm run verify`，检查构建结果，再用 `npx gh-pages -d dist --dotfiles` 发布。只更新 `main` 上的文档时无需重新部署 Pages。
+通过 HTTP 提供整个 `dist/` 目录即可。资源使用相对路径，在 `/` 和 `/RNGenius/` 下都能加载。页面的规范网址和[站点地图](https://taxi-exhaust.github.io/RNGenius/sitemap.xml)中的网址始终指向正式站点 `https://taxi-exhaust.github.io/RNGenius/`。
+
+项目使用 **Settings → Pages → Deploy from a branch → gh-pages → /(root)**。发布网站时，有推送权限的维护者先运行 `npm run verify`，检查构建结果，再用 `npx gh-pages -d dist --dotfiles` 发布。分享预览图取自 `docs/qa/start.webp` 和 `docs/qa/start.zh-CN.webp`。替换这两张截图后需重新构建并发布。只更新其他文档时无需重新部署 Pages。

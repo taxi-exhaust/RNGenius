@@ -1,12 +1,12 @@
 # 玩家指南
 
-[English](guide.md) · 简体中文 · [首页](../README.zh-CN.md) · [打开 RNGenius](https://taxi-exhaust.github.io/RNGenius/) · [各玩法指南](activities.zh-CN.md)
+[English](guide.md) · 简体中文 · [首页](../README.zh-CN.md) · [打开 RNGenius](https://taxi-exhaust.github.io/RNGenius/zh-CN/) · [各玩法指南](activities.zh-CN.md)
 
 [开始计算](#开始计算) · [看懂结果](#看懂结果) · [何时换目标](#何时换目标) · [比较物品](#比较物品) · [核对行情](#核对行情) · [保存设置](#保存设置)
 
 ## 开始计算
 
-以 [Catacombs M3](https://taxi-exhaust.github.io/RNGenius/catacombs/?floor=M3) 为例。填入评分和 `/rngmeter` 显示的 XP，核对「加成设置」。目标选「自动」来比较物品。
+以 [Catacombs M3](https://taxi-exhaust.github.io/RNGenius/zh-CN/catacombs/?floor=M3) 为例。填入评分和 `/rngmeter` 显示的 XP，核对「加成设置」。目标选「自动」来比较物品。
 
 [![Catacombs 选 M3，本轮评分填 300，已存 XP 填 1,200。右侧选择自动、长期收益和 32 次通关。](qa/m3-setup.zh-CN.webp)](qa/m3-setup.zh-CN.webp)
 
@@ -59,7 +59,7 @@
 
 ## 保存设置
 
-XP 保存在本机浏览器中。不同楼层、不同 Boss 分开保存。同一 Boss 的各 Tier 共用 XP，Superpairs 各档位也共用 XP。[M4 链接](https://taxi-exhaust.github.io/RNGenius/catacombs/?floor=M4)只分享楼层。
+XP 保存在本机浏览器中。不同楼层、不同 Boss 分开保存。同一 Boss 的各 Tier 共用 XP，Superpairs 各档位也共用 XP。[M4 链接](https://taxi-exhaust.github.io/RNGenius/zh-CN/catacombs/?floor=M4)只分享楼层。
 
 **每局结束后手动更新 XP**，把用过的 RNG Juice 数量清零。若在计算器里添加 Juice，已存 XP 填使用前的余额。
 

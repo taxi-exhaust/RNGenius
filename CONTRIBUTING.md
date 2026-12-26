@@ -58,6 +58,8 @@ To rebuild the English display font after `npm ci`, install `fonttools[woff]` in
 
 ## Publish a release
 
-The static site is built separately from the documentation. `npm run build` creates `dist/index.html`, a folder for each activity and `.nojekyll`. Serve the directory over HTTP. Relative paths support both `/` and `/RNGenius/`.
+`npm run build` generates the home page and five activity pages in English under `dist/` and in Simplified Chinese under `dist/zh-CN/`. It also creates `dist/.nojekyll` and `dist/sitemap.xml`.
 
-The project uses **Settings → Pages → Deploy from a branch → gh-pages → /(root)**. For a site release, a maintainer with push access runs `npm run verify`, checks the build and publishes with `npx gh-pages -d dist --dotfiles`. Documentation-only changes on `main` need no Pages deployment.
+Serve `dist/` over HTTP. Relative asset paths work at both `/` and `/RNGenius/`. Canonical URLs and [sitemap entries](https://taxi-exhaust.github.io/RNGenius/sitemap.xml) always point to the production site at `https://taxi-exhaust.github.io/RNGenius/`.
+
+The project uses **Settings → Pages → Deploy from a branch → gh-pages → /(root)**. For a site release, a maintainer with push access runs `npm run verify`, checks the build and publishes with `npx gh-pages -d dist --dotfiles`. The social previews use `docs/qa/start.webp` and `docs/qa/start.zh-CN.webp`. Rebuild and publish after replacing those images. Other documentation changes need no Pages deployment.

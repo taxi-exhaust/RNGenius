@@ -312,3 +312,28 @@
     padding: 10px;
   }
 }
+
+/* Immediately readable while the app loads, and usable without JavaScript. */
+.page-intro {
+  max-width: 42rem;
+  margin: 12svh auto;
+  padding: 0 24px;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.page-intro h1 {
+  margin: 12px 0;
+  font-size: clamp(24px, 5vw, 32px);
+  line-height: 1.2;
+  color: var(--gold);
+}
+.page-intro nav,
+.page-intro noscript {
+  display: block;
+  margin-block: 16px;
+}
+.page-intro a {
+  color: var(--mint);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

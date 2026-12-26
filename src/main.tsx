@@ -24,7 +24,8 @@ import { useMarket } from './market/useMarket'
 import { modifierDefaults } from './domain/boosts'
 import { language } from './ui/language'
 import { Context, type MarketScope, type Popup } from './ui/context'
-import { root, currentPage, href } from './ui/paths'
+import { chineseEntry, root, currentPage, href } from './ui/paths'
+import { updatePage } from './ui/pages'
 import { useCalculator } from './ui/useCalculator'
 import { dismissDialog, switchScreen } from './ui/motion'
 import { Header, Footer } from './ui/Navigation'
@@ -109,7 +110,9 @@ function Workspace({ children }: { children: ReactNode }) {
 function App() {
   const [{ page, boss, floor, home }, setWhere] = useState(loadLocation)
   const [{ initial, preferences }] = useState(readPreferences)
-  const [shared, setShared] = useState(preferences)
+  const [shared, setShared] = useState<Preferences>(() =>
+    chineseEntry ? { ...preferences, lang: 'zh' } : preferences,
+  )
   const [profileData, setProfile] = useState(() => readProfile(page, boss, floor, initial))
   const { modes, settings: s } = useMemo(() => splitModes(profileData), [profileData])
   const g = useMemo(() => ({ ...shared, ...modes }), [shared, modes])
@@ -133,16 +136,15 @@ function App() {
   const config = useMemo(() => ({ page, boss, floor, g, s }), [page, boss, floor, g, s])
   const result = useCalculator(config, feeds.market, !home, popups.includes('shaft'))
   const focus = page === 'frozen-corpses' ? s.focus : 0
+  useLayoutEffect(() => {
+    const destination = home ? 'home' : page
+    updatePage(destination, g.lang)
+    // Keep floor links intact when switching languages or resuming a saved activity.
+    const path = href(destination, g.lang)
+    if (location.pathname !== path) history.replaceState(null, '', path + location.search + location.hash)
+  }, [page, home, g.lang])
   useEffect(() => {
-    document.documentElement.lang = g.lang === 'zh' ? 'zh-CN' : 'en'
-    document.title = home ? 'RNGenius · Hypixel SkyBlock' : strings.route(page) + ' · RNGenius'
-  }, [page, home, strings, g.lang])
-  useEffect(() => {
-    if (home) return
-    // A fresh visit to the root resumes the last activity. History entries
-    // for the picker itself remain navigable with Back and Forward.
-    if (!currentPage()) history.replaceState(null, '', href(page))
-    persist('location', { page, boss, floor })
+    if (!home) persist('location', { page, boss, floor })
   }, [home, page, boss, floor])
   useEffect(() => {
     persist('strategyDefaults', initial)
@@ -156,7 +158,7 @@ function App() {
     const start = destination === 'home'
     const next = start ? page : destination
     const switching = home !== start || page !== next
-    if (push && switching) history.pushState(null, '', start ? root : href(next))
+    if (push && switching) history.pushState(null, '', href(destination, g.lang))
     if (push && !switching && page === 'catacombs' && where !== floor) {
       // Share a floor without embedding a player's XP, prices or chosen target.
       const url = new URL(location.href)
@@ -175,7 +177,7 @@ function App() {
         if (returnFocus) {
           requestAnimationFrame(() =>
             document
-              .querySelector<HTMLAnchorElement>('.start .tab[href="' + href(next) + '"]')
+              .querySelector<HTMLAnchorElement>('.start .tab[href="' + href(next, g.lang) + '"]')
               ?.focus({ preventScroll: true }),
           )
         }

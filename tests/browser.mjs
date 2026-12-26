@@ -13,10 +13,12 @@ const prefix = '/RNGenius/',
   dist = resolve('dist')
 const mime = {
   '.html': 'text/html; charset=utf-8',
+  '.xml': 'application/xml',
   '.css': 'text/css',
   '.js': 'application/javascript',
   '.webp': 'image/webp',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
 }
@@ -196,6 +198,66 @@ const expandMarket = async () => {
 }
 const prices = () => $('.body-card .profit').allTextContents()
 const step = (s) => console.log('✓', s)
+const activities = ['frozen-corpses', 'crystal-nucleus', 'catacombs', 'slayer', 'experimentation']
+const published = 'https://taxi-exhaust.github.io' + prefix
+const entries = new Map()
+const metadata = async (page) => {
+  const title = await page.title()
+  const url = await page.locator('link[rel=canonical]').getAttribute('href')
+  const content = (selector) => page.locator('meta[' + selector + ']').getAttribute('content')
+  assert.equal(await content('property="og:title"'), title)
+  assert.equal(await content('property="og:url"'), url)
+  const app = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())
+  assert.equal(app['@type'], 'WebApplication')
+  assert.equal(app.url, url)
+  const lang = await page.locator('html').getAttribute('lang')
+  const description = await content('name=description')
+  const image = await content('property="og:image"')
+  assert.equal(await content('name="twitter:image"'), image)
+  assert.equal(app.description, description)
+  assert.equal(app.inLanguage, lang)
+  return { title, url, lang, description, image }
+}
+const checkStaticPages = async () => {
+  const page = await b.newPage({ javaScriptEnabled: false })
+  for (const dir of ['', 'zh-CN/']) {
+    for (const slug of ['', ...activities]) {
+      const route = slug ? slug + '/' : ''
+      const path = dir + route
+      assert.equal((await page.goto(root + path)).status(), 200)
+      const info = await metadata(page)
+      entries.set(path, info)
+      assert.equal(info.url, published + path)
+      assert.equal(info.lang, dir ? 'zh-CN' : 'en')
+      for (const term of ['Hypixel SkyBlock', 'RNG Meter', 'RNGenius'])
+        assert.ok(info.title.includes(term), info.title)
+      assert.ok(info.description.trim())
+      assert.equal(info.image, published + dir + 'preview.jpg')
+      if (!slug) assert.equal((await page.request.get(root + dir + 'preview.jpg')).status(), 200)
+      for (const lang of ['en', 'zh-CN', 'x-default']) {
+        const link = page.locator('link[rel=alternate][hreflang="' + lang + '"]')
+        assert.equal(await link.getAttribute('href'), published + (lang === 'zh-CN' ? 'zh-CN/' : '') + route)
+      }
+      assert.ok((await page.locator('h1').innerText()).trim())
+      assert.ok((await page.locator('p').first().innerText()).trim())
+      const links = await page.locator('a[href]').evaluateAll((nodes) => nodes.map((a) => a.href))
+      for (const activity of activities) assert.ok(links.includes(root + dir + activity + '/'), path + activity)
+    }
+  }
+  const pages = Array.from(entries.values())
+  for (const field of ['title', 'description'])
+    assert.equal(new Set(pages.map((info) => info[field])).size, pages.length)
+  await page.goto(root + 'sitemap.xml')
+  assert.deepEqual((await page.locator('loc').allTextContents()).sort(), pages.map((info) => info.url).sort())
+  await page.close()
+  step(
+    'Both languages expose crawlable activity links, unique metadata and matching sitemap entries without JavaScript',
+  )
+}
+const checkRoute = async (path) => {
+  assert.equal(new URL(p.url()).pathname, prefix + path)
+  assert.deepEqual(await metadata(p), entries.get(path))
+}
 const lang = async (chinese) => {
   await button(chinese ? 'Language' : '语言').click()
   await button(chinese ? '简体中文' : 'English').click()
@@ -476,8 +538,20 @@ const layout = async () => {
   assert.deepEqual(status, [], p.url() + ' ' + JSON.stringify(p.viewportSize()) + ' ' + status)
 }
 try {
+  await checkStaticPages()
+  const chinese = await b.newPage()
+  await chinese.addInitScript(() => Object.defineProperty(navigator, 'onLine', { value: false }))
+  await chinese.goto(root + 'zh-CN/catacombs/?floor=M4')
+  await chinese.locator('#meter[aria-busy=false]').waitFor()
+  assert.deepEqual(await metadata(chinese), entries.get('zh-CN/catacombs/'))
+  assert.equal(
+    await chinese.getByRole('button', { name: 'M4', exact: true }).getAttribute('aria-pressed'),
+    'true',
+  )
+  await chinese.close()
   await p.goto(root)
   await $('.start h1').waitFor()
+  await checkRoute('')
   assert.equal(await $('.tab').count(), 5)
   assert.equal(await $('.tab[aria-current], main, .settings-rail').count(), 0)
   assert.match(await $('.start-intro').innerText(), /RNG Meter/)
@@ -487,19 +561,23 @@ try {
   assert.equal(await $('.brand img').evaluate((el) => el.naturalWidth), 16)
   await role('link', 'Catacombs').click()
   await ready()
+  await checkRoute('catacombs/')
   await pick('M · Master')
   await pick('M4')
   await $('.brand').click()
   await $('.start').waitFor()
   assert.equal(p.url(), root)
+  await checkRoute('')
   await p.goBack()
   await ready()
+  await checkRoute('catacombs/')
   assert.equal(await button('M4').getAttribute('aria-pressed'), 'true')
   await p.goForward()
   await $('.start').waitFor()
   await p.goto(root)
   await ready()
   assert.equal(p.url(), root + 'catacombs/')
+  await checkRoute('catacombs/')
   assert.equal(await button('M4').getAttribute('aria-pressed'), 'true')
   const pinned = () =>
     $('.site-header,.type-panel,.settings-rail').evaluateAll((els) =>
@@ -1401,6 +1479,7 @@ try {
   assert.equal(await button('F7').count(), 0)
   await p.goto(root + 'catacombs/?floor=M4')
   await ready()
+  await checkRoute('catacombs/')
   assert.equal(await button('M4').getAttribute('aria-pressed'), 'true')
   assert.equal(await $('.offer').count(), 10)
   // Keep the single-roll reference odds independent of this snapshot's feather price.
@@ -1517,10 +1596,14 @@ try {
   await checkKismetBreakdown()
   await close()
   await lang(true)
+  await checkRoute('zh-CN/catacombs/')
+  assert.equal(new URL(p.url()).searchParams.get('floor'), 'M4')
   assert.match(await $('.current-choice .choice-chance').getAttribute('title'), /只扣一次 XP/)
   assert.doesNotMatch(await kismet.innerText(), /XP 价值调整/)
   await checkKismetLabels(true)
   await lang(false)
+  await checkRoute('catacombs/')
+  assert.equal(new URL(p.url()).searchParams.get('floor'), 'M4')
   await strategy()
   await pick('Long term', objective())
   await search('KISMET_FEATHER')
@@ -1954,7 +2037,7 @@ try {
       height: size < 540 ? 760 : size === 1366 ? 768 : size === 1920 ? 1080 : 900,
     })
     console.log('Checking ' + size + ' CSS pixels')
-    for (const slug of ['frozen-corpses', 'crystal-nucleus', 'catacombs', 'slayer', 'experimentation']) {
+    for (const slug of activities) {
       await open(slug)
       assert.equal(await $('.type-panel select').count(), 0)
       assert.equal(await $('.lane').count(), slug === 'frozen-corpses' ? 4 : 1)

@@ -6,7 +6,7 @@
 
 点小标题进入对应玩法，点图片可放大。示例使用内置行情，花钱前请按自己的 XP、加成和最新价格重新计算。
 
-## [Frozen Corpses](https://taxi-exhaust.github.io/RNGenius/frozen-corpses/)
+## [Frozen Corpses](https://taxi-exhaust.github.io/RNGenius/zh-CN/frozen-corpses/)
 
 **矿井里该开哪几具？**
 
@@ -16,7 +16,7 @@
 
 图中已有 **2,499,500 XP**，按「长期收益」规划。目标留空，只开 **Lapis** 就能到 2,500,000 XP，跳过 Umber 和 Tungsten。
 
-## [Crystal Nucleus](https://taxi-exhaust.github.io/RNGenius/crystal-nucleus/)
+## [Crystal Nucleus](https://taxi-exhaust.github.io/RNGenius/zh-CN/crystal-nucleus/)
 
 **每轮成本怎么填？**
 
@@ -26,7 +26,7 @@
 
 在「高级策略设置 → Crystal 成本」里填每轮分摊的通行费。例如一张通行证花了 10,000 金币，跑四轮就填 **2,500**。
 
-## [Catacombs](https://taxi-exhaust.github.io/RNGenius/catacombs/)
+## [Catacombs](https://taxi-exhaust.github.io/RNGenius/zh-CN/catacombs/)
 
 **要不要用 Kismet Feather 重抽？**
 
@@ -34,11 +34,11 @@
 
 [![M4 锁定 Spirit Mask，已有 43,950 XP。Obsidian Chest 首抽净利润低于 115,086.05 金币才重抽，相等时保留首抽。](qa/activity-catacombs.zh-CN.webp)](qa/activity-catacombs.zh-CN.webp)
 
-[M4 示例](https://taxi-exhaust.github.io/RNGenius/catacombs/?floor=M4)中评分 300（不含 Paul 加分），开启 Dungeon Chest Key，选择「本次收益」。净赚 **10 万**就重抽，**12 万**就保留。
+[M4 示例](https://taxi-exhaust.github.io/RNGenius/zh-CN/catacombs/?floor=M4)中评分 300（不含 Paul 加分），开启 Dungeon Chest Key，选择「本次收益」。净赚 **10 万**就重抽，**12 万**就保留。
 
 每局最多重抽一次。重抽会永久替换首抽，若该箱已出现目标，扣掉的 XP 不会退还。
 
-## [Slayer](https://taxi-exhaust.github.io/RNGenius/slayer/)
+## [Slayer](https://taxi-exhaust.github.io/RNGenius/zh-CN/slayer/)
 
 **为什么找不到 Warden Heart？**
 
@@ -48,7 +48,7 @@
 
 「已击败的最高阶级」决定保底所需 XP。填写 Magic Find 时先扣除 Pathfinder 的加成，生效时计算器会自动加回。
 
-## [Experiments](https://taxi-exhaust.github.io/RNGenius/experimentation/)
+## [Experiments](https://taxi-exhaust.github.io/RNGenius/zh-CN/experimentation/)
 
 **该用几根 Ananke Feather？**
 

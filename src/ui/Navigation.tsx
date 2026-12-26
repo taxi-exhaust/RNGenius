@@ -130,14 +130,9 @@ function Introduction() {
   return (
     <div className="start-intro">
       <p>
-        {t('Find the best RNG Meter target in ', '在 ')}
-        <strong>Hypixel SkyBlock</strong>
-        {t('.', ' 中找出最优的 RNG Meter 目标。')}
+        <strong>Hypixel SkyBlock RNG Meter {t('Calculator', '策略计算器')}</strong>
         <br />
-        {t(
-          'See when to switch based on prices, XP and perks.',
-          '根据行情、XP 和加成，计算收益最高的切换时机。',
-        )}
+        {t('See what to target and when to switch or save XP.', '根据行情和 XP 比较收益，找出目标切换时机。')}
       </p>
       <h2 id="activity-prompt">{t('Choose an activity', '选择玩法')}</h2>
     </div>
@@ -145,7 +140,7 @@ function Introduction() {
 }
 
 export function Header({ appearance }: { appearance: Appearance }) {
-  const { route, t, page, home, navigate, show } = useUI()
+  const { route, t, page, home, navigate, show, g } = useUI()
   const logo = (
     <>
       <img src={root + 'art/die.svg'} alt="" width="32" height="32" />
@@ -162,7 +157,7 @@ export function Header({ appearance }: { appearance: Appearance }) {
             <>
               <a
                 className="brand"
-                href={root}
+                href={href('home', g.lang)}
                 title={t('Back to activity selection', '返回玩法选择')}
                 onClick={(e) => {
                   if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
@@ -199,7 +194,7 @@ export function Header({ appearance }: { appearance: Appearance }) {
           )}
           {routes.map((r, i) => (
             <a
-              href={href(r)}
+              href={href(r, g.lang)}
               key={r}
               aria-label={route(r)}
               className={'tab theme-' + i}
