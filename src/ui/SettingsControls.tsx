@@ -1,5 +1,5 @@
 import { type ReactNode, createContext, useContext } from 'react'
-import { IconChevronDown } from '@tabler/icons-react'
+import { IconCheck, IconChevronDown } from '@tabler/icons-react'
 import { enabled, type Settings, type Perk } from '../domain/settings'
 import { useUI } from './context'
 import { Field, Toggle, Select, Numeric, Sprite } from './components'
@@ -99,5 +99,45 @@ export function PerkField({ k, perk, label, note }: { k: Key<Perk>; perk: string
     <Field label={label} note={note}>
       <PerkSelect label={label} perk={perk} value={s[k]} onChange={(v) => change({ [k]: v })} />
     </Field>
+  )
+}
+
+export function HeldCrystals({ ids }: { ids: string[] }) {
+  const { t, s, item, change } = useUI()
+  const held = ids.filter((id) => s.locks.includes(id))
+  const label = t('Crystals you hold', '已持有的 Crystal')
+  return (
+    <div className="crystal-locks">
+      <div className="pool-title">
+        {label}
+        <span className="held-count">
+          {held.length}/{ids.length}
+        </span>
+      </div>
+      <div className="crystal-options" role="group" aria-label={label}>
+        {ids.map((id) => {
+          const owned = held.includes(id)
+          return (
+            <button
+              type="button"
+              key={id}
+              className="crystal-chip"
+              role="checkbox"
+              aria-checked={owned}
+              aria-label={item(id)}
+              title={item(id)}
+              onClick={() => change({ locks: owned ? s.locks.filter((k) => k !== id) : [...s.locks, id] })}
+            >
+              <span>
+                <Sprite id={id} size={32} />
+                <span className="held-check">{owned && <IconCheck size={12} stroke={3.5} />}</span>
+              </span>
+              {item(id).split(' ')[0]}
+            </button>
+          )
+        })}
+      </div>
+      <p className="setting-hint">{t('Held Crystals cannot drop again.', '已持有的 Crystal 不会再次掉落。')}</p>
+    </div>
   )
 }

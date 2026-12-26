@@ -8,10 +8,10 @@ import {
 import { type Mode } from '../domain/settings'
 import { amount, number } from './language'
 import { corpses, roman } from '../domain/data'
-import { frozenKeys, frozenCrystals, nucleusCrystals } from '../domain/pools'
+import { frozenKeys, nucleusCrystals } from '../domain/pools'
 import { useUI } from './context'
 import { Select, Dialog, Sprite, Segments } from './components'
-import { Num, Switch } from './SettingsControls'
+import { HeldCrystals, Num, Switch } from './SettingsControls'
 
 function TradeModes() {
   const { t, g, change } = useUI()
@@ -108,46 +108,6 @@ function SapphireMethod() {
   )
 }
 
-function HeldCrystals({ ids }: { ids: string[] }) {
-  const { t, s, item, change } = useUI()
-  const held = ids.filter((id) => s.locks.includes(id))
-  const label = t('Crystals you hold', '已持有的 Crystal')
-  return (
-    <div className="crystal-locks">
-      <div className="pool-title">
-        {label}
-        <span className="held-count">
-          {held.length}/{ids.length}
-        </span>
-      </div>
-      <div className="crystal-options" role="group" aria-label={label}>
-        {ids.map((id) => {
-          const owned = held.includes(id)
-          return (
-            <button
-              type="button"
-              key={id}
-              className="crystal-chip"
-              role="checkbox"
-              aria-checked={owned}
-              aria-label={item(id)}
-              title={item(id)}
-              onClick={() => change({ locks: owned ? s.locks.filter((k) => k !== id) : [...s.locks, id] })}
-            >
-              <span>
-                <Sprite id={id} size={32} />
-                <span className="held-check">{owned && <IconCheck size={12} stroke={3.5} />}</span>
-              </span>
-              {item(id).split(' ')[0]}
-            </button>
-          )
-        })}
-      </div>
-      <p className="setting-hint">{t('Held Crystals cannot drop again.', '已持有的 Crystal 不会再次掉落。')}</p>
-    </div>
-  )
-}
-
 function PoolSettings() {
   const { page, t } = useUI()
   if (page !== 'frozen-corpses' && page !== 'crystal-nucleus') return null
@@ -167,9 +127,11 @@ function PoolSettings() {
           </p>
         </>
       ) : (
-        <SapphireMethod />
+        <>
+          <SapphireMethod />
+          <HeldCrystals ids={nucleusCrystals} />
+        </>
       )}
-      <HeldCrystals ids={frozen ? frozenCrystals : nucleusCrystals} />
     </div>
   )
 }
@@ -346,8 +308,8 @@ export function StrategyHelp() {
             )}
             {page === 'frozen-corpses' &&
               t(
-                ' The modifier presets also update these five choices.',
-                ' 加成设置的全部开启和全部关闭也会切换这五项。',
+                ' In Modifiers, All on selects all five Crystals and All off clears them.',
+                '在加成设置中，全部开启会勾选五种 Crystal，全部关闭会清空选择。',
               )}
           </p>
         </>

@@ -348,6 +348,9 @@
   padding-top: 10px;
   margin-top: 4px;
 }
+.mod-panel .crystal-locks {
+  margin: 0 0 12px;
+}
 .crystal-options {
   display: grid;
   grid-auto-flow: column;
@@ -409,7 +412,7 @@
 .strategy-scope svg {
   flex: none;
 }
-.strategy-fields .setting-hint {
+.settings-panel .setting-hint {
   font-size: 12px;
   line-height: 16px;
   margin: 7px 0 0;
@@ -537,7 +540,7 @@
   .objective-picker {
     gap: 5px;
   }
-  .strategy-fields .setting-hint {
+  .settings-panel .setting-hint {
     margin-top: 5px;
   }
   .trade-modes,

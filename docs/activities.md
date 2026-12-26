@@ -10,7 +10,7 @@ Tap a heading to open that calculator or an image to enlarge it. Examples use bu
 
 **Which corpses should I open?**
 
-All four types share XP. Mark held crystals in **Strategy settings** and check **Key source** under **Advanced strategy settings**. Enter the remaining counts in **Plan a single Mineshaft**.
+All four types share XP. Under [**Modifiers → Crystals you hold**](qa/crystals.webp), mark the Crystals you already have. **All on** selects all five and **All off** clears them. Check **Key source** under **Advanced strategy settings** and enter the remaining counts in **Plan a single Mineshaft**.
 
 <a href="qa/activity-corpses.webp"><img src="qa/activity-corpses.webp" width="600" alt="One Lapis, one Umber, one Tungsten and no Vanguard. The plan opens only Lapis with no target and ends at 2,500,000 XP." /></a>
 
@@ -20,7 +20,7 @@ At **2,499,500 XP** with **Long term**, leave the meter empty and open **Lapis**
 
 **How do I set the cost per run?**
 
-In **Strategy settings**, choose **Lowest cost** to compare six robot parts with one Precursor Apparatus. Mark any Ruby or Jasper Crystal you already hold.
+In **Strategy settings**, choose **Lowest cost** to compare six robot parts with one Precursor Apparatus. Mark any Ruby or Jasper Crystal you already hold. Modifier presets leave these two choices unchanged.
 
 [![Lowest cost picks a Precursor Apparatus at 254k. Advanced strategy settings shows the key, egg, compass and pass costs for one run.](qa/activity-nucleus.webp)](qa/activity-nucleus.webp)
 

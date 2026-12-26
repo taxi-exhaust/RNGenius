@@ -33,7 +33,7 @@ For a quick check, try navigation, change XP, then edit a price. For a change to
 - At 2,486,200 XP in **Long term**, only Lapis should open. The [per-encounter average](qa/overview.webp) counts skips as zero. Check all four **Profit if opened** cards. [Tungsten](qa/profit.webp) loses about 653k coins now and gains about 534k in XP value. At 2,500,000 XP, claim Shattered Locket from Vanguard.
 - Select **Next action** at 20,000 XP. Open [Plan a single Mineshaft](qa/mineshaft.webp) and enter one each of Lapis, Umber and Tungsten. After Lapis, **Hit** should show 500 XP and **Miss** 20,500 XP. A normal shaft allows four bodies. Adding Vanguard replaces them with one Vanguard. Close the planner and confirm 20,000 stored XP.
 - In **Next action**, enable **Preselect one target for the chart**. At 80,000 XP change [Discard short intervals](qa/short-intervals.webp) from 0% to 2%. The visible card should start at 80,000. The exact action stays **Claim Refined Umber**, the full range stays 60,000–99,999 and profit stays unchanged.
-- Under **Crystals you hold**, choose Onyx and check 1/5. In **Modifiers**, try **All on**, **All off** and **Undo**. The count should reach 5/5, then 0/5, then return to 1/5. Check that Crystal Nucleus keeps its own selections.
+- Under [**Modifiers → Crystals you hold**](qa/crystals.webp), choose Onyx and check 1/5. Try **All on**, **All off** and **Undo**. The count should reach 5/5, then 0/5, then return to 1/5. Check that Crystal Nucleus keeps its own selections under **Strategy settings**.
 
 ## Crystal Nucleus
 
@@ -54,6 +54,8 @@ Use score 300. **Dungeon Chest Key** starts on and saves separately for each flo
 ## Slayer
 
 On [Revenant Horror](qa/slayer.webp), press End on the meter. At 250,000 XP, Scythe Blade sets the scale and the recommendation remains Warden Heart. Look for **Quest discount** under **Modifiers → Quest costs**. Riftstalker Bloodfiend should have **Coins per Mote** there.
+
+Under **Aatrox perks**, set Pathfinder to **On**, Slashed Pricing to **Off** and Slayer XP Buff to **Auto**. **All on** and **All off** should preserve all three choices. Change Slayer XP Buff to **On** and click **Undo**. It should stay **On**. **Reset** should restore all three to **Auto**.
 
 Save 88,880 XP on Revenant Horror. On Voidgloom Seraph Tier III, set 263 XP and plan for 8 attempts. Tier IV should show 263 XP and its own default of 32 attempts. Switch back to verify both saved profiles.
 

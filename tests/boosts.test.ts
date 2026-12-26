@@ -50,8 +50,7 @@ test('All on and All off include Frozen Corpse crystals and can be undone withou
       assert.deepEqual(on.locks, frozenCrystals)
       assert.deepEqual(off.locks, [])
     } else assert.ok(!Object.hasOwn(on, 'locks'))
-    for (const [key, v] of Object.entries(off))
-      if (key !== 'locks') assert.ok(v === false || v === 0 || v === 'off')
+    for (const [key, v] of Object.entries(off)) if (key !== 'locks') assert.ok(v === false || v === 0)
     assert.deepEqual({ ...boosted, ...off, xp: 888, ...previousBonuses(s, on) }, { ...s, xp: 888 })
   }
   assert.equal(bonusPreset('slayer', 4, true).questDiscount, undefined)
@@ -61,6 +60,26 @@ test('All on and All off include Frozen Corpse crystals and can be undone withou
   assert.equal(bonusPreset('catacombs', 0, true).bossLuck, 10)
   assert.equal(bonusPreset('frozen-corpses', 0, true).resourceful, 5)
 })
+
+test('All on, All off and Undo leave mayor perks alone while Reset restores Auto', () => {
+  const perks = {
+    'frozen-corpses': ['moltenForge'],
+    catacombs: ['ezpz', 'marauder'],
+    slayer: ['pathfinder', 'halfFee', 'slayerXP'],
+  } as const
+  for (const page of Object.keys(perks) as (keyof typeof perks)[]) {
+    const reset = modifierDefaults(page, 0, 'F7', 4)
+    for (const key of perks[page]) {
+      assert.equal(reset[key], 'auto')
+      for (const on of [true, false]) {
+        const preset = bonusPreset(page, 0, on)
+        assert.ok(!Object.hasOwn(preset, key), key)
+        assert.ok(!Object.hasOwn(previousBonuses(defaults(page), preset), key), key)
+      }
+    }
+  }
+})
+
 test('Game names match in English and Chinese while interface copy still changes', () => {
   const en = language('en'),
     zh = language('zh')

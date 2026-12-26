@@ -2,11 +2,10 @@ import type { Route } from './data'
 import { defaults, type Settings } from './settings'
 import { frozenCrystals } from './pools'
 
-// Frozen Corpses presets include owned crystals. Nucleus ownership, player
-// stats, trade settings, targets, paid actions and XP are independent inputs.
+// Presets include Frozen Corpses crystals. Mayor perks, Nucleus crystals,
+// player stats, trade settings, targets, paid actions and XP stay independent.
 export function bonusPreset(page: Route, boss: number, on: boolean): Partial<Settings> {
   const level = (max: number) => (on ? max : 0)
-  const perk = on ? 'on' : 'off'
   const common: Partial<Settings> = { pity: level(10) }
   const echoes = { echo: level(10), echoEcho: level(10) }
   switch (page) {
@@ -22,7 +21,6 @@ export function bonusPreset(page: Route, boss: number, on: boolean): Partial<Set
         deadChest: level(50),
         seeker: level(50),
         forgeReduction: level(30),
-        moltenForge: perk,
       }
     case 'crystal-nucleus':
       return {
@@ -41,16 +39,11 @@ export function bonusPreset(page: Route, boss: number, on: boolean): Partial<Set
         treasure: level(3),
         catBox: level(10),
         bossLuck: level(10),
-        ezpz: perk,
-        marauder: perk,
       }
     case 'slayer':
       return {
         ...common,
         bitsEligible: on,
-        pathfinder: perk,
-        halfFee: perk,
-        slayerXP: perk,
         ...(boss === 4 ? {} : { questDiscount: level(5) }),
       }
     case 'experimentation':
@@ -70,14 +63,23 @@ export function previousBonuses(s: Settings, patch: Partial<Settings>) {
 }
 
 // Keep strategy, purchased items, player-entered prices and type selection
-// intact. Include the perks touched by All on/off even if currently hidden.
+// intact. Unlike All on/off, Reset also restores mayor perks to Auto.
 export function modifierDefaults(page: Route, boss: number, floor: string, tier: number) {
   const values = defaults(page, boss, floor)
   const fields: Record<Route, (keyof Settings)[]> = {
-    'frozen-corpses': ['matchingBlock', 'customFairy', 'fairy', 'vanguardWeight'],
+    'frozen-corpses': ['matchingBlock', 'customFairy', 'fairy', 'vanguardWeight', 'moltenForge'],
     'crystal-nucleus': [],
-    catacombs: ['completed', 'classMilestone', 'witherKing', 'doubleQuality'],
-    slayer: ['level', 'highest', 'magicFind', 'huntingFortune', 'bonusMobs'],
+    catacombs: ['completed', 'classMilestone', 'witherKing', 'doubleQuality', 'ezpz', 'marauder'],
+    slayer: [
+      'level',
+      'highest',
+      'magicFind',
+      'huntingFortune',
+      'bonusMobs',
+      'pathfinder',
+      'halfFee',
+      'slayerXP',
+    ],
     experimentation: ['match', 'pairXP', 'normalBottles', 'grandBottles', 'wisdom', 'skillXP'],
   }
   values.highest = Math.max(tier, values.highest)

@@ -33,7 +33,7 @@
 - 在**长期收益**下输入 2,486,200 XP，应只开 Lapis。[每具平均收益](qa/overview.webp)中跳过的尸体按零计。检查四张**开启收益**卡片。[Tungsten](qa/profit.webp) 本次约亏 65.3 万金币，XP 价值约增加 53.4 万金币。达到 2,500,000 XP 时，应建议从 Vanguard 领取 Shattered Locket。
 - 选**本次收益**，输入 20,000 XP。打开[单次 Mineshaft 开启规划](qa/mineshaft.webp)，填入 Lapis、Umber 和 Tungsten 各一具。开启 Lapis 后，**已命中**分支应显示 500 XP，**未命中**应显示 20,500 XP。普通矿井最多四具，加入 Vanguard 后应仅剩一具 Vanguard。关闭规划后已存 XP 应仍为 20,000。
 - 在**本次收益**下开启**主图预选同一目标**。输入 80,000 XP，将[丢弃短区间](qa/short-intervals.webp)从 0% 改为 2%。图上当前卡片的起点应变为 80,000 XP，实际操作仍为**领取 Refined Umber**，完整区间仍为 60,000–99,999 XP，收益保持不变。
-- 在**已持有的 Crystal**中选中 Onyx，计数应为 1/5。在**加成设置**中依次点击**全部开启**、**全部关闭**和**撤销**，计数应依次变为 5/5、0/5 和 1/5。确认 Crystal Nucleus 的选择保持独立。
+- 在[**加成设置 → 已持有的 Crystal**](qa/crystals.zh-CN.webp)中选中 Onyx，计数应为 1/5。依次点击**全部开启**、**全部关闭**和**撤销**，计数应依次变为 5/5、0/5 和 1/5。确认 Crystal Nucleus 在**策略设置**中保留自己的选择。
 
 ## Crystal Nucleus
 
@@ -54,6 +54,8 @@
 ## Slayer
 
 选择 [Revenant Horror](qa/slayer.webp)，选中进度条并按 End。在 250,000 XP 时，进度条以 Scythe Blade 为基准，当前仍建议选择 Warden Heart。在**加成设置 → 任务成本**下检查**任务折扣**，切换到 Riftstalker Bloodfiend 时应显示**每个 Mote 估值**。
+
+在 **Aatrox 加成**中，将 Pathfinder 设为「开启」、Slashed Pricing 设为「关闭」、Slayer XP Buff 设为「自动」。点击「全部开启」和「全部关闭」后，三项选择都应保持不变。将 Slayer XP Buff 改为「开启」后点击「撤销」，它应保持开启。点击「重置」后，三项都应恢复为「自动」。
 
 在 Revenant Horror 保存 88,880 XP。切换到 Voidgloom Seraph 的 Tier III，设为 263 XP、考虑 8 次。Tier IV 应显示同样的 263 XP，考虑次数仍为默认的 32 次。依次切回，核对保存的配置。
 

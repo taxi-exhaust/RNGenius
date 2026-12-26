@@ -10,7 +10,7 @@
 
 **矿井里该开哪几具？**
 
-四种尸体共用 XP。在「策略设置」勾选已持有的水晶，在「高级策略设置」核对钥匙来源。打开「单次 Mineshaft 开启规划」，填入各类剩余数量。
+四种尸体共用 XP。在[「加成设置 → 已持有的 Crystal」](qa/crystals.zh-CN.webp)中勾选已有的水晶。「全部开启」会勾选五种水晶，「全部关闭」会清空选择。在「高级策略设置」核对钥匙来源，再打开「单次 Mineshaft 开启规划」，填入各类剩余数量。
 
 <a href="qa/activity-corpses.zh-CN.webp"><img src="qa/activity-corpses.zh-CN.webp" width="600" alt="Lapis、Umber、Tungsten 各一具，Vanguard 为零。规划建议留空目标，只开 Lapis，离开时达到 2,500,000 XP。" /></a>
 
@@ -20,7 +20,7 @@
 
 **每轮成本怎么填？**
 
-在「策略设置」中选「最低成本」，比较六种 Automaton 零件的总价和一个 Precursor Apparatus 的价格。已有 Ruby 或 Jasper 水晶就勾上。
+在「策略设置」中选「最低成本」，比较六种 Automaton 零件的总价和一个 Precursor Apparatus 的价格。已有 Ruby 或 Jasper 水晶就勾上。加成预设不会改变这两项选择。
 
 [![图中较便宜的是 Precursor Apparatus，每轮约 25.4 万金币。打开高级策略设置可核对钥匙、蛋、指南针和每轮通行费。](qa/activity-nucleus.zh-CN.webp)](qa/activity-nucleus.zh-CN.webp)
 

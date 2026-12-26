@@ -12,6 +12,8 @@ Pick an activity, such as [Catacombs M3](https://taxi-exhaust.github.io/RNGenius
 
 Choose **Next action** for one run or **Long term** if you’ll keep playing. This example uses 32 runs and built-in prices.
 
+**All on**, **All off** and **Undo** leave your mayor perk choices unchanged. Check those perks separately when comparing runs.
+
 <details>
 <summary>Phone settings (expand for a screenshot)</summary>
 

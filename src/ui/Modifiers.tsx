@@ -1,8 +1,8 @@
-import { Group, Num, Switch, PerkField, Inline } from './SettingsControls'
+import { Group, HeldCrystals, Num, Switch, PerkField, Inline } from './SettingsControls'
 import { IconRotateClockwise, IconArrowBackUp, IconPlus, IconMinus } from '@tabler/icons-react'
 import { bonusPreset, previousBonuses } from '../domain/boosts'
 import { loot, roman } from '../domain/data'
-import { fairChance } from '../domain/pools'
+import { fairChance, frozenCrystals } from '../domain/pools'
 import { type Settings } from '../domain/settings'
 import { useUI } from './context'
 import { dyeEffect } from '../market/rotation'
@@ -13,6 +13,7 @@ function Frozen() {
   const { s, t } = useUI()
   return (
     <>
+      <HeldCrystals ids={frozenCrystals} />
       <Group open icon="FROZEN" title={t('Corpse rewards', 'Frozen Corpses 奖励')}>
         <Num
           k="milestone"
@@ -549,12 +550,12 @@ export function Modifiers() {
       title={
         page === 'frozen-corpses'
           ? t(
-              'Also selects or clears all five held Crystals in Strategy settings. Undo restores your original choices.',
-              '同时勾选或清空策略设置中的五种已持有 Crystal。撤销可恢复原来的选择。',
+              'Also selects or clears all five held Crystals. Mayor perks stay unchanged. Undo restores your original choices.',
+              '同时勾选或清空五种已持有的 Crystal。市长加成保持不变。撤销可恢复原来的选择。',
             )
           : t(
-              'Max or zero perk levels. Personal stats and costs stay as entered.',
-              '加成等级设为最高或归零，个人属性与成本输入保持不变。',
+              'Max or zero perk levels. Mayor perks, personal stats and costs stay as entered.',
+              '加成等级设为最高或归零，市长加成、个人属性与成本输入保持不变。',
             )
       }
     >
