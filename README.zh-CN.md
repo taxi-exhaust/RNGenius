@@ -1,8 +1,8 @@
-# RNGenius · Hypixel SkyBlock RNG Meter 策略计算器
+# RNGenius · SkyBlock RNG Calculator
 
 [English](README.md) · 简体中文 | **[打开计算器](https://taxi-exhaust.github.io/RNGenius/zh-CN/)** · [玩家指南](docs/guide.zh-CN.md) · [各玩法指南](docs/activities.zh-CN.md)
 
-现在选什么最划算，什么时候该换目标或留空攒 XP？RNGenius 根据 Bazaar 和 Auction House 的行情比较各个目标的预期净收益。调整已存 XP 和加成时，推荐策略会实时更新。
+在 Hypixel SkyBlock 里，RNG Meter 现在选什么最划算，什么时候该换目标或留空攒 XP？RNGenius 根据 Bazaar 和 Auction House 的行情比较各个目标的预期净收益。调整已存 XP 和加成时，推荐策略会实时更新。
 
 [![打开 RNGenius，从开始页的五张卡片中选择玩法](docs/qa/start.zh-CN.webp)](https://taxi-exhaust.github.io/RNGenius/zh-CN/)
 

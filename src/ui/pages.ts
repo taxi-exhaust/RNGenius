@@ -35,9 +35,8 @@ export function pageInfo(page: Page, lang: Language) {
       '在 Experimentation Table 的 Superpairs 中选哪本附魔书？按书价、配对成功率和 RNG Meter 已存 XP，计算使用几根 Ananke Feather 最划算。',
     ),
   }
-  const activity = page === 'home' ? '' : routeNames[page].name + ' '
-  const heading = 'Hypixel SkyBlock ' + activity + t('RNG Meter Calculator', 'RNG Meter 策略计算器')
-  const title = heading + ' | RNGenius'
+  const heading = page === 'home' ? 'SkyBlock RNG Calculator' : routeNames[page].name
+  const title = page === 'home' ? 'RNGenius · ' + heading : heading + ' · RNGenius'
   const description = descriptions[page]
   const url = site + pagePath(page, lang)
   const image = site + pagePath('home', lang) + 'preview.jpg'
@@ -62,7 +61,7 @@ export function pageInfo(page: Page, lang: Language) {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: 'RNGenius · ' + heading,
+    name: title,
     description,
     url,
     image,

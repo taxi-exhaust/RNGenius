@@ -198,7 +198,14 @@ const expandMarket = async () => {
 }
 const prices = () => $('.body-card .profit').allTextContents()
 const step = (s) => console.log('✓', s)
-const activities = ['frozen-corpses', 'crystal-nucleus', 'catacombs', 'slayer', 'experimentation']
+const activityNames = {
+  'frozen-corpses': 'Frozen Corpses',
+  'crystal-nucleus': 'Crystal Nucleus',
+  catacombs: 'Catacombs',
+  slayer: 'Slayer',
+  experimentation: 'Experiments',
+}
+const activities = Object.keys(activityNames)
 const published = 'https://taxi-exhaust.github.io' + prefix
 const entries = new Map()
 const metadata = async (page) => {
@@ -206,9 +213,11 @@ const metadata = async (page) => {
   const url = await page.locator('link[rel=canonical]').getAttribute('href')
   const content = (selector) => page.locator('meta[' + selector + ']').getAttribute('content')
   assert.equal(await content('property="og:title"'), title)
+  assert.equal(await content('name="twitter:title"'), title)
   assert.equal(await content('property="og:url"'), url)
   const app = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())
   assert.equal(app['@type'], 'WebApplication')
+  assert.equal(app.name, title)
   assert.equal(app.url, url)
   const lang = await page.locator('html').getAttribute('lang')
   const description = await content('name=description')
@@ -229,8 +238,10 @@ const checkStaticPages = async () => {
       entries.set(path, info)
       assert.equal(info.url, published + path)
       assert.equal(info.lang, dir ? 'zh-CN' : 'en')
-      for (const term of ['Hypixel SkyBlock', 'RNG Meter', 'RNGenius'])
-        assert.ok(info.title.includes(term), info.title)
+      assert.equal(
+        info.title,
+        slug ? activityNames[slug] + ' · RNGenius' : 'RNGenius · SkyBlock RNG Calculator',
+      )
       assert.ok(info.description.trim())
       assert.equal(info.image, published + dir + 'preview.jpg')
       if (!slug) assert.equal((await page.request.get(root + dir + 'preview.jpg')).status(), 200)
@@ -245,13 +256,12 @@ const checkStaticPages = async () => {
     }
   }
   const pages = Array.from(entries.values())
-  for (const field of ['title', 'description'])
-    assert.equal(new Set(pages.map((info) => info[field])).size, pages.length)
+  assert.equal(new Set(pages.map((info) => info.description)).size, pages.length)
   await page.goto(root + 'sitemap.xml')
   assert.deepEqual((await page.locator('loc').allTextContents()).sort(), pages.map((info) => info.url).sort())
   await page.close()
   step(
-    'Both languages expose crawlable activity links, unique metadata and matching sitemap entries without JavaScript',
+    'Both languages expose crawlable activity links, short titles, unique descriptions and matching sitemap entries without JavaScript',
   )
 }
 const checkRoute = async (path) => {

@@ -1,8 +1,8 @@
-# RNGenius · Hypixel SkyBlock RNG Meter Strategy Calculator
+# RNGenius · SkyBlock RNG Calculator
 
 English · [简体中文](README.zh-CN.md) | **[Open the calculator](https://taxi-exhaust.github.io/RNGenius/)** · [Player guide](docs/guide.md) · [Activity guides](docs/activities.md)
 
-Which drop should you target, and when should you switch or save XP? RNGenius uses Bazaar and Auction House prices to compare expected net profit across targets. Recommendations update in real time as you adjust your stored XP and perks.
+Which drop should you target on your Hypixel SkyBlock RNG Meter, and when should you switch or save XP? RNGenius uses Bazaar and Auction House prices to compare expected net profit across targets. Recommendations update in real time as you adjust your stored XP and perks.
 
 [![Open RNGenius to choose one of five activities on the start screen](docs/qa/start.webp)](https://taxi-exhaust.github.io/RNGenius/)
 
