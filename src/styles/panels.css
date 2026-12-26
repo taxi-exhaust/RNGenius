@@ -544,6 +544,15 @@
   background: #d8eaff98;
   pointer-events: none;
 }
+.grid-line {
+  background: #ffffff23;
+}
+.reference-line {
+  position: absolute;
+  inset-block: 0;
+  border-left: 2px dashed var(--mint);
+  transform: translateX(-1px);
+}
 /* The transparent range is the only control. Give its thumb 10px on
    each side of the axis so the grip can reach both ends of the bands. */
 .xp-slider {
@@ -595,6 +604,9 @@
 }
 .single .you {
   height: calc(var(--band) + 15px);
+}
+.you.beyond {
+  color: var(--muted);
 }
 .axis-overlay:has(:focus-visible, :active) .you {
   color: #ffeda5;
@@ -672,8 +684,18 @@
 .ticks span:first-child {
   transform: none;
 }
-.ticks span:last-child {
+.ticks:not(.extended) span:last-child {
   transform: translateX(-100%);
+}
+.ticks.extended {
+  display: block;
+  height: 1.4em;
+}
+.ticks.extended span {
+  position: absolute;
+}
+.ticks:not(.extended) span:last-child,
+.ticks .reference {
   color: var(--mint);
   font-weight: 700;
 }

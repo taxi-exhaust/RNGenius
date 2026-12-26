@@ -47,12 +47,19 @@ for (const sharedTarget of [true, false])
     const compiled = policy(events, limit, g, s.planLength, s.meterTarget)
     const value = compiled.v.at
     if (s.meterTarget) assert.equal(s.meterTarget, plan.goal.id)
-    assert.equal(limit, plan.goal.need)
+    assert.equal(guide.scale, plan.goal.need)
+    assert.ok(limit >= guide.scale)
+    if (limit > guide.scale) {
+      assert.ok(!plan.locked)
+      const last = phases.at(-1)!
+      assert.equal(last.from, limit)
+      assert.ok(last.kind === 'claim' || last.claims)
+    }
     assert.equal(phases.at(-1)?.to, limit)
     if (g.objective === 'long')
       assert.ok(plan.average?.converged, JSON.stringify({ profile, average: plan.average }))
     const weight = events.reduce((a, e) => a + e.weight, 0)
-    const progress = new Set([0, limit, limit - 1, 1, ...phases.flatMap((r) => [r.from, r.to])])
+    const progress = new Set([0, guide.scale, limit, limit - 1, 1, ...phases.flatMap((r) => [r.from, r.to])])
     for (let j = 1; j < 200; j++) progress.add(Math.floor((j * limit) / 200))
     for (const xp of progress) {
       const live = optimize(events, xp, g, s.planLength, compiled)

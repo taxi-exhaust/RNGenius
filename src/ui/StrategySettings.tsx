@@ -265,8 +265,8 @@ export function StrategyHelp() {
       <h3>{t('Meter target', 'RNG Meter 目标')}</h3>
       <p>
         {t(
-          'Auto sets the meter scale using the best guaranteed return per XP. At any XP, including 100% and above, Auto compares every eligible item with leaving the meter empty. Pin an item to compare only that item with saving XP.',
-          '自动模式按每 XP 的保底净收益确定图表刻度。达到或超过 100% 时，仍按实际 XP 比较所有可选物品与留空。指定目标后，只比较选择该物品与暂不选择。',
+          'Auto uses the best guaranteed return per XP as the 100% mark. If another action pays more there, the chart looks ahead to the next recommended guarantee. Pin an item to compare only that item with saving XP.',
+          '自动模式把每 XP 保底净收益最高的物品设为 100% 基准。如果此时其他选择更划算，图表会继续寻找下一次值得领取的保底。指定目标后，只比较选择该物品与暂不选择。',
         )}
       </p>
       <h3>
@@ -304,8 +304,8 @@ export function StrategyHelp() {
       <h3>{t('Discard short intervals', '丢弃短区间')}</h3>
       <p>
         {t(
-          'At 1%, a range from 40% to 40.8% switches from the preceding strategy to the following one at 40.4%. Ranges exactly 1% long stay. Consecutive short ranges split together, with any odd XP going to the left. At either end, use the nearest remaining strategy. The 100% action stays independent.',
-          '设为 1% 时，40% 到 40.8% 的短区间会在 40.4% 从前一段策略切换到后一段。长度恰好为 1% 的区间保留。连续短区间合在一起平分，多出的 1 XP 归前一段。开头沿用后一段，末尾沿用前一段。100% 保底不参与。',
+          'At 1%, a range from 40% to 40.8% switches from the preceding strategy to the following one at 40.4%. Ranges exactly 1% long stay. Consecutive short ranges split together, with any odd XP going to the left. At either end, use the nearest remaining strategy. The actions at 100% and at the end of the chart stay visible.',
+          '设为 1% 时，40% 到 40.8% 的短区间会在 40.4% 从前一段策略切换到后一段。长度恰好为 1% 的区间保留。连续短区间合在一起平分，多出的 1 XP 归前一段。开头沿用后一段，末尾沿用前一段。始终保留 100% 处和图表终点的策略。',
         )}
       </p>
       <p>
@@ -362,7 +362,7 @@ export function StrategySettings() {
   const objective = t('Optimize for', '优化目标')
   const { scope, unit, planFor, planNote } = useStrategyLabels()
   const minimumXP =
-    data?.guide && data.plan.goal ? number((data.guide.limit * s.discardPercent) / 100, 4) : undefined
+    data?.guide && data.plan.goal ? number((data.guide.scale * s.discardPercent) / 100, 4) : undefined
   const manual = data?.events[0].manualTargets
   const options = [...(data?.plan.ranking ?? []).filter((r) => !manual?.[r.id])].sort(
     (a, b) => a.need - b.need || item(a.id).localeCompare(item(b.id)),

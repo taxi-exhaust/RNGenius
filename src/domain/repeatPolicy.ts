@@ -4,9 +4,20 @@ import type { Encounter, Goal, Cycle } from './strategy'
 // One attempt per transition. For fixed prices and modifiers solve
 // g + h(x) = max_a E[net(a) + h(next XP)]. Only differences of h matter.
 
-function grid(goals: Goal[], earned: number, cycle: Cycle, balance: number, canBuy: boolean, payNow: boolean) {
+function grid(
+  goals: Goal[],
+  earned: number,
+  cycle: Cycle,
+  balance: number,
+  canBuy: boolean,
+  payNow: boolean,
+  refine: boolean,
+) {
   const scale = cycle.need
-  const dx = Math.max(earned, scale / 1800)
+  // Keep the reachable balances and subdivide the gaps when the best
+  // guarantee occurs between two of them. Bound the linear solve size.
+  const divisions = refine ? Math.max(1, Math.min(32, Math.floor((1800 * earned) / scale))) : 1
+  const dx = Math.max(earned / divisions, scale / 1800)
   const limit =
     Math.max(balance, scale, ...goals.map((t) => t.need)) + Math.max(scale, canBuy ? ANANKE_XP : 0, 2 * earned)
   const end = Math.min(limit, scale + ANANKE_XP + 2 * earned)
@@ -98,11 +109,19 @@ function correct(
   }
 }
 
-export function repeatPolicy(e: Encounter, cycle: Cycle, balance: number) {
+export function repeatPolicy(e: Encounter, cycle: Cycle, balance: number, refine = false) {
   const goals = e.goals.filter((t) => (cycle.locked ? t.id === cycle.id : !t.dominatedPair))
   const price = e.anankePrice ?? Infinity
   const canBuy = Number.isFinite(price)
-  const { points, locate, step } = grid(goals, e.xp, cycle, balance, canBuy, canBuy && !e.allowAnankeLoss)
+  const { points, locate, step } = grid(
+    goals,
+    e.xp,
+    cycle,
+    balance,
+    canBuy,
+    canBuy && !e.allowAnankeLoss,
+    refine,
+  )
   const n = points.length
   const miss = new Float64Array(n),
     hit = new Float64Array(n),

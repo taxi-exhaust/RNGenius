@@ -35,6 +35,14 @@ The gold line marks your XP. Here, pick Recombobulator 3000 at **1,200 XP**. Swi
 
 Preview with **Zoom here** or **All ranges**. **Selecting a range or dragging the marker saves a new XP balance.** Short intervals can be hidden, so follow **Recommended now**.
 
+### What if I reach 100% and the recommendation stays the same?
+
+In **Auto**, 100% marks the item with the highest guaranteed return per XP. If another action still pays more, look past the dashed line for the next recommended guarantee. Enter your actual **Stored XP** even if it exceeds the last card.
+
+[![M6 with all modifiers off. At 6,770 XP the meter reads 100% and recommends Fourth Master Star. The last card recommends Recombobulator 3000 at 6,908 XP.](qa/m6-switch.webp)](qa/m6-switch.webp)
+
+With the bundled prices and a 32-run plan, keep Fourth Master Star at **6,770 XP**. Switch to Recombobulator 3000 at **6,908 XP (102.04%)**. Prices and settings can move the switch.
+
 ## Compare items
 
 Tap the price indicator at the top right to open the ranking. The arrow beside it refreshes prices.

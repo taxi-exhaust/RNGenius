@@ -2,7 +2,14 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { Phase } from '../src/domain/strategy'
 import { redistributeIntervals } from '../src/domain/intervals'
-import { packCaptions, packMarkers, openingAt, percentXP, switchPercent } from '../src/ui/timelineLayout'
+import {
+  extendedTicks,
+  packCaptions,
+  packMarkers,
+  openingAt,
+  percentXP,
+  switchPercent,
+} from '../src/ui/timelineLayout'
 
 function intervals(starts: number[]): Phase[] {
   return starts.map((from, i) => ({
@@ -278,9 +285,31 @@ test('Switch percentages distinguish partial XP from endpoints and nearby decisi
   assert.equal(new Set(list).size, list.length)
   assert.equal(list.at(-1), '100%')
   assert.equal(percentXP(2499427, 2500000), '99.98%')
-  assert.equal(percentXP(2500001, 2500000), '100%')
+  assert.equal(percentXP(2500001, 2500000), '100.00004%')
+  assert.equal(percentXP(6862, 6770), '101.36%')
+  assert.deepEqual(switchPercent([99, 100, 101, 200], 100), ['99%', '100%', '101%', '200%'])
   assert.equal(percentXP(1, 10), '10%')
   assert.equal(percentXP(125, 1000, 1), '12.5%')
+})
+
+test('Extended axes keep the 100% reference visible across narrow and wide layouts', () => {
+  for (const width of [170, 315, 608, 1100]) {
+    for (const end of [6771, 6862, 13540, 1000000]) {
+      const ticks = extendedTicks(6770, end, width)
+      assert.ok(ticks.includes(6770))
+      assert.ok(ticks.every((x, i) => x <= end && (!i || ((x - ticks[i - 1]) * width) / end >= 53)))
+    }
+  }
+})
+
+test('Discard thresholds refer to 100% and retain both the reference action and the later claim', () => {
+  const phases = intervals([0, 100, 101, 199, 200])
+  phases[1] = { ...phases[1], kind: 'target', id: 'later' }
+  const result = redistributeIntervals(phases, 200, 2, 100)
+  assert.equal(result.discarded, 1)
+  assert.equal(result.phases.find((p) => p.from <= 100 && p.to >= 100)?.id, phases[1].id)
+  assert.deepEqual(result.phases.at(-1), phases.at(-1))
+  assert.equal(redistributeIntervals(phases, 200, 1, 100).discarded, 0)
 })
 test('All four opening tracks read the same phase without leaking one claim into other pools', () => {
   const phase = { open: 9, eligible: 8, kind: 'claim', missing: 4 }

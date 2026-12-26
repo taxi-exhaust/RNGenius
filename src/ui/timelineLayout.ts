@@ -2,27 +2,39 @@ import { clamp } from '../domain/strategy'
 import { number } from './language'
 
 /** Round the displayed figure without turning partial progress into 0 or 100. */
-export function percentXP(x: number, limit: number, digits = 2) {
+export function percentXP(x: number, scale: number, digits = 2) {
   if (x <= 0) return '0%'
-  if (x >= limit) return '100%'
-  const percent = (100 * x) / limit
+  if (x === scale) return '100%'
+  const percent = (100 * x) / scale
   while (digits < 10 && (+percent.toFixed(digits) === 100 || +percent.toFixed(digits) === 0)) digits++
   return number(percent, digits) + '%'
 }
 
 /** Display additional digits for adjacent switches that would look identical. */
-export function switchPercent(points: number[], limit: number) {
+export function switchPercent(points: number[], scale: number) {
   return points.map((x, i) => {
     let digits = 2
     while (
       digits < 10 &&
       [points[i - 1], points[i + 1]].some(
-        (n) => n !== undefined && percentXP(x, limit, digits) === percentXP(n, limit, digits),
+        (n) => n !== undefined && percentXP(x, scale, digits) === percentXP(n, scale, digits),
       )
     )
       digits++
-    return percentXP(x, limit, digits)
+    return percentXP(x, scale, digits)
   })
+}
+
+// Keep the scale label even when a delayed claim falls just a few
+// pixels away. The final card already gives its XP and percentage.
+export function extendedTicks(scale: number, limit: number, width: number) {
+  const gap = Math.min(0.45, 54 / width) * limit
+  const step = (scale / 4) * 2 ** Math.max(0, Math.ceil(Math.log2(gap / (scale / 4))))
+  const ticks = [scale]
+  for (let x = 0; x <= limit; x += step) {
+    if (Math.abs(x - scale) >= gap && (x <= scale || limit - x >= gap / 2)) ticks.push(x)
+  }
+  return ticks.sort((a, b) => a - b)
 }
 
 export type Marker = {

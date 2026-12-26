@@ -17,15 +17,23 @@ function check(page: Route, floor = 'F7', boss = 0, g: Global = globalDefaults, 
   const s = { ...defaults(page, boss, floor), ...extra, discardPercent: 0 }
   const { events, plan, guide } = calculate({ page, boss, floor, g, s }, snapshot, true)
   assert.ok(guide)
-  const { limit, phases } = guide
+  const { scale, limit, phases } = guide
   const compiled = policy(events, Math.max(plan.xp, limit), g, s.planLength, s.meterTarget)
-  const probes = new Set<number>([0, limit])
+  const probes = new Set<number>([0, scale - 1, scale, limit])
   for (let i = 1; i <= 4096; i++) {
     probes.add(Math.floor((i * limit) / 4096))
     // A second sequence concentrates probes near the final decision.
     probes.add(limit - Math.ceil((i * i * limit) / (4096 * 4096)))
   }
-  assert.equal(limit, plan.goal?.need ?? 1)
+  assert.equal(scale, plan.goal?.need ?? 1)
+  assert.ok(limit >= scale)
+  if (limit > scale) {
+    assert.ok(!plan.locked)
+    const last = phases.at(-1)!
+    assert.equal(last.from, limit)
+    assert.ok(last.kind === 'claim' || last.claims)
+    assert.ok(phases.slice(0, -1).every((p) => p.to < scale || (p.kind !== 'claim' && !p.claims)))
+  }
   {
     let start = 0
     for (const p of phases) {

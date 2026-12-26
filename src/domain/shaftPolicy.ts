@@ -39,15 +39,26 @@ type Action = {
 }
 // Every guarantee and post-reset balance is a grid point. A very large
 // manual requirement gets a sparse tail instead of widening all earlier cells.
-function balances(openings: Opening[], scale: number) {
+function balances(openings: Opening[], scale: number, delayed?: number) {
   const earnings = openings.map(({ e }) => e.xp)
   const needs = openings.flatMap((o) => o.goals.map((t) => t.need))
   const buffer = 2 * Math.max(1, ...earnings)
-  const upper = 2 * scale + buffer
+  const upper = 2 * Math.max(scale, delayed ?? 0) + buffer
   const limit = Math.max(upper, ...needs.map((x) => x + buffer))
   const stride = Math.max(500, Math.ceil(upper / 1024 / 500) * 500)
   const grid = new Set([0, ...earnings, ...needs, upper, limit])
   for (let x = stride; x < upper; x += stride) grid.add(x)
+  // A deferred claim compares the small remaining bank with keeping
+  // the full meter. Refine both balances for each possible XP reward.
+  if (delayed) {
+    for (const xp of new Set(earnings)) {
+      for (let i = 0; i <= 32; i++) {
+        const x = xp + (i * buffer) / 32
+        if (x <= limit) grid.add(x)
+        if (delayed + x <= limit) grid.add(delayed + x)
+      }
+    }
+  }
   for (let x = upper; x < limit; x *= 1.1) grid.add(x)
   return Float64Array.from([...grid].sort((a, b) => a - b))
 }
@@ -284,7 +295,7 @@ function grid(
   return { at: value, step, points, average: { low: bestLow, high: bestHigh, converged: width <= 1 } }
 }
 
-export function shaftPolicy(events: Encounter[], pin?: string) {
+export function shaftPolicy(events: Encounter[], pin?: string, delayed?: number) {
   const { fairy, extra } = events[0].details!
   const available = events.map((e) => !e.disabled && Number.isFinite(e.cost) && e.weight > 0)
   // Removing unavailable types preserves the probability of empty shafts.
@@ -313,5 +324,10 @@ export function shaftPolicy(events: Encounter[], pin?: string) {
   })
   // Bias the initial tie toward redemption to avoid trapping the initial
   // policy at the top of the grid. Subsequent comparisons use actual rewards.
-  return grid(openings, layouts, balances(openings, scale), (x) => Math.min(x, scale * 2) * rate * 0.999999)
+  return grid(
+    openings,
+    layouts,
+    balances(openings, scale, delayed),
+    (x) => Math.min(x, scale * 2) * rate * 0.999999,
+  )
 }

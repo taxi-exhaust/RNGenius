@@ -7,7 +7,7 @@ import { dropOdds } from './drops'
 import { experiment, slayer } from './independent'
 import { frozen, nucleus } from './pools'
 import { enabled, type RunConfig } from './settings'
-import { forecast, optimize, planningRange, policy, requirement, type Guide } from './strategy'
+import { forecast, optimize, policy, requirement, type Guide } from './strategy'
 import { planMineshaft } from './mineshaft'
 // Chest distributions are expensive and independent of the stored progress.
 // The worker keeps just one floor in memory while the user changes XP or Pity.
@@ -84,9 +84,13 @@ export function calculate(
     { ...g, lang: null, autoAuction: null },
     market,
   ])
-  const limit = Math.max(planningRange(events, s.meterTarget), corpses ? 0 : xp)
-  if (lastPolicy?.key !== key || lastPolicy.limit !== limit)
-    lastPolicy = { key, limit, compiled: policy(events, limit, g, s.planLength, s.meterTarget) }
+  // A larger manual balance can widen the grid and change interpolation.
+  // Restore the regular grid on return, but reuse it throughout the chart.
+  const balance = corpses || g.objective === 'next' ? 0 : xp
+  if (lastPolicy?.key !== key || Math.max(balance, lastPolicy.compiled.coverage) !== lastPolicy.limit) {
+    const compiled = policy(events, balance, g, s.planLength, s.meterTarget)
+    lastPolicy = { key, limit: Math.max(balance, compiled.coverage), compiled }
+  }
   const { compiled } = lastPolicy
   const plan = optimize(events, xp, g, s.planLength, compiled)
   if (includeGuide && !lastPolicy.guide) lastPolicy.guide = forecast(events, plan, compiled.v)

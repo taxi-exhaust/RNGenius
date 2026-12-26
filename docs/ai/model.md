@@ -37,9 +37,13 @@ Hold prices and modifiers fixed. Both average-reward solvers use damped linear s
 
 ### Current XP and chart ranges
 
-`optimize` evaluates the actual balance directly. `forecast` samples a single cycle using the same evaluator and continuation, probing thresholds and grid transitions, then bisecting detected changes to integer XP. Sampling can miss very short intervals. A Kismet cutoff can vary within a phase.
+`optimize` evaluates the actual balance directly. `forecast` uses the same evaluator and continuation. `guide.scale` marks 100% and `guide.limit` is the last displayed XP. If Auto prefers another action at 100% and the cycle has positive value, look for the first recommended guarantee beyond the scale. A claim on one corpse lane counts. Stop the search at the larger of two cycles and the highest eligible requirement, capped at 10¹² XP. Keep the original endpoint for pins and when no claim is found. Always use actual XP for advice beyond the chart.
 
-[intervals.ts](../../src/domain/intervals.ts) simplifies the chart only. Measure each original length up to the next start against the full scale. Discard only when `100 × length / scale < discardPercent`. Keep the exact 100% action separate from redistribution. If all earlier ranges are short, retain the longest one, breaking ties by earliest start. Split each interior gap once, giving the odd XP to the left. Extend the nearest surviving strategy over edge gaps. Merge adjacent equivalent Superpairs actions with the same target and feather count.
+For delayed guarantees, refine the continuation near the balances before and after a claim. Use a denser grid within the solver budget, preserving reachable steps where possible and widening the tail for distant requirements. Cache this policy across the search range. A manual balance beyond it can need a wider grid. Rebuild the regular grid on return. See the [five-activity tests and M6 backward induction](../../tests/overflow.test.ts).
+
+Probe thresholds and grid transitions, sample consecutive XP just past 100%, then widen the spacing and bisect detected changes to integer XP. Sampling can miss very short intervals. A Kismet cutoff can vary within a phase.
+
+[intervals.ts](../../src/domain/intervals.ts) simplifies the chart only. Measure each original length up to the next start against the 100% scale. Discard only when `100 × length / scale < discardPercent`. Preserve the action at 100% and the exact endpoint, even for a one-XP claim. If all earlier ranges are short, retain the longest one, breaking ties by earliest start. Split each interior gap once, giving the odd XP to the left. Extend the nearest surviving strategy over edge gaps. Merge adjacent equivalent Superpairs actions with the same target and feather count.
 
 Keep the raw guide for All ranges. Never derive current advice, prices, odds, earnings or shaft decisions from simplified cards. See [chart tests](../../tests/chart.test.ts) and [timeline tests](../../tests/timeline.test.ts).
 

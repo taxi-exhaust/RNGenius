@@ -5,6 +5,7 @@ export function redistributeIntervals(
   phases: readonly Phase[],
   limit: number,
   percent: number,
+  scale = limit,
 ): { phases: Phase[]; discarded: number } {
   const last = phases.at(-1)
   const count = phases.length - (last?.from === limit ? 1 : 0)
@@ -18,7 +19,10 @@ export function redistributeIntervals(
   for (let i = 0; i < count; i++) {
     const phase = phases[i]
     const length = (phases[i + 1]?.from ?? limit) - phase.from
-    if ((100 * length) / limit >= percent) kept.push(phase)
+    // The reference action can now be inside the chart. Even a single
+    // XP at that mark must survive a large discard threshold.
+    const reference = scale < limit && phase.from <= scale && scale <= phase.to
+    if (reference || (100 * length) / scale >= percent) kept.push(phase)
     if (length > maxLength) {
       longest = phase
       maxLength = length

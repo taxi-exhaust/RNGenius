@@ -48,6 +48,7 @@
 - **[M3](qa/catacombs.webp)** — 关闭钥匙，将 Kismet Feather 的**买入价**设为 `1B`。在 1 XP 时，当前应选 Recombobulator 3000，100% 目标为 First Master Star。测试后清空自定义买价。
 - **[M4](qa/kismet.webp)** — 锁定 [Spirit Mask](qa/mask.webp)，选**本次收益**，输入 43,950 XP。检查 [Obsidian Chest](qa/chest.webp) 和[重抽区间](qa/kismet-ranges.webp)。在 39,145–87,899 XP 内，首抽净利润低于所示门槛时才使用 Kismet。43,950 XP 时，门槛应为 115,086.05 金币，目标命中率 1.72%，扣除羽毛支出后[每次通关平均多赚 23,890.21 金币](qa/kismet-profit.webp)。切到**长期收益**并考虑 32 次通关，应建议保留首抽。
 - **[F5](qa/f5-profit.webp)** — 在 19,050 XP 时，Recombobulator 3000 的命中率应为 100%。出现目标即扣除 XP，即使不开箱也会扣除。本次通关仅增加一次 300 XP。
+- **[M6](qa/m6-switch.zh-CN.webp)** — 加成选「全部关闭」，目标选「自动」，选「长期收益」并考虑 32 次通关。6,770 XP（100%）和 6,907 XP 均应选 Fourth Master Star。点「下一区间」应跳到 6,908 XP（102.04%）并建议选 Recombobulator 3000。核对「全部区间」。输入 7,070 XP 后，应按实际 XP 给出建议，不高亮任何区间。锁定 Recombobulator 3000 后，图表终点应恢复为 6,770 XP。
 - **[M7](qa/m7.webp)** — 锁定 Wither Catalyst，选**本次收益**，输入 5,210 XP。即使首抽已命中，Bedrock Chest 的门槛也应为 652,644.11 金币。核对[总命中率 26.42%](qa/m7-profit.webp)。改为[锁定 Necron Dye 并输入 1,000,000 XP](qa/m7-guarantee.webp)，模型应按两抽均保底计算，只扣一次 XP。
 
 ## Slayer

@@ -171,6 +171,24 @@ test('Joint grid agrees with exhaustive enumeration of all targets and 16 openin
   }
 })
 
+test('A delayed guarantee on one corpse lane ends the chart while other lanes keep targeting', () => {
+  const events = [
+    encounter({
+      details: { sharedTarget: 0 },
+      goals: [independent('scale', 10, 0.05, 100), independent('later', 20, 0.5, 200)],
+    }),
+    encounter({ goals: [independent('other', 100, 0.05, 100)] }),
+  ]
+  const plan = optimize(events, 10, { ...base, objective: 'next' })
+  const { scale, limit, phases } = forecast(events, plan)
+  assert.equal(scale, 10)
+  assert.equal(limit, 20)
+  assert.equal(plan.phase.claims, 0)
+  assert.deepEqual(phases.at(-1)?.byType, ['later', 'other'])
+  assert.equal(phases.at(-1)?.kind, 'target')
+  assert.equal(phases.at(-1)?.claims, 1)
+})
+
 test('Forecast covers the range without gaps, preserving exact guarantee boundaries', () => {
   const e = encounter()
   const guide = forecast([e], optimize([e], 5, base, 8))

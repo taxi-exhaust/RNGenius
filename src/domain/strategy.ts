@@ -148,8 +148,27 @@ function cycleFor(events: Encounter[], requested = ''): Cycle | undefined {
   }
   return best
 }
+function meterScale(goal?: { need: number }) {
+  return Math.max(1, Math.ceil(goal?.need ?? 1))
+}
 export function planningRange(events: Encounter[], requested = '') {
-  return Math.max(1, Math.ceil(cycleFor(events, requested)?.need ?? 1))
+  return meterScale(cycleFor(events, requested))
+}
+
+// A mixed corpse action can redeem a guarantee on just one of its lanes.
+function claims(p: Phase) {
+  return p.kind === 'claim' || !!p.claims
+}
+
+// Bound the search even if waiting or skipping remains optimal everywhere.
+// Include one more cycle and every eligible item's own guarantee.
+function searchEnd(events: Encounter[], cycle: Cycle) {
+  let end = 2 * cycle.need
+  for (const e of events) {
+    if (e.disabled || !e.weight || !Number.isFinite(e.cost)) continue
+    for (const t of e.goals) if (!t.dominatedPair) end = Math.max(end, t.need)
+  }
+  return Math.min(1e12, Math.ceil(end))
 }
 
 function netOption(e: Encounter, value: number) {
@@ -165,6 +184,7 @@ export function continuation(
   horizon: number,
   rate: number,
   cycle = cycleFor(events),
+  refine = false,
 ) {
   const available = events.filter((e) => !e.disabled && e.weight > 0 && Number.isFinite(e.cost))
   if (horizon <= 1 || !available.length)
@@ -193,26 +213,41 @@ export function continuation(
   // Align save, top-up and redemption on one lattice when affordable.
   // Ananke can move directly between different targets' thresholds.
   let alignPairs = false
-  if (cycle && events.length === 1 && !events[0].kismet && Number.isInteger(dx)) {
+  const denseEnd = refine && cycle && !pairs ? Math.min(ceiling, 2 * cycle.need + reach) : ceiling
+  if (cycle && events.length === 1 && (!events[0].kismet || refine) && Number.isInteger(dx)) {
     const steps = pairs ? [ANANKE_XP, ...pairs.map((t) => t.need)] : [cycle.need]
     if (steps.every(Number.isInteger)) {
       let spacing = dx
       for (let b of steps) while (b) [spacing, b] = [b, spacing % b]
-      const extent = pairs && best < ceiling / 3 ? best : ceiling
-      if (extent / spacing <= (pairs ? limit / 2 : 2048)) {
+      const extent = pairs && best < ceiling / 3 ? best : denseEnd
+      if (extent / spacing <= (pairs || refine ? limit / 2 : 2048)) {
         dx = spacing
         alignPairs = !!pairs && dx > 1
       }
     }
   }
+  // When the best claim is delayed, the value of the small carry after
+  // spending a requirement determines the switch. Resolve both sides of
+  // that transaction on a finer grid, keeping earned-XP steps aligned.
+  if (refine && (!pairs || events[0].allowAnankeLoss)) {
+    const subdivisions = Math.min(32, Math.floor((limit * dx) / (2 * denseEnd)))
+    if (subdivisions > 1) dx = Math.max(1, dx / subdivisions)
+  }
   // A missed match can retain up to one feather beyond a guarantee.
   const end = Math.min(ceiling, best + ANANKE_XP)
   const aligned =
     pairs && !events[0].allowAnankeLoss ? paybackGrid(pairs, events[0].xp, end, horizon) : undefined
-  const split = aligned ? end : best < ceiling / 3 && (canBuy || ceiling / dx > limit) ? best : ceiling
+  const sparseTail = denseEnd < ceiling
+  const split = aligned
+    ? end
+    : sparseTail
+      ? denseEnd
+      : best < ceiling / 3 && (canBuy || ceiling / dx > limit)
+        ? best
+        : ceiling
   const nearStep = Math.max(dx, split / (split < ceiling ? limit / 2 : limit))
   const count = Math.ceil(split / nearStep)
-  const step = Math.max(nearStep, (ceiling - split) / Math.max(1, limit - count))
+  const step = sparseTail ? nearStep : Math.max(nearStep, (ceiling - split) / Math.max(1, limit - count))
   const grid = aligned ?? new Set<number>([0])
   grid.add(ceiling)
   if (!aligned)
@@ -222,7 +257,12 @@ export function continuation(
       // backwards through future saves, purchases and matches.
       if (alignPairs) grid.add(i * nearStep - 1)
     }
-  for (let i = 0; i * step + split < ceiling; ++i) grid.add(split + i * step)
+  // A distant dye or custom threshold must not coarsen the first cycles.
+  if (sparseTail) {
+    for (let n = split; n < ceiling; n += Math.max(step, n / 64)) grid.add(n)
+  } else {
+    for (let i = 0; i * step + split < ceiling; ++i) grid.add(split + i * step)
+  }
   const requirements = new Set((pairs ?? available.flatMap((e) => e.goals)).map((t) => t.need))
   for (const need of requirements) {
     const max = pairs ? featherLimit(0, need) : 0
@@ -374,40 +414,47 @@ type Future = {
   cycle?: Cycle
   average?: AverageBounds
 }
-function shaftFuture(events: Encounter[], cycle: Cycle | undefined): Future {
-  const values = shaftPolicy(events, cycle?.locked ? cycle.id : undefined)
-  return { ...values, rate: 0, span: 0, cycle }
-}
-
 export function policy(
   events: Encounter[],
   xp: number,
   g: Pick<Global, 'objective'>,
   horizon = 32,
   requested = '',
-): { turns: number; xpValue: number; v: Future } {
-  const turns = g.objective === 'long' ? horizon : 1
+): { turns: number; xpValue: number; v: Future; coverage: number } {
+  const shaft = events[0]?.details?.fairy !== undefined && g.objective === 'long'
+  const turns = shaft ? 0 : g.objective === 'long' ? horizon : 1
   const cycle = cycleFor(events, requested)
-  if (events[0]?.details?.fairy !== undefined && g.objective === 'long') {
-    return { turns: 0, xpValue: 0, v: shaftFuture(events, cycle) }
-  }
-  if (turns === 0 && events.length === 1) {
-    const e = events[0]
-    if (cycle) return { turns, xpValue: 0, v: { ...repeatPolicy(e, cycle, xp), cycle, rate: 0, span: 0 } }
-    // With no eligible meter target each attempt earns the ordinary loot.
-    const value = net(e)
-    if (Number.isFinite(value))
-      return {
-        turns,
-        xpValue: 0,
-        v: { ...continuation(events, xp, 1, 0), average: { low: value, high: value, converged: true } },
-      }
-  }
   // Remaining XP cannot be worth more per point than buying it. Otherwise
   // cheap feathers would create profit simply by stockpiling unused XP.
   const price = events[0]?.anankePrice ?? Infinity
   const xpValue = turns > 1 ? Math.min(cycle?.rate ?? 0, price / ANANKE_XP) : 0
-  return { turns, xpValue, v: continuation(events, xp, turns, xpValue, cycle) }
+  function build(balance: number, refine: boolean): Future {
+    if (shaft) {
+      const values = shaftPolicy(events, cycle?.locked ? cycle.id : undefined, refine ? cycle?.need : undefined)
+      return { ...values, rate: 0, span: 0, cycle }
+    }
+    if (turns === 0 && events.length === 1) {
+      const e = events[0]
+      if (cycle) return { ...repeatPolicy(e, cycle, balance, refine), cycle, rate: 0, span: 0 }
+      // With no eligible meter target each attempt earns the ordinary loot.
+      const value = net(e)
+      if (Number.isFinite(value))
+        return { ...continuation(events, balance, 1, 0), average: { low: value, high: value, converged: true } }
+    }
+    return continuation(events, balance, turns, xpValue, cycle, refine)
+  }
+  // Compile the overflow only for a delayed guarantee. The chart, live
+  // ranking and any later cursor moves all use the same continuation.
+  let coverage = meterScale(cycle)
+  const auto = turns !== 1 && cycle && !cycle.locked && cycle.rate > 0
+  let v = build(auto ? coverage : Math.max(coverage, xp), false)
+  if (auto && !claims(evaluator(events, v).evaluate(coverage))) {
+    coverage = searchEnd(events, cycle)
+    v = build(Math.max(coverage, xp), true)
+  } else if (auto && !shaft && xp > coverage) {
+    v = build(xp, false)
+  }
+  return { turns, xpValue, v, coverage }
 }
 export type Phase = {
   from: number
@@ -433,7 +480,7 @@ export type Phase = {
   endCutoff?: number
   variedCutoff?: boolean
 }
-export type Guide = { limit: number; grid: number; phases: Phase[] }
+export type Guide = { scale: number; limit: number; grid: number; phases: Phase[] }
 
 type Scored = Pick<Ranked, 'id' | 'advantage' | 'valuePerXP' | 'guaranteed'>
 const order = (a: Scored, b: Scored) =>
@@ -878,25 +925,34 @@ export function independent(
   }
 }
 
-// Only one cycle is displayed. The solver still accounts for overfill
-// after a hit, and never clamps the player's actual XP to the chart width.
+// The scale marks 100%. Auto can continue to the first preferred guarantee
+// at or above that mark. Actual balances remain independent of the chart.
 export function forecast(events: Encounter[], plan: Plan, future?: Future): Guide {
-  const limit = Math.max(1, Math.ceil(plan.goal?.need ?? 1))
-  const cycle = cycleFor(events, plan.locked ? plan.goal?.id : undefined)
+  const scale = meterScale(plan.goal)
   const v =
     future ??
-    (plan.average
-      ? policy(events, Math.max(limit, plan.xp), { objective: 'long' }, 0, plan.locked ? plan.goal?.id : '').v
-      : continuation(events, Math.max(limit, plan.xp), plan.horizon, plan.xpValue, cycle))
+    policy(
+      events,
+      Math.max(scale, plan.xp),
+      { objective: plan.horizon === 1 ? 'next' : 'long' },
+      plan.horizon,
+      plan.locked ? plan.goal?.id : '',
+    ).v
   const { evaluate } = evaluator(events, v)
-  const probes = new Set<number>([0, 1, limit - 1, limit])
+  const cycle = v.cycle
+  const limit =
+    cycle && !cycle.locked && cycle.rate > 0 && !claims(evaluate(scale)) ? searchEnd(events, cycle) : scale
+  const probes = new Set<number>([0, 1, scale - 1, scale, limit])
   const add = (n: number) => {
     if (n >= 0 && n <= limit) {
       probes.add(Math.floor(n))
       probes.add(Math.ceil(n))
     }
   }
-  for (let i = 1; i < 1024; i++) add((limit * i) / 1024)
+  for (let i = 1; i < 1024; i++) add((scale * i) / 1024)
+  // Keep the original sampling density through 100%. Check the immediate
+  // overfill one XP at a time, then widen the search for remote guarantees.
+  for (let x = scale + 1; x < limit; x += Math.max(1, Math.floor((x - scale) / 256))) add(x)
   const offsets = new Set<number>()
   for (const e of events) {
     if (e.disabled || !Number.isFinite(e.cost)) continue
@@ -936,6 +992,7 @@ export function forecast(events: Encounter[], plan: Plan, future?: Future): Guid
   const phases: Phase[] = [evaluate(0)]
   function advance(next: Phase) {
     const last = phases.at(-1)!
+    if (last.to >= scale && claims(last)) return
     if (
       last.kind === next.kind &&
       last.id === next.id &&
@@ -955,6 +1012,18 @@ export function forecast(events: Encounter[], plan: Plan, future?: Future): Guid
       advance(next)
     }
   }
-  for (const x of [...probes].sort((a, b) => a - b)) if (x > 0) advance(evaluate(x))
-  return { limit, grid: v.step, phases }
+  let base: Phase | undefined
+  for (const x of [...probes].sort((a, b) => a - b)) {
+    if (x === 0) continue
+    advance(evaluate(x))
+    if (x === scale && limit > scale) base = { ...phases.at(-1)! }
+    if (x >= scale && claims(phases.at(-1)!)) break
+  }
+  // A non-paying meter may have no claim at all. Never invent one or
+  // stretch the chart to an unrelated expensive item in that case.
+  if (base && !claims(phases.at(-1)!)) {
+    while (phases.at(-1)!.from > scale) phases.pop()
+    phases[phases.length - 1] = base
+  }
+  return { scale, limit: phases.at(-1)!.to, grid: v.step, phases }
 }

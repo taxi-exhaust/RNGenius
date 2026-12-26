@@ -70,6 +70,22 @@ export function Guide() {
       ) : (
         <>
           <h3>{t('Switching points', '策略切换点')}</h3>
+          {guide.limit > guide.scale && (
+            <p className="note">
+              {t(
+                `100% marks the guarantee for ${item(plan.goal.id)}. The chart recommends a guaranteed drop at ${number(guide.limit)} XP.`,
+                `100% 是 ${item(plan.goal.id)} 的保底线。图表建议在 ${number(guide.limit)} XP 时领取保底。`,
+              )}
+            </p>
+          )}
+          {plan.xp > guide.limit && (
+            <p className="profit-advice">
+              {t('Beyond chart · ', '超出图表范围 · ')}
+              {number(plan.xp)} XP · {phaseText(plan.phase, ui).label}
+              <AnankeNote phase={plan.phase} ui={ui} />
+              <KismetNote phase={plan.phase} ui={ui} compact />
+            </p>
+          )}
           <p className="note">
             {t(
               'All ranges are shown here. Choose one to set and save XP at its start.',
@@ -99,8 +115,8 @@ export function Guide() {
           )}
           <section className="bands">
             {guide.phases.map((p) => {
-              const x = Math.min(Math.floor(plan.xp), guide.limit)
-              const active = x >= p.from && x <= p.to
+              const x = Math.floor(plan.xp)
+              const active = plan.xp <= guide.limit && x >= p.from && x <= p.to
               const a = phaseText(p, ui)
               const decision = active ? plan.phase : p
               return (
@@ -108,7 +124,7 @@ export function Guide() {
                   type="button"
                   className={'band ' + p.kind + (active ? ' active' : '')}
                   key={p.from}
-                  disabled={p.to < Math.min(guide.limit, Math.floor(bonusXP))}
+                  disabled={p.to < Math.floor(bonusXP)}
                   onClick={() => {
                     change({ xp: Math.max(0, p.from - bonusXP) })
                     close()
@@ -117,8 +133,8 @@ export function Guide() {
                   <span>
                     <b>{range(p)}</b>
                     <span className="band-percent">
-                      {percentXP(p.from, guide.limit)}
-                      {p.to !== p.from ? ' – ' + percentXP(p.to, guide.limit) : ''}
+                      {percentXP(p.from, guide.scale)}
+                      {p.to !== p.from ? ' – ' + percentXP(p.to, guide.scale) : ''}
                     </span>
                     {active && <small>{t('Your XP', '当前进度')}</small>}
                   </span>

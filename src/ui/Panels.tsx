@@ -205,15 +205,17 @@ function Meter() {
       </div>
     )
   const x = s.xp + data.bonusXP
-  const current = Math.min(x, target.need)
-  const percent = percentXP(current, target.need, 1)
-  const shown = Number(percent.slice(0, -1))
+  const current = plan.locked ? Math.min(x, target.need) : x
+  const percent = percentXP(current, target.need, current > target.need ? 2 : 1)
+  const shown = Number(percent.slice(0, -1).replaceAll(',', ''))
   const meterText = number(current) + ' / ' + number(target.need) + ' XP'
   const name = item(target.id)
   const advice =
     plan.phase.kind === 'hold'
       ? t('Ready · Cost exceeds value', '已满 · 成本高于当前估值')
-      : !plan.locked && (page === 'frozen-corpses' || (guide && guide.phases.at(-1)?.id !== target.id))
+      : !plan.locked &&
+          (page === 'frozen-corpses' ||
+            (guide && (guide.limit > guide.scale || guide.phases.at(-1)?.id !== target.id)))
         ? t('Meter scale', '进度条基准')
         : t('100% goal', '满进度目标')
   return (
@@ -244,7 +246,7 @@ function Meter() {
             aria-valuetext={meterText}
             aria-valuenow={shown}
             aria-valuemin={0}
-            aria-valuemax={100}
+            aria-valuemax={Math.max(100, shown)}
           >
             <span title={meterText}>{meterText}</span>
             <strong className="pixel">{percent}</strong>
@@ -257,7 +259,7 @@ function Meter() {
           {x > target.need && (
             <small>
               +{number(x - target.need)} XP{' '}
-              {plan.locked ? t('carried over', '结余') : t('above scale', '超出刻度')}
+              {plan.locked ? t('carried over', '结余') : t('above 100%', '超出 100% 基准')}
             </small>
           )}
         </div>

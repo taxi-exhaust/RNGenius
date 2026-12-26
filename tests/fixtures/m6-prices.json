@@ -1,0 +1,134 @@
+{
+  "DUNGEON_CHEST_KEY": {
+    "buy": 481872.6
+  },
+  "ENCHANTMENT_FEATHER_FALLING_6": {
+    "sell": 0
+  },
+  "ENCHANTMENT_GIANT_KILLER_7": {
+    "sell": 39713908.892500006
+  },
+  "ENCHANTMENT_INFINITE_QUIVER_6": {
+    "sell": 0
+  },
+  "ENCHANTMENT_REJUVENATE_1": {
+    "sell": 10453.872500000001
+  },
+  "ENCHANTMENT_REJUVENATE_2": {
+    "sell": 14756.212500000001
+  },
+  "ENCHANTMENT_REJUVENATE_3": {
+    "sell": 46412.5
+  },
+  "ENCHANTMENT_ULTIMATE_BANK_1": {
+    "sell": 0
+  },
+  "ENCHANTMENT_ULTIMATE_BANK_2": {
+    "sell": 0
+  },
+  "ENCHANTMENT_ULTIMATE_BANK_3": {
+    "sell": 0
+  },
+  "ENCHANTMENT_ULTIMATE_COMBO_1": {
+    "sell": 0
+  },
+  "ENCHANTMENT_ULTIMATE_COMBO_2": {
+    "sell": 0
+  },
+  "ENCHANTMENT_ULTIMATE_JERRY_1": {
+    "sell": 0
+  },
+  "ENCHANTMENT_ULTIMATE_JERRY_2": {
+    "sell": 0
+  },
+  "ENCHANTMENT_ULTIMATE_JERRY_3": {
+    "sell": 0
+  },
+  "ENCHANTMENT_ULTIMATE_LAST_STAND_1": {
+    "sell": 40133.28375
+  },
+  "ENCHANTMENT_ULTIMATE_LAST_STAND_2": {
+    "sell": 56289.277500000004
+  },
+  "ENCHANTMENT_ULTIMATE_NO_PAIN_NO_GAIN_1": {
+    "sell": 2073.84875
+  },
+  "ENCHANTMENT_ULTIMATE_NO_PAIN_NO_GAIN_2": {
+    "sell": 0
+  },
+  "ENCHANTMENT_ULTIMATE_SWARM_1": {
+    "sell": 758634.4325000001
+  },
+  "ENCHANTMENT_ULTIMATE_WISDOM_1": {
+    "sell": 113572.77
+  },
+  "ENCHANTMENT_ULTIMATE_WISDOM_2": {
+    "sell": 186358.0375
+  },
+  "ENCHANTMENT_ULTIMATE_WISE_1": {
+    "sell": 13645.472500000002
+  },
+  "ENCHANTMENT_ULTIMATE_WISE_2": {
+    "sell": 13391.78375
+  },
+  "ESSENCE_UNDEAD": {
+    "sell": 438.84499999999997
+  },
+  "ESSENCE_WITHER": {
+    "sell": 1830.2325
+  },
+  "FEL_SKULL": {
+    "sell": 2850600
+  },
+  "FOURTH_MASTER_STAR": {
+    "sell": 46082585.63125
+  },
+  "FUMING_POTATO_BOOK": {
+    "sell": 1308437.6975
+  },
+  "GIANTS_SWORD": {
+    "sell": 44221099.0591
+  },
+  "GIANT_TOOTH": {
+    "sell": 1.0862500000000002
+  },
+  "HOT_POTATO_BOOK": {
+    "sell": 41995.11625
+  },
+  "KISMET_FEATHER": {
+    "buy": 1495429
+  },
+  "MASTER_SKULL_TIER_4": {
+    "sell": 6557940
+  },
+  "NECROMANCER_LORD_BOOTS": {
+    "sell": 142845
+  },
+  "NECROMANCER_LORD_CHESTPLATE": {
+    "sell": 7603600
+  },
+  "NECROMANCER_LORD_HELMET": {
+    "sell": 141884.7
+  },
+  "NECROMANCER_LORD_LEGGINGS": {
+    "sell": 2660480
+  },
+  "NECROMANCER_SWORD": {
+    "sell": 7128300
+  },
+  "PRECURSOR_EYE": {
+    "sell": 22392219.059100002
+  },
+  "RECOMBOBULATOR_3000": {
+    "sell": 9875002.07375
+  },
+  "SADAN_BROOCH": {
+    "sell": 989.57375
+  },
+  "SOULWEAVER_GLOVES": {
+    "sell": 3611080
+  },
+  "SUMMONING_RING": {
+    "sell": 9029499.0494
+  }
+}

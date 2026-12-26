@@ -26,6 +26,7 @@ import { art } from './paths'
 import {
   packMarkers,
   packCaptions,
+  extendedTicks,
   openingAt,
   percentXP,
   switchPercent,
@@ -186,7 +187,7 @@ function Callouts({
   row: MarkerLayout
   width: number
   parts: Phase[]
-  current: Phase
+  current?: Phase
   readout: Phase
   percentages: string[]
   setPosition: (x: number) => void
@@ -230,7 +231,7 @@ function Callouts({
                 width: (100 * card) / width + '%',
                 marginLeft: (100 * left) / width + '%',
               }}
-              disabled={phase.to < Math.min(limit, Math.floor(ui.data.bonusXP))}
+              disabled={phase.to < Math.floor(ui.data.bonusXP)}
               aria-pressed={active}
               title={range(phase) + ' · ' + detail}
               aria-label={number(phase.from) + ' XP · ' + percentages[index] + ' · ' + detail}
@@ -317,9 +318,9 @@ export function Timeline({ guide }: { guide: Guide }) {
   const frozen = page === 'frozen-corpses'
   const [zoom, setZoom] = useState<[number, number]>()
   const [hover, setHover] = useState<number>()
-  const { limit } = guide
+  const { limit, scale } = guide
   const { phases, discarded } = useMemo(() => {
-    const chart = redistributeIntervals(guide.phases, limit, s.discardPercent)
+    const chart = redistributeIntervals(guide.phases, limit, s.discardPercent, scale)
     for (const p of chart.phases) {
       if (p.sourceFrom === undefined || !p.id || (p.kind !== 'target' && p.kind !== 'claim')) continue
       const goal = data.drops[p.id]
@@ -329,8 +330,9 @@ export function Timeline({ guide }: { guide: Guide }) {
       if (p.from < at && at <= p.to) p.claimAt = at
     }
     return chart
-  }, [guide, limit, s.discardPercent, data.drops])
+  }, [guide, limit, scale, s.discardPercent, data.drops])
   const saved = s.xp + data.bonusXP
+  const beyond = saved > limit
   const position = clamp(saved, 0, limit)
   const [origin, end] = zoom ?? [0, limit]
   // An exact entry or a range selection can move XP outside the zoomed view.
@@ -346,7 +348,7 @@ export function Timeline({ guide }: { guide: Guide }) {
   const parts = phases.filter(inView)
   const index = phases.findIndex((p) => containsXP(p, position))
   const current = phases[index]
-  const previous = phases[index - 1]
+  const previous = phases[beyond ? index : index - 1]
   const next = phases[index + 1]
   // The readout, hover and accessible value use the original intervals.
   // Never paint a whole simplified band with the action at the cursor.
@@ -404,7 +406,7 @@ export function Timeline({ guide }: { guide: Guide }) {
   )
   const captions = switchPercent(
     parts.map((p) => p.from),
-    limit,
+    scale,
   )
   const opening = {
     open: t('Open', '开启'),
@@ -414,13 +416,22 @@ export function Timeline({ guide }: { guide: Guide }) {
     missing: t('Set price', '设置价格'),
     claim: t('Claim', '领取'),
   }
-  const xpAndPercent = (x: number) => number(x) + ' XP · ' + percentXP(x, limit)
+  const xpAndPercent = (x: number) => number(x) + ' XP · ' + percentXP(x, scale)
   const axisWidth = Math.max(1, width - gutter)
   const xPixel = (x: number) => clamp((x - origin) / span) * axisWidth
+  const ticks = !zoom && limit > scale ? extendedTicks(scale, limit, axisWidth) : undefined
   const lanes = frozen ? corpses : ['']
   const markers = (
     <>
-      <div className="track-grid" />
+      {ticks ? (
+        ticks.map(
+          (x) =>
+            x !== scale &&
+            x > 0 && <span key={x} className="switch-line grid-line" style={{ left: percent(x) }} />,
+        )
+      ) : (
+        <div className="track-grid" />
+      )}
       {page === 'experimentation' &&
         parts.map((p) => {
           if (!p.feathers) return null
@@ -438,6 +449,9 @@ export function Timeline({ guide }: { guide: Guide }) {
         (p) =>
           p.from > origin &&
           p.from < end && <span key={p.from} className="switch-line" style={{ left: percent(p.from) }} />,
+      )}
+      {scale < limit && origin <= scale && scale <= end && (
+        <span className="reference-line" style={{ left: percent(scale) }} />
       )}
     </>
   )
@@ -465,7 +479,7 @@ export function Timeline({ guide }: { guide: Guide }) {
             row={layout}
             width={width}
             parts={parts}
-            current={current}
+            current={beyond ? undefined : current}
             readout={mapped}
             percentages={captions}
             setPosition={setPosition}
@@ -579,7 +593,11 @@ export function Timeline({ guide }: { guide: Guide }) {
             )
           })}
           <div className="axis-overlay" style={{ '--minimum': percent(minimum) } as CSSProperties}>
-            <span className="you" aria-hidden="true" style={{ left: percent(position) }} />
+            <span
+              className={'you' + (beyond ? ' beyond' : '')}
+              aria-hidden="true"
+              style={{ left: percent(position) }}
+            />
             {hover !== undefined && tip && (
               <span
                 className="phase-tip"
@@ -604,7 +622,13 @@ export function Timeline({ guide }: { guide: Guide }) {
               value={Math.round(sliderXP)}
               aria-label={xpLabel}
               aria-describedby={sliderNote ? 'slider-note' : undefined}
-              aria-valuetext={[xpAndPercent(sliderXP), description(readout, ui)].filter(Boolean).join(' · ')}
+              aria-valuetext={[
+                xpAndPercent(beyond ? saved : sliderXP),
+                beyond && t('Beyond chart', '超出图表范围'),
+                description(readout, ui),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
               onPointerMove={move}
               onPointerLeave={() => setHover(undefined)}
               onPointerDown={() => setHover(undefined)}
@@ -615,15 +639,34 @@ export function Timeline({ guide }: { guide: Guide }) {
             />
           </div>
         </div>
-        <div className={'ticks' + (zoom ? ' zoomed' : '')} aria-hidden="true">
-          {[0, 1, 2, 3, 4].map((tick) => {
-            const x = origin + Math.round((tick * span) / 4)
-            return (
-              <span className="tick-text" key={tick} title={xpAndPercent(x)}>
-                {zoom ? number(x) : tick * 25 + '%'}
-              </span>
-            )
-          })}
+        <div className={'ticks' + (zoom ? ' zoomed' : ticks ? ' extended' : '')} aria-hidden="true">
+          {ticks
+            ? ticks.map((x) => (
+                <span
+                  className={'tick-text' + (x === scale ? ' reference' : '')}
+                  key={x}
+                  title={xpAndPercent(x)}
+                  style={{
+                    left: percent(x),
+                    transform:
+                      xPixel(x) < 28
+                        ? 'none'
+                        : xPixel(x) > axisWidth - 28
+                          ? 'translateX(-100%)'
+                          : 'translateX(-50%)',
+                  }}
+                >
+                  {percentXP(x, scale)}
+                </span>
+              ))
+            : [0, 1, 2, 3, 4].map((tick) => {
+                const x = origin + Math.round((tick * span) / 4)
+                return (
+                  <span className="tick-text" key={tick} title={xpAndPercent(x)}>
+                    {zoom ? number(x) : tick * 25 + '%'}
+                  </span>
+                )
+              })}
         </div>
       </div>
 
@@ -633,7 +676,7 @@ export function Timeline({ guide }: { guide: Guide }) {
           <button
             className="plain-btn"
             type="button"
-            disabled={!previous || data.bonusXP >= position || previous.to < Math.floor(data.bonusXP)}
+            disabled={!previous || data.bonusXP >= saved || previous.to < Math.floor(data.bonusXP)}
             onClick={() => previous && setPosition(previous.from)}
             aria-label={t('Previous interval', '上一区间')}
           >
@@ -650,7 +693,10 @@ export function Timeline({ guide }: { guide: Guide }) {
           </button>
         </div>
         <div className="readout" aria-live="polite">
-          <span>{matches ? range(original) : xpAndPercent(saved)}</span>
+          <span>
+            {beyond && t('Beyond chart · ', '超出图表范围 · ')}
+            {matches ? range(original) : xpAndPercent(saved)}
+          </span>
           <AnankeNote phase={readout} ui={ui} />
           <b className="interval-action">{phaseText(readout, ui).label}</b>
           <KismetNote phase={readout} ui={ui} compact />

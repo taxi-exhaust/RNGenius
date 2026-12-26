@@ -293,7 +293,11 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
                                 : t('Select now', '现在选择')}
                             </span>
                           )}
-                          {goal && <span className="at-goal">{t('100% goal', '保底目标')}</span>}
+                          {goal && (
+                            <span className="at-goal">
+                              {pinned ? t('100% goal', '保底目标') : t('100% reference', '100% 基准')}
+                            </span>
+                          )}
                           {pinned && (
                             <span>
                               <IconPin size={13} aria-hidden="true" />
