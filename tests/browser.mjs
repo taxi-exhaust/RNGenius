@@ -206,6 +206,7 @@ const activityNames = {
   experimentation: 'Experiments',
 }
 const activities = Object.keys(activityNames)
+const siteTitle = 'RNGenius | SkyBlock RNG Calculator'
 const published = 'https://taxi-exhaust.github.io' + prefix
 const entries = new Map()
 const metadata = async (page) => {
@@ -238,10 +239,7 @@ const checkStaticPages = async () => {
       entries.set(path, info)
       assert.equal(info.url, published + path)
       assert.equal(info.lang, dir ? 'zh-CN' : 'en')
-      assert.equal(
-        info.title,
-        slug ? activityNames[slug] + ' · RNGenius' : 'RNGenius · SkyBlock RNG Calculator',
-      )
+      assert.equal(info.title, slug ? activityNames[slug] + ' · ' + siteTitle : siteTitle)
       assert.ok(info.description.trim())
       assert.equal(info.image, published + dir + 'preview.jpg')
       if (!slug) assert.equal((await page.request.get(root + dir + 'preview.jpg')).status(), 200)
@@ -261,7 +259,7 @@ const checkStaticPages = async () => {
   assert.deepEqual((await page.locator('loc').allTextContents()).sort(), pages.map((info) => info.url).sort())
   await page.close()
   step(
-    'Both languages expose crawlable activity links, short titles, unique descriptions and matching sitemap entries without JavaScript',
+    'Both languages preserve the full site title, crawlable links, unique descriptions and matching sitemap entries without JavaScript',
   )
 }
 const checkRoute = async (path) => {

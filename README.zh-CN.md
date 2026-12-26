@@ -1,4 +1,4 @@
-# RNGenius · SkyBlock RNG Calculator
+# RNGenius | SkyBlock RNG Calculator
 
 [English](README.md) · 简体中文 | **[打开计算器](https://taxi-exhaust.github.io/RNGenius/zh-CN/)** · [玩家指南](docs/guide.zh-CN.md) · [各玩法指南](docs/activities.zh-CN.md)
 

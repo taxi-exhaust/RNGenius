@@ -3,6 +3,8 @@ import type { Language } from '../domain/settings'
 import { language, routeNames } from './language'
 
 export type Page = Route | 'home'
+const calculatorName = 'SkyBlock RNG Calculator'
+const siteTitle = 'RNGenius | ' + calculatorName
 export const site = 'https://taxi-exhaust.github.io/RNGenius/'
 export const pagePath = (page: Page, lang: Language) =>
   (lang === 'zh' ? 'zh-CN/' : '') + (page === 'home' ? '' : page + '/')
@@ -35,8 +37,8 @@ export function pageInfo(page: Page, lang: Language) {
       '在 Experimentation Table 的 Superpairs 中选哪本附魔书？按书价、配对成功率和 RNG Meter 已存 XP，计算使用几根 Ananke Feather 最划算。',
     ),
   }
-  const heading = page === 'home' ? 'SkyBlock RNG Calculator' : routeNames[page].name
-  const title = page === 'home' ? 'RNGenius · ' + heading : heading + ' · RNGenius'
+  const heading = page === 'home' ? calculatorName : routeNames[page].name
+  const title = page === 'home' ? siteTitle : heading + ' · ' + siteTitle
   const description = descriptions[page]
   const url = site + pagePath(page, lang)
   const image = site + pagePath('home', lang) + 'preview.jpg'
