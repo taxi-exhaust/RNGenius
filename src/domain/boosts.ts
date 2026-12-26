@@ -1,9 +1,9 @@
 import type { Route } from './data'
 import { defaults, type Settings } from './settings'
-import { frozenCrystals } from './pools'
+import { frozenCrystals, nucleusCrystals } from './pools'
 
-// Presets include Frozen Corpses crystals. Mayor perks, Nucleus crystals,
-// player stats, trade settings, targets, paid actions and XP stay independent.
+// Presets include held Crystals. Mayor perks, player stats, trade settings,
+// targets, paid actions and XP stay independent.
 export function bonusPreset(page: Route, boss: number, on: boolean): Partial<Settings> {
   const level = (max: number) => (on ? max : 0)
   const common: Partial<Settings> = { pity: level(10) }
@@ -26,6 +26,7 @@ export function bonusPreset(page: Route, boss: number, on: boolean): Partial<Set
       return {
         ...common,
         ...echoes,
+        locks: on ? [...nucleusCrystals] : [],
         minersBlessing: on,
         highRoller: on,
         mole: level(100),

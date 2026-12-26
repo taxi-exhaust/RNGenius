@@ -8,10 +8,10 @@ import {
 import { type Mode } from '../domain/settings'
 import { amount, number } from './language'
 import { corpses, roman } from '../domain/data'
-import { frozenKeys, nucleusCrystals } from '../domain/pools'
+import { frozenKeys } from '../domain/pools'
 import { useUI } from './context'
 import { Select, Dialog, Sprite, Segments } from './components'
-import { HeldCrystals, Num, Switch } from './SettingsControls'
+import { Num, Switch } from './SettingsControls'
 
 function TradeModes() {
   const { t, g, change } = useUI()
@@ -117,10 +117,7 @@ function PoolSettings() {
           <p className="setting-hint">{t.strategy.sharedHint}</p>
         </>
       ) : (
-        <>
-          <SapphireMethod />
-          <HeldCrystals ids={nucleusCrystals} />
-        </>
+        <SapphireMethod />
       )}
     </div>
   )
@@ -215,10 +212,7 @@ export function StrategyHelp() {
       {(page === 'frozen-corpses' || page === 'crystal-nucleus') && (
         <>
           <h3>{t.common.heldCrystals}</h3>
-          <p>
-            {t.strategy.crystalsHint}
-            {page === 'frozen-corpses' && t.strategy.frozenCrystalsHint}
-          </p>
+          <p>{t.strategy.crystalsHint}</p>
         </>
       )}
     </Dialog>

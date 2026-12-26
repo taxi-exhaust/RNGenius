@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { bonusPreset, previousBonuses, modifierDefaults } from '../src/domain/boosts'
 import { defaults } from '../src/domain/settings'
 import { routes } from '../src/domain/data'
-import { frozenCrystals } from '../src/domain/pools'
+import { frozenCrystals, nucleusCrystals } from '../src/domain/pools'
 
-test('All on and All off include Frozen Corpse crystals and can be undone without losing a later XP edit', () => {
+test('All on and All off include held Crystals and can be undone without losing a later XP edit', () => {
   for (const page of routes) {
     const s = {
       ...defaults(page),
@@ -39,14 +39,15 @@ test('All on and All off include Frozen Corpse crystals and can be undone withou
       'level',
       'score',
       'keySource',
+      'sapphire',
       'autoDye',
       'fee',
       'bonusGuarantee',
       'match',
     ])
       assert.ok(!Object.hasOwn(on, key))
-    if (page === 'frozen-corpses') {
-      assert.deepEqual(on.locks, frozenCrystals)
+    if (page === 'frozen-corpses' || page === 'crystal-nucleus') {
+      assert.deepEqual(on.locks, page === 'frozen-corpses' ? frozenCrystals : nucleusCrystals)
       assert.deepEqual(off.locks, [])
     } else assert.ok(!Object.hasOwn(on, 'locks'))
     for (const [key, v] of Object.entries(off)) if (key !== 'locks') assert.ok(v === false || v === 0)
@@ -108,6 +109,6 @@ test('Resetting the modifiers panel preserves target, costs, rules and activity 
     ])
       assert.equal(Object.hasOwn(patch, k), false, k)
   }
-  assert.equal(Object.hasOwn(modifierDefaults('crystal-nucleus', 0, 'F7', 4), 'locks'), false)
+  assert.deepEqual(modifierDefaults('crystal-nucleus', 0, 'F7', 4).locks, [])
   assert.deepEqual(modifierDefaults('frozen-corpses', 0, 'F7', 4).locks, [])
 })

@@ -33,11 +33,13 @@ For a quick check, try navigation, change XP, then edit a price. For a change to
 - At 2,486,200 XP in **Long term**, only Lapis should open. The [per-encounter average](qa/overview.webp) counts skips as zero. Check all four **Profit if opened** cards. [Tungsten](qa/profit.webp) loses about 653k coins now and gains about 534k in XP value. At 2,500,000 XP, claim Shattered Locket from Vanguard.
 - Select **Next action** at 20,000 XP. Open [Plan a single Mineshaft](qa/mineshaft.webp) and enter one each of Lapis, Umber and Tungsten. After Lapis, **Hit** should show 500 XP and **Miss** 20,500 XP. A normal shaft allows four bodies. Adding Vanguard replaces them with one Vanguard. Close the planner and confirm 20,000 stored XP.
 - In **Next action**, enable **Preselect one target for the chart**. At 80,000 XP change [Discard short intervals](qa/short-intervals.webp) from 0% to 2%. The visible card should start at 80,000. The exact action stays **Claim Refined Umber**, the full range stays 60,000–99,999 and profit stays unchanged.
-- Under [**Modifiers → Crystals you hold**](qa/crystals.webp), choose Onyx and check 1/5. Try **All on**, **All off** and **Undo**. The count should reach 5/5, then 0/5, then return to 1/5. Check that Crystal Nucleus keeps its own selections under **Strategy settings**.
+- Under [**Modifiers → Crystals you hold**](qa/crystals.webp), choose Onyx and check 1/5. Try **All on**, **All off** and **Undo**. The count should reach 5/5, then 0/5, then return to 1/5.
 
 ## Crystal Nucleus
 
-In [Crystal Nucleus](qa/nucleus.webp), compare both **Sapphire Crystal source** options. **Lowest cost** should pick the cheaper of six robot parts and a Precursor Apparatus. Check the cost per run.
+In Crystal Nucleus, compare both **Sapphire Crystal source** options under **Strategy settings**. **Lowest cost** should pick the cheaper of six robot parts and a Precursor Apparatus. Check the cost per run.
+
+Under [**Modifiers → Crystals you hold**](qa/nucleus.webp), select only Ruby and check 1/2. **All on** should select both Crystals (2/2), **All off** should clear them (0/2) and **Undo** should restore just Ruby (1/2). **Reset** should clear both. Repeat on a phone. The Sapphire source and Frozen Corpses selections should stay unchanged.
 
 Choose **Next action**. Set **Discard short intervals** to 0%. **All ranges** should start at 0, 1, 8,000, 20,000, 35,000, 450,000 and 1,000,000 XP. At 7,999 XP select Divan Fragment. One step to the right should claim it. Change the threshold from 1.2% to 1.21%. The 20,000 XP card should disappear while the claim at 8,000 XP and all seven exact ranges remain.
 

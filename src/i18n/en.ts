@@ -498,8 +498,8 @@ export const en = {
     wikiYear: (year: number) => `Wiki, Year ${year}`,
     unknownYear: 'Current year unavailable. Auto assumes 1×.',
     dyeMultiplier: 'Dye multiplier',
-    frozenPresetHint:
-      'Also selects or clears all five held Crystals. Mayor perks stay unchanged. Undo restores your original choices.',
+    crystalPresetHint:
+      'Also selects or clears all held Crystals for this activity. Mayor perks stay unchanged. Undo restores your original choices.',
     presetHint: 'Max or zero perk levels. Mayor perks, personal stats and costs stay as entered.',
     presets: 'Bonus presets',
     allOn: 'All on',
@@ -934,8 +934,7 @@ export const en = {
     sapphireHint:
       'Lowest cost compares one Precursor Apparatus with the sum of all six robot parts. You can also choose one method directly. Each run pays for just that method.',
     crystalsHint:
-      'Choose every Crystal you currently hold. Each one leaves the drop pool, which changes the chances of the remaining items. Clear it once you use it.',
-    frozenCrystalsHint: ' In Modifiers, All on selects all five Crystals and All off clears them.',
+      'In Modifiers, select the Crystals you hold. Each one leaves the drop pool, which changes the chances of the remaining items. Clear it once you use it. All on selects every Crystal for this activity. All off clears the selection.',
     objective: 'Optimize for',
     savedFor: 'Saved for ',
     guide: 'Guide',

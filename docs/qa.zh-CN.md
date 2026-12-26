@@ -33,11 +33,13 @@
 - 在**长期收益**下输入 2,486,200 XP，应只开 Lapis。[每具平均收益](qa/overview.webp)中跳过的尸体按零计。检查四张**开启收益**卡片。[Tungsten](qa/profit.webp) 本次约亏 65.3 万金币，XP 价值约增加 53.4 万金币。达到 2,500,000 XP 时，应建议从 Vanguard 领取 Shattered Locket。
 - 选**本次收益**，输入 20,000 XP。打开[单次 Mineshaft 开启规划](qa/mineshaft.webp)，填入 Lapis、Umber 和 Tungsten 各一具。开启 Lapis 后，**已命中**分支应显示 500 XP，**未命中**应显示 20,500 XP。普通矿井最多四具，加入 Vanguard 后应仅剩一具 Vanguard。关闭规划后已存 XP 应仍为 20,000。
 - 在**本次收益**下开启**主图预选同一目标**。输入 80,000 XP，将[丢弃短区间](qa/short-intervals.webp)从 0% 改为 2%。图上当前卡片的起点应变为 80,000 XP，实际操作仍为**领取 Refined Umber**，完整区间仍为 60,000–99,999 XP，收益保持不变。
-- 在[**加成设置 → 已持有的 Crystal**](qa/crystals.zh-CN.webp)中选中 Onyx，计数应为 1/5。依次点击**全部开启**、**全部关闭**和**撤销**，计数应依次变为 5/5、0/5 和 1/5。确认 Crystal Nucleus 在**策略设置**中保留自己的选择。
+- 在[**加成设置 → 已持有的 Crystal**](qa/crystals.zh-CN.webp)中选中 Onyx，计数应为 1/5。依次点击**全部开启**、**全部关闭**和**撤销**，计数应依次变为 5/5、0/5 和 1/5。
 
 ## Crystal Nucleus
 
-在 [Crystal Nucleus](qa/nucleus.webp) 的 **Sapphire 水晶获取方式**中分别选两种材料。选择**最低成本**时，应采用 6 种 Automaton 零件和 Precursor Apparatus 中更便宜的方案。核对每次成本。
+在 Crystal Nucleus 的**策略设置 → Sapphire 水晶获取方式**中分别选两种材料。选择**最低成本**时，应采用 6 种 Automaton 零件和 Precursor Apparatus 中更便宜的方案。核对每次成本。
+
+在[**加成设置 → 已持有的 Crystal**](qa/nucleus.webp) 中只选 Ruby，计数应为 1/2。点击**全部开启**应选中两项（2/2），**全部关闭**应清空选择（0/2），**撤销**应恢复为只选 Ruby（1/2）。点击**重置**应清空两项。在手机上重复检查。Sapphire 水晶获取方式和 Frozen Corpses 的水晶选择应保持不变。
 
 选**本次收益**，将**丢弃短区间**设为 0%。**全部区间**的起点应为 0、1、8,000、20,000、35,000、450,000 和 1,000,000 XP。7,999 XP 时应建议选择 Divan Fragment，按一次右方向键后应建议领取。将阈值从 1.2% 调到 1.21%，图上的 20,000 XP 卡片应消失，8,000 XP 处的领取建议和全部七个原始区间应保留。
 

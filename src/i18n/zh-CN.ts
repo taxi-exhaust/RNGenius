@@ -479,7 +479,7 @@ export const zh: typeof en = {
     wikiYear: (year) => `Wiki，第 ${year} 年`,
     unknownYear: '当年度数据缺失，自动模式按 1 倍计。',
     dyeMultiplier: 'Dye 概率倍率',
-    frozenPresetHint: '同时勾选或清空五种已持有的 Crystal。市长加成保持不变。撤销可恢复原来的选择。',
+    crystalPresetHint: '同时勾选或清空当前玩法的所有 Crystal。市长加成保持不变。撤销可恢复原来的选择。',
     presetHint: '加成等级设为最高或归零，市长加成、个人属性与成本输入保持不变。',
     presets: '加成预设',
     allOn: '全部开启',
@@ -860,8 +860,8 @@ export const zh: typeof en = {
       '勾选表示允许计算器考虑这种尸体，钥匙太贵时仍会建议跳过。四类共用进度。满进度时自动模式仍会比较其他目标。跳过的尸体按零金币、零新增 XP 计入平均值。',
     sapphireHint:
       '最低成本会比较一个 Precursor Apparatus 与六种 Automaton 零件的总价。你也可直接指定方式，每次只扣除所选方式的成本。',
-    crystalsHint: '可多选当前持有的 Crystal。它们会移出掉落池，其他物品的概率随之变化。用掉后请取消勾选。',
-    frozenCrystalsHint: '在加成设置中，全部开启会勾选五种 Crystal，全部关闭会清空选择。',
+    crystalsHint:
+      '在加成设置中勾选当前持有的 Crystal。它们会移出掉落池，其他物品的概率随之变化。用掉后请取消勾选。全部开启会勾选当前玩法的所有 Crystal，全部关闭会清空选择。',
     objective: '优化目标',
     savedFor: '独立保存 · ',
     guide: '说明',

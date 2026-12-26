@@ -20,9 +20,11 @@
 
 **每轮成本怎么填？**
 
-在「策略设置」中选「最低成本」，比较六种 Automaton 零件的总价和一个 Precursor Apparatus 的价格。已有 Ruby 或 Jasper 水晶就勾上。加成预设不会改变这两项选择。
+在「加成设置 → 已持有的 Crystal」中勾选已有的 Ruby 或 Jasper 水晶。「全部开启」会勾选两项，「全部关闭」会清空选择，「撤销」可恢复原来的选择。
 
-[![图中较便宜的是 Precursor Apparatus，每轮约 25.4 万金币。打开高级策略设置可核对钥匙、蛋、指南针和每轮通行费。](qa/activity-nucleus.zh-CN.webp)](qa/activity-nucleus.zh-CN.webp)
+在「策略设置 → Sapphire 水晶获取方式」中选「最低成本」，比较六种 Automaton 零件的总价和一个 Precursor Apparatus 的价格。
+
+[![加成设置中已勾选 Ruby。最低成本方案为 Precursor Apparatus，约 25.4 万金币。高级策略设置中每轮通行费为 2,500 金币。](qa/activity-nucleus.zh-CN.webp)](qa/activity-nucleus.zh-CN.webp)
 
 在「高级策略设置 → Crystal 成本」里填每轮分摊的通行费。例如一张通行证花了 10,000 金币，跑四轮就填 **2,500**。
 

@@ -20,9 +20,11 @@ At **2,499,500 XP** with **Long term**, leave the meter empty and open **Lapis**
 
 **How do I set the cost per run?**
 
-In **Strategy settings**, choose **Lowest cost** to compare six robot parts with one Precursor Apparatus. Mark any Ruby or Jasper Crystal you already hold. Modifier presets leave these two choices unchanged.
+Under **Modifiers → Crystals you hold**, mark any Ruby or Jasper Crystal you already have. **All on** selects both, **All off** clears them and **Undo** restores your original choices.
 
-[![Lowest cost picks a Precursor Apparatus at 254k. Advanced strategy settings shows the key, egg, compass and pass costs for one run.](qa/activity-nucleus.webp)](qa/activity-nucleus.webp)
+Under **Strategy settings → Sapphire Crystal source**, choose **Lowest cost** to compare six robot parts with one Precursor Apparatus.
+
+[![Ruby is selected in Modifiers. Lowest cost picks a Precursor Apparatus at 254k. Advanced strategy settings show a pass cost of 2,500 per run.](qa/activity-nucleus.webp)](qa/activity-nucleus.webp)
 
 Under **Advanced strategy settings → Crystal costs**, divide the pass fee by your runs. A 10,000-coin pass over four runs costs **2,500 per run**.
 

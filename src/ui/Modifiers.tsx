@@ -2,7 +2,7 @@ import { Group, HeldCrystals, Num, Switch, PerkField, Inline } from './SettingsC
 import { IconRotateClockwise, IconArrowBackUp, IconPlus, IconMinus } from '@tabler/icons-react'
 import { bonusPreset, previousBonuses } from '../domain/boosts'
 import { loot, roman } from '../domain/data'
-import { fairChance, frozenCrystals } from '../domain/pools'
+import { fairChance, frozenCrystals, nucleusCrystals } from '../domain/pools'
 import { type Settings } from '../domain/settings'
 import { useUI } from './context'
 import { dyeEffect } from '../market/rotation'
@@ -55,6 +55,7 @@ function Nucleus() {
   const { t } = useUI()
   return (
     <>
+      <HeldCrystals ids={nucleusCrystals} />
       <Group open icon="CRYSTAL" title={t.boosts.nucleusRolls}>
         <Switch k="minersBlessing" label="Miner’s Blessing" note={t.boosts.minersBlessingHint} />
         <Switch k="highRoller" label="High Roller" note={t.boosts.highRollerHint} />
@@ -310,10 +311,7 @@ export function Modifiers() {
       return s[key as keyof Settings] === v
     })
   const shortcuts = (
-    <div
-      className="presets"
-      title={page === 'frozen-corpses' ? t.boosts.frozenPresetHint : t.boosts.presetHint}
-    >
+    <div className="presets" title={on.locks ? t.boosts.crystalPresetHint : t.boosts.presetHint}>
       <div role="group" aria-label={t.boosts.presets}>
         <button className="plain-btn" type="button" aria-pressed={active(on)} onClick={() => apply(on)}>
           <span className="crisp">{t.boosts.allOn}</span>
