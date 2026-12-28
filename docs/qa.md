@@ -30,12 +30,12 @@ For a quick check, try navigation, change XP, then edit a price. For a change to
 
 ### Recent and live prices
 
-On desktop and phone, select **Recent** under **Strategy settings → Item prices**. Check that the [Recent prices by SkyCofl](https://sky.coflnet.com/data) link appears directly below the selector in both languages. Switching to **Live** should hide it. Switch back to **Recent** to restore it.
+In both languages on desktop and phone, check that the source link below **Strategy settings → Item prices** appears only when **Recent** is selected.
 
 Use the [browser suite’s simulated feeds and clock](../tests/browser.mjs) for these checks.
 
 1. On Frozen Corpses, **Strategy settings → Item prices** should default to **Recent**. Check that Suspicious Scrap costs `150k`. Switch to **Live** and verify that the price changes. Reload. Frozen Corpses should keep **Live** and Crystal Nucleus should still use **Recent**.
-2. Switch Frozen Corpses back to **Recent**. After 59 minutes, reload and press **Refresh prices**. The live feeds should refresh, with no second SkyCofl request. After an hour, check that no request starts until you refresh again.
+2. Switch Frozen Corpses back to **Recent**. After 59 minutes, reload and press **Refresh prices**. The live feeds should refresh, without another request for recent prices. After an hour, check that no request starts until you refresh again.
 3. After that refresh, Suspicious Scrap should cost `160k`. Shattered Locket has no recent quote in the fixture, so its buy price should still match the live BIN of `600M`.
 
 ## Frozen Corpses

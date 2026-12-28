@@ -10,14 +10,14 @@
 | [Player guide](../guide.md)                                                 | Explain shared controls and how to read recommendations, XP ranges and prices.                                                                                                                                           |
 | [Activity guides](../activities.md)                                         | Answer a specific player question for each mode. Link directly to the activity and show the setting that changes the decision. Link back to the player guide for shared steps.                                           |
 | [Contributor guide](../../CONTRIBUTING.md) and [interface checks](../qa.md) | Put setup and release steps in the contributor guide. Keep reproducible UI checks and their expected results in the interface checklist.                                                                                 |
-| [Credits](../credits.md)                                                    | Document sources and attribution. Preserve original license notices.                                                                                                                                                     |
+| [Credits](../credits.md)                                                    | Give each source a link and a short description of its contribution. Preserve license notices. Keep implementation details in the model reference. Other pages can link to the credits.                                  |
 | [AGENTS.md](../../AGENTS.md) and [docs/ai](./)                              | Keep general workflow and pointers in AGENTS.md. Keep detailed documentation guidance here and formulas, assumptions, limits and solver invariants in the [model reference](model.md). Use English for agent references. |
 
 ## Maintain bilingual illustrated guides
 
 English is the default for human readers. Update the matching `.zh-CN.md` page in the same change. Put reciprocal language links at the top. Match examples, caveats and destinations across languages. Use localized UI labels and the original game item names.
 
-For player instructions, use a short question, an annotated screenshot and a brief caption explaining what to do. Retain the inputs needed to reproduce the result and any irreversible consequence. Distinguish estimates and unconfirmed mechanics from guaranteed outcomes.
+For player instructions, use a short question, an embedded annotated screenshot and a brief caption explaining what to do. Retain the inputs needed to reproduce the result and any irreversible consequence. Distinguish estimates and unconfirmed mechanics from guaranteed outcomes.
 
 ## Capture the current UI
 

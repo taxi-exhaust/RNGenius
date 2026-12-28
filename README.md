@@ -18,12 +18,12 @@ In [this example](docs/qa/m3.png), pick **Recombobulator 3000** at 1,200 XP and 
 
 [![The yellow marker shows the current target. The next card marks the switch at 2,408 XP. From 6,648 XP, save XP instead.](docs/qa/m3-switch.webp)](docs/qa/m3-switch.webp)
 
-The chart uses built-in prices. RNGenius defaults to **Recent** prices from [SkyCofl](https://sky.coflnet.com/data). Switch [**Item prices**](docs/guide.md#check-prices) to **Live** to compare profits at current market prices. Check **Recommended now** before setting your target in game.
+This example uses built-in prices. The calculator defaults to recent median prices. To compare profits at current prices, switch [**Item prices**](docs/guide.md#check-prices) to **Live**. Check **Recommended now** before setting your target in game.
 
 No login or API key is needed. Your browser saves XP and settings locally. Use the language menu at the top right to switch to Chinese.
 
-## Credits and feedback
+## Project links
 
-Built by [taxi-exhaust](https://github.com/taxi-exhaust) with data from the [Hypixel API](https://api.hypixel.net/), [SkyCofl](https://sky.coflnet.com/data) and the [Hypixel SkyBlock Wiki community](https://hypixelskyblock.minecraft.wiki/w/RNG_Meters). RNGenius is independent of Hypixel and Mojang.
+RNGenius is an independent calculator with no affiliation to Hypixel or Mojang.
 
 [Sources and credits](docs/credits.md) · [Code license (AGPL-3.0-only)](LICENSE) · [Report an issue](https://github.com/taxi-exhaust/RNGenius/issues) · [Contribute](CONTRIBUTING.md)

@@ -59,16 +59,20 @@ Tap an item and choose **Set as meter target** to compare just that item with sa
 
 ## Check prices
 
-Choose [**Strategy settings → Item prices**](qa/strategy.webp) for each activity, floor, boss tier or Superpairs stake.
+### Should I use Recent or Live prices?
 
-- **Recent** (default) uses SkyCofl median prices, typically based on the last 48 hours. Bazaar buys and sales use the same unit price before tax. Auction House sales still include any fees and instant sale discount.
+Open **Strategy settings → Item prices**. The example below switches M3 to **Live**. Each activity, floor, boss tier or Superpairs stake saves its own choice.
+
+<a href="qa/guide-price-mode.webp"><img src="qa/guide-price-mode.webp" width="414" alt="Open Strategy settings for M3, then select Live beside Recent in the Item prices row." /></a>
+
+- **Recent** (default) uses median prices, usually from the last 48 hours. Bazaar buys and sales use the same price before tax. Auction House sales still include fees and any instant sale discount.
 - **Live** uses the latest available Bazaar orders and Auction House BIN listings. Choose it to see how the current spread and available quantities affect profit.
 
-With **Recent** selected, tap [Recent prices by SkyCofl](https://sky.coflnet.com/data) just below **Item prices** to see the data source. Switching to **Live** hides this link.
+If an item has no recent price, the calculator uses its live quote or falls back to saved or built-in prices. Both modes compare NPC prices when enabled. Check **Missing prices** for costs without quotes or drops valued at zero.
 
-If a recent price is missing or SkyCofl is unavailable, that item uses its live, saved or built-in quote. Both modes compare NPC prices when enabled. Use **Missing prices** to find missing costs or drops valued at zero.
+Opening the calculator or pressing **Refresh prices** updates live quotes. For one hour, reloading the page or pressing **Refresh prices** reuses the same recent prices. The calculator won’t refresh them automatically when the hour ends.
 
-Live feeds refresh on entry and on request. Selecting **Recent** or refreshing prices reuses SkyCofl data for up to an hour. There’s no automatic hourly refresh.
+### How do I set my own price?
 
 [![A custom Net sell price of 10M for Recombobulator 3000. The arrow beside the price restores the automatic quote.](qa/guide-price.webp)](qa/guide-price.webp)
 
