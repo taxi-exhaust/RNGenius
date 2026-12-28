@@ -276,7 +276,7 @@ h2.pixel {
 }
 /* Keep the English glyphs on their original grid in both languages.
    Smaller labels use the regular system stack at the full text size. */
-:lang(zh-CN):is(h2.pixel, .dialog-content > header h2, .settings-tabs [role='tab']) {
+:lang(zh-CN):is(h2.pixel, .dialog-content > header h2, .price-settings h2, .settings-tabs [role='tab']) {
   font-weight: 700;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;

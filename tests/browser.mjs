@@ -177,10 +177,19 @@ const settingsTab = async (label) => {
 }
 const strategy = () => settingsTab('Strategy settings')
 const checkPriceCredit = async (label) => {
-  const credit = role('link', label, $('.trade-modes'))
+  const credit = role('link', label, $('.market-board'))
   assert.equal(await credit.isVisible(), true)
   assert.equal(await credit.getAttribute('href'), 'https://sky.coflnet.com/data')
-  assert.equal(await role('link', /SkyCofl/, $('.site-footer')).count(), 0)
+  assert.equal(await role('link', /SkyCofl/).count(), 1)
+  assert.ok(
+    await credit.evaluate((link) => {
+      const board = link.closest('.market-board').getBoundingClientRect()
+      const box = link.getBoundingClientRect()
+      const right = board.right - box.right
+      const bottom = board.bottom - box.bottom
+      return right >= 0 && right <= 24 && bottom >= 0 && bottom <= 24
+    }),
+  )
 }
 const modifiers = () => settingsTab('Modifiers')
 const openSettings = async (chinese = false) => {
@@ -200,7 +209,6 @@ const discardInput = role('textbox', 'Discard short intervals', $('.strategy-pan
 const switchStarts = () =>
   $('.switch-point').evaluateAll((cards) => cards.map((card) => Number(card.dataset.start)))
 const trade = async (side, mode) => {
-  await strategy()
   await sideButton(side, mode).click()
   await ready()
   assert.equal(await sideButton(side, mode).getAttribute('aria-pressed'), 'true')
@@ -337,6 +345,7 @@ const layout = async () => {
       '.body-card',
       '.outlook',
       '.corpses',
+      '.price-settings',
       '.trade-modes',
       '.run-stats',
       '.run-stat',
@@ -557,11 +566,24 @@ const layout = async () => {
       const target = document.querySelector('.meter-detail').getBoundingClientRect()
       if (target.bottom > document.querySelector('.timeline').getBoundingClientRect().top + 1)
         chartErrors.push('target below timeline')
-      if (
-        document.querySelector('.toolbar .trade-modes') ||
-        (rail && !document.querySelector('.strategy-panel .trade-modes'))
-      )
-        chartErrors.push('trade controls')
+      const settings = document.querySelector('.settings-panel')
+      if (settings) {
+        const prices = document.querySelector('.price-settings')
+        if (
+          !prices?.querySelector('.trade-modes') ||
+          prices.getBoundingClientRect().bottom > settings.getBoundingClientRect().top + 1 ||
+          document.querySelectorAll('.trade-modes').length !== 1
+        )
+          chartErrors.push('price settings must appear once above the tabs')
+        const priceBar = prices.querySelector('.panel-header').getBoundingClientRect()
+        const tabBar = settings.querySelector('.settings-tabs').getBoundingClientRect()
+        if (priceBar.height !== tabBar.height) chartErrors.push('settings header heights differ')
+        const title = getComputedStyle(prices.querySelector('h2'))
+        const tab = getComputedStyle(settings.querySelector('[role=tab]'))
+        for (const key of ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'textTransform'])
+          if (title[key] !== tab[key]) chartErrors.push('price heading differs from tabs: ' + key)
+      }
+      if (rail && rail.bottom > innerHeight + 1) chartErrors.push('settings rail outside viewport')
     }
     return [
       ...chartErrors,
@@ -975,7 +997,8 @@ try {
   assert.equal(await $('.strategy-panel .type-chip').count(), 4)
   assert.equal(await $('.strategy-panel .crystal-locks').count(), 0)
   assert.equal(await $('.mod-panel .crystal-chip').count(), 5)
-  assert.equal(await $('.strategy-panel .trade-side').count(), 2)
+  assert.equal(await $('.price-settings .trade-side').count(), 2)
+  assert.equal(await $('.strategy-panel .trade-modes').count(), 0)
   await button('Breakdown').click()
   assert.equal(await $('.average-list button').count(), 4)
   assert.equal(
@@ -1209,9 +1232,15 @@ try {
   const sellCell = role('textbox', 'Shattered Locket · Net sell')
   const buyFeed = await buyCell.inputValue(),
     sellFeed = await sellCell.inputValue()
-  await edit('Shattered Locket · Buy', '12.5M')
+  await buyCell.fill('12.5M')
+  await buyCell.press('Tab')
+  // Tab reaches the next input before the worker finishes re-ranking.
+  assert.equal(await sellCell.inputValue(), '11760050')
+  await sellCell.press('Escape')
+  await ready()
   assert.equal(await buyCell.inputValue(), '12.5M')
-  assert.equal(await sellCell.inputValue(), sellFeed)
+  assert.equal(await sellCell.inputValue(), '11.8M')
+  assert.equal(await $('.price-cell.custom').count(), 1)
   await sellCell.fill('0')
   await sellCell.press('Tab')
   await ready()
@@ -1223,14 +1252,16 @@ try {
   assert.equal(await buyCell.getAttribute('aria-invalid'), 'true')
   await buyCell.press('Escape')
   assert.equal(await buyCell.inputValue(), '12.5M')
-  await edit('Shattered Locket · Buy', '')
-  assert.equal(await buyCell.inputValue(), buyFeed)
+  await edit('Shattered Locket · Buy', '1M')
   assert.equal(await sellCell.inputValue(), '0')
   await button('Restore price · Shattered Locket · Net sell').click()
   await ready()
+  assert.equal(await sellCell.inputValue(), '5M') // NPC offer beats the discounted BIN
+  await edit('Shattered Locket · Buy', '')
+  assert.equal(await buyCell.inputValue(), buyFeed)
   assert.equal(await sellCell.inputValue(), sellFeed)
   assert.equal(await $('.price-cell.custom').count(), 0)
-  step('Inline buy and net sell edits, shorthand, zero, Tab, Enter, Escape, clear and independent reset')
+  step('Buy edits update net sales, preserve explicit zero and restore NPC or feed prices on reset')
   await rowButton('Shattered Locket').click()
   const detail = role('dialog', 'Shattered Locket')
   await role('switch', 'Override Required XP', detail).click()
@@ -1417,6 +1448,7 @@ try {
   assert.equal((await $('.earnings-list .inline-link').count()) >= 6, true)
   await close()
   await trade('Sell', 'Order')
+  await strategy()
   await select('Plan for', '8')
   await pick('Next action', objective())
   await edit('Discard short intervals', 0.25)
@@ -1424,7 +1456,7 @@ try {
   await ready()
   await strategy()
   assert.equal(await xp(), '2,500,000')
-  assert.equal(await sideButton('Sell', 'Instant').getAttribute('aria-pressed'), 'true')
+  assert.equal(await sideButton('Sell', 'Order').getAttribute('aria-pressed'), 'true')
   assert.equal(await role('button', 'Long term', objective()).getAttribute('aria-pressed'), 'true')
   assert.equal(await role('combobox', 'Plan for').count(), 0)
   assert.equal(await discardInput.inputValue(), '1')
@@ -1770,12 +1802,13 @@ try {
   await trade('Buy', 'Order')
   await pick('M7')
   await strategy()
-  assert.equal(await sideButton('Buy', 'Instant').getAttribute('aria-pressed'), 'true')
+  assert.equal(await sideButton('Buy', 'Order').getAttribute('aria-pressed'), 'true')
   assert.equal(await chestKey.getAttribute('aria-checked'), 'true')
   await pick('M3')
   await strategy()
   assert.equal(await sideButton('Buy', 'Order').getAttribute('aria-pressed'), 'true')
   assert.equal(await chestKey.getAttribute('aria-checked'), 'false')
+  await trade('Buy', 'Instant')
   await pick('M7')
   await p.setViewportSize(previousSize)
   assert.equal(await xp(), '0')
@@ -1910,17 +1943,20 @@ try {
   assert.match(await $('.activity-note').innerText(), /2[59]0 Magic Find/)
   await edit('Stored XP', 263)
   await trade('Buy', 'Order')
+  await strategy()
   await select('Plan for', '8')
   await pick('Tier IV')
   assert.equal(await xp(), '263')
   await strategy()
-  assert.equal(await sideButton('Buy', 'Instant').getAttribute('aria-pressed'), 'true')
+  assert.equal(await sideButton('Buy', 'Order').getAttribute('aria-pressed'), 'true')
   assert.equal(await role('combobox', 'Plan for').inputValue(), '32')
   await pick('Tier III')
   await strategy()
   assert.equal(await role('combobox', 'Plan for').inputValue(), '8')
   assert.equal(await sideButton('Buy', 'Order').getAttribute('aria-pressed'), 'true')
   await pick('Revenant Horror', $('.type-panel'))
+  assert.equal(await sideButton('Buy', 'Order').getAttribute('aria-pressed'), 'true')
+  await trade('Buy', 'Instant')
   assert.equal(await xp(), '88,880')
   await lang(true)
   await p.reload()
@@ -1984,7 +2020,7 @@ try {
   await trade('Sell', 'Order')
   await pick('Beginner', $('.type-panel'))
   await strategy()
-  assert.equal(await sideButton('Sell', 'Instant').getAttribute('aria-pressed'), 'true')
+  assert.equal(await sideButton('Sell', 'Order').getAttribute('aria-pressed'), 'true')
   assert.equal(await button('Free run').getAttribute('aria-pressed'), 'true')
   await pick('Metaphysical', $('.type-panel'))
   assert.equal(await button('1 · 150 Bits').getAttribute('aria-pressed'), 'true')
@@ -2197,6 +2233,7 @@ try {
         if (size === 390) await checkGuides(false)
         await lang(true)
         if (size === 390) await checkGuides(true)
+        await checkPriceCredit('近期价格由 SkyCofl 提供')
         if (slug === 'frozen-corpses') assert.equal(await button('单次 Mineshaft 开启规划').isVisible(), true)
         await layout()
         await button('收益明细').click()
@@ -2219,7 +2256,7 @@ try {
           await role('button', '近期', role('group', '物品价格')).getAttribute('aria-pressed'),
           'true',
         )
-        await checkPriceCredit('近期价格由 SkyCofl 提供')
+        assert.equal(await $('.price-settings .external').count(), 0)
         assert.equal(await role('textbox', '丢弃短区间', $('dialog')).isVisible(), true)
         assert.equal(await $('dialog .trade-side').count(), 2)
         assert.equal(await $('dialog .crystal-options').isVisible(), false)
@@ -2289,6 +2326,18 @@ try {
     }
   }
   step('Held Crystal choices remain fully visible on short phone and desktop screens')
+  await p.setViewportSize({ width: 980, height: 1280 })
+  await open('catacombs')
+  await openSettings()
+  const sheetHeight = async () => (await $('dialog').boundingBox()).height
+  const expandedHeight = await sheetHeight()
+  assert.ok(expandedHeight > 0.9 * 1280 && expandedHeight < 1280)
+  await strategy()
+  assert.ok((await sheetHeight()) < expandedHeight)
+  await modifiers()
+  assert.equal(await sheetHeight(), expandedHeight)
+  await close()
+  step('The tablet settings dialog grows to the viewport limit and shrinks with the active tab')
   await p.setViewportSize({ width: 1150, height: 850 })
   assert.deepEqual(stats, { bazaar: 0, auctions: 0, mayor: 0, recent: 0 })
   await p.evaluate(() => sessionStorage.setItem('connected', 'true'))
@@ -2298,10 +2347,8 @@ try {
   assert.deepEqual(stats, { bazaar: 1, auctions: 2, mayor: 1, recent: 1 })
   const priceMode = role('group', 'Item prices')
   const checkPriceMode = async (label) => {
-    await strategy()
     assert.equal(await role('button', label, priceMode).getAttribute('aria-pressed'), 'true')
-    if (label === 'Recent') await checkPriceCredit('Recent prices by SkyCofl')
-    else assert.equal(await role('link', /SkyCofl/).count(), 0)
+    await checkPriceCredit('Recent prices by SkyCofl')
   }
   const scrapBuy = role('textbox', 'Suspicious Scrap · Buy')
   await checkPriceMode('Recent')
@@ -2320,7 +2367,7 @@ try {
   assert.equal(await scrapBuy.inputValue(), liveScrap)
   await role('link', 'Crystal Nucleus').click()
   await ready()
-  await checkPriceMode('Recent')
+  await checkPriceMode('Live')
   await role('link', 'Frozen Corpses').click()
   await ready()
   await checkPriceMode('Live')
@@ -2328,7 +2375,7 @@ try {
   await checkPriceMode('Recent')
   await search('SUSPICIOUS_SCRAP')
   assert.equal(await scrapBuy.inputValue(), '150k')
-  step('SkyCofl credit only under Recent, independent price mode per strategy and restored after reload')
+  step('SkyCofl stays at the bottom right of the ranking across price modes, activities and reloads')
 
   await p.clock.fastForward('00:59:00')
   await p.reload()

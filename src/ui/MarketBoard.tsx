@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import {
   IconSettings,
   IconArrowUp,
@@ -13,10 +13,10 @@ import {
 } from '@tabler/icons-react'
 import { items } from '../domain/data'
 import type { Ranked } from '../domain/strategy'
-import type { Quote } from '../market/pricing'
+import { pricing, type Quote } from '../market/pricing'
 import { useUI, useResults, type MarketScope } from './context'
 import { PriceCell } from './PriceCell'
-import { Money, Sprite, Loading, Select } from './components'
+import { External, Money, Sprite, Loading, Select } from './components'
 import { matches, Search } from './Market'
 import { useRanking } from './Panels'
 import { number } from './language'
@@ -38,7 +38,9 @@ type Row = {
 }
 
 function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
-  const { t, item, data, show, g, s, page } = useResults()
+  const { t, item, data, show, g, s, page, feeds } = useResults()
+  // Tab can move from Buy to Net sell before the worker finishes re-ranking.
+  const prices = useMemo(() => pricing(feeds.market, g, s.pricePerMote), [feeds.market, g, s.pricePerMote])
   const { d, label, value, info } = useRanking()
   const { dropLabel, hitLabel, meterHit, costOnly, natural, hit, format, tooltip } = useOdds()
   const manual = data.events[0].manualTargets
@@ -66,8 +68,8 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
     if (!matches(filter, id, name)) continue
     const target = targets.get(id)
     if ((scope === 'targets' && !target) || (scope === 'other' && target)) continue
-    const sell = data.prices.quote(id)
-    const buy = data.prices.quote(id, 'buy')
+    const sell = prices.quote(id)
+    const buy = prices.quote(id, 'buy')
     const missing = sell.missing || buy.missing || buy.partial
     if (scope === 'unpriced' && !missing && editing?.id !== id) continue
     const need = target?.target.need ?? data.drops[id]?.need ?? manual?.[id]
@@ -398,6 +400,7 @@ export function MarketBoard({ jump }: { jump?: { scope: MarketScope } }) {
         {g.sellMode === 'instant' ? instant : order}
       </div>
       {data ? <Offers scope={scope} filter={term} /> : <Loading />}
+      <External url="https://sky.coflnet.com/data">{t.board.recentSource}</External>
     </section>
   )
 }

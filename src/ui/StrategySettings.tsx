@@ -1,66 +1,10 @@
-import {
-  IconArrowDownLeft,
-  IconArrowUpRight,
-  IconCheck,
-  IconHelpCircle,
-  IconDeviceFloppy,
-  IconTag,
-} from '@tabler/icons-react'
-import { type Mode } from '../domain/settings'
+import { IconCheck, IconHelpCircle, IconDeviceFloppy } from '@tabler/icons-react'
 import { amount, number } from './language'
 import { corpses, roman } from '../domain/data'
 import { frozenKeys } from '../domain/pools'
 import { useUI } from './context'
-import { Select, Dialog, External, Sprite, Segments } from './components'
+import { Select, Dialog, Sprite, Segments } from './components'
 import { Num, Switch } from './SettingsControls'
-
-function TradeModes() {
-  const { t, g, change } = useUI()
-  const options: [Mode, string][] = [
-    ['instant', t.common.instant],
-    ['orders', t.common.order],
-  ]
-  return (
-    <div className="trade-modes">
-      <div className="strategy-row">
-        <span>
-          <IconTag aria-hidden="true" size={16} stroke={2.5} />
-          {t.strategy.itemPrices}
-        </span>
-        <Segments
-          label={t.strategy.itemPrices}
-          value={g.priceMode}
-          options={[
-            ['recent', t.strategy.recent],
-            ['live', t.strategy.live],
-          ]}
-          onChange={(priceMode) => change({ priceMode })}
-        />
-      </div>
-      {g.priceMode === 'recent' && (
-        <External url="https://sky.coflnet.com/data">{t.strategy.recentSource}</External>
-      )}
-      {(['buyMode', 'sellMode'] as const).map((key) => {
-        const buy = key === 'buyMode'
-        const Arrow = buy ? IconArrowDownLeft : IconArrowUpRight
-        return (
-          <div className="strategy-row trade-side" key={key}>
-            <span>
-              <Arrow aria-hidden="true" size={16} stroke={2.5} />
-              {buy ? t.common.buy : t.common.sell}
-            </span>
-            <Segments
-              label={buy ? t.strategy.buyMode : t.strategy.sellMode}
-              value={g[key]}
-              options={options}
-              onChange={(mode) => change({ [key]: mode })}
-            />
-          </div>
-        )
-      })}
-    </div>
-  )
-}
 
 function CorpseTypes() {
   const { s, t, change } = useUI()
@@ -192,10 +136,10 @@ export function StrategyHelp() {
         {t.strategy.advancedHint}
         {page === 'slayer' && t.strategy.questCosts}
       </p>
-      <h3>{t.strategy.itemPrices}</h3>
-      <p>{t.strategy.priceHint}</p>
-      <h3>{t.strategy.trades}</h3>
-      <p>{t.strategy.tradesHint}</p>
+      <h3>{t.prices.itemPrices}</h3>
+      <p>{t.prices.priceHint}</p>
+      <h3>{t.prices.trades}</h3>
+      <p>{t.prices.tradesHint}</p>
       <h3>{t.common.meterTarget}</h3>
       <p>{t.strategy.targetHint}</p>
       <h3>
@@ -324,7 +268,6 @@ export function StrategySettings() {
           {t.strategy.unpin}
         </button>
       )}
-      <TradeModes />
       {page === 'experimentation' && g.objective === 'long' && (
         <div className="pool-settings">
           <Switch k="allowAnankeLoss" label={t.strategy.allowPayback} />

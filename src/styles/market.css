@@ -253,6 +253,18 @@
   grid-column: -2;
   justify-self: end;
 }
+.market-board > .external {
+  width: fit-content;
+  margin: 0 var(--board-pad) 10px auto;
+  min-height: 24px;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 560;
+}
+.market-board > .external svg {
+  width: 14px;
+  height: 14px;
+}
 .market-toggle {
   min-height: 40px;
   padding-inline: 16px;

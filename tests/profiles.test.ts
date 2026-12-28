@@ -1,5 +1,6 @@
 import { test, type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
+import { routes } from '../src/domain/data'
 import { persist } from '../src/domain/settings'
 import { defaultLanguage, languages } from '../src/i18n'
 import {
@@ -118,7 +119,51 @@ test('Saved language IDs follow the registry and invalid IDs leave other prefere
   assert.equal(preferences.taxes, false)
 })
 
-test('Legacy trade sides and objective seed every profile once, leaving language, fees and manual quotes shared', (t) => {
+test('Price source and independent trade modes are shared across activities and difficulties', (t) => {
+  storage(t)
+  const { initial, preferences } = readPreferences()
+  assert.equal(preferences.priceMode, 'recent')
+  assert.equal(preferences.buyMode, 'instant')
+  assert.equal(preferences.sellMode, 'instant')
+  const shared = { ...preferences, priceMode: 'live', buyMode: 'orders' }
+  persist('global', shared)
+  for (const page of routes) {
+    const profile = readProfile(page, 0, 'M4', initial)
+    for (const key of ['priceMode', 'buyMode', 'sellMode']) assert.equal(key in profile, false)
+    saveProfile(page, 0, 'M4', profile)
+    assert.deepEqual(readPreferences(page, 0, 'M4').preferences, shared)
+  }
+})
+
+test('An upgrade adopts the active strategy’s prices and ignores other old choices after saving', (t) => {
+  storage(t)
+  persist('strategyDefaults', { buyMode: 'orders', sellMode: 'orders', objective: 'next' })
+  persist('boss0', { tier: 3, xp: 125.5 })
+  persist('strategy.boss0.tier3', { priceMode: 'live', sellMode: 'instant', objective: 'long' })
+  persist('strategy.boss0.tier4', { priceMode: 'recent', buyMode: 'instant', sellMode: 'orders' })
+  persist('strategy.M4', { priceMode: 'recent', buyMode: 'instant', sellMode: 'orders' })
+  const { preferences, initial } = readPreferences('slayer')
+  assert.equal(preferences.priceMode, 'live')
+  assert.equal(preferences.buyMode, 'orders')
+  assert.equal(preferences.sellMode, 'instant')
+  assert.deepEqual(initial, { objective: 'next' })
+  persist('global', preferences)
+  persist('strategyDefaults', initial)
+  const profile = readProfile('slayer', 0, 'F7', initial)
+  assert.equal(profile.objective, 'long')
+  const next = updateProfile('slayer', 0, 'F7', initial, profile, { tier: 4 })
+  assert.equal(next.objective, 'next')
+  assert.equal(next.xp, 125.5)
+  saveProfile('slayer', 0, 'F7', next)
+  for (const key of ['boss0', 'strategy.boss0.tier4']) {
+    const saved = JSON.parse(localStorage.getItem('rngenius.v1.' + key)!)
+    for (const field of ['priceMode', 'buyMode', 'sellMode']) assert.equal(field in saved, false)
+  }
+  assert.deepEqual(readPreferences('slayer').preferences, preferences)
+  assert.deepEqual(readPreferences('catacombs', 0, 'M4').preferences, preferences)
+})
+
+test('Legacy trade sides remain global while the old objective seeds each strategy', (t) => {
   storage(t)
   persist('global', {
     lang: 'zh',
@@ -129,19 +174,19 @@ test('Legacy trade sides and objective seed every profile once, leaving language
     overrides: { SHATTERED_PENDANT: { sell: 230000 } },
   })
   const { initial, preferences } = readPreferences()
-  assert.deepEqual(initial, { priceMode: 'recent', buyMode: 'orders', sellMode: 'instant', objective: 'next' })
+  assert.deepEqual(initial, { objective: 'next' })
+  assert.equal(preferences.priceMode, 'recent')
+  assert.equal(preferences.buyMode, 'orders')
+  assert.equal(preferences.sellMode, 'instant')
   assert.equal(preferences.lang, 'zh')
   assert.equal(preferences.taxes, false)
   assert.equal(preferences.overrides.SHATTERED_PENDANT.sell, 230000)
-  assert.equal('buyMode' in preferences, false)
+  assert.equal('objective' in preferences, false)
   persist('strategyDefaults', initial)
   persist('global', preferences)
   const frozen = readProfile('frozen-corpses', 0, 'F7', initial)
   saveProfile('frozen-corpses', 0, 'F7', {
     ...frozen,
-    priceMode: 'live',
-    buyMode: 'instant',
-    sellMode: 'orders',
     objective: 'long',
     planLength: 8,
     discardPercent: 0,
@@ -154,18 +199,13 @@ test('Legacy trade sides and objective seed every profile once, leaving language
   assert.equal(nu.discardPercent, 1)
   assert.deepEqual(nu.locks, [])
   const restored = readProfile('frozen-corpses', 0, 'F7', later)
-  assert.deepEqual(splitModes(restored).modes, {
-    priceMode: 'live',
-    buyMode: 'instant',
-    sellMode: 'orders',
-    objective: 'long',
-  })
+  assert.deepEqual(splitModes(restored).modes, { objective: 'long' })
   assert.equal(restored.planLength, 8)
   assert.equal(restored.discardPercent, 0)
   assert.deepEqual(restored.locks, ['ONYX_CRYSTAL'])
 })
 
-test('Each Normal and Master floor retains its own modes, target, progress and costs', (t) => {
+test('Each Normal and Master floor retains its own objective, target, progress and costs', (t) => {
   storage(t)
   const { initial } = readPreferences()
   const read = (floor: string) => readProfile('catacombs', 0, floor, initial)
@@ -174,7 +214,6 @@ test('Each Normal and Master floor retains its own modes, target, progress and c
     xp: 1320,
     planLength: 64,
     discardPercent: 0.45,
-    buyMode: 'orders',
     objective: 'next',
     extraCost: 18,
     meterTarget: 'FIRST_MASTER_STAR',
@@ -206,7 +245,7 @@ test('Tier changes keep the boss bank and player stats while restoring the exact
     meterTarget: 'RECOMBOBULATOR_3000',
   })
   const read = () => readProfile('slayer', 0, 'F7', initial)
-  const saved: Profile = { ...read(), sellMode: 'orders', objective: 'next', juice: 1 }
+  const saved: Profile = { ...read(), objective: 'next', juice: 1 }
   saveProfile('slayer', 0, 'F7', saved)
   const next = updateProfile('slayer', 0, 'F7', initial, saved, { tier: 3 })
   assert.equal(next.xp, 850)
@@ -218,7 +257,7 @@ test('Tier changes keep the boss bank and player stats while restoring the exact
   assert.equal(next.planLength, 32)
   assert.equal(next.discardPercent, 1)
   assert.deepEqual(splitModes(next).modes, initial)
-  saveProfile('slayer', 0, 'F7', { ...next, xp: 880, pricePerBit: 235, extraCost: 200, buyMode: 'orders' })
+  saveProfile('slayer', 0, 'F7', { ...next, xp: 880, pricePerBit: 235, extraCost: 200 })
   assert.equal(read().tier, 3)
   assert.deepEqual(updateProfile('slayer', 0, 'F7', initial, read(), { tier: 4 }), { ...saved, xp: 880 })
   assert.equal(readProfile('slayer', 1, 'F7', initial).xp, 0)
@@ -258,8 +297,6 @@ test('Superpairs isolates stake-specific strategy and reset expenses while retai
     juice: 1,
     planLength: 128,
     discardPercent: 2.5,
-    buyMode: 'orders',
-    sellMode: 'orders',
     buyXP: false,
     bottleMultiplier: 8,
     match: 98,
@@ -285,8 +322,7 @@ test('Superpairs isolates stake-specific strategy and reset expenses while retai
 
 test('Invalid saved strategy fields fall back individually, preserving other settings and progress', (t) => {
   storage(t)
-  const { initial } = readPreferences()
-  persist('strategy.experimentation.stake5', {
+  persist('strategy.experimentation.stake4', {
     planLength: 1,
     bottleMultiplier: 0,
     reset: 1.2,
@@ -294,12 +330,13 @@ test('Invalid saved strategy fields fall back individually, preserving other set
     buyMode: 'unknown',
     sellMode: 'orders',
   })
-  persist('experimentation', { xp: 324000 })
+  persist('experimentation', { xp: 324000, stake: 4 })
+  const { initial, preferences } = readPreferences('experimentation')
   const s = readProfile('experimentation', 0, 'F7', initial)
   assert.equal(s.xp, 324000)
-  assert.equal(s.priceMode, 'recent')
-  assert.equal(s.buyMode, 'instant')
-  assert.equal(s.sellMode, 'orders')
+  assert.equal(preferences.priceMode, 'recent')
+  assert.equal(preferences.buyMode, 'instant')
+  assert.equal(preferences.sellMode, 'orders')
   assert.equal(s.planLength, 32)
   assert.equal(s.reset, 0)
   assert.equal(s.bottleMultiplier, 4)

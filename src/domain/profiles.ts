@@ -1,21 +1,27 @@
-import { loot, type Route } from './data'
+import { loot, routes, type Route } from './data'
 import { validShaft } from './mineshaft'
 import { defaults, globalDefaults, persist, profileKey, restore, type Global, type Settings } from './settings'
 
-// Pricing and the solver take a single configuration. Only the preferences
-// outside these fields are shared between the user's strategies.
-export type Modes = Pick<Global, 'priceMode' | 'buyMode' | 'sellMode' | 'objective'>
+// The solver receives the objective alongside shared pricing preferences,
+// but each strategy retains its own objective.
+export type Modes = Pick<Global, 'objective'>
 export type Preferences = Omit<Global, keyof Modes>
 export type Profile = Settings & Modes
-export function splitModes({ priceMode, buyMode, sellMode, objective, ...settings }: Profile) {
-  return { modes: { priceMode, buyMode, sellMode, objective }, settings }
+export function splitModes({ objective, ...settings }: Profile) {
+  return { modes: { objective }, settings }
 }
 
-export function readPreferences() {
-  const { priceMode, buyMode, sellMode, objective, ...preferences } = restore('global', globalDefaults)
-  // Older versions saved trade sides and objective globally. Freeze those as
-  // initial values, so changing one profile never seeds the next one.
-  return { preferences, initial: restore('strategyDefaults', { priceMode, buyMode, sellMode, objective }) }
+export function readPreferences(page: Route = routes[0], boss = 0, floor = 'F7') {
+  // Migrate the active strategy's prices once. Saved global choices take
+  // precedence on later launches, even if another strategy has old prices.
+  const { priceMode, buyMode, sellMode } = globalDefaults
+  const previous = restore('strategyDefaults', { priceMode, buyMode, sellMode })
+  const meter = profileKey(page, boss, floor)
+  const { tier, stake } = defaults(page, boss, floor)
+  const key = strategyKey(page, meter, restore(meter, { tier, stake }))
+  const prices = restore('strategy.' + key, previous)
+  const { objective, ...preferences } = restore('global', { ...globalDefaults, ...prices })
+  return { preferences, initial: restore('strategyDefaults', { objective }) }
 }
 
 type Difficulty = Pick<Settings, 'tier' | 'stake'>

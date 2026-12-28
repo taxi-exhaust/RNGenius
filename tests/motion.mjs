@@ -27,27 +27,32 @@ async function navigate(tab) {
 
 async function settingsMask(page, tab, forward) {
   const panel = page.locator('.settings-panel')
-  const height = (await panel.boundingBox()).height
+  const prices = await page.locator('.price-settings').boundingBox()
   const samples = await page.getByRole('tab', { name: tab }).evaluate(async (button) => {
     const box = button.closest('.settings-panel')
     button.click()
     await Promise.resolve()
     const slide = box.getAnimations().find((a) => a.transitionProperty === '--settings-slide')
+    const resize = box.getAnimations().find((a) => a.effect.getKeyframes().some((k) => k.height))
     const slider = getComputedStyle(box.querySelector('.settings-tabs'), '::before')
     const clip = (selector) => getComputedStyle(box.querySelector(selector)).clipPath
     const frames = [0, 80, 160, 240, 320].map((time) => {
       slide.currentTime = time
+      resize.currentTime = time
       return {
+        height: box.getBoundingClientRect().height,
         position: new DOMMatrixReadOnly(slider.transform).m41 / parseFloat(slider.width),
         modifiers: clip('.mod-panel'),
         strategy: clip('.strategy-panel'),
       }
     })
-    await slide.finished
+    await Promise.all([slide.finished, resize.finished])
     return frames
   })
-  assert.equal((await panel.boundingBox()).height, height)
+  assert.deepEqual(await page.locator('.price-settings').boundingBox(), prices)
+  assert.equal((await panel.boundingBox()).height, samples.at(-1).height)
   if (!forward) samples.reverse()
+  assert.ok(samples[0].height > samples[2].height && samples[2].height > samples.at(-1).height)
   assert.equal(samples[0].position, 0)
   assert.equal(samples.at(-1).position, 1)
   assert.equal(samples[2].modifiers, 'inset(0px 0px 0px 100%)')
@@ -159,7 +164,7 @@ export async function checkMotion(browser, root) {
   const landing = await navigate(tab)
   await page.waitForFunction(() => window.sceneAnimation === 'scene-in')
   const intro = landing.find((a) => a.target === 'old(intro)')
-  for (const name of ['options', 'recommendation', 'meter', 'settings']) {
+  for (const name of ['options', 'recommendation', 'meter', 'prices', 'settings']) {
     const paint = landing.find((a) => a.target === 'group(' + name + ')' && a.name === 'paint')
     const entry = landing.find((a) => a.target === 'new(' + name + ')')
     assert.ok(intro.end < paint.delay && paint.delay < entry.delay)
@@ -168,8 +173,10 @@ export async function checkMotion(browser, root) {
     assert.equal(entry.frames.at(-1), 'inset(0px)')
   }
   await page.locator('.panels[aria-busy=false]').waitFor()
+  await page.setViewportSize({ width: 1440, height: 1080 })
   await settingsMask(page, 'Strategy settings', true)
   await settingsMask(page, 'Modifiers', false)
+  await page.setViewportSize({ width: 1440, height: 800 })
   await dropdownMask(page, '.display-menu')
   await dropdownMask(page, '.language-menu')
   await dialogMask(page)

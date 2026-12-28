@@ -34,6 +34,7 @@ import { Scenery } from './ui/Scenery'
 import { Arena, TypeSelection, Corpses, RunSummary } from './ui/Arena'
 import { Panels } from './ui/Panels'
 import { MarketBoard } from './ui/MarketBoard'
+import { PriceSettings } from './ui/PriceSettings'
 import { SettingsPanel } from './ui/SettingsPanel'
 import { Overlays } from './ui/Overlays'
 import './styles/base.css'
@@ -109,7 +110,7 @@ function Workspace({ children }: { children: ReactNode }) {
 
 function App() {
   const [{ page, boss, floor, home }, setWhere] = useState(loadLocation)
-  const [{ initial, preferences }] = useState(readPreferences)
+  const [{ initial, preferences }] = useState(() => readPreferences(page, boss, floor))
   const [shared, setShared] = useState<Preferences>(() =>
     entryLanguage ? { ...preferences, lang: entryLanguage } : preferences,
   )
@@ -256,8 +257,9 @@ function App() {
               <Footer />
             </div>
             {wide && (
-              <aside className="settings-rail" key={profile}>
-                <SettingsPanel />
+              <aside className="settings-rail">
+                <PriceSettings />
+                <SettingsPanel key={profile} />
               </aside>
             )}
           </Workspace>

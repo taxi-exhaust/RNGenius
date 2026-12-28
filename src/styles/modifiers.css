@@ -2,6 +2,18 @@
   position: sticky;
   top: var(--pinned);
   min-width: 0;
+  max-height: var(--stage);
+  gap: var(--gap);
+}
+.settings-rail,
+.dialog-body:has(> .settings-panel) {
+  display: flex;
+  flex-direction: column;
+}
+.price-settings {
+  flex: none;
+  container-type: inline-size;
+  font-size: 13.5px;
 }
 /* The tab indicator and both halves of the wipe share one reversible
    transition, including when a second selection interrupts the first. */
@@ -24,8 +36,8 @@
 .settings-panel[data-tab='strategy'] {
   --settings-slide: 100%;
 }
-.settings-rail .settings-panel {
-  max-height: var(--stage);
+.settings-rail .settings-panel,
+.dialog .price-settings {
   box-shadow: none;
 }
 .settings-tabs,
@@ -52,19 +64,26 @@
 .segments:has([aria-pressed='true']:last-child)::before {
   transform: translateX(100%);
 }
+.price-settings .panel-header,
+.settings-tabs [role='tab'] {
+  min-height: 52px;
+}
 .settings-tabs [role='tab'] {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   padding: 6px 4px;
-  min-height: 52px;
   color: var(--muted);
+  text-align: center;
+}
+.price-settings .panel-header h2,
+.settings-tabs [role='tab'] {
   font: 400 16px/20px var(--pixel);
   font-synthesis: none;
   text-transform: uppercase;
-  text-align: center;
 }
+.price-settings .panel-header .sprite,
 .settings-tabs .sprite {
   --icon-size: 22px !important;
 }
@@ -92,23 +111,18 @@
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
 }
-/* Keep both panes in the grid for stable sizing. The outgoing pane is
-   inert immediately but remains paintable until it is clipped away. */
+/* Keep the outgoing pane paintable for the wipe, but only the active
+   pane contributes to the grid's intrinsic height. */
 .settings-panel [role='tabpanel'][hidden] {
   display: block;
+  contain: size;
   visibility: hidden;
   transition: visibility var(--switch-time);
 }
 .dialog-content:has(.settings-panel) {
-  height: min(95dvh, 850px);
-}
-.dialog-body:has(> .settings-panel),
-.dialog .settings-panel {
-  flex: 1;
+  max-height: 95dvh;
 }
 .dialog-body:has(> .settings-panel) {
-  display: flex;
-  flex-direction: column;
   padding: 0;
 }
 .dialog .settings-panel [role='tabpanel'] {
@@ -116,6 +130,16 @@
 }
 .dialog-content:has(.settings-panel) > footer {
   justify-content: flex-end;
+}
+/* On short landscape screens let the whole stack scroll, so the price
+   controls and tab bar cannot squeeze the active pane out of view. */
+@media (max-height: 520px) {
+  .settings-rail {
+    overflow-y: auto;
+  }
+  .settings-panel {
+    flex: none;
+  }
 }
 .strategy-panel {
   font-size: 13.5px;
@@ -282,8 +306,7 @@
   min-width: 0;
 }
 .trade-modes {
-  padding-top: 10px;
-  border-top: 1px solid var(--soft-line);
+  padding: 12px 16px;
   display: grid;
   gap: 9px;
 }
@@ -294,18 +317,6 @@
 }
 .trade-modes .strategy-row > span svg {
   color: var(--accent);
-}
-.trade-modes .external {
-  justify-self: end;
-  min-height: 24px;
-  margin-block: -6px -2px;
-  gap: 4px;
-  font-size: 12px;
-  font-weight: 560;
-}
-.trade-modes .external svg {
-  width: 14px;
-  height: 14px;
 }
 .segments {
   flex: 1;

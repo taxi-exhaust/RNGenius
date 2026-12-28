@@ -88,7 +88,7 @@ function MarketStatus() {
   const label = syncing
     ? t.common.updating
     : recent
-      ? t.strategy.recent
+      ? t.prices.recent
       : current
         ? t.navigation.prices
         : t.navigation.savedPrices

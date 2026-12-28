@@ -70,6 +70,7 @@
 /* Extend the bar to the moving edge without stretching its text. */
 ::view-transition-image-pair(meter.shared),
 ::view-transition-image-pair(market.shared),
+::view-transition-image-pair(prices.shared),
 ::view-transition-image-pair(settings.shared),
 ::view-transition-image-pair(options.shared) {
   background: #202b42;
@@ -141,6 +142,7 @@
 }
 /* The market can be many screens tall. Sweep horizontally so the
    motion is visible even if just its first row peeks into the viewport. */
+::view-transition-group(prices),
 ::view-transition-group(settings),
 ::view-transition-group(profit),
 ::view-transition-group(market) {

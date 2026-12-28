@@ -339,13 +339,14 @@ export const en = {
     unitCost: 'Cost per item',
     netSale: 'Net sale',
     personalHint:
-      'Personal values are final coins per item. They replace quotes and fees on the corresponding side in any mode. Turn off to restore automatic prices.',
+      'A custom buy cost sets the base price for Bazaar and Auction House sales. A custom sell value is final, even below an NPC offer. Turn off an override to restore automatic pricing.',
     sellValue: 'Sell value',
     proceeds: 'Coins received',
     buyCost: 'Buy cost',
     paid: 'Coins paid',
   },
   board: {
+    recentSource: 'Recent prices by SkyCofl',
     buyPrice: 'Buy',
     netSell: 'Net sell',
     help: 'How to read this table',
@@ -358,7 +359,7 @@ export const en = {
     pinnedHint: ' Your plan only compares the pinned item with saving XP. Other rows are for comparison.',
     editPrices: 'Edit prices',
     priceHint:
-      'Enter your final buy cost or proceeds after fees. Press Enter to save, Esc to cancel, or clear the field to restore the quote. Custom prices apply across activities.',
+      'Changing Buy recalculates Net sell for tradable items unless you enter your own proceeds after fees. Press Enter to save, Esc to cancel, or clear a field to restore automatic pricing. Custom prices apply across activities.',
     sort: 'Sort by',
     sortLabel: 'Sort by',
     rank: 'Rank',
@@ -880,15 +881,20 @@ export const en = {
     heldCrystalsHint: 'Held Crystals cannot drop again.',
     modifiers: 'Modifiers',
   },
-  strategy: {
+  prices: {
+    title: 'Price settings',
     itemPrices: 'Item prices',
     recent: 'Recent',
     live: 'Live',
-    recentSource: 'Recent prices by SkyCofl',
     priceHint:
       'Recent uses the SkyCofl median for both buys and sales. Items without a median use live prices. Reloading the page or pressing Refresh reuses cached medians for one hour.',
     buyMode: 'Buy mode',
     sellMode: 'Sell mode',
+    trades: 'Buy and sell',
+    tradesHint:
+      'Choose each side separately. With live prices, instant trades use available Bazaar orders. Buy orders use the highest bid and sell offers use the lowest ask. Both may take time to fill. Instant Auction House sales apply the BIN discount in Prices & fees to either price mode.',
+  },
+  strategy: {
     eligibleTypes: 'Eligible corpse types',
     include: (name: string) => `Include ${name}`,
     keepOne: 'Keep at least one type',
@@ -915,14 +921,11 @@ export const en = {
     runPlan: (count: number) => `Compare rewards from this run and the next ${count} at the selected prices.`,
     guideTitle: 'Strategy settings guide',
     profileHint:
-      'These settings and costs are saved separately for this activity, floor, boss tier or experiment difficulty. Other profiles keep their own choices. Language, market quotes, custom prices and fees are shared.',
+      'Each activity, floor, boss tier or experiment difficulty saves its own strategy and costs. All activities share the same price source, buy and sell modes, custom prices, fees and language.',
     tiersHint: 'Tiers of the same boss share stored XP and player stats.',
     stakesHint: 'All Superpairs stakes share stored XP and player stats.',
     advancedHint: 'Adjust item costs, XP top-ups and extra income at the bottom of the Strategy settings tab.',
     questCosts: ' Find Quest costs under Modifiers.',
-    trades: 'Buy and sell',
-    tradesHint:
-      'Choose each side separately. With live prices, instant trades use available Bazaar orders. Buy orders use the highest bid and sell offers use the lowest ask. Both may take time to fill. Instant Auction House sales apply the BIN discount in Prices & fees to either price mode.',
     targetHint:
       'Auto uses the best guaranteed return per XP as the 100% mark. If another action pays more there, the chart looks ahead to the next recommended guarantee. Pin an item to compare only that item with saving XP.',
     longShaft: 'Long term per shaft',

@@ -155,7 +155,7 @@ export function Market() {
               t.market.usingLive
             )}
           </Stat>
-          <p className="note">{t.strategy.priceHint}</p>
+          <p className="note">{t.prices.priceHint}</p>
         </>
       )}
       <div className="feed-list">

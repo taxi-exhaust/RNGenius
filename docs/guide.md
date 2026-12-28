@@ -10,14 +10,16 @@ Pick an activity, such as [Catacombs M3](https://taxi-exhaust.github.io/RNGenius
 
 [![Catacombs M3 with a run score of 300, 1,200 Stored XP and Auto set to plan for 32 runs.](qa/m3-setup.webp)](qa/m3-setup.webp)
 
-Choose **Next action** for one run or **Long term** if you’ll keep playing. This example uses 32 runs and built-in prices.
+In **Strategy settings**, choose **Next action** for one run or **Long term** if you’ll keep playing. This example uses 32 runs and built-in prices.
+
+On a phone, tap the sliders beside the gear to open **Settings**. When you switch between **Modifiers** and **Strategy settings**, the panel shrinks or grows to fit the selected tab. If it fills the screen, scroll inside it to reach the remaining controls.
 
 **All on**, **All off** and **Undo** leave your mayor perk choices unchanged. Check those perks separately when comparing runs.
 
 <details>
 <summary>Phone settings (expand for a screenshot)</summary>
 
-<a href="qa/guide-mobile.webp"><img src="qa/guide-mobile.webp" width="414" alt="The sliders beside the gear open Settings. Switch between Modifiers and Strategy settings." /></a>
+<a href="qa/guide-mobile.webp"><img src="qa/guide-mobile.webp" width="414" alt="Tap the sliders beside the gear. Price settings appear above the Modifiers and Strategy settings tabs." /></a>
 
 </details>
 
@@ -61,9 +63,9 @@ Tap an item and choose **Set as meter target** to compare just that item with sa
 
 ### Should I use Recent or Live prices?
 
-Open **Strategy settings → Item prices**. The example below switches M3 to **Live**. Each activity, floor, boss tier or Superpairs stake saves its own choice.
+In [**Price settings**](qa/strategy.webp) above the tabs, choose a source for **Item prices**. Set **Buy** and **Sell** independently. The example uses **Live** prices to buy instantly and sell by order. All activities, floors, boss tiers and Superpairs stakes share these three choices.
 
-<a href="qa/guide-price-mode.webp"><img src="qa/guide-price-mode.webp" width="414" alt="Open Strategy settings for M3, then select Live beside Recent in the Item prices row." /></a>
+<a href="qa/guide-price-mode.webp"><img src="qa/guide-price-mode.webp" width="414" alt="In Price settings, choose Live for Item prices, Instant for Buy and Order for Sell." /></a>
 
 - **Recent** (default) uses median prices, usually from the last 48 hours. Bazaar buys and sales use the same price before tax. Auction House sales still include fees and any instant sale discount.
 - **Live** uses the latest available Bazaar orders and Auction House BIN listings. Choose it to see how the current spread and available quantities affect profit.
@@ -72,13 +74,15 @@ If an item has no recent price, the calculator uses its live quote or falls back
 
 Opening the calculator or pressing **Refresh prices** updates live quotes. For one hour, reloading the page or pressing **Refresh prices** reuses the same recent prices. The calculator won’t refresh them automatically when the hour ends.
 
+In either mode, the link at the bottom right of [**Target ranking & market**](qa/market.webp) opens the source of recent prices.
+
 ### How do I set my own price?
 
-[![A custom Net sell price of 10M for Recombobulator 3000. The arrow beside the price restores the automatic quote.](qa/guide-price.webp)](qa/guide-price.webp)
+In the ranking, enter a **Buy** price and press Enter. Try `10M` for Recombobulator 3000. With a 1.25% Bazaar tax, **Net sell** updates to `9.88M`. For auction items, the calculator uses your buy price as the BIN and applies your selling fees and any instant sale discount. It also checks NPC offers when enabled.
 
-Enter your final **Buy** cost or proceeds after fees under **Net sell** (here, `10M`). Press Enter. Manual prices take priority in both modes and stay across activities and refreshes.
+[![Entering 10M under Buy for Recombobulator 3000 automatically sets Net sell to 9.88M after tax.](qa/guide-price.webp)](qa/guide-price.webp)
 
-**Clear the field or tap the arrow to restore the quote.** Typing `0` sets the price to zero.
+To keep a fixed amount after fees, edit **Net sell** directly. This value takes priority, even at `0`. **Clear Net sell or tap its arrow** to recalculate from your custom buy price. Clear **Buy** as well to restore market prices. Custom prices persist across activities and reloads.
 
 ## Saved settings
 

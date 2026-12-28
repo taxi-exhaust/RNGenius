@@ -5,7 +5,8 @@ type Change = 'picker' | 'activity' | 'profile'
 const panels = {
   options: ['.type-panel', '.type-header'],
   recommendation: ['.arena', '.control-bar'],
-  settings: ['.settings-rail', '.settings-tabs'],
+  prices: ['.settings-rail .price-settings', '.panel-header'],
+  settings: ['.settings-rail .settings-panel', '.settings-tabs'],
   meter: ['.meter-panel', '.panel-header'],
   profit: ['.mobile-summary', '.net-stat > span'],
   corpses: ['.openings', '.opening-heading'],
@@ -20,7 +21,7 @@ function visiblePanels(kind: Change, entering: boolean) {
   const visible = new Map<string, Snapshot>()
   const top = document.querySelector('.site-header')!.getBoundingClientRect().bottom + 5
   for (const [name, [selector, heading]] of Object.entries(panels)) {
-    if (kind === 'profile' && name === 'options') continue
+    if (kind === 'profile' && (name === 'options' || name === 'prices')) continue
     const node = document.querySelector<HTMLElement>(selector)
     if (!node) continue
     const box = node.getBoundingClientRect()

@@ -4,7 +4,7 @@ English · [简体中文](qa.zh-CN.md) · [Contributor guide](../CONTRIBUTING.md
 
 [Frozen Corpses](#frozen-corpses) · [Crystal Nucleus](#crystal-nucleus) · [Catacombs](#catacombs) · [Slayer](#slayer) · [Experiments](#experiments)
 
-For a quick check, try navigation, change XP, then edit a price. For a change to an activity, also run its examples below. The screenshots show earlier layouts, some from before the calculator began planning whole mineshafts. Use the expected results here for the numbers.
+For a quick check, try navigation, change XP, then edit a price. For a change to an activity, also run its examples below. Some screenshots show earlier layouts. Use the expected results here for the numbers.
 
 ## Reproduce the examples
 
@@ -16,26 +16,30 @@ For a quick check, try navigation, change XP, then edit a price. For a change to
 
 - Open the [desktop picker](qa/start.webp) and [phone picker](qa/start-mobile.webp). English should appear first. Choose Catacombs → M4, then click the logo. Back restores M4, Forward returns to the picker and a fresh visit to the root resumes M4. Opening `catacombs/?floor=F7` should select F7. Press Enter on **?** and check that focus returns to the activity picker.
 - At [1536 px](qa/workspace.webp), scroll Catacombs down to the market. The header and both side panels should stay in place. At [390 px](qa/mobile.webp), check all five equal-width tabs, long item names, readable prices and no horizontal page scroll. Switch to Chinese and reload. Controls should stay translated and game names should remain in English.
-- At 1024 px and above, the right panel opens on **Modifiers**. On smaller screens use the [Settings button](qa/settings.webp). Focus a tab and use the arrow keys to switch. Home selects **Modifiers** and End selects [Strategy settings](qa/strategy.webp).
+- At 1024 px and above, the right panel opens on **Modifiers**. On smaller screens, tap the [Settings button](qa/guide-mobile.webp) to open the [settings panel](qa/settings.webp). Focus a tab and use the arrow keys to switch. Home selects **Modifiers** and End selects [Strategy settings](qa/strategy.webp).
+- **Price settings** should stay above both tabs. On desktop and phone, its title bar and the tab bar should both be 52 px tall and use the same font. Check that the title has no scope label. Switch tabs on a tall screen and watch the lower panel shrink or grow to fit the active tab. Shorten the window and check that you can scroll to the last setting.
 - Scroll partway down, open [Why this plan?](qa/reason.webp) → **How it works** and press Escape twice. Each dialog should close in order and restore focus without moving the page.
 - Move the pointer across the scene. Only the background should move. In **Display settings**, disable parallax and change brightness. Reload and verify both settings. Switch activities with animations enabled, then with reduced motion enabled at system level. Transitions and parallax should pause with reduced motion. The [motion](../tests/motion.mjs) and [font checks](../tests/pixels.mjs) cover timing and rendering.
 
 ## XP and market
 
-1. On [Frozen Corpses](qa/desktop.webp), enter `1125000.5` in **Stored XP**. Check the decimal after reloading. Drag the gold line on any of the four tracks, then press an arrow key for a 1 XP change. Check alignment after zooming and on a [dense chart](qa/dense.webp).
+1. On [Frozen Corpses](qa/desktop.webp), set **Pity** to 3 and enter `1125000.5` in **Stored XP**. Check the decimal after reloading. Drag the gold line on any of the four tracks, then press an arrow key for a 1 XP change. Check alignment after zooming.
+   To reproduce the [dense chart](qa/dense.webp), return to `1125000.5` XP, set **Pity** to 10 and choose **Next action**. Enable **Preselect one target for the chart** and set **Discard short intervals** to 0%. Check that the line still aligns across all four tracks.
 2. Use a strategy card, an interval arrow and a row in [All ranges](qa/guide.webp). Each should save the chosen start XP and update the recommendation, profit and ranking. **Zoom here** alone should preserve XP.
 3. Click the price timestamp to reach [Target ranking & market](qa/market.webp). Search for an item outside the first 10. Clear the search and use Enter on **Show all**. Focus should move to item 11. Sorting keeps the list expanded. **Collapse** restores 10 rows.
-4. Search for Shattered Locket. Set **Buy** to `12.5M` with Enter and **Net sell** to `0` with Tab. A negative buy price should trigger validation. Escape should restore `12.5M`. Clear the buy field and check that only the buy quote resets. Restore the sale quote separately and clear the search.
+4. Search for Shattered Locket. Set **Buy** to `12.5M` with Enter. With default fees and instant sales, **Net sell** should update to `11.8M` (11,760,050 coins). Set **Net sell** to `0` with Tab. A negative buy price should trigger validation. Escape should restore `12.5M`. Clear **Buy** and verify that **Net sell** stays at `0`. Restore the sale quote and clear the search.
 5. Under **Other items**, open [Suspicious Scrap](qa/ordinary.webp). Check four sources and no option to pin it. **Cost only** marks a supply. For Grand Experience Bottle in Experiments, override **Unknown** collection odds with 27.5%, then remove the override and check that **Unknown** returns.
 
 ### Recent and live prices
 
-In both languages on desktop and phone, check that the source link below **Strategy settings → Item prices** appears only when **Recent** is selected.
+On desktop and phone, switch **Price settings → Item prices** between **Recent** and **Live**. In both languages, check that the recent price source link stays at the bottom right of **Target ranking & market** in both modes, even when a search returns no items.
+
+Set **Buy** to **Order** and **Sell** to **Instant**. Switch activities, floors, boss tiers and Superpairs stakes, then reload. Both choices should persist. Restore **Instant** on both sides.
 
 Use the [browser suite’s simulated feeds and clock](../tests/browser.mjs) for these checks.
 
-1. On Frozen Corpses, **Strategy settings → Item prices** should default to **Recent**. Check that Suspicious Scrap costs `150k`. Switch to **Live** and verify that the price changes. Reload. Frozen Corpses should keep **Live** and Crystal Nucleus should still use **Recent**.
-2. Switch Frozen Corpses back to **Recent**. After 59 minutes, reload and press **Refresh prices**. The live feeds should refresh, without another request for recent prices. After an hour, check that no request starts until you refresh again.
+1. On Frozen Corpses, **Item prices** should default to **Recent**. Check that Suspicious Scrap costs `150k`. Switch to **Live** and verify that the price changes. Reload. Both Frozen Corpses and Crystal Nucleus should use **Live**.
+2. Return to Frozen Corpses and select **Recent**. After 59 minutes, reload and press **Refresh prices**. The live feeds should refresh, without another request for recent prices. After an hour, check that no request starts until you refresh again.
 3. After that refresh, Suspicious Scrap should cost `160k`. Shattered Locket has no recent quote in the fixture, so its buy price should still match the live BIN of `600M`.
 
 ## Frozen Corpses
@@ -65,7 +69,9 @@ Use score 300. **Dungeon Chest Key** starts on and saves separately for each flo
 
 ## Slayer
 
-On [Revenant Horror](qa/slayer.webp), press End on the meter. At 250,000 XP, Scythe Blade sets the scale and the recommendation remains Warden Heart. Look for **Quest discount** under **Modifiers → Quest costs**. Riftstalker Bloodfiend should have **Coins per Mote** there.
+On [Revenant Horror](qa/slayer.webp), enter 250,000 XP. Scythe Blade sets the 100% mark, but the recommendation should still be Warden Heart. Focus the meter and press End. At 253,660 XP (101.46%), the recommendation should change to **Claim Scythe Blade**.
+
+Look for **Quest discount** under **Modifiers → Quest costs**. Riftstalker Bloodfiend should have **Coins per Mote** there.
 
 Under **Aatrox perks**, set Pathfinder to **On**, Slashed Pricing to **Off** and Slayer XP Buff to **Auto**. **All on** and **All off** should preserve all three choices. Change Slayer XP Buff to **On** and click **Undo**. It should stay **On**. **Reset** should restore all three to **Auto**.
 

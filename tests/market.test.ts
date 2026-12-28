@@ -13,6 +13,7 @@ import {
   type GetJSON,
 } from '../src/market/api'
 import { globalDefaults as base } from '../src/domain/settings'
+import { withPrice } from '../src/market/overrides'
 import { pricing, binFees, fill } from '../src/market/pricing'
 import { parseRotation, skyblockYear, dyeEffect } from '../src/market/rotation'
 import { defaults } from '../src/domain/settings'
@@ -76,6 +77,33 @@ test('Recent mode prices both sides, preserving taxes, BIN discounts, NPC sales 
   assert.equal(posted.sell('SHATTERED_PENDANT'), 2e8)
   assert.equal(posted.sell('UMBER_KEY'), 0)
   assert.equal(posted.buy('UMBER_KEY'), 110)
+})
+test('A custom buy reprices automatic Bazaar and BIN sales in both price modes', () => {
+  const recent = { ts: 1, prices: { UMBER_KEY: 110, SHATTERED_PENDANT: 2e8 } }
+  const overrides = { UMBER_KEY: { buy: 200 }, SHATTERED_PENDANT: { buy: 12.5e6 } }
+  for (const priceMode of ['live', 'recent'] as const) {
+    const g = { ...base, priceMode, overrides }
+    const p = pricing({ ...market, recent }, g)
+    assert.equal(p.buy('UMBER_KEY', 20), 4000)
+    assert.equal(p.sell('UMBER_KEY', 20), 3950)
+    assert.equal(p.quote('UMBER_KEY').via, 'manual')
+    assert.equal(p.quote('SHATTERED_PENDANT').gross, 12_125_000)
+    assert.equal(p.sell('SHATTERED_PENDANT', 2), 2 * 11_760_050)
+    const posted = pricing({ ...market, recent }, { ...g, sellMode: 'orders', taxes: false })
+    assert.equal(posted.sell('UMBER_KEY'), 200)
+    assert.equal(posted.sell('SHATTERED_PENDANT'), 12.5e6)
+  }
+})
+test('Manual buy references work without quotes, including zero, while explicit proceeds take priority', () => {
+  const overrides = { SKELETON_KEY: { buy: 20_000, sell: 0 }, ADAPTIVE_BELT: { buy: 0 } }
+  const p = pricing(market, { ...base, overrides })
+  assert.equal(p.sell('SKELETON_KEY'), 0)
+  assert.equal(p.quote('ADAPTIVE_BELT').missing, false)
+  assert.equal(p.sell('ADAPTIVE_BELT'), 0)
+  const automatic = withPrice(overrides, 'SKELETON_KEY', 'sell')
+  assert.equal(pricing(market, { ...base, overrides: automatic }).sell('SKELETON_KEY'), 19_750)
+  const cleared = withPrice(automatic, 'SKELETON_KEY', 'buy')
+  assert.equal(pricing(market, { ...base, overrides: cleared }).quote('SKELETON_KEY').via, 'npc')
 })
 test('A missing median falls back per item and Live ignores every median', () => {
   const recent = { ts: 1, prices: { SKELETON_KEY: 250, UMBER_KEY: 110 } }

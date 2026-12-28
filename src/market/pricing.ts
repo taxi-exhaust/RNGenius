@@ -40,8 +40,12 @@ export function pricing(market: Market, g: Global, pricePerMote = 0) {
     if (cached) return cached
     const meta = items[id]
     if (!meta) throw Error('Missing item ' + id)
-    const manual = g.overrides[id]?.[side]
-    const recent = g.priceMode === 'recent' ? market.recent?.prices[id] : undefined
+    const override = g.overrides[id]
+    const manual = override?.[side]
+    // Keep an edited buy as the reference for automatic sales so changes
+    // to fees, the instant discount and NPC offers still affect proceeds.
+    const reference = override?.buy ?? (g.priceMode === 'recent' ? market.recent?.prices[id] : undefined)
+    const source = override?.buy !== undefined ? 'manual' : 'recent'
     const buy = side === 'buy'
     const instant = (buy ? g.buyMode : g.sellMode) === 'instant'
     let via: Quote['via'] = 'none'
@@ -52,10 +56,9 @@ export function pricing(market: Market, g: Global, pricePerMote = 0) {
     if (manual !== undefined) {
       via = 'manual'
       gross = net = manual * qty
-    } else if (meta.source === 'bazaar' && recent) {
-      // SkyCofl supplies a single reference unit price without an order book.
-      via = 'recent'
-      gross = recent * qty
+    } else if (meta.source === 'bazaar' && reference !== undefined) {
+      via = source
+      gross = reference * qty
       net = buy ? gross : gross * (1 - salesTax)
     } else if (meta.source === 'bazaar') {
       const book = market.bazaar.books[id]
@@ -77,15 +80,15 @@ export function pricing(market: Market, g: Global, pricePerMote = 0) {
         }
       }
     } else if (meta.source === 'auction') {
-      const bin = recent ?? market.auctions.bins[id]?.price
-      if (bin) {
-        via = recent ? 'recent' : 'auction'
+      const bin = reference ?? market.auctions.bins[id]?.price
+      if (bin !== undefined) {
+        via = reference !== undefined ? source : 'auction'
         const unit = bin * (buy || !instant ? 1 : 1 - g.binDiscount / 100)
         gross = unit * qty
         net = buy || !g.taxes ? gross : qty * (unit - binFees(unit, taxFactor, g.binDurationFee))
       }
     }
-    // A personal value is final, even if it is deliberately lower than NPC.
+    // Explicit net proceeds are final, even if deliberately lower than NPC.
     if (manual === undefined && !buy && g.npc && npcPrice * qty > net) {
       via = 'npc'
       net = gross = npcPrice * qty

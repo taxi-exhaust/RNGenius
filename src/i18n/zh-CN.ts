@@ -328,13 +328,15 @@ export const zh: typeof en = {
     npcPrice: 'NPC 收购价',
     unitCost: '单位成本',
     netSale: '出售实收',
-    personalHint: '自定义的单位净价会替代相应一侧的行情、NPC 收购和费用。关闭开关即可恢复自动报价。',
+    personalHint:
+      '自定义买入价会作为 Bazaar 和拍卖行的卖出估价基准。手填的卖出净价直接生效，即使低于 NPC 收购价。关闭开关即可恢复自动报价。',
     sellValue: '卖出净价',
     proceeds: '每件实际到手',
     buyCost: '买入成本',
     paid: '每件实际支付',
   },
   board: {
+    recentSource: '近期价格由 SkyCofl 提供',
     buyPrice: '买入价',
     netSell: '卖出实收',
     help: '如何看表',
@@ -344,7 +346,8 @@ export const zh: typeof en = {
     sharedHint: ' 各行按四种尸体预选同一目标计算。当前建议可按类型分别选择。',
     pinnedHint: ' 已锁定目标，策略只考虑该物品和保留 XP，其他行仅作参考。',
     editPrices: '修改单价',
-    priceHint: '填入实际买入成本或卖出实收。回车保存，Esc 取消，清空恢复行情。自定义价格对所有玩法生效。',
+    priceHint:
+      '修改可交易物品的买入价后，卖出实收会自动重算。手填的卖出实收优先。回车保存，Esc 取消，清空恢复自动报价。自定义价格对所有玩法生效。',
     sort: '排序',
     sortLabel: '排序依据',
     rank: '排名',
@@ -606,8 +609,8 @@ export const zh: typeof en = {
   },
   editor: {
     warning: '输入 0 到 1 万亿的价格，可用 K、M、B、T。',
-    hint: '回车应用 · 清空恢复行情',
-    restorePrice: (label) => `恢复行情 · ${label}`,
+    hint: '回车应用 · 清空恢复自动报价',
+    restorePrice: (label) => `恢复自动报价 · ${label}`,
     restoreAuto: '恢复自动报价',
   },
   profit: {
@@ -810,15 +813,20 @@ export const zh: typeof en = {
     heldCrystalsHint: '已持有的 Crystal 不会再次掉落。',
     modifiers: '加成设置',
   },
-  strategy: {
+  prices: {
+    title: '价格设置',
     itemPrices: '物品价格',
     recent: '近期',
     live: '实时',
-    recentSource: '近期价格由 SkyCofl 提供',
     priceHint:
       '「近期」按 SkyCofl 的中位价估算买入和卖出，缺少中位价的物品沿用实时行情。中位价缓存 1 小时，期间刷新页面或手动刷新都会沿用缓存。',
     buyMode: '买入模式',
     sellMode: '卖出模式',
+    trades: '买入与卖出',
+    tradesHint:
+      '买卖可分别设置。使用实时行情时，Bazaar 即时交易按当前可成交的订单计算。挂单时，买入按最高买价、卖出按最低卖价估算，可能需要等待成交。两种价格模式下，Auction House 即时卖出都会使用「价格与费用」中的 BIN 折让。',
+  },
+  strategy: {
     eligibleTypes: '可开启的尸体类型',
     include: (name) => `纳入计算 · ${name}`,
     keepOne: '至少保留一种类型',
@@ -843,14 +851,11 @@ export const zh: typeof en = {
     runPlan: (count) => `按所选价格，结合本次和之后 ${count} 次的收益选目标。`,
     guideTitle: '策略设置说明',
     profileHint:
-      '策略和成本按玩法、楼层、Boss 与 Tier 或实验档位分别保存。切换后可以继续使用各自的配置。语言、行情、手动报价和交易税费全站共用。',
+      '策略和成本按玩法、楼层、Boss 与 Tier 或实验档位分别保存。价格来源、买卖模式、手动报价、税费和语言全站共用。',
     tiersHint: '同一个 Boss 的不同 Tier 共用已存 XP 和个人属性。',
     stakesHint: '所有 Superpairs 档位共用已存 XP 和个人属性。',
     advancedHint: '在策略设置底部可调整消耗成本、额外 XP 及其他收入。',
     questCosts: 'Slayer 任务成本在加成设置中调整。',
-    trades: '买入与卖出',
-    tradesHint:
-      '买卖可分别设置。使用实时行情时，Bazaar 即时交易按当前可成交的订单计算。挂单时，买入按最高买价、卖出按最低卖价估算，可能需要等待成交。两种价格模式下，Auction House 即时卖出都会使用「价格与费用」中的 BIN 折让。',
     targetHint:
       '自动模式把每 XP 保底净收益最高的物品设为 100% 基准。如果此时其他选择更划算，图表会继续寻找下一次值得领取的保底。指定目标后，只比较选择该物品与暂不选择。',
     longShaft: '长期每座矿井',

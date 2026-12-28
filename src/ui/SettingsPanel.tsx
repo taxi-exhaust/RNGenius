@@ -1,8 +1,9 @@
-import { useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { IconCheck } from '@tabler/icons-react'
 import { Dialog, Sprite } from './components'
 import { useUI } from './context'
 import { Modifiers } from './Modifiers'
+import { PriceSettings } from './PriceSettings'
 import { StrategySettings } from './StrategySettings'
 
 type Tab = 'modifiers' | 'strategy'
@@ -12,6 +13,32 @@ export function SettingsPanel({ initial = 'modifiers', dialog = false }: { initi
   const id = useId()
   const [active, setActive] = useState(initial)
   const buttons = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
+  const panel = useRef<HTMLDivElement>(null)
+  const previousHeight = useRef(0)
+
+  function select(next: Tab) {
+    if (next === active) return
+    previousHeight.current = panel.current!.getBoundingClientRect().height
+    setActive(next)
+  }
+
+  // Let layout determine the new height, including the viewport limit. Use
+  // the wipe's timing so interrupted switches and reduced motion stay in sync.
+  useLayoutEffect(() => {
+    const node = panel.current!
+    const wipe = node
+      .getAnimations()
+      .find(
+        (animation) =>
+          animation instanceof CSSTransition && animation.transitionProperty === '--settings-slide',
+      )
+    if (!wipe?.effect) return
+    const from = previousHeight.current
+    const to = node.getBoundingClientRect().height
+    if (from === to) return
+    const resize = node.animate({ height: [from + 'px', to + 'px'] }, wipe.effect.getTiming())
+    return () => resize.cancel()
+  }, [active])
 
   const tabs = [
     { key: 'modifiers', label: t.settings.modifiers, icon: 'STAR', content: <Modifiers /> },
@@ -40,12 +67,12 @@ export function SettingsPanel({ initial = 'modifiers', dialog = false }: { initi
         return
     }
     event.preventDefault()
-    setActive(next)
+    select(next)
     buttons.current[next]?.focus()
   }
 
   return (
-    <div className={dialog ? 'settings-panel' : 'settings-panel frame panel'} data-tab={active}>
+    <div ref={panel} className={dialog ? 'settings-panel' : 'settings-panel frame panel'} data-tab={active}>
       <div className="settings-tabs" role="tablist" aria-label={t.common.settings} onKeyDown={handleKeys}>
         {tabs.map(({ key, label, icon }) => (
           <button
@@ -59,7 +86,7 @@ export function SettingsPanel({ initial = 'modifiers', dialog = false }: { initi
             aria-selected={active === key}
             aria-controls={id + '-panel-' + key}
             tabIndex={active === key ? 0 : -1}
-            onClick={() => setActive(key)}
+            onClick={() => select(key)}
           >
             <Sprite id={icon} size={32} />
             <span>{label}</span>
@@ -95,6 +122,7 @@ export function SettingsDialog({ initial }: { initial: Tab }) {
         </button>
       }
     >
+      <PriceSettings />
       <SettingsPanel initial={initial} dialog />
     </Dialog>
   )
