@@ -129,7 +129,7 @@ test('Legacy trade sides and objective seed every profile once, leaving language
     overrides: { SHATTERED_PENDANT: { sell: 230000 } },
   })
   const { initial, preferences } = readPreferences()
-  assert.deepEqual(initial, { buyMode: 'orders', sellMode: 'instant', objective: 'next' })
+  assert.deepEqual(initial, { priceMode: 'recent', buyMode: 'orders', sellMode: 'instant', objective: 'next' })
   assert.equal(preferences.lang, 'zh')
   assert.equal(preferences.taxes, false)
   assert.equal(preferences.overrides.SHATTERED_PENDANT.sell, 230000)
@@ -139,6 +139,7 @@ test('Legacy trade sides and objective seed every profile once, leaving language
   const frozen = readProfile('frozen-corpses', 0, 'F7', initial)
   saveProfile('frozen-corpses', 0, 'F7', {
     ...frozen,
+    priceMode: 'live',
     buyMode: 'instant',
     sellMode: 'orders',
     objective: 'long',
@@ -153,7 +154,12 @@ test('Legacy trade sides and objective seed every profile once, leaving language
   assert.equal(nu.discardPercent, 1)
   assert.deepEqual(nu.locks, [])
   const restored = readProfile('frozen-corpses', 0, 'F7', later)
-  assert.deepEqual(splitModes(restored).modes, { buyMode: 'instant', sellMode: 'orders', objective: 'long' })
+  assert.deepEqual(splitModes(restored).modes, {
+    priceMode: 'live',
+    buyMode: 'instant',
+    sellMode: 'orders',
+    objective: 'long',
+  })
   assert.equal(restored.planLength, 8)
   assert.equal(restored.discardPercent, 0)
   assert.deepEqual(restored.locks, ['ONYX_CRYSTAL'])
@@ -284,12 +290,14 @@ test('Invalid saved strategy fields fall back individually, preserving other set
     planLength: 1,
     bottleMultiplier: 0,
     reset: 1.2,
+    priceMode: 'unknown',
     buyMode: 'unknown',
     sellMode: 'orders',
   })
   persist('experimentation', { xp: 324000 })
   const s = readProfile('experimentation', 0, 'F7', initial)
   assert.equal(s.xp, 324000)
+  assert.equal(s.priceMode, 'recent')
   assert.equal(s.buyMode, 'instant')
   assert.equal(s.sellMode, 'orders')
   assert.equal(s.planLength, 32)

@@ -100,7 +100,9 @@ Next action always tests immediate cash. Long-term payback is enabled by default
 
 ## Prices
 
-- [useMarket.ts](../../src/market/useMarket.ts) starts from validated per-feed caches or the bundled snapshot. Refresh once on online entry and on explicit requests. Preserve the latest complete feed on failures, cancellation or stale responses. [Rotation](../../src/market/rotation.ts) accompanies elections, caches validated Vincent data by SkyBlock year and falls back to 1× when unknown.
+- [useMarket.ts](../../src/market/useMarket.ts) starts live prices from validated per-feed caches or the bundled snapshot. Refresh enabled live feeds once on online entry and on explicit requests. Preserve the latest complete live feed on failures, cancellation or stale responses. [Rotation](../../src/market/rotation.ts) accompanies elections, caches validated Vincent data by SkyBlock year and falls back to 1× when unknown.
+- Save **Item prices** per strategy, defaulting to **Recent**. On entering Recent or refreshing all prices in that mode, reuse the separate [SkyCofl](../credits.md#prices-and-perks) cache for one hour from download. Do not poll. Read only positive finite `recent` values from `/api/prices/change` by exact item ID. Missing or invalid values and unavailable data fall back to the corresponding Live quote per item.
+- For a Recent match, multiply the same Bazaar unit price by quantity for both sides, independent of order depth and trade mode. Apply the usual sales tax. For Auction House items, substitute the recent unit price for the BIN before applying the instant sale discount and fees. Keep NPC comparisons and final manual overrides in both modes.
 - [api.ts](../../src/market/api.ts) reads Bazaar `buy_summary` as ascending asks and `sell_summary` as descending bids. Instant trades consume depth. Orders use the best bid for buying and ask for selling. Scan all auction pages with up to three workers after page zero. Deduplicate active BINs, reject recognized upgrades, normalize stacks and keep the lowest unit price and oldest page timestamp.
 - [pricing.ts](../../src/market/pricing.ts) defaults to a 3% fast-sale discount for instant BIN sales and a 1,200-coin duration fee. Apply Derpy to Bazaar sales tax and BIN collection fees. Compare after-tax sale proceeds with enabled NPC values, including partial fills. Manual unit quotes are final, including zero. Clearing one side restores its feed.
 - Missing or partial market buys yield `Infinity`. Block affected required costs and omit unavailable optional purchases. Unsold units without another valuation earn zero. See [market tests](../../tests/market.test.ts).
@@ -115,7 +117,7 @@ Next action always tests immediate cash. Long-term payback is enabled by default
 
 ## Regression examples
 
-Use the [bundled snapshot](../../src/data/snapshot.json), default Instant quotes and 1× dyes unless a fixture specifies otherwise. Recheck numerical examples when refreshing prices.
+Use the [bundled snapshot](../../src/data/snapshot.json) without external feeds or cached quotes, default Instant trades and 1× dyes unless a fixture specifies otherwise. Recheck numerical examples when refreshing prices.
 
 - [Earnings](../../tests/earnings.test.ts) — M3 at 1 XP selects Recombobulator 3000 while First Master Star sets the scale. At 2,486,200 XP, Tungsten gives about −652,669 coins now plus 533,557 in XP value. Skip it.
 - [Charts](../../tests/chart.test.ts) — Next action with shared corpse preselection and a 2% threshold still claims Refined Umber at 80,000 XP for about 2,337,193 coins per encounter.

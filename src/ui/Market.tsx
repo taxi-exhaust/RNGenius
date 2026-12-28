@@ -127,8 +127,9 @@ function FeeSettings() {
 }
 export function Market() {
   const {
-    feeds: { market },
+    feeds: { market, recentStatus },
     t,
+    time,
     viewMarket,
     g,
     global,
@@ -143,6 +144,20 @@ export function Market() {
         </button>
       }
     >
+      {g.priceMode === 'recent' && (
+        <>
+          <Stat label={t.market.recentMedian}>
+            {recentStatus === 'updating' ? (
+              t.common.updating
+            ) : market.recent ? (
+              <time dateTime={new Date(market.recent.ts).toISOString()}>{time(market.recent.ts)}</time>
+            ) : (
+              t.market.usingLive
+            )}
+          </Stat>
+          <p className="note">{t.strategy.priceHint}</p>
+        </>
+      )}
       <div className="feed-list">
         <QuoteStatus feed="bazaar" />
         <QuoteStatus feed="auctions" />
@@ -160,7 +175,7 @@ export function Market() {
         />
       </Field>
       <FeeSettings />
-      <h3>{t.market.pricing}</h3>
+      <h3>{g.priceMode === 'recent' ? t.market.liveFallback : t.market.pricing}</h3>
       <Stat label={t.market.bazaarBuy}>
         {g.buyMode === 'instant' ? t.market.instantBuy : t.market.buyOrder}
       </Stat>
@@ -221,6 +236,7 @@ function useSource() {
     ({
       manual: t.common.custom,
       npc: t.market.npcSale,
+      recent: t.market.recentMedian,
       bazaar: 'Bazaar',
       auction: t.market.lowestBin,
       none: q.missing ? t.market.noQuote : t.market.untradeable,
@@ -255,6 +271,7 @@ export function ItemDetail({ id }: { id: string }) {
   const r = data.plan.ranking.find((o) => o.id === id)
   const bin = market.auctions.bins[id],
     book = market.bazaar.books[id]
+  const recent = g.priceMode === 'recent' ? market.recent?.prices[id] : undefined
   const buy = data.prices.quote(id, 'buy'),
     sell = data.prices.quote(id)
   const saved = g.overrides[id]
@@ -383,12 +400,13 @@ export function ItemDetail({ id }: { id: string }) {
         />
       )}
       <h3>{t.market.value}</h3>
+      {recent !== undefined && <Stat label={t.market.recentMedian}>{number(recent)}</Stat>}
       {book && (
         <Stat label={t.market.bidAsk}>
           {number(book.bids[0]?.[0])} / {number(book.asks[0]?.[0])}
         </Stat>
       )}
-      {book?.bids.length === 0 && <p className="note warning">{t.market.noBids}</p>}
+      {recent === undefined && book?.bids.length === 0 && <p className="note warning">{t.market.noBids}</p>}
       {bin && (
         <Stat label={t.market.lowestBin + ' · ' + t.market.listings(bin.listings)}>{number(bin.price)}</Stat>
       )}

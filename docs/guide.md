@@ -59,11 +59,18 @@ Tap an item and choose **Set as meter target** to compare just that item with sa
 
 ## Check prices
 
-Prices update on entry. Use **Missing prices** to check for missing costs or drops valued at zero.
+Choose [**Strategy settings → Item prices**](qa/strategy.webp) for each activity, floor, boss tier or Superpairs stake.
+
+- **Recent** (default) uses [SkyCofl](https://sky.coflnet.com/data) median prices, typically based on the last 48 hours. Bazaar buys and sales use the same unit price before tax. Auction House sales still include any fees and instant sale discount.
+- **Live** uses the latest available Bazaar orders and Auction House BIN listings. Choose it to see how the current spread and available quantities affect profit.
+
+If a recent price is missing or SkyCofl is unavailable, that item uses its live, saved or built-in quote. Both modes compare NPC prices when enabled. Use **Missing prices** to find missing costs or drops valued at zero.
+
+Live feeds refresh on entry and on request. Selecting **Recent** or refreshing prices reuses SkyCofl data for up to an hour. There’s no automatic hourly refresh.
 
 [![A custom Net sell price of 10M for Recombobulator 3000. The arrow beside the price restores the automatic quote.](qa/guide-price.webp)](qa/guide-price.webp)
 
-Enter your final **Buy** cost or proceeds after fees under **Net sell** (here, `10M`). Press Enter. The price stays across activities and refreshes.
+Enter your final **Buy** cost or proceeds after fees under **Net sell** (here, `10M`). Press Enter. Manual prices take priority in both modes and stay across activities and refreshes.
 
 **Clear the field or tap the arrow to restore the quote.** Typing `0` sets the price to zero.
 

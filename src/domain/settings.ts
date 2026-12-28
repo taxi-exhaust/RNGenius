@@ -7,6 +7,7 @@ export type PriceOverride = { buy?: number; sell?: number }
 export type Perk = 'auto' | 'on' | 'off'
 export const globalDefaults = {
   lang: defaultLanguage as Language,
+  priceMode: 'recent' as 'recent' | 'live',
   buyMode: 'instant' as Mode,
   sellMode: 'instant' as Mode,
   objective: 'long' as 'next' | 'long',
@@ -168,6 +169,7 @@ export const rateKey = (id: string, difficulty: number) => id + '@' + difficulty
 
 const choices: Record<string, string[]> = {
   lang: languages,
+  priceMode: ['recent', 'live'],
   buyMode: ['instant', 'orders'],
   sellMode: ['instant', 'orders'],
   objective: ['long', 'next'],

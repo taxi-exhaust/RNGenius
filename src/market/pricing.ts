@@ -5,7 +5,7 @@ import type { Market, Level } from './api'
 export type Quote = {
   gross: number
   net: number
-  via: 'manual' | 'npc' | 'auction' | 'bazaar' | 'none'
+  via: 'manual' | 'npc' | 'auction' | 'bazaar' | 'recent' | 'none'
   missing: boolean
   partial: boolean
 }
@@ -41,6 +41,7 @@ export function pricing(market: Market, g: Global, pricePerMote = 0) {
     const meta = items[id]
     if (!meta) throw Error('Missing item ' + id)
     const manual = g.overrides[id]?.[side]
+    const recent = g.priceMode === 'recent' ? market.recent?.prices[id] : undefined
     const buy = side === 'buy'
     const instant = (buy ? g.buyMode : g.sellMode) === 'instant'
     let via: Quote['via'] = 'none'
@@ -51,6 +52,11 @@ export function pricing(market: Market, g: Global, pricePerMote = 0) {
     if (manual !== undefined) {
       via = 'manual'
       gross = net = manual * qty
+    } else if (meta.source === 'bazaar' && recent) {
+      // SkyCofl supplies a single reference unit price without an order book.
+      via = 'recent'
+      gross = recent * qty
+      net = buy ? gross : gross * (1 - salesTax)
     } else if (meta.source === 'bazaar') {
       const book = market.bazaar.books[id]
       if (book) {
@@ -71,9 +77,9 @@ export function pricing(market: Market, g: Global, pricePerMote = 0) {
         }
       }
     } else if (meta.source === 'auction') {
-      const bin = market.auctions.bins[id]?.price
+      const bin = recent ?? market.auctions.bins[id]?.price
       if (bin) {
-        via = 'auction'
+        via = recent ? 'recent' : 'auction'
         const unit = bin * (buy || !instant ? 1 : 1 - g.binDiscount / 100)
         gross = unit * qty
         net = buy || !g.taxes ? gross : qty * (unit - binFees(unit, taxFactor, g.binDurationFee))

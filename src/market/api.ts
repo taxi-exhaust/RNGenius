@@ -9,7 +9,8 @@ export type Bazaar = { ts: number; books: Record<string, Book> }
 export type Bin = { price: number; listings: number }
 export type Auctions = { ts: number; bins: Record<string, Bin> }
 export type Mayor = { ts: number; name: string; minister?: string; perks: string[]; rotation?: Rotation }
-export type Market = { bazaar: Bazaar; auctions: Auctions; mayor: Mayor }
+export type Recent = { ts: number; prices: Record<string, number> }
+export type Market = { bazaar: Bazaar; auctions: Auctions; mayor: Mayor; recent?: Recent }
 type Summary = { pricePerUnit: number; amount: number }
 type RawBook = { buy_summary: Summary[]; sell_summary: Summary[] }
 type BazaarData = { success: boolean; lastUpdated: number; products: Record<string, RawBook> }
@@ -54,6 +55,17 @@ export function readBazaar(data: BazaarData): Bazaar {
 }
 export async function fetchBazaar(get: GetJSON) {
   return readBazaar(await get<BazaarData>(endpoint + 'skyblock/bazaar'))
+}
+export async function fetchRecent(get: GetJSON): Promise<Recent> {
+  const data = await get<Record<string, { recent?: number }>>('https://sky.coflnet.com/api/prices/change')
+  const prices: Recent['prices'] = {}
+  // Match exact IDs only. A generic pet quote can refer to a different tier and level.
+  for (const [id, item] of Object.entries(items)) {
+    const price = data?.[id]?.recent
+    if (item.source !== 'manual' && typeof price === 'number' && validPrice(price)) prices[id] = price
+  }
+  if (!Object.keys(prices).length) throw Error('No matching recent prices')
+  return { ts: Date.now(), prices }
 }
 export async function fetchMayor(get: GetJSON): Promise<Mayor> {
   const [d, rotation] = await Promise.all([

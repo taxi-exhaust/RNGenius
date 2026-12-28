@@ -61,6 +61,8 @@ export const en = {
     savedPrices: 'Saved prices',
     marketPrices: 'Market prices',
     priceTime: 'Prices as of this time · go to ranking',
+    recentTime: 'Time SkyCofl medians were fetched · go to ranking',
+    recentSource: 'Recent prices by SkyCofl',
     sync: 'Sync',
     saved: 'Saved',
     refreshPrices: 'Refresh prices',
@@ -267,7 +269,7 @@ export const en = {
     flipper: 'Bazaar Flipper level',
     flipperHint: 'Reduces the 1.25% sales tax by 0.125 points per level.',
     fastSale: 'Fast BIN sale discount',
-    fastSaleHint: 'Instant mode estimates a faster sale below the lowest BIN.',
+    fastSaleHint: 'Instant sales apply this discount to the recent median or lowest BIN.',
     discount: 'BIN discount',
     durationFee: 'Listing duration fee',
     durationHint: 'Coins per BIN listing',
@@ -281,7 +283,10 @@ export const en = {
     localTime: 'Local time',
     includeAuctions: 'Include Auction House',
     refreshHint:
-      'Prices update once on entry or when you press Refresh. Including all BIN pages uses more data.',
+      'Live prices update on entry or when you press Refresh. Scanning all BIN pages uses more data.',
+    recentMedian: 'Recent median',
+    usingLive: 'Using live prices',
+    liveFallback: 'Live pricing for items without a median',
     pricing: 'How trades are priced',
     bazaarBuy: 'Bazaar purchases',
     instantBuy: 'Instant · lowest asks',
@@ -877,6 +882,11 @@ export const en = {
     modifiers: 'Modifiers',
   },
   strategy: {
+    itemPrices: 'Item prices',
+    recent: 'Recent',
+    live: 'Live',
+    priceHint:
+      'Recent uses the SkyCofl median for both buys and sales. Items without a median use live prices. Reloading the page or pressing Refresh reuses cached medians for one hour.',
     buyMode: 'Buy mode',
     sellMode: 'Sell mode',
     eligibleTypes: 'Eligible corpse types',
@@ -902,7 +912,7 @@ export const en = {
     repeatedPlan: 'Maximize average net coins per attempt at fixed prices. XP carries over between attempts.',
     bossPlan: (count: number) => `Compare rewards from this boss and the next ${count} at this tier.`,
     experimentPlan: (count: number) => `Compare rewards from this game and the next ${count} at these stakes.`,
-    runPlan: (count: number) => `Compare rewards from this run and the next ${count} at current prices.`,
+    runPlan: (count: number) => `Compare rewards from this run and the next ${count} at the selected prices.`,
     guideTitle: 'Strategy settings guide',
     profileHint:
       'These settings and costs are saved separately for this activity, floor, boss tier or experiment difficulty. Other profiles keep their own choices. Language, market quotes, custom prices and fees are shared.',
@@ -912,7 +922,7 @@ export const en = {
     questCosts: ' Find Quest costs under Modifiers.',
     trades: 'Buy and sell',
     tradesHint:
-      'Choose each side separately. Instant trades use available Bazaar orders. Buy orders use the highest bid and sell offers use the lowest ask. Both may take time to fill. Auction House sales use the BIN discount in Prices & fees for instant sales.',
+      'Choose each side separately. With live prices, instant trades use available Bazaar orders. Buy orders use the highest bid and sell offers use the lowest ask. Both may take time to fill. Instant Auction House sales apply the BIN discount in Prices & fees to either price mode.',
     targetHint:
       'Auto uses the best guaranteed return per XP as the 100% mark. If another action pays more there, the chart looks ahead to the next recommended guarantee. Pin an item to compare only that item with saving XP.',
     longShaft: 'Long term per shaft',

@@ -57,7 +57,7 @@ context.on('page', (page) => {
   })
 })
 const p = await context.newPage()
-const stats = { bazaar: 0, auctions: 0, mayor: 0 }
+const stats = { bazaar: 0, auctions: 0, mayor: 0, recent: 0 }
 let omitKey = false,
   failAuction = false,
   pauseScan,
@@ -66,6 +66,19 @@ const bookSide = (levels) => levels.map(([pricePerUnit, amount]) => ({ pricePerU
 await context.route('https://hypixelskyblock.minecraft.wiki/**', (r) =>
   r.fulfill({ json: { parse: { text: '' } } }),
 )
+await context.route('https://sky.coflnet.com/**', (r) => {
+  if (r.request().url() !== 'https://sky.coflnet.com/api/prices/change') {
+    issues.push('Unexpected request ' + r.request().url())
+    return r.abort()
+  }
+  stats.recent++
+  return r.fulfill({
+    json: {
+      SUSPICIOUS_SCRAP: { recent: stats.recent === 1 ? 150_000 : 160_000, now: 110_000 },
+      SHATTERED_PENDANT: { monthly: 500_000_000, now: 550_000_000 },
+    },
+  })
+})
 await context.route('https://api.hypixel.net/**', async (r) => {
   const url = r.request().url()
   const common = { success: true, lastUpdated: Date.now() }
@@ -1295,7 +1308,7 @@ try {
   await p.reload()
   await ready()
   assert.equal(await xp(), '2,500,000')
-  assert.deepEqual(stats, { bazaar: 0, auctions: 0, mayor: 0 })
+  assert.deepEqual(stats, { bazaar: 0, auctions: 0, mayor: 0, recent: 0 })
   step('Search, editable threshold, manual zero prices, validation, reset, cache and persistence')
   await p.evaluate(() =>
     localStorage.setItem('rngenius.v1.crystal-nucleus', JSON.stringify({ sapphire: 'free', xp: 21930 })),
@@ -2196,6 +2209,10 @@ try {
         const heldCount = $('dialog .held-count')
         const originalCount = crystalCount ? await heldCount.innerText() : ''
         await settingsTab('策略设置')
+        assert.equal(
+          await role('button', '近期', role('group', '物品价格')).getAttribute('aria-pressed'),
+          'true',
+        )
         assert.equal(await role('textbox', '丢弃短区间', $('dialog')).isVisible(), true)
         assert.equal(await $('dialog .trade-side').count(), 2)
         assert.equal(await $('dialog .crystal-options').isVisible(), false)
@@ -2266,18 +2283,60 @@ try {
   }
   step('Held Crystal choices remain fully visible on short phone and desktop screens')
   await p.setViewportSize({ width: 1150, height: 850 })
-  assert.deepEqual(stats, { bazaar: 0, auctions: 0, mayor: 0 })
+  assert.deepEqual(stats, { bazaar: 0, auctions: 0, mayor: 0, recent: 0 })
   await p.evaluate(() => sessionStorage.setItem('connected', 'true'))
   await p.clock.install({ time: new Date() })
   await open('frozen-corpses')
   await $('.refresh:not(:disabled)').waitFor()
+  assert.deepEqual(stats, { bazaar: 1, auctions: 2, mayor: 1, recent: 1 })
+  const priceMode = role('group', 'Item prices')
+  const checkPriceMode = async (label) => {
+    await strategy()
+    assert.equal(await role('button', label, priceMode).getAttribute('aria-pressed'), 'true')
+  }
+  const scrapBuy = role('textbox', 'Suspicious Scrap · Buy')
+  await checkPriceMode('Recent')
+  await search('SUSPICIOUS_SCRAP')
+  assert.equal(await scrapBuy.inputValue(), '150k')
+  await pick('Live', priceMode)
+  const liveScrap = await scrapBuy.inputValue()
+  assert.ok(liveScrap)
+  assert.notEqual(liveScrap, '150k')
+  await p.reload()
+  await ready()
+  await $('.refresh:not(:disabled)').waitFor()
+  await checkPriceMode('Live')
+  await search('SUSPICIOUS_SCRAP')
+  assert.equal(await scrapBuy.inputValue(), liveScrap)
+  await role('link', 'Crystal Nucleus').click()
+  await ready()
+  await checkPriceMode('Recent')
+  await role('link', 'Frozen Corpses').click()
+  await ready()
+  await checkPriceMode('Live')
+  await pick('Recent', priceMode)
+  await search('SUSPICIOUS_SCRAP')
+  assert.equal(await scrapBuy.inputValue(), '150k')
+  step('Recent item prices by default, independent Live setting per strategy and restored after reload')
+
+  await p.clock.fastForward('00:59:00')
+  await p.reload()
+  await ready()
+  await $('.refresh:not(:disabled)').waitFor()
+  await search('SUSPICIOUS_SCRAP')
+  assert.equal(await scrapBuy.inputValue(), '150k')
+  await button('Refresh prices').click()
+  await $('.refresh:not(:disabled)').waitFor()
+  await ready()
+  assert.equal(await scrapBuy.inputValue(), '150k')
   const before = { ...stats }
-  assert.deepEqual(before, { bazaar: 1, auctions: 2, mayor: 1 })
+  assert.deepEqual(before, { bazaar: 4, auctions: 8, mayor: 4, recent: 1 })
+  step('Page reload and manual refresh reuse the recent prices within an hour while live feeds refresh')
   await role('link', 'Crystal Nucleus').click()
   await ready()
   await role('link', 'Frozen Corpses').click()
   await ready()
-  await p.clock.fastForward('01:30:00')
+  await p.clock.fastForward('00:02:00')
   await p.evaluate(() => {
     document.dispatchEvent(new Event('visibilitychange'))
     window.dispatchEvent(new Event('online'))
@@ -2285,11 +2344,21 @@ try {
   })
   await p.clock.fastForward(30_000)
   assert.deepEqual(stats, before)
-  step('One refresh per feed on load despite a cache, no timer, navigation or visibility refresh')
+  step('Expiry, navigation and visibility changes do not trigger background refreshes')
   await button('Refresh prices').click()
   await $('.refresh:not(:disabled)').waitFor()
   await ready()
-  assert.deepEqual(stats, { bazaar: before.bazaar + 1, auctions: before.auctions + 2, mayor: before.mayor + 1 })
+  assert.deepEqual(stats, {
+    bazaar: before.bazaar + 1,
+    auctions: before.auctions + 2,
+    mayor: before.mayor + 1,
+    recent: 2,
+  })
+  await search('SUSPICIOUS_SCRAP')
+  assert.equal(await scrapBuy.inputValue(), '160k')
+  await search('shattered')
+  assert.equal(await buyCell.inputValue(), '600M')
+  step('Manual refresh updates expired medians, missing medians use the original live quote')
   await $('.market-link').click()
   await button('Prices & fees').click()
   assert.equal(await $('.state.current').count(), 3)
@@ -2358,7 +2427,7 @@ try {
   })
   await p.reload()
   await ready()
-  await strategy()
+  await checkPriceMode('Recent')
   for (const side of ['Buy', 'Sell'])
     assert.equal(await sideButton(side, 'Order').getAttribute('aria-pressed'), 'true')
   step('Legacy trade setting migrates to both sides')

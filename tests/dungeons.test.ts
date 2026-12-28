@@ -20,6 +20,26 @@ const p = pricing(market, globalDefaults)
 const s = defaults('catacombs')
 const approx = (a: number, b: number, tolerance = 1e-6) => assert.ok(Math.abs(a - b) < tolerance, a + ' ≠ ' + b)
 
+test('M3 reprices chests and recomputes the strategy when item prices or medians change', () => {
+  const config = {
+    page: 'catacombs' as const,
+    floor: 'M3',
+    boss: 0,
+    s: { ...defaults('catacombs', 0, 'M3'), xp: 1200 },
+    g: globalDefaults,
+  }
+  const quotes = { ...market, recent: { ts: 1, prices: { RECOMBOBULATOR_3000: 100e6 } } }
+  const live = calculate({ ...config, g: { ...globalDefaults, priceMode: 'live' } }, quotes, true)
+  const recent = calculate(config, quotes, true)
+  assert.equal(live.plan.goal?.id, 'FIRST_MASTER_STAR')
+  assert.equal(recent.plan.goal?.id, 'RECOMBOBULATOR_3000')
+  assert.ok(recent.plan.expected > live.plan.expected)
+  assert.notDeepEqual(recent.guide?.phases, live.guide?.phases)
+  const refreshed = calculate(config, { ...market, recent: { ts: 2, prices: { RECOMBOBULATOR_3000: 80e6 } } })
+  assert.ok(refreshed.plan.expected < recent.plan.expected)
+  approx(calculate(config, market).plan.expected, live.plan.expected)
+})
+
 test('Quality applies S+ rounding once and the other upgrades twice', () => {
   const maxed = { ...s, treasure: 3, catBox: 10, bossLuck: 10, echo: 10, echoEcho: 10 }
   assert.equal(quality(370, true, s), 388)

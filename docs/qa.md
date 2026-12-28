@@ -8,7 +8,7 @@ For a quick check, try navigation, change XP, then edit a price. For a change to
 
 ## Reproduce the examples
 
-1. Start the local build in a fresh browser profile. Before opening the site, block requests to `api.hypixel.net` and `hypixelskyblock.minecraft.wiki` in browser developer tools. Leave the local server reachable.
+1. Start the local build in a fresh browser profile. Before opening the site, block requests to `api.hypixel.net`, `sky.coflnet.com` and `hypixelskyblock.minecraft.wiki` in browser developer tools. Leave the local server reachable.
 2. Use the [bundled prices](../src/data/snapshot.json) and default settings unless a step says otherwise. **Saved prices** can also mean cached data. A fresh profile avoids old quotes, XP and overrides.
 3. Start each activity with a fresh configuration. Clear any manual prices afterward. They apply across activities. The [browser suite](../tests/browser.mjs) also exercises these features with controlled feeds.
 
@@ -27,6 +27,14 @@ For a quick check, try navigation, change XP, then edit a price. For a change to
 3. Click the price timestamp to reach [Target ranking & market](qa/market.webp). Search for an item outside the first 10. Clear the search and use Enter on **Show all**. Focus should move to item 11. Sorting keeps the list expanded. **Collapse** restores 10 rows.
 4. Search for Shattered Locket. Set **Buy** to `12.5M` with Enter and **Net sell** to `0` with Tab. A negative buy price should trigger validation. Escape should restore `12.5M`. Clear the buy field and check that only the buy quote resets. Restore the sale quote separately and clear the search.
 5. Under **Other items**, open [Suspicious Scrap](qa/ordinary.webp). Check four sources and no option to pin it. **Cost only** marks a supply. For Grand Experience Bottle in Experiments, override **Unknown** collection odds with 27.5%, then remove the override and check that **Unknown** returns.
+
+### Recent and live prices
+
+Use the [browser suite’s simulated feeds and clock](../tests/browser.mjs) for these checks.
+
+1. On Frozen Corpses, **Strategy settings → Item prices** should default to **Recent**. Check that Suspicious Scrap costs `150k`. Switch to **Live** and verify that the price changes. Reload. Frozen Corpses should keep **Live** and Crystal Nucleus should still use **Recent**.
+2. Switch Frozen Corpses back to **Recent**. After 59 minutes, reload and press **Refresh prices**. The live feeds should refresh, with no second SkyCofl request. After an hour, check that no request starts until you refresh again.
+3. After that refresh, Suspicious Scrap should cost `160k`. Shattered Locket has no recent quote in the fixture, so its buy price should still match the live BIN of `600M`.
 
 ## Frozen Corpses
 

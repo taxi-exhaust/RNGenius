@@ -128,16 +128,13 @@ function Offers({ scope, filter }: { scope: MarketScope; filter: string }) {
       by,
       reverse: sort.by === by ? !sort.reverse : ['chance', 'hit', 'value', 'buy', 'sell'].includes(by),
     })
-  const source = (row: Row) =>
-    row.sell.via === 'npc'
-      ? 'NPC'
-      : row.sell.via === 'manual'
-        ? t.common.custom
-        : items[row.id].source === 'auction'
-          ? 'BIN'
-          : items[row.id].source === 'bazaar'
-            ? 'Bazaar'
-            : ''
+  const source = (row: Row) => {
+    if (row.sell.via === 'npc') return 'NPC'
+    if (row.sell.via === 'manual') return t.common.custom
+    if (row.sell.via === 'recent') return t.market.recentMedian
+    const market = items[row.id].source
+    return market === 'auction' ? 'BIN' : market === 'bazaar' ? 'Bazaar' : ''
+  }
   // A full meter can be worth holding. In that case the solver retains the
   // goal in selected, but the action for this encounter is still to wait.
   const activeId = d.phase.kind === 'target' || d.phase.kind === 'claim' ? d.phase.id : undefined

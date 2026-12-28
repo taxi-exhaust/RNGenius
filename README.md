@@ -18,7 +18,7 @@ In [this example](docs/qa/m3.png), pick **Recombobulator 3000** at 1,200 XP and 
 
 [![The yellow marker shows the current target. The next card marks the switch at 2,408 XP. From 6,648 XP, save XP instead.](docs/qa/m3-switch.webp)](docs/qa/m3-switch.webp)
 
-The chart uses built-in prices. Market prices can change, so check **Recommended now** before setting your target in game.
+The chart uses built-in prices. RNGenius defaults to **Recent** prices from [SkyCofl](https://sky.coflnet.com/data). Switch [**Item prices**](docs/guide.md#check-prices) to **Live** to compare profits at current market prices. Check **Recommended now** before setting your target in game.
 
 No login or API key is needed. Your browser saves XP and settings locally. Use the language menu at the top right to switch to Chinese.
 

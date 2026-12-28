@@ -6,6 +6,8 @@ English · [简体中文](credits.zh-CN.md) · [Home](../README.md) · [Player g
 
 ## Prices and perks
 
+[SkyCofl](https://sky.coflnet.com/data) provides **Recent** prices through the [`recent` field](https://github.com/Coflnet/SkyCrafts/blob/af81718b4c9deb38fd85c1cf30e8d0f43e283206/Services/PriceDropService.cs#L43-L99) in [`/api/prices/change`](https://sky.coflnet.com/api/prices/change). Its [price estimates](https://github.com/Coflnet/SkyBackendForFrontend/blob/cf7e95aead2275a7a5b719e6b9b4b8278f8b5bff/Services/PricesService.cs#L24-L132) normally use the median of 48 hours of Bazaar bid–ask midpoints or Auction House sale prices per unit. For fewer than three qualifying auction sales, SkyCofl looks back 14 days.
+
 The browser reads public data from the [Hypixel API](https://api.hypixel.net/). [Bazaar](https://api.hypixel.net/v2/skyblock/bazaar) supplies orders, [Auction House](https://api.hypixel.net/v2/skyblock/auctions?page=0) supplies active Buy It Now listings, and [Election](https://api.hypixel.net/v2/resources/skyblock/election) supplies mayor and minister perks. The [item catalog](https://api.hypixel.net/v2/resources/skyblock/items) provides IDs and NPC prices. The [Vincent page](https://hypixelskyblock.minecraft.wiki/w/Vincent) lists dye rotations by SkyBlock year.
 
 ## Game rules and loot tables

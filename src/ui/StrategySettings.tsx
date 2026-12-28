@@ -4,6 +4,7 @@ import {
   IconCheck,
   IconHelpCircle,
   IconDeviceFloppy,
+  IconTag,
 } from '@tabler/icons-react'
 import { type Mode } from '../domain/settings'
 import { amount, number } from './language'
@@ -21,6 +22,21 @@ function TradeModes() {
   ]
   return (
     <div className="trade-modes">
+      <div className="strategy-row">
+        <span>
+          <IconTag aria-hidden="true" size={16} stroke={2.5} />
+          {t.strategy.itemPrices}
+        </span>
+        <Segments
+          label={t.strategy.itemPrices}
+          value={g.priceMode}
+          options={[
+            ['recent', t.strategy.recent],
+            ['live', t.strategy.live],
+          ]}
+          onChange={(priceMode) => change({ priceMode })}
+        />
+      </div>
       {(['buyMode', 'sellMode'] as const).map((key) => {
         const buy = key === 'buyMode'
         const Arrow = buy ? IconArrowDownLeft : IconArrowUpRight
@@ -173,6 +189,8 @@ export function StrategyHelp() {
         {t.strategy.advancedHint}
         {page === 'slayer' && t.strategy.questCosts}
       </p>
+      <h3>{t.strategy.itemPrices}</h3>
+      <p>{t.strategy.priceHint}</p>
       <h3>{t.strategy.trades}</h3>
       <p>{t.strategy.tradesHint}</p>
       <h3>{t.common.meterTarget}</h3>

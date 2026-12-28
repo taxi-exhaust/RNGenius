@@ -132,7 +132,7 @@ function App() {
     if (wide) setPopups((list) => list.filter((p) => p !== 'modifiers' && p !== 'strategy'))
   }, [wide])
   const strings = useMemo(() => language(g.lang), [g.lang])
-  const feeds = useMarket(g.autoAuction)
+  const feeds = useMarket(g.autoAuction, g.priceMode === 'recent')
   const config = useMemo(() => ({ page, boss, floor, g, s }), [page, boss, floor, g, s])
   const result = useCalculator(config, feeds.market, !home, popups.includes('shaft'))
   const focus = page === 'frozen-corpses' ? s.focus : 0

@@ -4,6 +4,7 @@ import { gzipSync } from 'node:zlib'
 import {
   fetchAuctions,
   fetchMayor,
+  fetchRecent,
   identify,
   readBazaar,
   stackInfo,
@@ -33,6 +34,62 @@ const market: Market = {
   mayor: { name: 'Paul', perks: [], ts: 100 },
 }
 const approx = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-6, a + ' ≠ ' + b)
+
+test('SkyCofl keeps only positive recent prices for exact, tradable item IDs', async () => {
+  const get = (async (url: string) => {
+    assert.equal(url, 'https://sky.coflnet.com/api/prices/change')
+    return {
+      SHATTERED_PENDANT: { recent: 2e8 },
+      UMBER_KEY: { recent: 117.5, now: 150 },
+      SKELETON_KEY: { monthly: 500, now: 100 },
+      FROZEN_SCUTE: { recent: 0 },
+      SUSPICIOUS_SCRAP: { recent: -5 },
+      NECRON_HANDLE: { recent: '500' },
+      RECOMBOBULATOR_3000: { recent: Infinity },
+      PET_SPIRIT: { recent: 300 },
+      JASPER_CRYSTAL: { recent: 10 },
+    }
+  }) as GetJSON
+  const { prices } = await fetchRecent(get)
+  assert.deepEqual(prices, { SHATTERED_PENDANT: 2e8, UMBER_KEY: 117.5 })
+  await assert.rejects(fetchRecent((async () => ({ UMBER_KEY: { recent: null } })) as GetJSON))
+})
+test('Recent mode prices both sides, preserving taxes, BIN discounts, NPC sales and manual zeroes', () => {
+  const recent = { ts: 1, prices: { UMBER_KEY: 110, SHATTERED_PENDANT: 2e8, FROZEN_SCUTE: 1 } }
+  const p = pricing({ ...market, recent }, base)
+  assert.equal(p.quote('UMBER_KEY', 'buy').via, 'recent')
+  assert.equal(p.buy('UMBER_KEY', 20), 2200)
+  approx(p.sell('UMBER_KEY', 20), 2200 * 0.9875)
+  assert.equal(p.quote('SHATTERED_PENDANT').via, 'recent')
+  assert.equal(p.buy('SHATTERED_PENDANT'), 2e8)
+  assert.equal(p.sell('SHATTERED_PENDANT'), 194e6 - binFees(194e6, 1, 1200))
+  assert.equal(p.quote('FROZEN_SCUTE').via, 'npc')
+  const posted = pricing(
+    { ...market, recent },
+    {
+      ...base,
+      sellMode: 'orders',
+      taxes: false,
+      overrides: { UMBER_KEY: { sell: 0 } },
+    },
+  )
+  assert.equal(posted.sell('SHATTERED_PENDANT'), 2e8)
+  assert.equal(posted.sell('UMBER_KEY'), 0)
+  assert.equal(posted.buy('UMBER_KEY'), 110)
+})
+test('A missing median falls back per item and Live ignores every median', () => {
+  const recent = { ts: 1, prices: { SKELETON_KEY: 250, UMBER_KEY: 110 } }
+  const p = pricing({ ...market, recent }, base)
+  assert.equal(p.buy('SKELETON_KEY'), 250)
+  assert.equal(p.buy('SHATTERED_PENDANT'), 1e8)
+  assert.equal(p.quote('SHATTERED_PENDANT').via, 'auction')
+  const live = pricing({ ...market, recent }, { ...base, priceMode: 'live' })
+  assert.equal(live.buy('SKELETON_KEY'), Infinity)
+  assert.equal(live.buy('UMBER_KEY', 3), 375)
+  const fallback = pricing({ ...market, recent: { ts: 2, prices: { SKELETON_KEY: 260 } } }, base)
+  assert.equal(fallback.quote('UMBER_KEY', 'buy').via, 'bazaar')
+  assert.equal(fallback.buy('UMBER_KEY', 3), 375)
+})
 
 test('Bazaar sorts asks up and bids down and rejects invalid responses', () => {
   assert.deepEqual(bazaar.books.UMBER_KEY, {

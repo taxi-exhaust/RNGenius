@@ -3,19 +3,19 @@ import { validShaft } from './mineshaft'
 import { defaults, globalDefaults, persist, profileKey, restore, type Global, type Settings } from './settings'
 
 // Pricing and the solver take a single configuration. Only the preferences
-// outside these three fields are shared between the user's strategies.
-export type Modes = Pick<Global, 'buyMode' | 'sellMode' | 'objective'>
+// outside these fields are shared between the user's strategies.
+export type Modes = Pick<Global, 'priceMode' | 'buyMode' | 'sellMode' | 'objective'>
 export type Preferences = Omit<Global, keyof Modes>
 export type Profile = Settings & Modes
-export function splitModes({ buyMode, sellMode, objective, ...settings }: Profile) {
-  return { modes: { buyMode, sellMode, objective }, settings }
+export function splitModes({ priceMode, buyMode, sellMode, objective, ...settings }: Profile) {
+  return { modes: { priceMode, buyMode, sellMode, objective }, settings }
 }
 
 export function readPreferences() {
-  const { buyMode, sellMode, objective, ...preferences } = restore('global', globalDefaults)
+  const { priceMode, buyMode, sellMode, objective, ...preferences } = restore('global', globalDefaults)
   // Older versions saved trade sides and objective globally. Freeze those as
   // initial values, so changing one profile never seeds the next one.
-  return { preferences, initial: restore('strategyDefaults', { buyMode, sellMode, objective }) }
+  return { preferences, initial: restore('strategyDefaults', { priceMode, buyMode, sellMode, objective }) }
 }
 
 type Difficulty = Pick<Settings, 'tier' | 'stake'>

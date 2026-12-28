@@ -287,12 +287,12 @@
   display: grid;
   gap: 9px;
 }
-.trade-side > span {
+.trade-modes .strategy-row > span {
   display: flex;
   align-items: center;
   gap: 5px;
 }
-.trade-side > span svg {
+.trade-modes .strategy-row > span svg {
   color: var(--accent);
 }
 .segments {

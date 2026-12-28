@@ -75,15 +75,24 @@ function LanguageMenu() {
 }
 function MarketStatus() {
   const {
-    feeds: { status, market, progress, refreshAll },
+    feeds: { status, market, progress, refreshAll, recentStatus },
+    g,
     t,
     viewMarket,
     timeLocale,
   } = useUI()
-  const syncing = Object.values(status).includes('updating')
-  const live = status.bazaar === 'current' && status.auctions !== 'failed'
-  const label = syncing ? t.common.updating : live ? t.navigation.prices : t.navigation.savedPrices
-  const stamp = new Date(market.bazaar.ts).toLocaleTimeString(timeLocale, {
+  const recent = g.priceMode === 'recent' ? market.recent : undefined
+  const syncing =
+    Object.values(status).includes('updating') || (g.priceMode === 'recent' && recentStatus === 'updating')
+  const current = !!recent || (status.bazaar === 'current' && status.auctions !== 'failed')
+  const label = syncing
+    ? t.common.updating
+    : recent
+      ? t.strategy.recent
+      : current
+        ? t.navigation.prices
+        : t.navigation.savedPrices
+  const stamp = new Date(recent?.ts ?? market.bazaar.ts).toLocaleTimeString(timeLocale, {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
@@ -98,13 +107,13 @@ function MarketStatus() {
         aria-label={t.navigation.marketPrices + ' · ' + label}
         onClick={() => viewMarket()}
         aria-controls="market"
-        title={t.navigation.priceTime}
+        title={recent ? t.navigation.recentTime : t.navigation.priceTime}
       >
-        {live || syncing ? <IconChartBarPopular stroke={2.5} /> : <IconCloudOff />}
+        {current || syncing ? <IconChartBarPopular stroke={2.5} /> : <IconCloudOff />}
         <span>{label}</span>
         <span className="ticker">{value}</span>
         <span className="short-status">
-          {live && !syncing
+          {current && !syncing
             ? stamp
             : syncing
               ? total && status.auctions === 'updating'
@@ -254,6 +263,11 @@ export function Footer() {
           <IconBook />
           Wiki
         </a>
+        {!home && g.priceMode === 'recent' && (
+          <a href="https://sky.coflnet.com/data" target="_blank" rel="noreferrer">
+            {t.navigation.recentSource}
+          </a>
+        )}
         <a href={docHref('credits', g.lang)} target="_blank" rel="noreferrer">
           {t.navigation.credits}
         </a>

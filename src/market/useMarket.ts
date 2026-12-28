@@ -1,12 +1,39 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import seed from '../data/snapshot.json'
-import { fetchAuctions, fetchBazaar, fetchMayor, type GetJSON, type Market } from './api'
+import {
+  fetchAuctions,
+  fetchBazaar,
+  fetchMayor,
+  fetchRecent,
+  type GetJSON,
+  type Market,
+  type Recent,
+} from './api'
 
 export const snapshot = seed as unknown as Market
-export type Feed = keyof Market
+const feeds = ['bazaar', 'auctions', 'mayor'] as const
+export type Feed = (typeof feeds)[number]
 type State = 'snapshot' | 'updating' | 'current' | 'cached' | 'failed'
-const feeds: Feed[] = ['bazaar', 'auctions', 'mayor']
-const key = (feed: Feed) => 'rngenius.quotes.v2.' + feed
+type RecentState = Exclude<State, 'snapshot'> | 'idle'
+const key = (feed: keyof Market) => 'rngenius.quotes.v2.' + feed
+const valid = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n > 0
+
+// Use the time of our successful download, not the age of an individual item's sales.
+function fresh(data?: Recent) {
+  const now = Date.now()
+  return data && valid(data.ts) && data.ts <= now && now - data.ts < 3_600_000
+}
+function cachedRecent(): Recent | undefined {
+  try {
+    const data = JSON.parse(localStorage.getItem(key('recent')) ?? 'null')
+    if (!fresh(data) || !data.prices || typeof data.prices !== 'object' || Array.isArray(data.prices)) return
+    const prices = Object.values(data.prices)
+    if (prices.length && prices.every(valid)) return data
+  } catch {
+    /* Storage is optional. */
+  }
+}
+
 function cached<T extends Feed>(feed: T): Market[T] | undefined {
   try {
     const data = JSON.parse(localStorage.getItem(key(feed)) ?? 'null')
@@ -21,7 +48,6 @@ function cached<T extends Feed>(feed: T): Market[T] | undefined {
     } else {
       const obj = feed === 'bazaar' ? data.books : data.bins
       if (!obj || typeof obj !== 'object' || !Object.keys(obj).length) return
-      const valid = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n > 0
       if (feed === 'bazaar') {
         const side = (list: unknown) =>
           Array.isArray(list) && list.every((r) => Array.isArray(r) && valid(r[0]) && valid(r[1]))
@@ -60,12 +86,14 @@ function reader(signal: AbortSignal): GetJSON {
   }
 }
 
-export function useMarket(autoAuction: boolean) {
+export function useMarket(autoAuction: boolean, useRecent: boolean) {
   const [market, setMarket] = useState<Market>(() => ({
     bazaar: cached('bazaar') ?? snapshot.bazaar,
     auctions: cached('auctions') ?? snapshot.auctions,
     mayor: cached('mayor') ?? snapshot.mayor,
+    recent: cachedRecent(),
   }))
+  const [recentStatus, setRecentStatus] = useState<RecentState>(market.recent ? 'cached' : 'idle')
   const [status, setStatus] = useState<Record<Feed, State>>(
     () =>
       Object.fromEntries(feeds.map((f) => [f, market[f] === snapshot[f] ? 'snapshot' : 'cached'])) as Record<
@@ -75,8 +103,45 @@ export function useMarket(autoAuction: boolean) {
   )
   const [progress, setProgress] = useState<[number, number]>([0, 0])
   const auctionOnEntry = useRef(autoAuction)
-  const running = useRef(new Map<Feed, AbortController>())
+  const running = useRef(new Map<keyof Market, AbortController>())
   const newest = useRef(market)
+  const refreshRecent = useCallback(async () => {
+    if (fresh(newest.current.recent) || running.current.has('recent')) return
+    const controller = new AbortController()
+    const { signal } = controller
+    running.current.set('recent', controller)
+    const apply = (recent: Recent | undefined, how: RecentState) => {
+      if (signal.aborted) return
+      if (newest.current.recent !== recent) {
+        newest.current = { ...newest.current, recent }
+        setMarket(newest.current)
+      }
+      setRecentStatus(how)
+    }
+    const read = async () => {
+      // Another tab may have populated the cache while we waited, even on a manual refresh.
+      const saved = cachedRecent()
+      if (saved) return apply(saved, 'cached')
+      if (!navigator.onLine) return apply(undefined, 'idle')
+      setRecentStatus('updating')
+      const data = await fetchRecent(reader(signal))
+      if (signal.aborted) return
+      apply(data, 'current')
+      try {
+        localStorage.setItem(key('recent'), JSON.stringify(data))
+      } catch {
+        /* In-memory data still works. */
+      }
+    }
+    try {
+      if (navigator.locks) await navigator.locks.request(key('recent'), { signal }, read)
+      else await read()
+    } catch {
+      apply(undefined, 'failed')
+    } finally {
+      if (running.current.get('recent') === controller) running.current.delete('recent')
+    }
+  }, [])
   const refresh = useCallback(async (feed: Feed, manual = false) => {
     if (running.current.has(feed)) return
     const controller = new AbortController()
@@ -128,8 +193,7 @@ export function useMarket(autoAuction: boolean) {
       if (running.current.get(feed) === controller) running.current.delete(feed)
     }
   }, [])
-  // One request per feed on app entry, shared by every route. Changes to
-  // visibility, the network, settings and the clock never fetch more quotes.
+  // Live feeds refresh once on entry, independently of the selected price mode.
   useEffect(() => {
     const scans = running.current
     if (navigator.onLine) {
@@ -141,11 +205,15 @@ export function useMarket(autoAuction: boolean) {
     }
   }, [refresh])
   useEffect(() => {
+    if (useRecent) void refreshRecent()
+  }, [useRecent, refreshRecent])
+  useEffect(() => {
     if (!autoAuction) running.current.get('auctions')?.abort()
   }, [autoAuction])
   const refreshAll = () => {
+    if (useRecent) void refreshRecent()
     for (const f of feeds) if (f !== 'auctions' || autoAuction) void refresh(f, true)
   }
-  return { market, status, progress, refreshAll, refresh }
+  return { market, status, recentStatus, progress, refreshAll, refresh }
 }
 export type Feeds = ReturnType<typeof useMarket>
