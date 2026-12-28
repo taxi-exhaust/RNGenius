@@ -61,8 +61,10 @@ Tap an item and choose **Set as meter target** to compare just that item with sa
 
 Choose [**Strategy settings → Item prices**](qa/strategy.webp) for each activity, floor, boss tier or Superpairs stake.
 
-- **Recent** (default) uses [SkyCofl](https://sky.coflnet.com/data) median prices, typically based on the last 48 hours. Bazaar buys and sales use the same unit price before tax. Auction House sales still include any fees and instant sale discount.
+- **Recent** (default) uses SkyCofl median prices, typically based on the last 48 hours. Bazaar buys and sales use the same unit price before tax. Auction House sales still include any fees and instant sale discount.
 - **Live** uses the latest available Bazaar orders and Auction House BIN listings. Choose it to see how the current spread and available quantities affect profit.
+
+With **Recent** selected, tap [Recent prices by SkyCofl](https://sky.coflnet.com/data) just below **Item prices** to see the data source. Switching to **Live** hides this link.
 
 If a recent price is missing or SkyCofl is unavailable, that item uses its live, saved or built-in quote. Both modes compare NPC prices when enabled. Use **Missing prices** to find missing costs or drops valued at zero.
 

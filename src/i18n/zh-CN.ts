@@ -64,7 +64,6 @@ export const zh: typeof en = {
     marketPrices: '市场行情',
     priceTime: '行情时间 · 点击查看排行',
     recentTime: 'SkyCofl 中位价获取时间 · 点击查看排行',
-    recentSource: '近期价格由 SkyCofl 提供',
     sync: '更新',
     saved: '缓存',
     refreshPrices: '刷新价格',
@@ -815,6 +814,7 @@ export const zh: typeof en = {
     itemPrices: '物品价格',
     recent: '近期',
     live: '实时',
+    recentSource: '近期价格由 SkyCofl 提供',
     priceHint:
       '「近期」按 SkyCofl 的中位价估算买入和卖出，缺少中位价的物品沿用实时行情。中位价缓存 1 小时，期间刷新页面或手动刷新都会沿用缓存。',
     buyMode: '买入模式',

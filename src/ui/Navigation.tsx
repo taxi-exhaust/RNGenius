@@ -263,11 +263,6 @@ export function Footer() {
           <IconBook />
           Wiki
         </a>
-        {!home && g.priceMode === 'recent' && (
-          <a href="https://sky.coflnet.com/data" target="_blank" rel="noreferrer">
-            {t.navigation.recentSource}
-          </a>
-        )}
         <a href={docHref('credits', g.lang)} target="_blank" rel="noreferrer">
           {t.navigation.credits}
         </a>

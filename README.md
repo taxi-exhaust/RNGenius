@@ -24,6 +24,6 @@ No login or API key is needed. Your browser saves XP and settings locally. Use t
 
 ## Credits and feedback
 
-Built by [taxi-exhaust](https://github.com/taxi-exhaust) with data from the [Hypixel API](https://api.hypixel.net/) and the [Hypixel SkyBlock Wiki community](https://hypixelskyblock.minecraft.wiki/w/RNG_Meters). RNGenius is independent of Hypixel and Mojang.
+Built by [taxi-exhaust](https://github.com/taxi-exhaust) with data from the [Hypixel API](https://api.hypixel.net/), [SkyCofl](https://sky.coflnet.com/data) and the [Hypixel SkyBlock Wiki community](https://hypixelskyblock.minecraft.wiki/w/RNG_Meters). RNGenius is independent of Hypixel and Mojang.
 
 [Sources and credits](docs/credits.md) · [Code license (AGPL-3.0-only)](LICENSE) · [Report an issue](https://github.com/taxi-exhaust/RNGenius/issues) · [Contribute](CONTRIBUTING.md)

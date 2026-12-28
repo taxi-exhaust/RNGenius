@@ -62,7 +62,6 @@ export const en = {
     marketPrices: 'Market prices',
     priceTime: 'Prices as of this time · go to ranking',
     recentTime: 'Time SkyCofl medians were fetched · go to ranking',
-    recentSource: 'Recent prices by SkyCofl',
     sync: 'Sync',
     saved: 'Saved',
     refreshPrices: 'Refresh prices',
@@ -885,6 +884,7 @@ export const en = {
     itemPrices: 'Item prices',
     recent: 'Recent',
     live: 'Live',
+    recentSource: 'Recent prices by SkyCofl',
     priceHint:
       'Recent uses the SkyCofl median for both buys and sales. Items without a median use live prices. Reloading the page or pressing Refresh reuses cached medians for one hour.',
     buyMode: 'Buy mode',

@@ -295,6 +295,18 @@
 .trade-modes .strategy-row > span svg {
   color: var(--accent);
 }
+.trade-modes .external {
+  justify-self: end;
+  min-height: 24px;
+  margin-block: -6px -2px;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 560;
+}
+.trade-modes .external svg {
+  width: 14px;
+  height: 14px;
+}
 .segments {
   flex: 1;
   min-width: 0;

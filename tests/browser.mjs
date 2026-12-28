@@ -176,6 +176,12 @@ const settingsTab = async (label) => {
   assert.equal(await $('.settings-panel [role=tabpanel]:visible').count(), 1)
 }
 const strategy = () => settingsTab('Strategy settings')
+const checkPriceCredit = async (label) => {
+  const credit = role('link', label, $('.trade-modes'))
+  assert.equal(await credit.isVisible(), true)
+  assert.equal(await credit.getAttribute('href'), 'https://sky.coflnet.com/data')
+  assert.equal(await role('link', /SkyCofl/, $('.site-footer')).count(), 0)
+}
 const modifiers = () => settingsTab('Modifiers')
 const openSettings = async (chinese = false) => {
   await $('.open-settings').click()
@@ -2213,6 +2219,7 @@ try {
           await role('button', '近期', role('group', '物品价格')).getAttribute('aria-pressed'),
           'true',
         )
+        await checkPriceCredit('近期价格由 SkyCofl 提供')
         assert.equal(await role('textbox', '丢弃短区间', $('dialog')).isVisible(), true)
         assert.equal(await $('dialog .trade-side').count(), 2)
         assert.equal(await $('dialog .crystal-options').isVisible(), false)
@@ -2293,12 +2300,15 @@ try {
   const checkPriceMode = async (label) => {
     await strategy()
     assert.equal(await role('button', label, priceMode).getAttribute('aria-pressed'), 'true')
+    if (label === 'Recent') await checkPriceCredit('Recent prices by SkyCofl')
+    else assert.equal(await role('link', /SkyCofl/).count(), 0)
   }
   const scrapBuy = role('textbox', 'Suspicious Scrap · Buy')
   await checkPriceMode('Recent')
   await search('SUSPICIOUS_SCRAP')
   assert.equal(await scrapBuy.inputValue(), '150k')
   await pick('Live', priceMode)
+  await checkPriceMode('Live')
   const liveScrap = await scrapBuy.inputValue()
   assert.ok(liveScrap)
   assert.notEqual(liveScrap, '150k')
@@ -2315,9 +2325,10 @@ try {
   await ready()
   await checkPriceMode('Live')
   await pick('Recent', priceMode)
+  await checkPriceMode('Recent')
   await search('SUSPICIOUS_SCRAP')
   assert.equal(await scrapBuy.inputValue(), '150k')
-  step('Recent item prices by default, independent Live setting per strategy and restored after reload')
+  step('SkyCofl credit only under Recent, independent price mode per strategy and restored after reload')
 
   await p.clock.fastForward('00:59:00')
   await p.reload()

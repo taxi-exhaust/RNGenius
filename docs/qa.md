@@ -30,6 +30,8 @@ For a quick check, try navigation, change XP, then edit a price. For a change to
 
 ### Recent and live prices
 
+On desktop and phone, select **Recent** under **Strategy settings → Item prices**. Check that the [Recent prices by SkyCofl](https://sky.coflnet.com/data) link appears directly below the selector in both languages. Switching to **Live** should hide it. Switch back to **Recent** to restore it.
+
 Use the [browser suite’s simulated feeds and clock](../tests/browser.mjs) for these checks.
 
 1. On Frozen Corpses, **Strategy settings → Item prices** should default to **Recent**. Check that Suspicious Scrap costs `150k`. Switch to **Live** and verify that the price changes. Reload. Frozen Corpses should keep **Live** and Crystal Nucleus should still use **Recent**.

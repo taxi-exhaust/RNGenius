@@ -24,6 +24,6 @@
 
 ## 致谢与反馈
 
-由 [taxi-exhaust](https://github.com/taxi-exhaust) 开发，数据来自 [Hypixel API](https://api.hypixel.net/) 和 [Hypixel SkyBlock Wiki 社区](https://hypixelskyblock.minecraft.wiki/w/RNG_Meters)。本项目为玩家自制工具，与 Hypixel 或 Mojang 无关联。
+由 [taxi-exhaust](https://github.com/taxi-exhaust) 开发，数据来自 [Hypixel API](https://api.hypixel.net/)、[SkyCofl](https://sky.coflnet.com/data) 和 [Hypixel SkyBlock Wiki 社区](https://hypixelskyblock.minecraft.wiki/w/RNG_Meters)。本项目为玩家自制工具，与 Hypixel 或 Mojang 无关联。
 
 [数据来源与致谢](docs/credits.zh-CN.md) · [代码许可（AGPL-3.0-only）](LICENSE) · [反馈问题](https://github.com/taxi-exhaust/RNGenius/issues) · [参与贡献](CONTRIBUTING.zh-CN.md)

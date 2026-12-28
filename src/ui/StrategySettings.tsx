@@ -11,7 +11,7 @@ import { amount, number } from './language'
 import { corpses, roman } from '../domain/data'
 import { frozenKeys } from '../domain/pools'
 import { useUI } from './context'
-import { Select, Dialog, Sprite, Segments } from './components'
+import { Select, Dialog, External, Sprite, Segments } from './components'
 import { Num, Switch } from './SettingsControls'
 
 function TradeModes() {
@@ -37,6 +37,9 @@ function TradeModes() {
           onChange={(priceMode) => change({ priceMode })}
         />
       </div>
+      {g.priceMode === 'recent' && (
+        <External url="https://sky.coflnet.com/data">{t.strategy.recentSource}</External>
+      )}
       {(['buyMode', 'sellMode'] as const).map((key) => {
         const buy = key === 'buyMode'
         const Arrow = buy ? IconArrowDownLeft : IconArrowUpRight

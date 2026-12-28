@@ -6,7 +6,9 @@
 
 ## 行情与加成
 
-「近期」价格由 [SkyCofl](https://sky.coflnet.com/data) 提供，取自 [`/api/prices/change`](https://sky.coflnet.com/api/prices/change) 的 [`recent` 字段](https://github.com/Coflnet/SkyCrafts/blob/af81718b4c9deb38fd85c1cf30e8d0f43e283206/Services/PriceDropService.cs#L43-L99)。[估价](https://github.com/Coflnet/SkyBackendForFrontend/blob/cf7e95aead2275a7a5b719e6b9b4b8278f8b5bff/Services/PricesService.cs#L24-L132)通常取最近 48 小时的中位数，Bazaar 按各时点买卖报价的中间价计算，拍卖行按成交单价计算。符合条件的拍卖行成交不足 3 笔时，统计范围扩大到最近 14 天。
+感谢 [SkyCofl](https://sky.coflnet.com/data) 通过[公开 API](https://sky.coflnet.com/wiki/api) 提供 Bazaar 和拍卖行的中位价。[「近期」](guide.zh-CN.md#核对行情)价格取自 [`/api/prices/change`](https://sky.coflnet.com/api/prices/change) 的 [`recent` 字段](https://github.com/Coflnet/SkyCrafts/blob/af81718b4c9deb38fd85c1cf30e8d0f43e283206/Services/PriceDropService.cs#L43-L99)。
+
+SkyCofl 的[估价](https://github.com/Coflnet/SkyBackendForFrontend/blob/cf7e95aead2275a7a5b719e6b9b4b8278f8b5bff/Services/PricesService.cs#L24-L132)通常取最近 48 小时的中位数，Bazaar 按各时点买卖报价的中间价计算，拍卖行按成交单价计算。符合条件的拍卖行成交不足 3 笔时，统计范围扩大到最近 14 天。
 
 浏览器从 [Hypixel API](https://api.hypixel.net/) 读取公开数据。[Bazaar](https://api.hypixel.net/v2/skyblock/bazaar) 提供订单，[Auction House](https://api.hypixel.net/v2/skyblock/auctions?page=0) 提供在售的一口价（BIN）物品，[Election](https://api.hypixel.net/v2/resources/skyblock/election) 提供市长和部长加成。[物品目录](https://api.hypixel.net/v2/resources/skyblock/items) 提供物品 ID 和 NPC 收购价。[Vincent 页面](https://hypixelskyblock.minecraft.wiki/w/Vincent)记录各个 SkyBlock 年份的染料轮换。
 
