@@ -49,7 +49,7 @@ With the bundled prices and a 32-run plan, keep Fourth Master Star at **6,770 XP
 
 ## Compare items
 
-Tap the price indicator at the top right to open the ranking. The arrow beside it refreshes prices.
+Tap the price indicator at the top right to open the ranking. The arrow beside it refreshes prices. The indicator shows the market refresh status and Bazaar timestamp, even when you use **Recent** prices.
 
 <a href="qa/guide-toolbar.webp"><img src="qa/guide-toolbar.webp" width="414" alt="Saved prices opens the ranking. The circular arrow requests fresh prices." /></a>
 

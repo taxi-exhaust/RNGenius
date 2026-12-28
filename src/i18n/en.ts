@@ -61,7 +61,6 @@ export const en = {
     savedPrices: 'Saved prices',
     marketPrices: 'Market prices',
     priceTime: 'Prices as of this time · go to ranking',
-    recentTime: 'Time SkyCofl medians were fetched · go to ranking',
     sync: 'Sync',
     saved: 'Saved',
     refreshPrices: 'Refresh prices',

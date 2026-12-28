@@ -75,24 +75,16 @@ function LanguageMenu() {
 }
 function MarketStatus() {
   const {
-    feeds: { status, market, progress, refreshAll, recentStatus },
-    g,
+    feeds: { status, market, progress, refreshAll },
     t,
     viewMarket,
     timeLocale,
   } = useUI()
-  const recent = g.priceMode === 'recent' ? market.recent : undefined
-  const syncing =
-    Object.values(status).includes('updating') || (g.priceMode === 'recent' && recentStatus === 'updating')
-  const current = !!recent || (status.bazaar === 'current' && status.auctions !== 'failed')
-  const label = syncing
-    ? t.common.updating
-    : recent
-      ? t.prices.recent
-      : current
-        ? t.navigation.prices
-        : t.navigation.savedPrices
-  const stamp = new Date(recent?.ts ?? market.bazaar.ts).toLocaleTimeString(timeLocale, {
+  // The toolbar tracks the live feeds. Recent medians have their own status in Prices & fees.
+  const syncing = Object.values(status).includes('updating')
+  const current = status.bazaar === 'current' && status.auctions !== 'failed'
+  const label = syncing ? t.common.updating : current ? t.navigation.prices : t.navigation.savedPrices
+  const stamp = new Date(market.bazaar.ts).toLocaleTimeString(timeLocale, {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
@@ -107,7 +99,7 @@ function MarketStatus() {
         aria-label={t.navigation.marketPrices + ' · ' + label}
         onClick={() => viewMarket()}
         aria-controls="market"
-        title={recent ? t.navigation.recentTime : t.navigation.priceTime}
+        title={t.navigation.priceTime}
       >
         {current || syncing ? <IconChartBarPopular stroke={2.5} /> : <IconCloudOff />}
         <span>{label}</span>

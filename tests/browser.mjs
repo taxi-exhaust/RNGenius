@@ -58,6 +58,7 @@ context.on('page', (page) => {
 })
 const p = await context.newPage()
 const stats = { bazaar: 0, auctions: 0, mayor: 0, recent: 0 }
+const firstRecent = Promise.withResolvers()
 let omitKey = false,
   failAuction = false,
   pauseScan,
@@ -66,12 +67,13 @@ const bookSide = (levels) => levels.map(([pricePerUnit, amount]) => ({ pricePerU
 await context.route('https://hypixelskyblock.minecraft.wiki/**', (r) =>
   r.fulfill({ json: { parse: { text: '' } } }),
 )
-await context.route('https://sky.coflnet.com/**', (r) => {
+await context.route('https://sky.coflnet.com/**', async (r) => {
   if (r.request().url() !== 'https://sky.coflnet.com/api/prices/change') {
     issues.push('Unexpected request ' + r.request().url())
     return r.abort()
   }
   stats.recent++
+  if (stats.recent === 1) await firstRecent.promise
   return r.fulfill({
     json: {
       SUSPICIOUS_SCRAP: { recent: stats.recent === 1 ? 150_000 : 160_000, now: 110_000 },
@@ -2343,19 +2345,37 @@ try {
   await p.evaluate(() => sessionStorage.setItem('connected', 'true'))
   await p.clock.install({ time: new Date() })
   await open('frozen-corpses')
+  // Live scans can finish while the median request is still in flight.
   await $('.refresh:not(:disabled)').waitFor()
   assert.deepEqual(stats, { bazaar: 1, auctions: 2, mayor: 1, recent: 1 })
+  const marketStatus = () =>
+    $('.market-link').evaluate((link) => ({
+      label: link.getAttribute('aria-label'),
+      title: link.title,
+      text: link.textContent,
+    }))
+  const liveStatus = await marketStatus()
+  assert.equal(liveStatus.label, 'Market prices · Prices')
+  assert.equal(liveStatus.title, 'Prices as of this time · go to ranking')
+  firstRecent.resolve()
   const priceMode = role('group', 'Item prices')
   const checkPriceMode = async (label) => {
     assert.equal(await role('button', label, priceMode).getAttribute('aria-pressed'), 'true')
     await checkPriceCredit('Recent prices by SkyCofl')
   }
   const scrapBuy = role('textbox', 'Suspicious Scrap · Buy')
+  const waitForScrap = async (value) => {
+    await search('SUSPICIOUS_SCRAP')
+    await p.waitForFunction((v) => document.querySelector('.offer .col-buy input')?.value === v, value)
+    assert.equal(await scrapBuy.inputValue(), value)
+  }
   await checkPriceMode('Recent')
-  await search('SUSPICIOUS_SCRAP')
-  assert.equal(await scrapBuy.inputValue(), '150k')
+  await waitForScrap('150k')
+  assert.deepEqual(await marketStatus(), liveStatus)
   await pick('Live', priceMode)
   await checkPriceMode('Live')
+  assert.deepEqual(await marketStatus(), liveStatus)
+  step('The market timestamp, label and tooltip stay independent of median downloads and price mode')
   const liveScrap = await scrapBuy.inputValue()
   assert.ok(liveScrap)
   assert.notEqual(liveScrap, '150k')
@@ -2412,8 +2432,7 @@ try {
     mayor: before.mayor + 1,
     recent: 2,
   })
-  await search('SUSPICIOUS_SCRAP')
-  assert.equal(await scrapBuy.inputValue(), '160k')
+  await waitForScrap('160k')
   await search('shattered')
   assert.equal(await buyCell.inputValue(), '600M')
   step('Manual refresh updates expired medians, missing medians use the original live quote')

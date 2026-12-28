@@ -63,7 +63,6 @@ export const zh: typeof en = {
     savedPrices: '已存行情',
     marketPrices: '市场行情',
     priceTime: '行情时间 · 点击查看排行',
-    recentTime: 'SkyCofl 中位价获取时间 · 点击查看排行',
     sync: '更新',
     saved: '缓存',
     refreshPrices: '刷新价格',

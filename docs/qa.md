@@ -32,7 +32,7 @@ For a quick check, try navigation, change XP, then edit a price. For a change to
 
 ### Recent and live prices
 
-On desktop and phone, switch **Price settings → Item prices** between **Recent** and **Live**. In both languages, check that the recent price source link stays at the bottom right of **Target ranking & market** in both modes, even when a search returns no items.
+On desktop and phone, wait for the live feeds to finish updating, then switch **Price settings → Item prices** between **Recent** and **Live**. The toolbar label, timestamp and tooltip should stay the same while recent prices load and after they arrive. In both languages, check that the recent price source link stays at the bottom right of **Target ranking & market** in both modes, even when a search returns no items.
 
 Set **Buy** to **Order** and **Sell** to **Instant**. Switch activities, floors, boss tiers and Superpairs stakes, then reload. Both choices should persist. Restore **Instant** on both sides.
 
