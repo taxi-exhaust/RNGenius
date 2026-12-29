@@ -938,7 +938,8 @@ export const en = {
     anankeHint:
       'Each ranked item uses its own best Ananke quantity. Edit the price from the meter. Long term allows payback on later boards by default. Turn it off to require higher expected net coins on the current board.',
     switchCost: 'Strategy switch cost',
-    switchCostHint:
+    switchCostHint: (percent: string) => `Each mid-plan switch reduces final profit by ${percent}%.`,
+    switchCostDetails:
       'Each interval between the first and last counts as one switch and costs this share of the plan’s original profit.',
     switchReason: (percent: string) =>
       `At ${percent}% per switch, fewer changes give a better overall plan. Set the cost to 0% to see the highest return at this XP.`,
@@ -964,8 +965,7 @@ export const en = {
     unverified: ' · unverified',
     longTerm: 'Long term',
     cashOnly: 'Counts this attempt’s coins only. Saved XP has no added value.',
-    mergeBelow: (minimumXp: string) =>
-      `Chart only. Merge ranges shorter than ${minimumXp} XP. Advice, profit and All ranges stay unchanged.`,
+    mergeBelow: (minimumXp: string) => `Merge ranges shorter than ${minimumXp} XP on the chart.`,
     allSwitches: 'Simplify the chart only. Set 0% to show all switches.',
     simulation: 'Simulation only. Check availability and XP in /rngmeter.',
     pinned: 'Pinned · only this item and saving XP are compared.',

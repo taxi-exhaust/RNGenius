@@ -160,7 +160,7 @@ export function StrategyHelp() {
       </p>
       {page === 'experimentation' && <p>{t.strategy.anankeHint}</p>}
       <h3>{t.strategy.switchCost}</h3>
-      <p>{t.strategy.switchCostHint}</p>
+      <p>{t.strategy.switchCostDetails}</p>
       <p>{t.strategy.switchCostExample}</p>
       <h3>{t.strategy.discardShort}</h3>
       <p>{t.strategy.discardExample}</p>
@@ -261,7 +261,7 @@ export function StrategySettings() {
       )}
       <div className="switch-cost-setting">
         <Num k="switchCostPercent" label={t.strategy.switchCost} max={100} digits={2} unit="%" />
-        <p className="setting-hint">{t.strategy.switchCostHint}</p>
+        <p className="setting-hint">{t.strategy.switchCostHint(number(s.switchCostPercent))}</p>
       </div>
       <div className="discard-setting">
         <Num k="discardPercent" label={t.strategy.discardShort} max={100} digits={2} unit="%" />

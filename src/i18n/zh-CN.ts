@@ -867,7 +867,8 @@ export const zh: typeof en = {
     anankeHint:
       '排行中的每件物品分别计算最优 Ananke Feather 用量。点击进度条下方的羽毛可修改买入价。长期收益默认允许跨局回本。关闭后，只有能提高本局预期净收益才会用羽毛。',
     switchCost: '切换策略成本',
-    switchCostHint: '比较方案时，首尾两段不计成本。中间每段算一次切换，按原利润的这一比例扣减。',
+    switchCostHint: (percent) => `中途每切换一次策略，最终利润扣减${percent}%`,
+    switchCostDetails: '比较方案时，首尾两段不计成本。中间每段算一次切换，按原利润的这一比例扣减。',
     switchReason: (percent) =>
       `每次切换扣减方案利润的 ${percent}%，减少切换后整体更划算。将切换策略成本设为 0% 可查看当前 XP 下收益最高的选择。`,
     switchTotal: (count, percent) => `本方案有 ${count} 次计费切换，比较方案时合计扣减利润的 ${percent}%。`,
@@ -891,8 +892,7 @@ export const zh: typeof en = {
     unverified: ' · 待核实',
     longTerm: '长期收益',
     cashOnly: '只计算本次净金币，不折算后续 XP。',
-    mergeBelow: (minimumXp) =>
-      `仅在图表中合并不足 ${minimumXp} XP 的区间。当前建议、收益和完整分段表保持不变。`,
+    mergeBelow: (minimumXp) => `在图表中合并不足${minimumXp} XP的区间`,
     allSwitches: '仅简化图表，设为 0% 可显示所有切换点。',
     simulation: '仅供模拟，请在 /rngmeter 核对能否选择及所需 XP。',
     pinned: '已锁定 · 仅比较此物品与保留 XP。',
