@@ -18,7 +18,7 @@ function check(page: Route, floor = 'F7', boss = 0, g: Global = globalDefaults, 
   const { events, plan, guide } = calculate({ page, boss, floor, g, s }, snapshot, true)
   assert.ok(guide)
   const { scale, limit, phases } = guide
-  const compiled = policy(events, Math.max(plan.xp, limit), g, s.planLength, s.meterTarget)
+  const compiled = policy(events, Math.max(plan.xp, limit), g, s.planLength, s.meterTarget, s.switchCostPercent)
   const probes = new Set<number>([0, scale - 1, scale, limit])
   for (let i = 1; i <= 4096; i++) {
     probes.add(Math.floor((i * limit) / 4096))

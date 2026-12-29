@@ -1,3 +1,4 @@
+import { switchPlan, sameAction, type Choice } from './switchCost'
 import { repeatPolicy } from './repeatPolicy'
 import { shaftPolicy, SHAFT_TIE } from './shaftPolicy'
 import {
@@ -96,6 +97,8 @@ export type Plan = {
   horizon: number
   xp: number
   expected: number
+  switchCostPercent?: number
+  switchAdjusted?: boolean
   grid: number
 }
 const EPS = 1e-5
@@ -413,6 +416,9 @@ type Future = {
   rate: number
   cycle?: Cycle
   average?: AverageBounds
+  overrides?: Phase[]
+  switchCostPercent?: number
+  guide?: Guide
 }
 export function policy(
   events: Encounter[],
@@ -420,6 +426,7 @@ export function policy(
   g: Pick<Global, 'objective'>,
   horizon = 32,
   requested = '',
+  switchCostPercent = 0,
 ): { turns: number; xpValue: number; v: Future; coverage: number } {
   const shaft = events[0]?.details?.fairy !== undefined && g.objective === 'long'
   const turns = shaft ? 0 : g.objective === 'long' ? horizon : 1
@@ -453,6 +460,23 @@ export function policy(
     v = build(Math.max(coverage, xp), true)
   } else if (auto && !shaft && xp > coverage) {
     v = build(xp, false)
+  }
+  if (cycle && switchCostPercent > 0) {
+    const raw = sampleGuide(events, turns, v)
+    v.switchCostPercent = switchCostPercent
+    if (raw.phases.length > 2) {
+      const targets = cycle.locked
+        ? [cycle.id]
+        : [
+            ...new Set(
+              events
+                .filter((e) => !e.disabled && e.weight && Number.isFinite(e.cost))
+                .flatMap((e) => e.goals.filter((t) => t.value > 0 && !t.dominatedPair).map((t) => t.id)),
+            ),
+          ]
+      v.overrides = switchPlan(raw, switchCostPercent, evaluator(events, v, true).quote, targets)
+    }
+    v.guide = v.overrides?.length ? sampleGuide(events, turns, v) : raw
   }
   return { turns, xpValue, v, coverage }
 }
@@ -491,7 +515,7 @@ const order = (a: Scored, b: Scored) =>
 // Share exactly the same scoring pass between ranking and live XP.
 // In a multi-pool activity, a target only boosts the pools that contain it.
 // An ineligible opening still earns XP, with no chance to consume the bank.
-function evaluator(events: Encounter[], v: Future) {
+function evaluator(events: Encounter[], v: Future, quoting = false) {
   const { cycle } = v
   const tolerance = events[0]?.details?.fairy !== undefined && v.average ? SHAFT_TIE : EPS
   const adaptive = events[0]?.details?.sharedTarget === 0
@@ -565,7 +589,7 @@ function evaluator(events: Encounter[], v: Future) {
     if (chosen) return stage.choices.find((m) => m.t.id === chosen?.id)?.kismet ?? base
     return base
   }
-  function evaluateRoll(x: number, trial = false, purchaseFloor?: number): Phase {
+  function evaluateRoll(x: number, trial = false, purchaseFloor?: number, pick?: Choice): Phase {
     const prev = v.at(x)
     let off = 0
     for (const stage of stages) {
@@ -584,6 +608,7 @@ function evaluator(events: Encounter[], v: Future) {
       const save = netOption(e, base)
       for (const m of trial ? stage.trials : choices) {
         const { t } = m
+        if (quoting && !adaptive && pick && t.id !== pick.id) continue
         const ready = x >= t.need
         const hit = ready ? v.at(x - t.need + e.xp) : stage.reset
         const now = ready ? m.full : t.eval(x / t.need, hit - miss)
@@ -614,11 +639,15 @@ function evaluator(events: Encounter[], v: Future) {
       let open = off,
         eligible = 0,
         claims = 0
-      const byType = stages.map(({ active, bit, base, choices }) => {
+      const byType = stages.map(({ active, bit, base, choices }, i) => {
         if (!active) return ''
         let best: (typeof choices)[number] | undefined
         for (const m of choices) {
           if (cycle?.locked && m.t.id !== cycle.id) continue
+          if (pick) {
+            if (m.t.id === (pick.byType?.[i] ?? pick.id) && base + m.score >= -tolerance) best = m
+            continue
+          }
           if (m.score < -tolerance || base + m.score < -tolerance) continue
           if (m.score <= tolerance && !(m.gain > 0 || (x === 0 && m.t.id === goal?.id && goal.valuePerXP > 0)))
             continue
@@ -654,22 +683,26 @@ function evaluator(events: Encounter[], v: Future) {
     } else {
       for (const t of all) {
         if (cycle?.locked && t !== goal) continue
+        if (pick && t.id !== pick.id) continue
         if (!(t.eligible & t.open)) continue
         if (purchaseFloor !== undefined) {
           if (x - ANANKE_XP >= t.need || t.gain <= purchaseFloor) continue
-        } else if (!(
-          t.advantage > tolerance ||
-          (t.advantage >= -tolerance &&
-            t.guaranteed > 0 &&
-            t.unit > 0 &&
-            (x === 0 || x >= t.need || t.gain > 0))
-        ))
+        } else if (
+          !pick &&
+          !(
+            t.advantage > tolerance ||
+            (t.advantage >= -tolerance &&
+              t.guaranteed > 0 &&
+              t.unit > 0 &&
+              (x === 0 || x >= t.need || t.gain > 0))
+          )
+        )
           continue
         if (!chosen || order(t, chosen) < 0) chosen = t
       }
       // At zero XP selecting the goal gives no boost. Prefer the cycle
       // goal when it has a positive redemption value and ties saving XP.
-      if (x === 0 && (!chosen || chosen.advantage <= tolerance))
+      if (!pick && x === 0 && (!chosen || chosen.advantage <= tolerance))
         chosen =
           goal && goal.open & goal.eligible && goal.valuePerXP > 0 && goal.advantage >= -tolerance
             ? goal
@@ -711,9 +744,12 @@ function evaluator(events: Encounter[], v: Future) {
   // Next action has no continuation, even if a long-term preference is saved.
   const payLater = experiment?.allowAnankeLoss && v.points.length > 0
   const preferCash = experiment?.anankePrice !== undefined && !payLater && v.points.length > 0
-  function decide(x: number) {
+  function pickAt(x: number) {
+    return v.overrides?.find((p) => x >= p.from && x < p.to + 1)
+  }
+  function decide(x: number, pick?: Choice) {
     if (experiment?.anankePrice === undefined || !cycle?.featherNeed || !Number.isFinite(experiment.cost))
-      return { phase: evaluateRoll(x), ananke: undefined, floor: 0 }
+      return { phase: evaluateRoll(x, false, undefined, pick), ananke: undefined, floor: 0 }
     // Evaluate the same optimized choice of target at every reachable XP.
     // The common run costs and V(x) cancel in the comparison.
     const floor = featherCashFloor(x, pairs, payLater)
@@ -721,9 +757,10 @@ function evaluator(events: Encounter[], v: Future) {
     const required = (count: number) => (count ? floor + count * price : undefined)
     const ananke = chooseFeathers(
       x,
-      cycle.featherNeed,
+      pick && !pick.feathers ? 0 : cycle.featherNeed,
       price,
       (y, count) => {
+        if (pick && count && count !== pick.feathers) return { active: false, cash: 0, value: 0 }
         const minimum = required(count)
         if (
           minimum !== undefined &&
@@ -732,7 +769,9 @@ function evaluator(events: Encounter[], v: Future) {
         ) {
           return { active: false, cash: 0, value: 0 }
         }
-        evaluateRoll(y, true, minimum)
+        // A paid choice is always compared with the best no-purchase
+        // option, even when the plan fixes a particular dose and target.
+        evaluateRoll(y, true, minimum, !count && pick?.feathers ? undefined : pick)
         return {
           active: !!chosen,
           cash: chosen?.gain ?? 0,
@@ -744,18 +783,40 @@ function evaluator(events: Encounter[], v: Future) {
     // Restore the chosen offer in the shared ranking buffers. The phase
     // boundaries refer to XP before using any recommended feathers.
     const phase: Phase = {
-      ...evaluateRoll(ananke.rollXP, false, required(ananke.count)),
+      ...evaluateRoll(ananke.rollXP, false, required(ananke.count), pick),
       from: x,
       to: x,
       feathers: ananke.count,
     }
     return { phase, ananke, floor }
   }
+  // Score a candidate with the same cash, XP continuation and encounter
+  // weights as rank(), without building every item row at each sample.
+  function quote(x: number, pick: Choice) {
+    const { phase, ananke } = decide(x, pick)
+    let profit = 0
+    for (const [i, stage] of stages.entries()) {
+      if (!(phase.open & stage.bit)) continue
+      const id = phase.byType?.[i] ?? chosen?.id
+      const score = id ? stage.choices.find((m) => m.t.id === id)?.score : 0
+      profit += stage.weight * (stage.base + (score ?? 0))
+    }
+    if (ananke?.count) profit += v.at(ananke.rollXP) - v.at(x) - ananke.cost
+    return { phase, profit }
+  }
   function evaluate(x: number) {
-    return decide(x).phase
+    return decide(x, pickAt(x)).phase
   }
   function rank(x: number) {
-    const { phase, ananke, floor } = decide(x)
+    const pick = pickAt(x)
+    // The breakdown still needs the best paid offer when switching
+    // costs make the recommended plan skip that purchase.
+    const alternative =
+      pick && !pick.feathers && experiment?.anankePrice !== undefined
+        ? decide(x).ananke?.alternative
+        : undefined
+    const { phase, ananke, floor } = decide(x, pick)
+    if (ananke && alternative) ananke.alternative = alternative
     const rollXP = ananke?.rollXP ?? x
     const cost = ananke?.cost ?? 0
     const benefit = ananke?.count ? v.at(rollXP + experiment.xp) - v.at(x + experiment.xp) - cost : 0
@@ -865,6 +926,7 @@ function evaluator(events: Encounter[], v: Future) {
     const expected = decisions.reduce((sum, d, i) => sum + (d.open ? stages[i].weight * d.cash : 0), 0)
     return {
       phase,
+      ...(pick && { switchAdjusted: true }),
       ...(ananke && { ananke }),
       decisions,
       expected,
@@ -873,7 +935,7 @@ function evaluator(events: Encounter[], v: Future) {
       goal: ranking.find((t) => t.id === goal?.id),
     }
   }
-  return { rank, evaluate }
+  return { rank, evaluate, quote }
 }
 
 // Average over all encounters, just like plan.expected. Skipped types add
@@ -893,6 +955,7 @@ export function optimize(
   const { turns, xpValue, v } = compiled
   return {
     ...evaluator(events, v).rank(xp),
+    ...(v.switchCostPercent && { switchCostPercent: v.switchCostPercent }),
     ...(v.average && { average: v.average }),
     locked: !!v.cycle?.locked,
     xpValue,
@@ -928,18 +991,23 @@ export function independent(
 // The scale marks 100%. Auto can continue to the first preferred guarantee
 // at or above that mark. Actual balances remain independent of the chart.
 export function forecast(events: Encounter[], plan: Plan, future?: Future): Guide {
-  const scale = meterScale(plan.goal)
   const v =
     future ??
     policy(
       events,
-      Math.max(scale, plan.xp),
+      Math.max(meterScale(plan.goal), plan.xp),
       { objective: plan.horizon === 1 ? 'next' : 'long' },
       plan.horizon,
       plan.locked ? plan.goal?.id : '',
+      plan.switchCostPercent,
     ).v
+  return v.guide ?? sampleGuide(events, plan.horizon, v)
+}
+
+function sampleGuide(events: Encounter[], horizon: number, v: Future): Guide {
   const { evaluate } = evaluator(events, v)
   const cycle = v.cycle
+  const scale = meterScale(cycle)
   const limit =
     cycle && !cycle.locked && cycle.rate > 0 && !claims(evaluate(scale)) ? searchEnd(events, cycle) : scale
   const probes = new Set<number>([0, 1, scale - 1, scale, limit])
@@ -948,6 +1016,12 @@ export function forecast(events: Encounter[], plan: Plan, future?: Future): Guid
       probes.add(Math.floor(n))
       probes.add(Math.ceil(n))
     }
+  }
+  for (const p of v.overrides ?? []) {
+    add(p.from - 1)
+    add(p.from)
+    add(p.to)
+    add(p.to + 1)
   }
   for (let i = 1; i < 1024; i++) add((scale * i) / 1024)
   // Keep the original sampling density through 100%. Check the immediate
@@ -959,11 +1033,11 @@ export function forecast(events: Encounter[], plan: Plan, future?: Future): Guid
     offsets.add(e.xp)
     if (e.canSkip) offsets.add(0)
     for (const t of e.goals) {
-      if ((plan.locked && t.id !== plan.goal?.id) || t.need > limit) continue
+      if ((cycle?.locked && t.id !== cycle.id) || t.need > limit) continue
       add(t.need - 1)
       add(t.need)
       add(t.need + 1)
-      for (let turn = 1; turn <= plan.horizon; turn++) add(t.need - turn * e.xp)
+      for (let turn = 1; turn <= horizon; turn++) add(t.need - turn * e.xp)
       const end = t.eval(1)
       if (end.chance && end.gain + end.chance * (v.span - t.need * v.rate) >= -EPS) offsets.add(e.xp - t.need)
     }
@@ -977,7 +1051,7 @@ export function forecast(events: Encounter[], plan: Plan, future?: Future): Guid
   }
   if (Number.isFinite(events[0]?.anankePrice)) {
     const e = events[0]
-    const needs = new Set(e.goals.filter((t) => !plan.locked || t.id === plan.goal?.id).map((t) => t.need))
+    const needs = new Set(e.goals.filter((t) => !cycle?.locked || t.id === cycle.id).map((t) => t.need))
     for (const need of needs) {
       for (let k = 1; k <= featherLimit(0, cycle?.featherNeed ?? limit); k++) {
         const at = need - k * ANANKE_XP
@@ -985,7 +1059,7 @@ export function forecast(events: Encounter[], plan: Plan, future?: Future): Guid
         add(at - 1)
         add(at)
         add(at + 1)
-        for (let turn = 1; turn <= plan.horizon; turn++) add(at - turn * e.xp)
+        for (let turn = 1; turn <= horizon; turn++) add(at - turn * e.xp)
       }
     }
   }
@@ -993,16 +1067,7 @@ export function forecast(events: Encounter[], plan: Plan, future?: Future): Guid
   function advance(next: Phase) {
     const last = phases.at(-1)!
     if (last.to >= scale && claims(last)) return
-    if (
-      last.kind === next.kind &&
-      last.id === next.id &&
-      last.open === next.open &&
-      last.eligible === next.eligible &&
-      last.claims === next.claims &&
-      last.byType?.join() === next.byType?.join() &&
-      last.feathers === next.feathers &&
-      last.kismet === next.kismet
-    ) {
+    if (sameAction(last, next)) {
       last.to = next.to
       if (next.kismet) last.endCutoff = next.cutoff
       if (next.variedCutoff) last.variedCutoff = true

@@ -10,11 +10,11 @@ Which drop should you target on your Hypixel SkyBlock RNG Meter, and when should
 
 ## Try Catacombs M3
 
-Open [M3](https://taxi-exhaust.github.io/RNGenius/catacombs/?floor=M3), enter your score and the XP shown by `/rngmeter`, then leave the target on **Auto** to compare drops.
+Open [M3](https://taxi-exhaust.github.io/RNGenius/catacombs/?floor=M3), enter your score and the XP shown by `/rngmeter`, then leave the target on **Auto** to compare drops. To reproduce the example, set [**Strategy switch cost**](docs/guide.md#find-the-next-switch) to **0%**.
 
 [![M3 setup with three highlighted controls. Set the run score to 300 on the left, enter 1,200 Stored XP in the middle and choose Auto for 32 runs on the right.](docs/qa/m3-setup.webp)](docs/qa/m3-setup.webp)
 
-In [this example](docs/qa/m3.png), pick **Recombobulator 3000** at 1,200 XP and switch to **First Master Star** at 2,408 XP.
+In [this example](docs/qa/m3.png), pick **Recombobulator 3000** at 1,200 XP and switch to **First Master Star** at 2,408 XP. At 6,648 XP, **clear the RNG target** and keep saving XP.
 
 [![The yellow marker shows the current target. The next card marks the switch at 2,408 XP. From 6,648 XP, save XP instead.](docs/qa/m3-switch.webp)](docs/qa/m3-switch.webp)
 

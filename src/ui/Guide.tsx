@@ -22,6 +22,7 @@ export function Guide() {
     calculating,
   } = ui
   const frozen = page === 'frozen-corpses'
+  const switches = Math.max(0, (guide?.phases.length ?? 0) - 2)
   return (
     <Dialog wide title={t.common.strategyByXp}>
       {plan.goal && (
@@ -61,6 +62,11 @@ export function Guide() {
               {number(plan.xp)} XP · {phaseText(plan.phase, ui).label}
               <AnankeNote phase={plan.phase} ui={ui} />
               <KismetNote phase={plan.phase} ui={ui} compact />
+            </p>
+          )}
+          {plan.switchCostPercent && (
+            <p className="note">
+              {t.strategy.switchTotal(switches, number(Math.min(100, switches * plan.switchCostPercent)))}
             </p>
           )}
           <p className="note">{t.guide.rangesHint}</p>

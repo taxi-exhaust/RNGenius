@@ -14,8 +14,8 @@ const init: RunConfig = {
   boss: 0,
   floor: 'F7',
   g: globalDefaults,
-  // Compare the optimal opening set at each XP before redistributing short ranges.
-  s: { ...defaults(page, 0, 'F7'), discardPercent: 0 },
+  // Compare the optimal opening set at each XP before switch costs and chart simplification.
+  s: { ...defaults(page, 0, 'F7'), switchCostPercent: 0, discardPercent: 0 },
 }
 const ids = calculate(init, market).plan.ranking.map((r) => r.id)
 const profiles = [

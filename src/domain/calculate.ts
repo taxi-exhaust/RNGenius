@@ -22,6 +22,7 @@ function dungeon(config: RunConfig, prices: Pricing, market: Market) {
       pity: 0,
       meterTarget: loot.floors[floor].manualTargets?.[s.meterTarget] ? s.meterTarget : null,
       planLength: 0,
+      switchCostPercent: 0,
       discardPercent: 0,
       juice: 0,
       juiceXP: 0,
@@ -88,7 +89,7 @@ export function calculate(
   // Restore the regular grid on return, but reuse it throughout the chart.
   const balance = corpses || g.objective === 'next' ? 0 : xp
   if (lastPolicy?.key !== key || Math.max(balance, lastPolicy.compiled.coverage) !== lastPolicy.limit) {
-    const compiled = policy(events, balance, g, s.planLength, s.meterTarget)
+    const compiled = policy(events, balance, g, s.planLength, s.meterTarget, s.switchCostPercent)
     lastPolicy = { key, limit: Math.max(balance, compiled.coverage), compiled }
   }
   const { compiled } = lastPolicy

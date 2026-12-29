@@ -4,7 +4,7 @@ English · [简体中文](activities.zh-CN.md) · [Home](../README.md) · [Playe
 
 [Frozen Corpses](#frozen-corpses) · [Crystal Nucleus](#crystal-nucleus) · [Catacombs](#catacombs) · [Slayer](#slayer) · [Experiments](#experiments)
 
-Tap a heading to open that calculator or an image to enlarge it. Examples use built-in prices. Check your XP, perks and live prices before spending coins.
+Tap a heading to open that calculator or an image to enlarge it. To reproduce the examples, use built-in prices and set [**Strategy switch cost**](guide.md#find-the-next-switch) to **0%**. Check your XP, perks and live prices before spending coins.
 
 ## [Frozen Corpses](https://taxi-exhaust.github.io/RNGenius/frozen-corpses/)
 

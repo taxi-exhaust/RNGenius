@@ -10,11 +10,11 @@
 
 ## 以 Catacombs M3 为例
 
-打开 [M3](https://taxi-exhaust.github.io/RNGenius/zh-CN/catacombs/?floor=M3)，填入本轮评分和游戏里 `/rngmeter` 显示的 XP，保留「自动」即可比较各个目标的收益。
+打开 [M3](https://taxi-exhaust.github.io/RNGenius/zh-CN/catacombs/?floor=M3)，填入本轮评分和游戏里 `/rngmeter` 显示的 XP，保留「自动」即可比较各个目标的收益。要复现下例，请将[「切换策略成本」](docs/guide.zh-CN.md#何时换目标)设为 **0%**。
 
 [![M3 设置图。左侧选 M3，评分填 300。中间的已存 XP 填 1,200。右侧策略选自动、长期收益和 32 次通关。](docs/qa/m3-setup.zh-CN.webp)](docs/qa/m3-setup.zh-CN.webp)
 
-[这个例子](docs/qa/m3.zh-CN.png)中，1,200 XP 时选 **Recombobulator 3000**，到 2,408 XP 换成 **First Master Star**。
+[这个例子](docs/qa/m3.zh-CN.png)中，1,200 XP 时选 **Recombobulator 3000**，到 2,408 XP 换成 **First Master Star**。到 6,648 XP 时，**重置 RNG 选择**，保留并继续积攒 XP。
 
 [![黄色标记指向当前目标，绿色框标出 2,408 XP 时要切换的物品。到 6,648 XP 后，留空攒 XP。](docs/qa/m3-switch.zh-CN.webp)](docs/qa/m3-switch.zh-CN.webp)
 

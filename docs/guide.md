@@ -10,7 +10,7 @@ Pick an activity, such as [Catacombs M3](https://taxi-exhaust.github.io/RNGenius
 
 [![Catacombs M3 with a run score of 300, 1,200 Stored XP and Auto set to plan for 32 runs.](qa/m3-setup.webp)](qa/m3-setup.webp)
 
-In **Strategy settings**, choose **Next action** for one run or **Long term** if you’ll keep playing. This example uses 32 runs and built-in prices.
+In **Strategy settings**, choose **Next action** for one run or **Long term** if you’ll keep playing. The M3 and M6 examples use 32 runs, built-in prices and **Strategy switch cost** set to **0%**.
 
 On a phone, tap the sliders beside the gear to open **Settings**. When you switch between **Modifiers** and **Strategy settings**, the panel shrinks or grows to fit the selected tab. If it fills the screen, scroll inside it to reach the remaining controls.
 
@@ -25,7 +25,7 @@ On a phone, tap the sliders beside the gear to open **Settings**. When you switc
 
 ## Read the result
 
-Follow **Recommended now** in game. If it says to save XP, leave the target empty. You can still get ordinary drops.
+Follow **Recommended now** in game. To save XP, clear any selected RNG target and leave it empty. You keep your stored XP and can still get ordinary drops.
 
 [![Select Recombobulator 3000. Net now is about 755k coins and XP adds 93.9k in future value, for a total of roughly 849k.](qa/guide-advice.webp)](qa/guide-advice.webp)
 
@@ -33,11 +33,19 @@ The estimated net profit for this run is **755k coins**. Including the future va
 
 ## Find the next switch
 
-The gold line marks your XP. Here, pick Recombobulator 3000 at **1,200 XP**. Switch to First Master Star at **2,408 XP**, well before 100%.
+The gold line marks your XP. Pick Recombobulator 3000 at **1,200 XP**. Switch to First Master Star at **2,408 XP**, then clear the RNG target at **6,648 XP** to save XP.
 
 [![M3 timeline showing the switch at 2,408 XP, saving XP from 6,648 and the First Master Star guarantee at 11,850.](qa/m3-switch.webp)](qa/m3-switch.webp)
 
 Preview with **Zoom here** or **All ranges**. **Selecting a range or dragging the marker saves a new XP balance.** Short intervals can be hidden, so follow **Recommended now**.
+
+### How can I switch less often?
+
+In **Strategy settings**, raise **Strategy switch cost** to favor simpler plans. RNGenius estimates plan profit by weighting each range’s return in proportion to the XP it spans. The first and last ranges are free. Each middle range counts as one switch and costs **1%** of the original profit by default.
+
+For example, five switches reduce a 100-coin plan to **95** for comparison. A **97**-coin plan with no switches wins. The cost affects recommendations without adding a fee to **Net now**.
+
+Try **1%** in the M3 example. At 1,200 XP, the calculator now recommends First Master Star, saving you the switch at 2,408 XP. Set **0%** to ignore switching costs. **Discard short intervals** only changes the chart.
 
 ### What if I reach 100% and the recommendation stays the same?
 

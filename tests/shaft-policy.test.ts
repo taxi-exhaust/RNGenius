@@ -60,7 +60,7 @@ test('Generated shafts preserve Fairy exclusivity, bonus spawns and type frequen
 })
 
 test('Known long-run policy agrees with independent 50 XP renewal estimate and skips late Vanguard banking', () => {
-  const { plan, guide } = check(2450000)
+  const { plan, guide } = check(2450000, { switchCostPercent: 0 })
   assert.ok(plan.average?.converged)
   // Renewal propagation gives about 1,042,851 coins per generated shaft.
   near((plan.average.high + plan.average.low) / 2, 1042851, 30)
@@ -74,8 +74,8 @@ test('Known long-run policy agrees with independent 50 XP renewal estimate and s
   assert.equal(guide!.phases[1].id, locket)
   for (const xp of [2450000, 2499500])
     for (const planLength of [8, 32, 64, 128]) {
-      const raw = check(xp, { planLength, discardPercent: 0 })
-      const simple = check(xp, { planLength, discardPercent: 100 })
+      const raw = check(xp, { planLength, switchCostPercent: 0, discardPercent: 0 })
+      const simple = check(xp, { planLength, switchCostPercent: 0, discardPercent: 100 })
       assert.equal(raw.plan.phase.open, 7)
       assert.equal(raw.shaft!.path.step, undefined)
       assert.equal(raw.shaft!.increment, 0)

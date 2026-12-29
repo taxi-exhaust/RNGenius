@@ -831,6 +831,7 @@ export const en = {
     only: (action: string) => `${action} only`,
     saveXp: 'Save your XP',
     saveFor: 'Leave the meter empty to save XP for ',
+    resetFor: 'Clear your RNG Meter target to save XP for ',
     recommended: 'Recommended now',
     perEncounter: 'per encounter',
     hit: 'meter hit',
@@ -936,6 +937,15 @@ export const en = {
       'Choose the highest expected net coins on this attempt. Target drops count, and any XP kept for later is valued at zero.',
     anankeHint:
       'Each ranked item uses its own best Ananke quantity. Edit the price from the meter. Long term allows payback on later boards by default. Turn it off to require higher expected net coins on the current board.',
+    switchCost: 'Strategy switch cost',
+    switchCostHint:
+      'Each interval between the first and last counts as one switch and costs this share of the plan’s original profit.',
+    switchReason: (percent: string) =>
+      `At ${percent}% per switch, fewer changes give a better overall plan. Set the cost to 0% to see the highest return at this XP.`,
+    switchTotal: (count: number, percent: string) =>
+      `This plan has ${count} paid ${count === 1 ? 'switch' : 'switches'}. The ${percent}% deduction applies only when comparing plans.`,
+    switchCostExample:
+      'At the default 1%, five switches reduce a plan’s profit from 100 coins to 95. A plan earning 97 coins with no switches wins. Set 0% to ignore switch costs.',
     discardShort: 'Discard short intervals',
     discardExample:
       'At 1%, a range from 40% to 40.8% switches from the preceding strategy to the following one at 40.4%. Ranges exactly 1% long stay. Consecutive short ranges split together, with any odd XP going to the left. At either end, use the nearest remaining strategy. The actions at 100% and at the end of the chart stay visible.',
@@ -979,6 +989,7 @@ export const en = {
     beforeExperiment: ' XP before the experiment',
     skipAll: 'Skip all',
     saveXp: 'Save XP',
+    resetTarget: 'Clear RNG target · Save XP',
     select: 'Select',
     fillAndMatch: 'Fill meter, then match',
     match: 'Match',

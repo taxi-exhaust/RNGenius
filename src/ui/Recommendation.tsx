@@ -20,7 +20,7 @@ function advice(ui: Results) {
     page,
   } = ui
   const p = plan.phase
-  const { via, open } = phaseText(p, ui)
+  const { via, open, target, resetTarget } = phaseText(p, ui)
   const frozen = page === 'frozen-corpses'
   if (p.kind === 'missing')
     return {
@@ -32,7 +32,7 @@ function advice(ui: Results) {
       title: t.advice.noTarget,
       detail: t.advice.checkUnlocks,
     }
-  if (p.byType) return { title: t.advice.chooseByType, detail: phaseText(p, ui).target }
+  if (p.byType) return { title: t.advice.chooseByType, detail: target }
   const name = p.id ? item(p.id) : ''
   if (p.feathers && p.id) {
     return {
@@ -78,13 +78,13 @@ function advice(ui: Results) {
     case 'save': {
       if (!frozen && plan.xp >= plan.goal.need)
         return {
-          title: t.common.saveXp,
+          title: resetTarget ? t.timeline.resetTarget : t.common.saveXp,
           detail: t.advice.fullMeter,
         }
       const single = frozen && open && !(p.open & (p.open - 1))
       return {
         title: single ? t.advice.only(open) : open || t.advice.saveXp,
-        detail: t.advice.saveFor,
+        detail: resetTarget ? t.advice.resetFor : t.advice.saveFor,
         mention: plan.goal.id,
       }
     }
@@ -176,6 +176,8 @@ function Reason() {
   } = useResults()
   const { phase, goal, selected, xp } = plan
   if (phase.kind === 'missing' || !goal) return null
+  if (plan.switchAdjusted && plan.switchCostPercent)
+    return t.strategy.switchReason(number(plan.switchCostPercent))
   if (phase.byType) return t.advice.byTypeHint
   if (phase.kind === 'hold') return t.advice.holdHint
   if (phase.kind === 'skip') return t.advice.skipReason

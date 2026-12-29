@@ -78,7 +78,7 @@ test('A key with negative cash and positive XP-adjusted profit is shown as a gai
 })
 
 test('Temporary choices and guarantees use the active item, including the cost of spending banked XP', () => {
-  const m3 = run('catacombs', 1)
+  const m3 = run('catacombs', 1, { switchCostPercent: 0 })
   assert.equal(m3.plan.selected?.id, 'RECOMBOBULATOR_3000')
   assert.equal(m3.plan.goal?.id, 'FIRST_MASTER_STAR')
   close(planEarnings(m3.events, m3.plan).target, m3.plan.selected!.gain)

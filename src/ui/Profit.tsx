@@ -193,6 +193,8 @@ function Advice() {
     if (e.disabled) return t.profit.excludedHint
     if (!e.weight) return t.profit.noSpawnHint
     if (missing) return t.profit.missingHint
+    if (plan.switchAdjusted && plan.switchCostPercent)
+      return t.strategy.switchReason(number(plan.switchCostPercent))
     if (frozen && !d.open) {
       if (long && d.cash >= 0) return t.profit.skipHint
       return long ? t.profit.longLoss(loss) : t.profit.currentLoss(loss)

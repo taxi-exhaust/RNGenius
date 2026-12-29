@@ -91,19 +91,27 @@ export function AnankeNote({ phase, ui, expanded = false }: { phase: Phase; ui: 
   )
 }
 
-function description(p: Phase, ui: UI) {
-  const text = phaseText(p, ui).label
+function description(p: Phase, ui: UI, text = phaseText(p, ui).label) {
   if (ui.page === 'experimentation') return anankeText(p, ui).detail + ' · ' + text
   return ui.page === 'catacombs' ? text + ' · ' + kismetText(p, ui) : text
 }
 
-export function phaseText(p: Phase, { t, item, page }: UI) {
+export function phaseText(p: Phase, ui: UI, phases = ui.data?.guide?.phases) {
+  const { t, item, page } = ui
   const names = (bits: number) => corpses.filter((_, i) => bits & (1 << i)).join(' + ')
   const frozen = page === 'frozen-corpses'
+  // The simplified chart and full guide may have different preceding actions.
+  // Look outside the zoom window, and use the enclosing range for exact XP.
+  const previous =
+    phases && (p.kind === 'save' || p.byType)
+      ? phases[phases.findIndex((phase) => containsXP(phase, p.from)) - 1]
+      : undefined
+  const hadTarget = previous?.kind === 'target' || previous?.kind === 'claim'
+  const resetTarget = hadTarget && p.kind === 'save'
   const action = {
     skip: t.timeline.skipAll,
     missing: t.common.setPrice,
-    save: t.timeline.saveXp,
+    save: resetTarget ? t.timeline.resetTarget : t.timeline.saveXp,
     target: t.timeline.select,
     claim:
       page === 'experimentation'
@@ -124,7 +132,9 @@ export function phaseText(p: Phase, { t, item, page }: UI) {
     return [...groups]
       .map(([id, bits]) => {
         const choice = !id
-          ? t.timeline.saveXp
+          ? hadTarget && previous.eligible & bits
+            ? t.timeline.resetTarget
+            : t.timeline.saveXp
           : (p.claims ?? 0) & bits
             ? t.common.claimItem(item(id))
             : t.common.selectItem(item(id))
@@ -148,10 +158,10 @@ export function phaseText(p: Phase, { t, item, page }: UI) {
           : target
   const label = p.byType
     ? target
-    : frozen && p.kind === 'save' && p.open === all
+    : frozen && p.kind === 'save' && p.open === all && !resetTarget
       ? open
       : [p.kind === 'hold' ? title : target, open].filter(Boolean).join(' · ')
-  return { title, target, open, label, via, allOpen: frozen && p.open === all }
+  return { title, target, open, label, via, allOpen: frozen && p.open === all, resetTarget }
 }
 const typeIcon = (p: Phase) =>
   p.id ??
@@ -164,6 +174,7 @@ function Callouts({
   row,
   width,
   parts,
+  phases,
   current,
   readout,
   percentages,
@@ -175,6 +186,7 @@ function Callouts({
   row: MarkerLayout
   width: number
   parts: Phase[]
+  phases: Phase[]
   current?: Phase
   readout: Phase
   percentages: string[]
@@ -206,9 +218,9 @@ function Callouts({
           const phase = parts[index]
           const active = phase === current
           const p = active ? readout : phase
-          const a = phaseText(p, ui)
+          const a = phaseText(p, ui, phases)
           const hint = claimHint(phase, ui)
-          const detail = [description(p, ui), hint].filter(Boolean).join(' · ')
+          const detail = [description(p, ui, a.label), hint].filter(Boolean).join(' · ')
           return (
             <button
               key={phase.from}
@@ -463,6 +475,7 @@ export function Timeline({ guide }: { guide: Guide }) {
             row={layout}
             width={width}
             parts={parts}
+            phases={phases}
             current={beyond ? undefined : current}
             readout={mapped}
             percentages={captions}
@@ -546,7 +559,7 @@ export function Timeline({ guide }: { guide: Guide }) {
                         ? opening[action]
                         : p.kind === 'target' && p.id
                           ? ui.item(p.id)
-                          : phaseText(p, ui).title
+                          : phaseText(p, ui, phases).title
                       return (
                         <span
                           key={band.from}

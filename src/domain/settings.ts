@@ -30,6 +30,7 @@ export const baseSettings = {
   extraCost: 0,
   extraLoot: 0,
   planLength: 32, // 0 selects the per-attempt average over repeated play.
+  switchCostPercent: 1,
   discardPercent: 1,
   // XP or odds reported by the player's in-game meter can supersede wiki estimates.
   requirements: {} as Record<string, number>,
@@ -181,6 +182,7 @@ const choices: Record<string, string[]> = {
 const bounds: Record<string, number> = {
   flipper: 2,
   binDiscount: 100,
+  switchCostPercent: 100,
   discardPercent: 100,
   excluded: 14,
   pity: 10,
@@ -235,7 +237,7 @@ export function restore<T extends object>(key: string, initial: T): T {
         continue
       if (k === 'excluded' && !Number.isInteger(value)) continue
       if (k === 'planLength' && ![0, 8, 32, 64, 128].includes(value)) continue
-      if (k === 'discardPercent' && value !== Number(value.toFixed(2))) continue
+      if ((k === 'switchCostPercent' || k === 'discardPercent') && value !== Number(value.toFixed(2))) continue
       if (k === 'reset' && ![0, 1, 2, 3].includes(value)) continue
       if (k === 'bottleMultiplier' && value === 0) continue
       if (k === 'meterTarget' && value && !Object.hasOwn(items, value)) continue

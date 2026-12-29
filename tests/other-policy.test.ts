@@ -82,7 +82,14 @@ test('A renewal policy agrees with independent fixed-target cycle averages on re
     ['slayer', 'HIGH_CLASS_ARCHFIEND_DICE', 5, 120000, 493910.3125],
     ['experimentation', 'ENCHANTMENT_FIRST_STRIKE_5', 0, 258000, 646554.8674],
   ] as const) {
-    const { plan, events, guide } = run(page, firstSave, { meterTarget: id, planLength: 0 }, 'F7', boss, 'long')
+    const { plan, events, guide } = run(
+      page,
+      firstSave,
+      { meterTarget: id, planLength: 0, switchCostPercent: 0 },
+      'F7',
+      boss,
+      'long',
+    )
     assert.ok(plan.average?.converged)
     assert.ok(Math.abs(plan.average.low - average) < 1)
     assert.equal(plan.phase.kind, 'save')
@@ -156,7 +163,7 @@ test('Superpairs separates missing rates from a deliberate zero and supports ind
   const id = 'ENCHANTMENT_FIRST_STRIKE_5'
   for (const stake of [3, 4]) {
     const check = (s: Partial<Settings>) =>
-      run('experimentation', 100000, { stake, ...s }, 'F7', 0, 'long', false)
+      run('experimentation', 100000, { stake, switchCostPercent: 0, ...s }, 'F7', 0, 'long', false)
     const unknown = check({}),
       zero = check({ assumeZeroUltra: true }),
       estimate = check({ lowerUltra: 0.1 })

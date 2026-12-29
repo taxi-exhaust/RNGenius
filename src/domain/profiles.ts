@@ -36,6 +36,7 @@ export function strategyKey(page: Route, meter: string, s: Difficulty) {
 const common = [
   'meterTarget',
   'planLength',
+  'switchCostPercent',
   'discardPercent',
   'extraCost',
   'extraLoot',

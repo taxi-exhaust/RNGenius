@@ -13,6 +13,7 @@ function Sequence({ path, counts }: { path: Path; counts: number[] }) {
   const steps = []
   const skipped = counts.slice()
   let row = path
+  let hadTarget = false
   while (row.step) {
     const idx = steps.length
     const { index, id, hit, miss, chance: p, net, progressValue } = row.step
@@ -38,7 +39,7 @@ function Sequence({ path, counts }: { path: Path; counts: number[] }) {
               {item(id)} · {chance(p)}
             </span>
           ) : (
-            <span>{t.mineshaft.leaveEmpty}</span>
+            <span>{hadTarget ? t.timeline.resetTarget : t.mineshaft.leaveEmpty}</span>
           )}
           <Money n={net + progressValue} signed />
         </div>
@@ -64,6 +65,7 @@ function Sequence({ path, counts }: { path: Path; counts: number[] }) {
         )}
       </div>,
     )
+    hadTarget = !!id
     row = next
   }
   return (

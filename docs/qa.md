@@ -9,7 +9,7 @@ For a quick check, try navigation, change XP, then edit a price. For a change to
 ## Reproduce the examples
 
 1. Start the local build in a fresh browser profile. Before opening the site, block requests to `api.hypixel.net`, `sky.coflnet.com` and `hypixelskyblock.minecraft.wiki` in browser developer tools. Leave the local server reachable.
-2. Use the [bundled prices](../src/data/snapshot.json) and default settings unless a step says otherwise. **Saved prices** can also mean cached data. A fresh profile avoids old quotes, XP and overrides.
+2. Use the [bundled prices](../src/data/snapshot.json) and default settings unless a step says otherwise. For the activity examples, set **Strategy switch cost** to **0%** in each profile. **Saved prices** can also mean cached data. A fresh profile avoids old quotes, XP and overrides.
 3. Start each activity with a fresh configuration. Clear any manual prices afterward. They apply across activities. The [browser suite](../tests/browser.mjs) also exercises these features with controlled feeds.
 
 ## Navigation, layout and keyboard
@@ -29,6 +29,12 @@ For a quick check, try navigation, change XP, then edit a price. For a change to
 3. Click the price timestamp to reach [Target ranking & market](qa/market.webp). Search for an item outside the first 10. Clear the search and use Enter on **Show all**. Focus should move to item 11. Sorting keeps the list expanded. **Collapse** restores 10 rows.
 4. Search for Shattered Locket. Set **Buy** to `12.5M` with Enter. With default fees and instant sales, **Net sell** should update to `11.8M` (11,760,050 coins). Set **Net sell** to `0` with Tab. A negative buy price should trigger validation. Escape should restore `12.5M`. Clear **Buy** and verify that **Net sell** stays at `0`. Restore the sale quote and clear the search.
 5. Under **Other items**, open [Suspicious Scrap](qa/ordinary.webp). Check four sources and no option to pin it. **Cost only** marks a supply. For Grand Experience Bottle in Experiments, override **Unknown** collection odds with 27.5%, then remove the override and check that **Unknown** returns.
+
+### Strategy switch cost
+
+On a fresh M3 profile, check that **Strategy switch cost** appears above **Discard short intervals** and defaults to **1%**. At 1,200 XP with a score of 300 and a 32-run plan, expect First Master Star. Set the cost to **0%** and reload. Expect Recombobulator 3000. A fresh M4 profile should still show **1%**.
+
+Return to M3 and verify **0%**. At 6,648 XP, both **All ranges** and the chart should say to clear the RNG target and save XP. Select that range and check that **Stored XP** reads 6,648.
 
 ### Recent and live prices
 
@@ -79,7 +85,7 @@ Save 88,880 XP on Revenant Horror. On Voidgloom Seraph Tier III, set 263 XP and 
 
 ## Experiments
 
-Use [Metaphysical](qa/experiments.webp) and restore defaults between checks.
+Use [Metaphysical](qa/experiments.webp) and restore defaults between checks, keeping **Strategy switch cost** at **0%**.
 
 - **XP** — Set Enchanting Wisdom to 20 with Guardian level, Pity and extra pair XP at zero. Check +480 in both the summary and breakdown. Set Pity to 10 for +528, then **Other skill XP boosts** to 30% for +686.4.
 - **RNG Juice** — Add one 10,000 XP bottle in **Advanced strategy settings**. Drag fully left. The marker should stop at 10,000 with zero stored. Enter 190,000 stored XP and reload to see 200,000 total.

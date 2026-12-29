@@ -43,6 +43,10 @@ For delayed guarantees, refine the continuation near the balances before and aft
 
 Probe thresholds and grid transitions, sample consecutive XP just past 100%, then widen the spacing and bisect detected changes to integer XP. Sampling can miss very short intervals. A Kismet cutoff can vary within a phase.
 
+[switchCost.ts](../../src/domain/switchCost.ts) compares whole XP plans before chart simplification. A configured cost of zero preserves the unconstrained policy. With a positive cost (default 1%), use the original XP boundaries, eligible single targets, saving, and the guide's observed corpse combinations and feather doses. Keep the final action and delayed guarantee. Score a candidate using the same encounter weights, net cash and XP continuation as the current decision. Estimate its mean across the inclusive XP range with up to 32 equally spaced midpoint samples per original interval, weighted by interval length. Require a consistent action at both ends and the samples. This estimates a plan over the XP axis, without simulating how often a player visits each balance.
+
+For each ending action and number of changes, keep the highest gross profit. Merge consecutive identical actions. For `n` resulting ranges, charge `max(0, n − 2)` switches. Subtract the configured percentage of the absolute gross profit per switch, capping the total deduction at 100%. Prefer fewer switches on a tie. Re-evaluate the winning selection at the actual balance and keep the original policy beyond the chart. The penalty ranks plans only. Current earnings, item advantages, the long-run reference and known-shaft search keep their in-game valuations. See [switch cost tests](../../tests/switch-cost.test.ts).
+
 [intervals.ts](../../src/domain/intervals.ts) simplifies the chart only. Measure each original length up to the next start against the 100% scale. Discard only when `100 × length / scale < discardPercent`. Preserve the action at 100% and the exact endpoint, even for a one-XP claim. If all earlier ranges are short, retain the longest one, breaking ties by earliest start. Split each interior gap once, giving the odd XP to the left. Extend the nearest surviving strategy over edge gaps. Merge adjacent equivalent Superpairs actions with the same target and feather count.
 
 Keep the raw guide for All ranges. Never derive current advice, prices, odds, earnings or shaft decisions from simplified cards. See [chart tests](../../tests/chart.test.ts) and [timeline tests](../../tests/timeline.test.ts).
@@ -118,7 +122,7 @@ Next action always tests immediate cash. Long-term payback is enabled by default
 
 ## Regression examples
 
-Use the [bundled snapshot](../../src/data/snapshot.json) without external feeds or cached quotes, default Instant trades and 1× dyes unless a fixture specifies otherwise. Recheck numerical examples when refreshing prices.
+Use the [bundled snapshot](../../src/data/snapshot.json) without external feeds or cached quotes, default Instant trades and 1× dyes unless a fixture specifies otherwise. Use 0% switch cost for the unconstrained examples below. Recheck numerical examples when refreshing prices.
 
 - [Earnings](../../tests/earnings.test.ts) — M3 at 1 XP selects Recombobulator 3000 while First Master Star sets the scale. At 2,486,200 XP, Tungsten gives about −652,669 coins now plus 533,557 in XP value. Skip it.
 - [Charts](../../tests/chart.test.ts) — Next action with shared corpse preselection and a 2% threshold still claims Refined Umber at 80,000 XP for about 2,337,193 coins per encounter.

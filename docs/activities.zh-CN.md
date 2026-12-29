@@ -4,7 +4,7 @@
 
 [Frozen Corpses](#frozen-corpses) · [Crystal Nucleus](#crystal-nucleus) · [Catacombs](#catacombs) · [Slayer](#slayer) · [Experiments](#experiments)
 
-点小标题进入对应玩法，点图片可放大。示例使用内置行情，花钱前请按自己的 XP、加成和最新价格重新计算。
+点小标题进入对应玩法，点图片可放大。复现示例时，请使用内置行情，将[「切换策略成本」](guide.zh-CN.md#何时换目标)设为 **0%**。花钱前请按自己的 XP、加成和最新价格重新计算。
 
 ## [Frozen Corpses](https://taxi-exhaust.github.io/RNGenius/zh-CN/frozen-corpses/)
 

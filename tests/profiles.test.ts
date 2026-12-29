@@ -78,6 +78,7 @@ test('Old grouping percentages migrate to the interval filter and respect newer 
   const { initial } = readPreferences()
   persist('frozen-corpses', { xp: 600, mergePercent: 0.25 })
   const profile = readProfile('frozen-corpses', 0, 'F7', initial)
+  assert.equal(profile.switchCostPercent, 1)
   assert.equal(profile.discardPercent, 0.25)
   assert.equal(profile.xp, 600)
   saveProfile('frozen-corpses', 0, 'F7', profile)
@@ -89,21 +90,22 @@ test('Old grouping percentages migrate to the interval filter and respect newer 
   assert.equal(readProfile('catacombs', 0, 'M4', initial).discardPercent, 0)
 })
 
-test('Discard thresholds use up to two decimals from 0 to 100 and invalid values only reset that field', (t) => {
+test('Switch cost and discard threshold independently accept 0–100 with up to two decimals', (t) => {
   storage(t)
   const { initial } = readPreferences()
   const read = () => readProfile('frozen-corpses', 0, 'F7', initial)
-  assert.equal(read().discardPercent, 1)
-  for (const discardPercent of [0, 0.01, 1.15, 99.99, 100]) {
-    saveProfile('frozen-corpses', 0, 'F7', { ...read(), discardPercent })
-    assert.equal(read().discardPercent, discardPercent)
-  }
-  for (const discardPercent of [-1, 100.01, 0.001, '20', null]) {
-    persist('frozen-corpses', { xp: 450, planLength: 64, discardPercent })
-    const restored = read()
-    assert.equal(restored.xp, 450)
-    assert.equal(restored.planLength, 64)
-    assert.equal(restored.discardPercent, 1)
+  const fresh = read()
+  for (const field of ['switchCostPercent', 'discardPercent'] as const) {
+    assert.equal(fresh[field], 1)
+    for (const value of [0, 0.01, 1.15, 99.99, 100]) {
+      saveProfile('frozen-corpses', 0, 'F7', { ...fresh, [field]: value })
+      assert.equal(read()[field], value)
+    }
+    for (const value of [-1, 100.01, 0.001, '20', null]) {
+      const saved = { xp: 450, planLength: 64, switchCostPercent: 0.5, discardPercent: 2 }
+      persist('frozen-corpses', { ...saved, [field]: value })
+      assert.deepEqual(read(), { ...fresh, ...saved, [field]: 1 })
+    }
   }
 })
 
@@ -213,6 +215,7 @@ test('Each Normal and Master floor retains its own objective, target, progress a
     ...read('M3'),
     xp: 1320,
     planLength: 64,
+    switchCostPercent: 0,
     discardPercent: 0.45,
     objective: 'next',
     extraCost: 18,
@@ -225,6 +228,7 @@ test('Each Normal and Master floor retains its own objective, target, progress a
     assert.equal(s.meterTarget, '')
     assert.equal(s.extraCost, 0)
     assert.equal(s.planLength, 32)
+    assert.equal(s.switchCostPercent, 1)
     assert.equal(s.discardPercent, 1)
     assert.deepEqual(splitModes(s).modes, initial)
   }
@@ -245,7 +249,7 @@ test('Tier changes keep the boss bank and player stats while restoring the exact
     meterTarget: 'RECOMBOBULATOR_3000',
   })
   const read = () => readProfile('slayer', 0, 'F7', initial)
-  const saved: Profile = { ...read(), objective: 'next', juice: 1 }
+  const saved: Profile = { ...read(), objective: 'next', juice: 1, switchCostPercent: 0.45 }
   saveProfile('slayer', 0, 'F7', saved)
   const next = updateProfile('slayer', 0, 'F7', initial, saved, { tier: 3 })
   assert.equal(next.xp, 850)
@@ -255,6 +259,7 @@ test('Tier changes keep the boss bank and player stats while restoring the exact
   assert.equal(next.juice, 0)
   assert.equal(next.meterTarget, '')
   assert.equal(next.planLength, 32)
+  assert.equal(next.switchCostPercent, 1)
   assert.equal(next.discardPercent, 1)
   assert.deepEqual(splitModes(next).modes, initial)
   saveProfile('slayer', 0, 'F7', { ...next, xp: 880, pricePerBit: 235, extraCost: 200 })
@@ -296,6 +301,7 @@ test('Superpairs isolates stake-specific strategy and reset expenses while retai
     reset: 3,
     juice: 1,
     planLength: 128,
+    switchCostPercent: 0.75,
     discardPercent: 2.5,
     buyXP: false,
     bottleMultiplier: 8,
@@ -313,6 +319,7 @@ test('Superpairs isolates stake-specific strategy and reset expenses while retai
   assert.equal(low.bottleMultiplier, 4)
   assert.equal(low.ultra, 1)
   assert.equal(low.planLength, 32)
+  assert.equal(low.switchCostPercent, 1)
   assert.equal(low.discardPercent, 1)
   assert.deepEqual(splitModes(low).modes, initial)
   saveProfile('experimentation', 0, 'F7', { ...low, objective: 'next', xp: 85 })

@@ -133,7 +133,14 @@ test('Order prices: four 30M feathers for First Strike V at 110M require payback
           sellMode: 'orders',
           objective: planLength === 1 ? 'next' : 'long',
         },
-        s: { ...defaults('experimentation'), xp, planLength, meterTarget, allowAnankeLoss },
+        s: {
+          ...defaults('experimentation'),
+          switchCostPercent: 0,
+          xp,
+          planLength,
+          meterTarget,
+          allowAnankeLoss,
+        },
       },
       market,
       guide,
@@ -226,6 +233,7 @@ test('Payback off keeps equivalent feather purchases together at integer and fra
   ]) {
     const s = {
       ...defaults(page),
+      switchCostPercent: 0,
       meterTarget: first,
       allowAnankeLoss: false,
       planLength,
@@ -274,7 +282,15 @@ test('Payback off keeps equivalent feather purchases together at integer and fra
     [32, 10, 98],
     [0, 0, 98],
   ]) {
-    const s = { ...defaults(page), allowAnankeLoss: false, planLength, pity, match, discardPercent: 0 }
+    const s = {
+      ...defaults(page),
+      switchCostPercent: 0,
+      allowAnankeLoss: false,
+      planLength,
+      pity,
+      match,
+      discardPercent: 0,
+    }
     const { guide, plan } = calculate({ page, floor: 'F7', boss: 0, s, g }, market, true)
     const { phases, limit } = guide!
     if (!planLength) assert.ok(plan.average?.converged)
@@ -286,7 +302,13 @@ test('Payback off keeps equivalent feather purchases together at integer and fra
 
   // This custom requirement and one feather have a GCD of just 1 XP.
   // Auto has a genuine single-XP opportunity before the top-up count drops.
-  const s = { ...defaults(page), allowAnankeLoss: false, pity: 3, requirements: { [first]: 500_001 } }
+  const s = {
+    ...defaults(page),
+    switchCostPercent: 0,
+    allowAnankeLoss: false,
+    pity: 3,
+    requirements: { [first]: 500_001 },
+  }
   const auto = calculate({ page, floor: 'F7', boss: 0, s: { ...s, xp: 200_000 }, g }, market, true)
   const { phases, limit } = auto.guide!
   assert.ok(phases.length <= 24)

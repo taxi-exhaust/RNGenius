@@ -779,6 +779,7 @@ export const zh: typeof en = {
     only: (action) => `只${action}`,
     saveXp: '继续积攒 XP',
     saveFor: '暂不选择目标，积攒 XP 用于 ',
+    resetFor: '重置 RNG 选择，积攒 XP 用于 ',
     recommended: '当前建议',
     perEncounter: '每具命中率',
     hit: '本次命中率',
@@ -865,6 +866,13 @@ export const zh: typeof en = {
     nextHint: '只比较这一次能赚的净金币，包含选中物品的掉落增益，保留给以后的 XP 按零估值。',
     anankeHint:
       '排行中的每件物品分别计算最优 Ananke Feather 用量。点击进度条下方的羽毛可修改买入价。长期收益默认允许跨局回本。关闭后，只有能提高本局预期净收益才会用羽毛。',
+    switchCost: '切换策略成本',
+    switchCostHint: '比较方案时，首尾两段不计成本。中间每段算一次切换，按原利润的这一比例扣减。',
+    switchReason: (percent) =>
+      `每次切换扣减方案利润的 ${percent}%，减少切换后整体更划算。将切换策略成本设为 0% 可查看当前 XP 下收益最高的选择。`,
+    switchTotal: (count, percent) => `本方案有 ${count} 次计费切换，比较方案时合计扣减利润的 ${percent}%。`,
+    switchCostExample:
+      '默认每次扣 1%。原本赚 100 金币的方案切换 5 次后按 95 金币计算，因此优先推荐无需切换就能赚 97 金币的方案。设为 0% 可忽略切换成本。',
     discardShort: '丢弃短区间',
     discardExample:
       '设为 1% 时，40% 到 40.8% 的短区间会在 40.4% 从前一段策略切换到后一段。长度恰好为 1% 的区间保留。连续短区间合在一起平分，多出的 1 XP 归前一段。开头沿用后一段，末尾沿用前一段。始终保留 100% 处和图表终点的策略。',
@@ -907,6 +915,7 @@ export const zh: typeof en = {
     beforeExperiment: ' XP（实验前）',
     skipAll: '全部跳过',
     saveXp: '保留 XP',
+    resetTarget: '重置 RNG 选择，保留 XP',
     select: '选择',
     fillAndMatch: '补满后配对',
     match: '配对领取',

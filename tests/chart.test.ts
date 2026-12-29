@@ -60,11 +60,11 @@ function compare(
 }
 
 test('A simplified Crystal Nucleus chart cannot bring forward a guaranteed Divan Fragment', () => {
-  const early = compare('crystal-nucleus', 4000, 1)
+  const early = compare('crystal-nucleus', 4000, 1, { switchCostPercent: 0 })
   assert.equal(early.plan.selected?.ready, false)
   assert.equal(early.plan.selected?.remaining, 4000)
   close(early.plan.expected, 1945574.985274165)
-  const ready = compare('crystal-nucleus', 8000, 100)
+  const ready = compare('crystal-nucleus', 8000, 100, { switchCostPercent: 0 })
   assert.equal(ready.plan.phase.kind, 'claim')
   assert.equal(ready.plan.selected?.chance, 1)
   close(ready.plan.expected, 2137240.805043609)
@@ -72,7 +72,7 @@ test('A simplified Crystal Nucleus chart cannot bring forward a guaranteed Divan
 
 test('Joining the 60k–100k range on the chart cannot change either side of its midpoint', () => {
   for (const xp of [79999, 79999.9, 80000, 99999]) {
-    const { plan } = compare('frozen-corpses', xp, 2, { sharedTarget: true })
+    const { plan } = compare('frozen-corpses', xp, 2, { sharedTarget: true, switchCostPercent: 0 })
     assert.equal(plan.selected?.id, 'REFINED_UMBER')
     assert.equal(plan.phase.kind, 'claim')
     assert.equal(plan.phase.open, 7)
